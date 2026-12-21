@@ -1,0 +1,32 @@
+// O cache e a pasta de publicação usam a mesma lista de arquivos.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..');
+const website=path.join(root,'site');
+const shared=['400Regular.ttf','700Bold.ttf','mark.svg','OFL.txt','style.css',
+ 'layers.css','library.css','printer.css','studio.css','pdf.js','layers.js','library.js',
+ 'printer.js','engine.js','studio.js','app.js'];
+const examples=['samples.js','cha.png','cafe.png','icon-192.png','icon-512.png','manifest.webmanifest'];
+const files=[...shared,...examples,'index.html'];
+fs.mkdirSync(website,{recursive:true});
+const unknown=fs.readdirSync(website).filter(f=>f!=='sw.js'&&!files.includes(f));
+if(unknown.length)throw Error('Pasta site contém arquivos inesperados. Revise antes de publicar: '+unknown.join(', '));
+for(const name of [...shared,...examples]){
+ const source=shared.includes(name)||name==='samples.js'?'dist':'examples';
+ fs.copyFileSync(path.join(root,source,name),path.join(website,name));
+}
+// A licença acompanha também a versão instalável e o arquivo HTML portátil.
+const terms=fs.readFileSync(path.join(root,'LICENSE'),'utf8');
+if (/<\/script/i.test(terms)) throw Error('Confira o texto de LICENSE.');
+const index=fs.readFileSync(path.join(root,'dist','index.html'),'utf8')
+ .replace('<!-- app-license -->',()=>'<script type="text/plain" id="software-license">'+terms+'</script>')
+ .replace('<!-- app-manifest -->',
+ '<link rel="manifest" href="./manifest.webmanifest">\n<link rel="apple-touch-icon" href="./icon-192.png">');
+fs.writeFileSync(path.join(website,'index.html'),index);
+const digest=crypto.createHash('sha256');
+for(const name of files)digest.update(name).update(fs.readFileSync(path.join(website,name)));
+const worker=fs.readFileSync(path.join(root,'tools','worker.js'),'utf8');
+digest.update(worker);
+fs.writeFileSync(path.join(website,'sw.js'),worker
+ .replace('__RELEASE__',digest.digest('hex').slice(0,16))
+ .replace('__FILES__',JSON.stringify(files)));
+console.log('Versão pública pronta em site/ · '+(files.length+1)+' arquivos.');
