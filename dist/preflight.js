@@ -184,15 +184,15 @@ const Preflight = (() => {
     return result;
   }
 
-  async function review(exporting,chosen) {
+  async function review(exporting,chosen,state=s,sheet=L) {
     await fontsLoaded;
-    if (L.error || !ready()) {
-      notify(L.error || 'Aguarde o carregamento das imagens.');
+    if (sheet.error || !ready()) {
+      notify(sheet.error || 'Aguarde o carregamento das imagens.');
       return false;
     }
     let issues;
     try {
-      issues = inspect(s,L,images,getArt,undefined,chosen);
+      issues = inspect(state,sheet,images,getArt,undefined,chosen);
     } catch {
       issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
     }
@@ -206,5 +206,5 @@ const Preflight = (() => {
       '<button class="outline" aria-haspopup="dialog">Verificar impressão</button>';
     panel.querySelector('button').onclick = () => review(false);
   }
-  return {init,inspect,confirm:chosen=>review(true,chosen)};
+  return {init,inspect,confirm:(chosen,state,sheet)=>review(true,chosen,state,sheet)};
 })();

@@ -326,7 +326,7 @@ test('Guias alinham centro, outras camadas e bordas giradas. Pinça, setas e aju
 });
 
 // Canvas mínimo para exercitar posicionamento e aviso sem navegadores nem pacotes.
-function placementFixture() {
+function placementFixture(bindings={}) {
   const state = vm.createContext({images:new Map(),TextEncoder});
   for (const f of ['samples','engine','layers','qr','codes','batch'])
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/'+f+'.js'),'utf8'),state);
@@ -360,8 +360,88 @@ function placementFixture() {
     };
     return {getContext:()=>ctx};
   };
+  Object.assign(state,bindings);
   return vm.runInContext('({Layers,Codes,images,readSaved,blankProject,outsideLabel,Batch})',state);
 }
+
+test('Colar linhas centraliza e mantém o espaço entre textos dentro de retângulos, ovais e figurinhas',()=>{
+  const {Layers,images}=placementFixture();
+  const input='  Ana Ferreira  \r\n\r\n Rua do Café, 24 \rSão Paulo · SP\n01001-000\n';
+  for(const [shape,w,h,radius,factor] of [['rect',60,24,8,1],['circle',42,18,0,1],['circle',30,30,0,.7],['rect',22,45,4,1]]){
+    const g={shape,w,h,radius};
+    const layers=Layers.textLines(input,g,4,2,factor);
+    assert.deepEqual(Array.from(layers,l=>l.text),['Ana Ferreira','Rua do Café, 24','São Paulo · SP','01001-000']);
+    assert.deepEqual(copy(Layers.validate(layers)),copy(layers));
+    for(const [i,l] of layers.entries()){
+      assert.equal(l.x,0);
+      assert.equal(l.size,layers[0].size);
+      assert.equal(l.y,-layers.at(-1-i).y);
+      if(i)assert.ok(l.y-layers[i-1].y>l.size);
+      assert.equal(Layers.fitRisk(l,g,images,2,factor),0);
+    }
+    layers[0].text='Editado';
+    assert.equal(layers[1].text,'Rua do Café, 24');
+  }
+});
+test('A colagem é integral e recusa excesso, textos vazios e uma área segura insuficiente',()=>{
+  const {Layers,images}=placementFixture(),g={shape:'circle',w:26,h:17,radius:0};
+  assert.throws(()=>Layers.textLines(' \n \r\n',g,2),/pelo menos/);
+  assert.throws(()=>Layers.textLines('A\nB',g,1),/uma camada livre/);
+  assert.throws(()=>Layers.textLines('A\n'.repeat(17),g,16),/16/);
+  assert.throws(()=>Layers.textLines('Cabe\n'+'x'.repeat(181),g,2),/linha de texto 2/);
+  assert.throws(()=>Layers.textLines('X',g,1,9),/área segura/);
+  assert.throws(()=>Layers.textLines('x'.repeat(180),{...g,w:6},2),/área segura/);
+  const layers=Layers.textLines(('x'.repeat(180)+'\n').repeat(16),g,16,1);
+  assert.equal(layers.length,16);
+  for(const l of layers)assert.equal(Layers.fitRisk(l,g,images,1),0);
+});
+test('A colagem usa os valores do registro para medir, preserva campos e continua editável no formato v3',()=>{
+  const {Layers,Batch,images,readSaved}=placementFixture(),s=blankProject(),g=layout(s);
+  const batch=Batch.validate({fields:['Nome','Nº'],rows:[{qty:1,values:['Lia','001']},{qty:2,values:['Maria da Conceição de Oliveira','002']}]});
+  const input='Olá, {Nome}\nLote {Nº}',before=copy(batch);
+  const layers=Layers.textLines(input,g,16,1,1,batch,1);
+  assert.ok(layers[0].size<Layers.textLines(input,g,16,1,1,batch,0)[0].size);
+  assert.deepEqual(copy(batch),before);
+  s.batch=batch;s.arts[0]={...s.arts[0],layers,qty:3};
+  const art=readSaved(copy({matriz:3,project:s})).arts[0];
+  assert.deepEqual(Array.from(art.layers,l=>l.text),input.split('\n'));
+  const first=Batch.forRow(art,batch,0,g),second=Batch.forRow(art,batch,1,g);
+  assert.equal(first.layers[0].text,'Olá, Lia');
+  assert.equal(second.layers[1].text,'Lote 002');
+  for(const l of second.layers)assert.equal(Layers.fitRisk(l,g,images,1),0);
+});
+test('A prévia não altera a arte. Adicionar linhas preserva as travas, a base e as demais artes em um único passo',()=>{
+  const s=example(),nodes={},changes=[],previews=[];
+  const frozen={...text,locked:true};
+  s.arts[0].layers=[base,frozen];s.mixed=true;
+  s.arts[0].format={shape:'oval',w:45,h:24,radius:0,bg:'#ffffcc'};
+  const before=copy(s),L=layout(s);
+  const element=()=>({isConnected:true,style:{},dataset:{},children:[],addEventListener(){},setAttribute(){},add(){},
+    focus(){},append(){},querySelectorAll(){return []},close(){this.open=false},
+    getBoundingClientRect:()=>({top:0,bottom:500,height:300})});
+  const $=key=>nodes[key]??=element();
+  const {Layers}=placementFixture({$,s,L,tab:'layers',mode:'sheet',window:element(),document:{createElement:element},
+    Option:function(){this.style={}},busy:false,importing:false,ready:()=>true,selected:()=>s.arts[0],
+    setTimeout:fn=>fn(),clearTimeout(){},changeMode(){},getArt:()=>({}),notify(){},fmt:String,
+    modal(){$('dialog').open=true},txt:(id,value)=>$(id).textContent=value,
+    paintLabel:(_,g,p)=>previews.push({g,p}),update:patch=>{changes.push(s.arts[0]);s.arts[0]={...s.arts[0],...patch}}});
+  Layers.init();$('ly-paste').onclick();
+  assert.equal($('ly-line-warning').hidden,false);
+  const paste=value=>{$('ly-lines').value=value;$('ly-lines').oninput()};
+  paste('1\n'.repeat(16));assert.equal($('ly-insert').disabled,true);
+  paste('Nome\nEndereço\nCidade');assert.equal($('ly-insert').disabled,false);
+  assert.deepEqual(copy(s),before);assert.equal(changes.length,0);
+  assert.equal(previews.length,1);assert.equal(previews[0].g.w,45);assert.equal(previews[0].p.bg,'#ffffcc');
+  assert.equal(previews[0].p.layers.length,5);
+  $('ly-insert').onclick();
+  assert.equal(changes.length,1);assert.equal($('dialog').open,false);
+  const layers=s.arts[0].layers;
+  assert.equal(layers[0],base);assert.equal(layers[1],frozen);
+  assert.deepEqual(Array.from(layers.slice(2).reverse(),l=>l.text),['Nome','Endereço','Cidade']);
+  assert.equal(Layers.current(),layers.at(-1));
+  s.arts[0]=changes.pop();
+  assert.deepEqual(copy(s),before);
+});
 
 test('Texto e QR usam espaços diferentes nos dois sentidos e preservam o conteúdo existente',()=>{
   const {Layers,Codes,images} = placementFixture();

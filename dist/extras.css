@@ -28,15 +28,38 @@
 .toolsRow button,#body .toolsRow button{height:auto;min-height:43px;margin:0;white-space:normal;padding:6px;font-size:.86rem}
 #eraseImage{justify-content:flex-start;gap:9px;color:var(--brand);font-size:.89rem;margin-top:10px}
 #eraseImage svg:last-child{margin-left:auto}
-#formatPick,.costBox input{width:100%;min-width:0;font-size:16px;border:1px solid #dedfe6;border-radius:9px;background:#fff;padding:9px}
+#formatPick,.costBox input:not([type=checkbox]){width:100%;min-width:0;font-size:16px;border:1px solid #dedfe6;border-radius:9px;background:#fff;padding:9px}
 #formatPick,#mixedFormat{margin-top:12px}
 #mixedGroup{padding-block:16px}
 #mixedHint,#bleedInfo,#stickerInfo{overflow-wrap:anywhere;font-size:.86rem}
 #body :is(.costBox,.copyPanel) p{font-size:.9rem;margin:13px auto}
-.costBox label{display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;gap:12px;margin-top:9px;font-size:.91rem}
-#costSummary{margin-top:16px;background:var(--pale);border-radius:10px;padding:12px;font-size:.89rem}
-#costSummary div{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;line-height:1.7}
-#costSummary div:last-child{border-top:1px solid var(--edge);padding-top:7px;margin-top:6px;font-weight:bold}
+#dialog:has(.costBox){width:min(500px,95vw)}
+.costBox fieldset{margin:0;padding:0;border:0;min-width:0}
+.costBox legend{font-size:.96rem;font-weight:bold;padding:0;margin-bottom:4px}
+.costBox fieldset div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px}
+.costBox label{font-size:.91rem}
+.costBox fieldset input{display:block;margin-top:4px}
+.costBox input[aria-invalid=true]{box-shadow:inset 0 0 0 2px #db4b5f}
+.costBox .costToggle{display:flex;align-items:center;gap:8px;min-height:45px;cursor:pointer}
+#costCompare{margin:0;width:19px;height:19px;accent-color:var(--brand)}
+.costShared{margin-top:6px;border-top:1px solid var(--edge)}
+.costShared label{display:grid;grid-template-columns:minmax(0,1fr) 38%;align-items:center;gap:10px;margin-top:8px}
+#costSummary{margin-top:14px;background:var(--soft);border-radius:10px;padding:10px;font-size:.89rem;overflow-wrap:anywhere}
+#costSummary table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:right;font-variant-numeric:tabular-nums}
+#costSummary caption{padding-bottom:8px;color:var(--muted);text-align:left}
+#costSummary :is(th,td){padding:4px}
+#costSummary th:first-child{text-align:left;width:39%}
+#costSummary tbody th{font-weight:normal}
+#costSummary .costTotal :is(th,td){font-weight:bold;background:var(--pale)}
+#costSummary tbody+tbody{border-top:1px solid var(--edge)}
+#body .costBox #rememberCost{margin-top:0;height:auto;min-height:45px;padding-block:6px;white-space:normal}
+@media(max-width:405px){
+ #dialog:has(.costBox){padding:14px}
+ #dialog:has(.costBox) h2{font-size:1.07rem}
+ #costSummary{font-size:.82rem;padding:7px}
+ #costSummary :is(th,td){padding:5px 2px}
+ #costSummary th:first-child{width:36%}
+}
 #targets label{display:flex;gap:12px;align-items:center;min-height:41px;overflow-wrap:anywhere}
 #targets input{width:19px;height:19px;accent-color:var(--brand)}
 #preview.checker{background:repeating-conic-gradient(#dedfe6 0 25%,#fafafa 0 50%) 0 0/20px 20px}

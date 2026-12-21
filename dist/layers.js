@@ -347,6 +347,116 @@ const Layers = (() => {
     $('dialog').addEventListener('close',() => box.remove(),{once:true});
     preview('mm');
   }
+  // Cada linha vira uma camada comum. Use a mesma fonte e a mesma medida
+  // de tinta da impressão, inclusive nas linhas mais estreitas de uma oval.
+  function textLines(value,g,available,margin=0,factor=1,batch=null,row=0) {
+    if (value.length>8192) throw Error('Cole até 16 linhas com até 180 caracteres por linha.');
+    const lines = value.split(/\r\n?|\n|\u2028|\u2029/).map(line=>line.trim()).filter(Boolean);
+    if (!lines.length) throw Error('Digite ou cole pelo menos uma linha de texto.');
+    if (lines.length>available) throw Error('Você colou '+lines.length+' linhas. '+
+      (available===1 ? 'Só há uma camada livre.' : 'Há '+available+' camadas livres.')+' O limite é de '+maxLayers+' por arte.');
+    const long = lines.findIndex(line=>line.length>180);
+    if (long!==-1) throw Error('Encurte a linha de texto '+(long+1)+' para até 180 caracteres.');
+    const d = Math.min(g.w,g.h), templates = lines.map(text=>({
+      type:'text',hidden:false,x:0,y:0,angle:0,size:1,text,bold:false,color:'#202128',arc:'straight',radius:limit('radius',d*.38)
+    }));
+    // A planilha conserva os marcadores e só troca os valores na medição.
+    const actual = batch ? Batch.forRow({layers:templates},batch,row,g).layers : templates;
+    function trial(size) {
+      const layers = [];
+      let last = -Infinity;
+      for (const [i,item] of actual.entries()) {
+        const y = limit('y',(i-(lines.length-1)/2)*size*1.4);
+        const layer = {...templates[i],size,y};
+        let bottom = y+size*.5;
+        const risk = visitEdges({...layer,text:item.text},null,(x,dy)=>{
+          bottom = Math.max(bottom,y+dy);
+          return y+dy<last+size*.1 || outsideLabel(g,x,y+dy) || outsideLabel(g,x*factor,(y+dy)*factor,margin);
+        });
+        if (risk || outsideLabel(g,0,y*factor,margin)) return null;
+        last = bottom;
+        layers.push(layer);
+      }
+      return layers;
+    }
+    let lo = Math.round(bounds.size[0]*100), hi = Math.max(lo,Math.floor(Math.min(8,d*.18)*100)), best;
+    while (lo<=hi) {
+      const mid = Math.floor((lo+hi)/2), layers = trial(mid/100);
+      if (layers) { best=layers; lo=mid+1; }
+      else hi=mid-1;
+    }
+    if (!best) throw Error('O texto não cabe na área segura. Encurte as linhas ou aumente a etiqueta.');
+    return best;
+  }
+  function pasteLines() {
+    if (busy || loading || importing || !ready()) return notify('Aguarde o carregamento e tente de novo.');
+    const art = selected(), grid = L, batch = s.batch, row = Batch.index;
+    const initial = allLayers(), available = maxLayers-editable().length;
+    if (!available) return notify('Limite de '+maxLayers+' camadas. Exclua uma para colar texto.');
+    const margin = safeInset(), factor = stickerScale(grid,art.sticker);
+    const existing = (baseVisible(initial) && art.src!==blankImage) || initial.some(l=>!l.hidden);
+    modal('Colar várias linhas',
+      '<div id="ly-paste-box"><label for="ly-lines">Uma camada editável por linha</label>'+
+      '<p id="ly-line-limit"></p><p id="ly-line-fields" hidden></p>'+
+      '<textarea id="ly-lines" rows="4" aria-describedby="ly-line-limit ly-line-fields" placeholder="Ana Silva&#10;Rua das Flores, 12&#10;Curitiba · PR"></textarea>'+
+      '<canvas id="ly-line-preview" aria-label="Prévia da etiqueta com os novos textos" hidden></canvas>'+
+      '<p id="ly-line-result" role="status"></p><p id="ly-line-warning" hidden>O texto ficará na frente e poderá cobrir a arte. Confira a prévia antes de adicionar.</p>'+
+      '<button id="ly-insert" class="primary" disabled>Adicionar textos</button></div>');
+    const input = $('ly-lines'), canvas = $('ly-line-preview'), apply = $('ly-insert');
+    txt('ly-line-limit',(available===1 ? 'Uma camada livre' : available+' camadas livres')+
+      ' de '+maxLayers+'. Até 180 caracteres por linha. Linhas vazias são ignoradas.');
+    $('ly-line-warning').hidden = !existing;
+    if (batch) {
+      $('ly-line-fields').hidden = false;
+      txt('ly-line-fields','Use os campos '+batch.fields.map(f=>'{'+f+'}').join(', ')+
+        '. O encaixe usa o registro '+(row+1)+'. Confira os demais antes de imprimir.');
+    }
+    let timer, prepared;
+    function preview() {
+      if (!input.isConnected || !$('dialog').open) return;
+      try {
+        const lines = textLines(input.value,grid,available,margin,factor,batch,row);
+        // A pilha aparece em ordem inversa no painel. Selecione a primeira linha.
+        const layers = [...initial,...lines.reverse()];
+        const piece = Batch.forRow({...art,layers},batch,row,grid);
+        const ratio = 440/Math.max(grid.w,grid.h);
+        canvas.width = Math.max(1,Math.round(grid.w*ratio));
+        canvas.height = Math.max(1,Math.round(grid.h*ratio));
+        paintLabel(canvas,grid,{...s,...formatOf(s),...piece},getArt(art));
+        const size = lines[0].size*factor;
+        txt('ly-line-result',lines.length+(lines.length===1 ? ' camada' : ' camadas')+' · Texto de '+fmt(size)+' mm'+
+          (size<1.5 ? '. Pode ficar difícil de ler. Encurte o texto ou use menos linhas.' : '.'));
+        apply.textContent = lines.length===1 ? 'Adicionar 1 camada' : 'Adicionar '+lines.length+' camadas';
+        prepared = layers;
+        canvas.hidden = apply.disabled = false;
+      } catch (error) {
+        txt('ly-line-result',error.message);
+        apply.textContent = 'Adicionar textos';
+        canvas.hidden = apply.disabled = true;
+      }
+    }
+    input.oninput = () => {
+      clearTimeout(timer);
+      apply.disabled = true;
+      timer = setTimeout(preview,120);
+    };
+    apply.onclick = () => {
+      if (apply.disabled || !prepared) return;
+      if (busy || loading || importing || selected()!==art || s.batch!==batch || Batch.index!==row || grid!==L) {
+        txt('ly-line-result','A arte mudou. Abra a opção de colar novamente.');
+        apply.disabled = true;
+        return;
+      }
+      $('dialog').close();
+      index = prepared.length-(baseVisible(prepared) ? 1 : 2);
+      update({layers:prepared});
+      $('ly-list').scrollTop = 0;
+      openEditor();
+      notify('Textos adicionados. Use Desfazer para retirar o conjunto.');
+    };
+    $('dialog').addEventListener('close',()=>clearTimeout(timer),{once:true});
+    input.focus();
+  }
   // As guias são elementos da interface. Nunca são pintadas na arte, no PNG ou no PDF.
   let pointer = null;
   const guides = {};
@@ -813,6 +923,7 @@ const Layers = (() => {
         </div>
         <div class="ly-add">
           <button class="outline" id="ly-new" aria-label="Adicionar texto">${icon('text')}Texto</button>
+          <button class="outline" id="ly-paste" aria-haspopup="dialog">Colar várias linhas</button>
           <button class="outline" id="ly-upload">${icon('image')}Imagem</button>
           <button class="outline" id="ly-qr">${icon('qr')}QR Code</button>
           <button class="outline" id="ly-barcode" aria-label="Código de barras">${icon('code')}Barras</button>
@@ -881,6 +992,7 @@ const Layers = (() => {
       add({type:'text',size:limit('size',d*.12),hidden:false,x:0,y:0,angle:0,text:'Seu texto',
         color:'#202128',bold:true,arc:'straight',radius:limit('radius',d*.38)});
     };
+    $('ly-paste').onclick = pasteLines;
     $('ly-upload').onclick = () => $('ly-file').click();
     $('ly-file').onchange = addImage;
     const codeTools = {add,patch,current};
@@ -1206,5 +1318,5 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts};
+  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines};
 })();

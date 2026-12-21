@@ -416,7 +416,15 @@ dialog h2{font-size:1.25rem}
 .ly-stack .select svg{width:16px;right:8px}
 .ly-add{margin:14px 0 12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .ly-add button{grid-column:span 2;padding:0 3px;font-size:.85rem;gap:4px}
-.ly-add #ly-barcode,.ly-add #ly-frames{grid-column:span 3}
+.ly-add #ly-paste{white-space:normal;line-height:1.16;min-height:44px}
+#body #ly-paste-box p{font-size:.89rem;line-height:1.4;color:var(--muted);margin:8px 0;overflow-wrap:anywhere}
+#ly-paste-box label{font-weight:700}
+#ly-lines{display:block;width:100%;font:inherit;font-size:1rem;line-height:1.4;padding:9px 12px;border:1px solid var(--edge);border-radius:10px;resize:vertical;color:var(--ink);background:var(--soft)}
+#ly-lines:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+#ly-line-preview{display:block;max-height:clamp(90px,19dvh,172px);max-width:100%;height:auto;width:auto;object-fit:contain;background:var(--soft);margin:12px auto;border-radius:5px}
+#body #ly-paste-box #ly-line-result{color:var(--ink);font-weight:700}
+#body #ly-paste-box #ly-line-warning{color:var(--ink);border-left:3px solid var(--brand);padding-left:10px}
+#body #ly-insert{margin-top:6px}
 .ly-add button:first-child{background:var(--pale);color:var(--brand);border-color:transparent}
 .ly-add button:first-child:hover{background:#e8e3ff}
 .ly-add svg{width:17px}
@@ -1277,15 +1285,38 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .toolsRow button,#body .toolsRow button{height:auto;min-height:43px;margin:0;white-space:normal;padding:6px;font-size:.86rem}
 #eraseImage{justify-content:flex-start;gap:9px;color:var(--brand);font-size:.89rem;margin-top:10px}
 #eraseImage svg:last-child{margin-left:auto}
-#formatPick,.costBox input{width:100%;min-width:0;font-size:16px;border:1px solid #dedfe6;border-radius:9px;background:#fff;padding:9px}
+#formatPick,.costBox input:not([type=checkbox]){width:100%;min-width:0;font-size:16px;border:1px solid #dedfe6;border-radius:9px;background:#fff;padding:9px}
 #formatPick,#mixedFormat{margin-top:12px}
 #mixedGroup{padding-block:16px}
 #mixedHint,#bleedInfo,#stickerInfo{overflow-wrap:anywhere;font-size:.86rem}
 #body :is(.costBox,.copyPanel) p{font-size:.9rem;margin:13px auto}
-.costBox label{display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;gap:12px;margin-top:9px;font-size:.91rem}
-#costSummary{margin-top:16px;background:var(--pale);border-radius:10px;padding:12px;font-size:.89rem}
-#costSummary div{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;line-height:1.7}
-#costSummary div:last-child{border-top:1px solid var(--edge);padding-top:7px;margin-top:6px;font-weight:bold}
+#dialog:has(.costBox){width:min(500px,95vw)}
+.costBox fieldset{margin:0;padding:0;border:0;min-width:0}
+.costBox legend{font-size:.96rem;font-weight:bold;padding:0;margin-bottom:4px}
+.costBox fieldset div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px}
+.costBox label{font-size:.91rem}
+.costBox fieldset input{display:block;margin-top:4px}
+.costBox input[aria-invalid=true]{box-shadow:inset 0 0 0 2px #db4b5f}
+.costBox .costToggle{display:flex;align-items:center;gap:8px;min-height:45px;cursor:pointer}
+#costCompare{margin:0;width:19px;height:19px;accent-color:var(--brand)}
+.costShared{margin-top:6px;border-top:1px solid var(--edge)}
+.costShared label{display:grid;grid-template-columns:minmax(0,1fr) 38%;align-items:center;gap:10px;margin-top:8px}
+#costSummary{margin-top:14px;background:var(--soft);border-radius:10px;padding:10px;font-size:.89rem;overflow-wrap:anywhere}
+#costSummary table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:right;font-variant-numeric:tabular-nums}
+#costSummary caption{padding-bottom:8px;color:var(--muted);text-align:left}
+#costSummary :is(th,td){padding:4px}
+#costSummary th:first-child{text-align:left;width:39%}
+#costSummary tbody th{font-weight:normal}
+#costSummary .costTotal :is(th,td){font-weight:bold;background:var(--pale)}
+#costSummary tbody+tbody{border-top:1px solid var(--edge)}
+#body .costBox #rememberCost{margin-top:0;height:auto;min-height:45px;padding-block:6px;white-space:normal}
+@media(max-width:405px){
+ #dialog:has(.costBox){padding:14px}
+ #dialog:has(.costBox) h2{font-size:1.07rem}
+ #costSummary{font-size:.82rem;padding:7px}
+ #costSummary :is(th,td){padding:5px 2px}
+ #costSummary th:first-child{width:36%}
+}
 #targets label{display:flex;gap:12px;align-items:center;min-height:41px;overflow-wrap:anywhere}
 #targets input{width:19px;height:19px;accent-color:var(--brand)}
 #preview.checker{background:repeating-conic-gradient(#dedfe6 0 25%,#fafafa 0 50%) 0 0/20px 20px}
@@ -1545,6 +1576,57 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #records input{padding-block:6px}
 }
 </style>
+<style>#dialog:has(.reprint){width:min(490px,96vw);max-height:95dvh;overflow-y:auto;overscroll-behavior:contain}
+#body .reprint p{font-size:.91rem;margin:10px 0}
+.reprint input{width:100%;border:1px solid var(--edge);background:var(--soft);border-radius:9px;height:42px;padding:0 9px;font-size:16px}
+.rpTools,.rpPages,#rpList>div,#rpSlots{display:flex;align-items:center;gap:5px}
+.rpTools,.rpPages{justify-content:space-between;font-size:.88rem;margin:5px 0}
+#body .reprint button:not(.primary){width:auto;min-width:40px;min-height:40px;height:auto;margin:0;background:var(--pale);color:var(--brand)}
+#body .rpPages button,#body #rpList button{font-size:1.25rem}
+#rpList{max-height:min(335px,38vh);overscroll-behavior:contain;overflow:auto}
+#rpList>div{border-top:1px solid var(--edge);padding:6px 4px;gap:3px}
+#rpList .chosen{background:var(--soft)}
+#rpList span{flex:1;overflow-wrap:anywhere;font-size:.88rem}
+#rpList input{width:61px;text-align:center;padding:0;background:var(--panel,white)}
+#rpList input[aria-invalid=true]{border-color:#df454f}
+#rpSlots{font-size:.88rem;gap:8px;margin-top:8px}
+#rpSlots input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+#rpTotal{margin-top:10px;font-weight:700;font-size:.95rem}
+#rpNote{color:var(--brand)}
+@media(max-width:420px){
+ #dialog:has(.reprint){padding:14px}
+ #dialog:has(.reprint) h2{font-size:1.1rem}
+ #body #rpGo{white-space:normal;min-height:45px;height:auto}
+}
+</style>
+<style>#finderDialog{width:min(94vw,500px);max-height:min(84vh,640px);max-height:min(84dvh,640px);padding:18px;overflow:auto;overscroll-behavior:contain}
+#finderDialog[open]{display:flex;flex-direction:column;gap:10px}
+@media(min-width:521px) and (min-height:521px){
+ #finderDialog{margin-top:max(8vh,50vh - 320px);margin-top:max(8dvh,50dvh - 320px)}
+}
+#finderDialog .title{flex:none;justify-content:space-between;gap:8px}
+#finderTitle{margin:0;font-size:1.16rem;line-height:1.24}
+#finderDialog kbd{margin-left:auto;font:inherit;font-size:.81rem;color:var(--muted)}
+#finderClose{font-size:1.5rem;min-width:42px;min-height:42px;color:var(--muted)}
+#finderQuery{flex:none;min-width:0;width:100%;height:46px;padding:0 12px;background:var(--panel,#fff);color:var(--ink);border:1px solid var(--edge);border-radius:10px;font-size:1rem}
+#finderQuery::placeholder{color:var(--muted)}
+#finderStatus{margin:0;font-size:.84rem;color:var(--muted)}
+#finderResults{overflow-y:auto;min-height:72px;padding:4px;overscroll-behavior:contain;scroll-padding-block:6px}
+#finderResults:empty{display:none}
+#finderResults button{position:relative;display:block;width:100%;text-align:left;padding:10px 32px 10px 10px;white-space:normal;overflow-wrap:anywhere}
+#finderResults button+button{margin-top:3px}
+#finderResults button:after{content:'';position:absolute;top:calc(50% - 4px);right:14px;width:7px;height:7px;border-top:2px solid var(--brand);border-right:2px solid var(--brand);transform:rotate(45deg)}
+#finderResults strong,#finderResults small{display:block;color:var(--ink)}
+#finderResults small{margin-top:3px;color:var(--muted);font-size:.81rem;font-weight:400}
+#finderResults button:is(:focus-visible,:hover){background:var(--pale)}
+.finder-target:focus{outline:3px solid var(--brand);outline-offset:-3px;border-radius:10px}
+@media(max-width:520px),(max-height:520px){
+ #finderDialog{padding:10px;margin-top:3vh;margin-top:3dvh;max-height:94vh;max-height:94dvh}
+ #finderDialog[open]{gap:7px}
+ #finderDialog kbd{display:none}
+ #finderQuery{padding:0 8px}
+}
+</style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1762,6 +1844,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="project"><button id="menu" aria-haspopup="true" aria-expanded="false"><span id="name">Projeto</span><i data-i="down"></i></button>
  <div id="options" hidden>
   <button id="welcomeMenu" disabled><i data-i="magic"></i>Por onde começar?</button>
+  <button id="finderMenu" aria-haspopup="dialog"><i data-i="search"></i>Buscar ferramentas</button>
   <button id="new"><i data-i="plus"></i>Novo projeto</button>
   <button id="modelsMenu"><i data-i="collection"></i>Modelos prontos</button>
   <button id="partyMenu"><i data-i="magic"></i>Kit de festa</button>
@@ -1825,6 +1908,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="group arrangement" id="artOrder">
      <h2>Ordem das etiquetas</h2>
+     <label id="packAutoBox" class="toggle" hidden><span>Aproveitar espaços</span><input type="checkbox" id="packAuto"></label>
      <div class="segments" data-options="order"><button data-val="group">Agrupar</button><button data-val="mix">Intercalar</button><button data-val="repeat">Por folha</button></div>
      <p id="orderHelp"></p>
      <div id="breakdown" hidden></div>
@@ -1925,6 +2009,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <div id="preflight"></div>
    <div class="group">
     <button id="rangeOpen" class="compareSummary" aria-haspopup="dialog" hidden><i data-i="paper"></i>Escolher páginas do PDF<i data-i="next"></i></button>
+    <button id="reprintOpen" class="compareSummary" aria-haspopup="dialog"><i data-i="grid"></i>Reimprimir etiquetas<i data-i="next"></i></button>
     <label class="toggle"><span>Impressão espelhada</span><input type="checkbox" id="mirror"></label>
     <p>Inverte a folha no PDF para transferência. Confira a prévia antes de imprimir.</p>
     <div class="toolsRow"><button class="outline" id="economy">Só contornos</button><button class="outline" id="costOpen">Calcular custos</button></div>
@@ -3818,6 +3903,116 @@ const Layers = (() => {
     $('dialog').addEventListener('close',() => box.remove(),{once:true});
     preview('mm');
   }
+  // Cada linha vira uma camada comum. Use a mesma fonte e a mesma medida
+  // de tinta da impressão, inclusive nas linhas mais estreitas de uma oval.
+  function textLines(value,g,available,margin=0,factor=1,batch=null,row=0) {
+    if (value.length>8192) throw Error('Cole até 16 linhas com até 180 caracteres por linha.');
+    const lines = value.split(/\r\n?|\n|\u2028|\u2029/).map(line=>line.trim()).filter(Boolean);
+    if (!lines.length) throw Error('Digite ou cole pelo menos uma linha de texto.');
+    if (lines.length>available) throw Error('Você colou '+lines.length+' linhas. '+
+      (available===1 ? 'Só há uma camada livre.' : 'Há '+available+' camadas livres.')+' O limite é de '+maxLayers+' por arte.');
+    const long = lines.findIndex(line=>line.length>180);
+    if (long!==-1) throw Error('Encurte a linha de texto '+(long+1)+' para até 180 caracteres.');
+    const d = Math.min(g.w,g.h), templates = lines.map(text=>({
+      type:'text',hidden:false,x:0,y:0,angle:0,size:1,text,bold:false,color:'#202128',arc:'straight',radius:limit('radius',d*.38)
+    }));
+    // A planilha conserva os marcadores e só troca os valores na medição.
+    const actual = batch ? Batch.forRow({layers:templates},batch,row,g).layers : templates;
+    function trial(size) {
+      const layers = [];
+      let last = -Infinity;
+      for (const [i,item] of actual.entries()) {
+        const y = limit('y',(i-(lines.length-1)/2)*size*1.4);
+        const layer = {...templates[i],size,y};
+        let bottom = y+size*.5;
+        const risk = visitEdges({...layer,text:item.text},null,(x,dy)=>{
+          bottom = Math.max(bottom,y+dy);
+          return y+dy<last+size*.1 || outsideLabel(g,x,y+dy) || outsideLabel(g,x*factor,(y+dy)*factor,margin);
+        });
+        if (risk || outsideLabel(g,0,y*factor,margin)) return null;
+        last = bottom;
+        layers.push(layer);
+      }
+      return layers;
+    }
+    let lo = Math.round(bounds.size[0]*100), hi = Math.max(lo,Math.floor(Math.min(8,d*.18)*100)), best;
+    while (lo<=hi) {
+      const mid = Math.floor((lo+hi)/2), layers = trial(mid/100);
+      if (layers) { best=layers; lo=mid+1; }
+      else hi=mid-1;
+    }
+    if (!best) throw Error('O texto não cabe na área segura. Encurte as linhas ou aumente a etiqueta.');
+    return best;
+  }
+  function pasteLines() {
+    if (busy || loading || importing || !ready()) return notify('Aguarde o carregamento e tente de novo.');
+    const art = selected(), grid = L, batch = s.batch, row = Batch.index;
+    const initial = allLayers(), available = maxLayers-editable().length;
+    if (!available) return notify('Limite de '+maxLayers+' camadas. Exclua uma para colar texto.');
+    const margin = safeInset(), factor = stickerScale(grid,art.sticker);
+    const existing = (baseVisible(initial) && art.src!==blankImage) || initial.some(l=>!l.hidden);
+    modal('Colar várias linhas',
+      '<div id="ly-paste-box"><label for="ly-lines">Uma camada editável por linha</label>'+
+      '<p id="ly-line-limit"></p><p id="ly-line-fields" hidden></p>'+
+      '<textarea id="ly-lines" rows="4" aria-describedby="ly-line-limit ly-line-fields" placeholder="Ana Silva&#10;Rua das Flores, 12&#10;Curitiba · PR"></textarea>'+
+      '<canvas id="ly-line-preview" aria-label="Prévia da etiqueta com os novos textos" hidden></canvas>'+
+      '<p id="ly-line-result" role="status"></p><p id="ly-line-warning" hidden>O texto ficará na frente e poderá cobrir a arte. Confira a prévia antes de adicionar.</p>'+
+      '<button id="ly-insert" class="primary" disabled>Adicionar textos</button></div>');
+    const input = $('ly-lines'), canvas = $('ly-line-preview'), apply = $('ly-insert');
+    txt('ly-line-limit',(available===1 ? 'Uma camada livre' : available+' camadas livres')+
+      ' de '+maxLayers+'. Até 180 caracteres por linha. Linhas vazias são ignoradas.');
+    $('ly-line-warning').hidden = !existing;
+    if (batch) {
+      $('ly-line-fields').hidden = false;
+      txt('ly-line-fields','Use os campos '+batch.fields.map(f=>'{'+f+'}').join(', ')+
+        '. O encaixe usa o registro '+(row+1)+'. Confira os demais antes de imprimir.');
+    }
+    let timer, prepared;
+    function preview() {
+      if (!input.isConnected || !$('dialog').open) return;
+      try {
+        const lines = textLines(input.value,grid,available,margin,factor,batch,row);
+        // A pilha aparece em ordem inversa no painel. Selecione a primeira linha.
+        const layers = [...initial,...lines.reverse()];
+        const piece = Batch.forRow({...art,layers},batch,row,grid);
+        const ratio = 440/Math.max(grid.w,grid.h);
+        canvas.width = Math.max(1,Math.round(grid.w*ratio));
+        canvas.height = Math.max(1,Math.round(grid.h*ratio));
+        paintLabel(canvas,grid,{...s,...formatOf(s),...piece},getArt(art));
+        const size = lines[0].size*factor;
+        txt('ly-line-result',lines.length+(lines.length===1 ? ' camada' : ' camadas')+' · Texto de '+fmt(size)+' mm'+
+          (size<1.5 ? '. Pode ficar difícil de ler. Encurte o texto ou use menos linhas.' : '.'));
+        apply.textContent = lines.length===1 ? 'Adicionar 1 camada' : 'Adicionar '+lines.length+' camadas';
+        prepared = layers;
+        canvas.hidden = apply.disabled = false;
+      } catch (error) {
+        txt('ly-line-result',error.message);
+        apply.textContent = 'Adicionar textos';
+        canvas.hidden = apply.disabled = true;
+      }
+    }
+    input.oninput = () => {
+      clearTimeout(timer);
+      apply.disabled = true;
+      timer = setTimeout(preview,120);
+    };
+    apply.onclick = () => {
+      if (apply.disabled || !prepared) return;
+      if (busy || loading || importing || selected()!==art || s.batch!==batch || Batch.index!==row || grid!==L) {
+        txt('ly-line-result','A arte mudou. Abra a opção de colar novamente.');
+        apply.disabled = true;
+        return;
+      }
+      $('dialog').close();
+      index = prepared.length-(baseVisible(prepared) ? 1 : 2);
+      update({layers:prepared});
+      $('ly-list').scrollTop = 0;
+      openEditor();
+      notify('Textos adicionados. Use Desfazer para retirar o conjunto.');
+    };
+    $('dialog').addEventListener('close',()=>clearTimeout(timer),{once:true});
+    input.focus();
+  }
   // As guias são elementos da interface. Nunca são pintadas na arte, no PNG ou no PDF.
   let pointer = null;
   const guides = {};
@@ -4284,6 +4479,7 @@ const Layers = (() => {
         </div>
         <div class="ly-add">
           <button class="outline" id="ly-new" aria-label="Adicionar texto">${icon('text')}Texto</button>
+          <button class="outline" id="ly-paste" aria-haspopup="dialog">Colar várias linhas</button>
           <button class="outline" id="ly-upload">${icon('image')}Imagem</button>
           <button class="outline" id="ly-qr">${icon('qr')}QR Code</button>
           <button class="outline" id="ly-barcode" aria-label="Código de barras">${icon('code')}Barras</button>
@@ -4352,6 +4548,7 @@ const Layers = (() => {
       add({type:'text',size:limit('size',d*.12),hidden:false,x:0,y:0,angle:0,text:'Seu texto',
         color:'#202128',bold:true,arc:'straight',radius:limit('radius',d*.38)});
     };
+    $('ly-paste').onclick = pasteLines;
     $('ly-upload').onclick = () => $('ly-file').click();
     $('ly-file').onchange = addImage;
     const codeTools = {add,patch,current};
@@ -4677,7 +4874,7 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts};
+  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines};
 })();
 </script>
 <script>'use strict';
@@ -4768,8 +4965,62 @@ function packMixed(s,boxes,usableW,usableH,pages){
  }
  return '';
 }
-// A distribuição em linhas na ordem da lista continua sendo o padrão.
+// Abre uma faixa com a maior altura pendente. Ao lado de uma peça alta,
+// empilha peças menores em colunas antes de passar para a faixa seguinte.
+function packBands(s,boxes,usableW,usableH,pages,wide){
+ const left=s.mx+s.shiftX,top=s.my+s.shiftY,remaining=s.arts.map(a=>a.qty);
+ const ids=boxes.map((_,i)=>i).filter(i=>remaining[i]);
+ const tall=(i,j)=>boxes[j].h-boxes[i].h||boxes[j].w-boxes[i].w;
+ ids.sort(tall);
+ for(const id of ids)if(boxes[id].w>usableW+1e-6||boxes[id].h>usableH+1e-6)
+  return 'A arte '+(id+1)+' não cabe no papel. Revise o formato ou as margens.';
+ while(remaining.some(Boolean)){
+  if(pages.length>=250)return 'Limite de 250 folhas por PDF. Reduza a quantidade.';
+  let y=0;
+  const page=[];
+  while(y<usableH){
+   const first=ids.find(i=>remaining[i]&&y+boxes[i].h<=usableH+1e-6);
+   if(first===undefined)break;
+   const height=boxes[first].h;
+   // A opção compacta prefere colunas que preenchem a altura da faixa.
+   const occupied=i=>Math.min(remaining[i],Math.floor((height+s.gy+1e-6)/(boxes[i].h+s.gy)))*(boxes[i].h+s.gy);
+   const order=wide?ids.slice().sort((i,j)=>occupied(j)-occupied(i)||boxes[j].w-boxes[i].w||tall(i,j)):ids;
+   let x=0;
+   while(x<usableW){
+    const id=x===0?first:order.find(i=>remaining[i]&&boxes[i].h<=height+1e-6&&x+boxes[i].w<=usableW+1e-6);
+    if(id===undefined)break;
+    const {w,h,shape,radius}=boxes[id];
+    for(let dy=0;remaining[id]&&dy+h<=height+1e-6;dy+=h+s.gy){
+     page.push({id,x:left+x,y:top+y+dy,w,h,shape,radius});
+     remaining[id]--;
+    }
+    x+=w+s.gx;
+   }
+   y+=height+s.gy;
+  }
+  if(!page.length)return 'Revise as medidas do papel e das etiquetas.';
+  pages.push(page);
+ }
+ return '';
+}
+// Compara somente alternativas na orientação escolhida, sem rodar as artes.
+// Em empate conserva uma faixa contínua de papel livre ao fim da última folha.
+function compactLayout(s,width,height){
+ let best,depth=Infinity;
+ for(const packing of ['bands','wideBands','rows','columns','']){
+  const g=mixedLayout({...s,packing},width,height);
+  if(g.error){if(!best)best=g;continue}
+  if(!best?.error&&best?.pages<g.pages)continue;
+  const used=g.cells(g.pages-1).reduce((v,c)=>Math.max(v,c.y+c.h),0);
+  if(!best||best.error||g.pages<best.pages||used<depth-1e-6){
+   best=g;depth=used;
+  }
+ }
+ return best;
+}
+// A distribuição em linhas na ordem da lista continua disponível para projetos antigos.
 function mixedLayout(s,width,height){
+ if(s.packing==='auto')return compactLayout(s,width,height);
  const total=s.arts.reduce((n,a)=>n+a.qty,0),pages=[];
  const left=s.mx+s.shiftX,top=s.my+s.shiftY;
  const usableW=width-2*s.mx,usableH=height-2*s.my;
@@ -4780,6 +5031,7 @@ function mixedLayout(s,width,height){
  if(!total)error='Escolha pelo menos uma etiqueta em Imagens.';
  else if(s.batch||s.skip||s.omit?.length||s.order==='repeat')error='Desative a grade mista para usar posições, repetição ou lista.';
  else if(Math.min(left,top,result.right,result.bottom)<-1e-6)error='Revise as margens e a calibração da folha mista.';
+ else if(s.packing==='bands'||s.packing==='wideBands')error=packBands(s,boxes,usableW,usableH,pages,s.packing==='wideBands');
  else if(s.packing)error=packMixed(s,boxes,usableW,usableH,pages);
  else for(const id of distribution(s.arts,s.order,total,total)){
   const {w,h,shape,radius}=boxes[id];
@@ -5006,7 +5258,7 @@ function readSaved({matriz,project:p}){
  const next=validate({skip:0,...p},pageDefaults);
  if(matriz===3){
   if(p.mixed&&p.packing!=null){
-   if(!['','rows','columns'].includes(p.packing))throw Error();
+   if(!['','rows','columns','auto'].includes(p.packing))throw Error();
    if(p.packing)next.packing=p.packing;
   }
   for(const k of ['mixed','mirror','edgeMarks']){
@@ -6300,8 +6552,10 @@ const Studio=(()=>{
  let gap=.8,installEvent,offlineReady=portable,upgrade=false;
  function sync(){
   const packed=s.mixed&&s.packing;
+  $('packAutoBox').hidden=!s.mixed;
+  $('packAuto').checked=packed==='auto';
   document.querySelector('[data-options="order"]').hidden=!!packed;
-  txt('orderHelp',packed?'A ordem segue o encaixe da folha mista. Em Folha → Comparar encaixes, use “Ordem da lista” para voltar.':orderHelp[s.order]);
+  txt('orderHelp',packed==='auto'?'Encaixe automático. As peças menores aproveitam o espaço ao lado das maiores.':packed?'A ordem segue o encaixe da folha mista. Em Folha → Comparar encaixes, use “Ordem da lista” para voltar.':orderHelp[s.order]);
   $('startHere').hidden=!(Samples.public&&s.name===Samples.title&&s.arts.length===2&&
    s.arts.every((a,i)=>a.src===samples[i]&&!a.layers.length));
   $('repeatGroup').hidden=!!L.error||!!s.batch||!!L.skip||s.order!=='repeat'||L.total!==L.per;
@@ -6371,6 +6625,8 @@ const Studio=(()=>{
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
    '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir, ordenar e marcar as linhas que deseja imprimir.</p>'+
+   '<p><strong>Kit de festa.</strong> Use Aproveitar espaços em Imagens para encaixar peças pequenas ao lado do topo. Em Corte, Reimprimir etiquetas cria um PDF só com as cópias escolhidas.</p>'+
+   '<p><strong>Encontrar uma ferramenta.</strong> Toque no nome do projeto e escolha Buscar ferramentas. No computador, use Ctrl+K ou ⌘+K fora dos campos de texto.</p>'+
    '<p><strong>Conferir a lista.</strong> Em Imagens, use Ver etiquetas para buscar um nome ou ir direto a um registro com #12, por exemplo. Exportar CSV baixa os dados e as quantidades. As imagens e os ajustes ficam no projeto.</p>'+
    '<p><strong>Conferir a arte.</strong> Abra a prévia em tela cheia pelo rodapé. Use dois dedos ou os botões para ampliar. Arraste para conferir os detalhes sem mover a arte. Se aparecer um aviso de corte, use Encaixar na área segura em Camadas.</p>'+
    '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
@@ -7724,6 +7980,7 @@ const Templates = (() => {
     const project=makeProject(included[0],blankImage);
     project.name=('Kit de festa · '+name.trim()).slice(0,60);
     project.mixed=included.length>1;
+    if(project.mixed)project.packing='auto';
     project.arts=included.map(d=>{
       const {w,h,radius,shape,bg}=d;
       const src=encode?illustration(d,20).toDataURL('image/png'):blankImage;
@@ -7786,7 +8043,7 @@ const Templates = (() => {
         });
         last=signature;
         status.textContent=grid.total+(grid.total===1?' peça em ':' peças em ')+grid.pages+
-          (grid.pages===1?' folha A4. ':' folhas A4. ')+'Use zero para retirar uma peça.';
+          (grid.pages===1?' folha A4. ':' folhas A4. ')+(grid.mixed?'Encaixe automático. ':'')+'Use zero para retirar uma peça.';
         parts=current;apply.disabled=false;
       }catch(e){status.textContent=e.message}
     }
@@ -8653,15 +8910,15 @@ const Preflight = (() => {
     return result;
   }
 
-  async function review(exporting,chosen) {
+  async function review(exporting,chosen,state=s,sheet=L) {
     await fontsLoaded;
-    if (L.error || !ready()) {
-      notify(L.error || 'Aguarde o carregamento das imagens.');
+    if (sheet.error || !ready()) {
+      notify(sheet.error || 'Aguarde o carregamento das imagens.');
       return false;
     }
     let issues;
     try {
-      issues = inspect(s,L,images,getArt,undefined,chosen);
+      issues = inspect(state,sheet,images,getArt,undefined,chosen);
     } catch {
       issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
     }
@@ -8675,7 +8932,7 @@ const Preflight = (() => {
       '<button class="outline" aria-haspopup="dialog">Verificar impressão</button>';
     panel.querySelector('button').onclick = () => review(false);
   }
-  return {init,inspect,confirm:chosen=>review(true,chosen)};
+  return {init,inspect,confirm:(chosen,state,sheet)=>review(true,chosen,state,sheet)};
 })();
 </script>
 <script>'use strict';
@@ -10076,40 +10333,88 @@ const Extras=(()=>{
   update({mixed,packing:'',flow:'',arts,...f,grid:'auto',order:s.order==='repeat'?'group':s.order,skip:0,omit:[],slotCols:0,slotRows:0});
  }
  const fmtCash=(value,digits=2)=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const validCost=(v,i)=>Number.isFinite(v)&&v>=0&&v<=1000000&&
+  (![1,3,6].includes(i)||Number.isInteger(v)&&(i===3||v>=1));
  function estimate(values,pages,total){
-  if(!Array.isArray(values)||values.length!==5||values.some(v=>!Number.isFinite(v)||v<0||v>1000000)||
-   !Number.isInteger(values[1])||values[1]<1||!Number.isInteger(values[3])||pages<1||total<1)throw Error('Informe o número de folhas por pacote e valores válidos, sem negativos.');
-  const [pack,count,ink,loss,extra]=values;
-  const paper=pack/count,sheet=paper+ink,order=sheet*(pages+loss)+extra;
-  return {paper,sheet,order,unit:order/total};
+  if(!Array.isArray(values)||values.length!==5||!Array.from(values).every(validCost)||
+   !Number.isSafeInteger(pages)||pages<1||!Number.isSafeInteger(total)||total<1)throw Error('Informe o número de folhas por pacote e valores válidos, sem negativos.');
+  const [,count,,loss]=values;
+  // A entrada aceita até quatro casas. Divida o valor do pacote sem arredondar o preço da folha para centavos.
+  const scale=10000,pack=Math.round(values[0]*scale),ink=Math.round(values[2]*scale),extra=Math.round(values[4]*scale);
+  const used=pages+loss,packs=Math.ceil(used/count),left=packs*count-used;
+  const paper=pack/count,paperUsed=pack*used/count,paperBuy=pack*packs,inkUsed=ink*used;
+  const order=(paperUsed+inkUsed+extra)/scale,buy=(paperBuy+inkUsed+extra)/scale;
+  return {paper:paper/scale,sheet:(paper+ink)/scale,order,unit:order/total,used,packs,left,
+   paperUsed:paperUsed/scale,paperBuy:paperBuy/scale,inkUsed:inkUsed/scale,buy};
+ }
+ // Os cinco valores originais continuam na mesma ordem. Só o preço e a quantidade variam no pacote B.
+ function costOptions(values,pages,total){
+  if(!Array.isArray(values)||![5,7].includes(values.length))throw Error('Confira os dados dos pacotes.');
+  const options=[estimate(values.slice(0,5),pages,total)];
+  if(values.length===7)options.push(estimate([...values.slice(5),...values.slice(2,5)],pages,total));
+  return options;
+ }
+ function costTable(options,proof){
+  const a=options[0],row=(label,key,digits=2,emphasis=false)=>
+   '<tr'+(emphasis?' class="costTotal"':'')+'><th scope="row">'+label+'</th>'+
+   options.map(v=>'<td>'+(digits?fmtCash(v[key],digits):v[key].toLocaleString('pt-BR'))+'</td>').join('')+'</tr>';
+  return '<table><caption>'+a.used+' folha'+(a.used===1?'':'s')+(proof?' incluindo testes':'')+' · '+fmtCash(a.inkUsed)+' de tinta</caption>'+
+   '<thead><tr><th scope="col">Projeto</th><th scope="col">Pacote A</th>'+(options.length>1?'<th scope="col">Pacote B</th>':'')+'</tr></thead><tbody>'+
+   row('Papel por folha','paper',4)+row('Folha com tinta','sheet',4)+row('Papel usado','paperUsed')+
+   row('Total de uso','order',2,true)+row('Uso por etiqueta','unit',4)+
+   '</tbody><tbody>'+row('Pacotes inteiros','packs',0)+row('Folhas que sobram','left',0)+row('Compra de papel','paperBuy')+
+   row('Total com compra','buy',2,true)+'</tbody></table>';
  }
  function cost(){
   if(L.error)return notify(L.error);
-  const labels=['Pacote de papel (R$)','Folhas por pacote','Tinta por folha (R$)','Folhas extras para teste','Outros gastos (R$)'];
-  modal('Calculadora de custos','<div class="costBox"><p>Para '+L.total+' etiqueta'+(L.total===1?'':'s')+' em '+L.pages+' folha'+(L.pages===1?'':'s')+'. Use seus próprios valores. Esta estimativa é para uso não comercial.</p>'+
-   labels.map((l,i)=>'<label>'+l+'<input maxlength="10" inputmode="'+(i===1||i===3?'numeric':'decimal')+'"></label>').join('')+
-   '<div role="status" id="costSummary"></div><button class="primary" id="rememberCost">Guardar valores neste aparelho</button></div>');
-  const inputs=all('.costBox input');
+  const field=(id,label,integer=false)=>'<label>'+label+'<input id="cost'+id+'" maxlength="12" inputmode="'+(integer?'numeric':'decimal')+'"></label>';
+  const pack=suffix=>'<fieldset id="costPackage'+(suffix||'A')+'"'+(suffix?' hidden':'')+'><legend>Pacote '+(suffix||'A')+'</legend><div>'+
+   field('Price'+suffix,'Preço (R$)')+field('Count'+suffix,'Folhas no pacote',true)+'</div></fieldset>';
+  modal('Calculadora de custos','<div class="costBox"><p>'+L.total+' etiqueta'+(L.total===1?'':'s')+' em '+L.pages+' folha'+(L.pages===1?'':'s')+'. Estimativa para uso não comercial.</p>'+
+   pack('')+'<label class="costToggle"><input type="checkbox" id="costCompare" aria-controls="costPackageB">Comparar outro pacote</label>'+pack('B')+
+   '<div class="costShared">'+field('Ink','Tinta por folha (R$)')+field('Proof','Folhas extras para teste',true)+field('Extra','Outros gastos (R$)')+'</div>'+
+   '<div role="status" id="costSummary"></div><p>O <strong>total de uso</strong> conta o papel consumido. O <strong>total com compra</strong> considera pacotes fechados, sem estoque inicial. Ambos incluem tinta e outros gastos.</p>'+
+   '<button class="primary" id="rememberCost">Guardar valores neste aparelho</button></div>');
+  const compare=$('costCompare'),inputs=['Price','Count','Ink','Proof','Extra','PriceB','CountB'].map(id=>$('cost'+id));
   let prev;
-  try{prev=JSON.parse(localStorage.getItem('matriz.costs')||'null')}catch{}
-  const values=()=>inputs.map(e=>/^\d+(?:[.,]\d{1,4})?$/.test(e.value.trim())?parse(e.value):NaN);
+  try{
+   const saved=JSON.parse(localStorage.getItem('matriz.costs')||'null');
+   costOptions(saved,L.pages,L.total);prev=saved;
+  }catch{}
+  compare.checked=prev?.length===7;
+  const values=()=>{
+   const data=inputs.slice(0,compare.checked?7:5).map(e=>/^\d+(?:[.,]\d{1,4})?$/.test(e.value.trim())?parse(e.value):NaN);
+   const bad=data.findIndex((v,i)=>!validCost(v,i));
+   inputs.forEach((el,i)=>el.setAttribute('aria-invalid',String(i===bad)));
+   if(bad>=0){
+    const name=['Preço do pacote A','Folhas no pacote A','Tinta por folha','Folhas de teste','Outros gastos','Preço do pacote B','Folhas no pacote B'][bad];
+    const hint=[1,3,6].includes(bad)?'use um número inteiro de '+(bad===3?0:1)+' a 1.000.000.':'use de 0 a 1.000.000, com até quatro casas decimais.';
+    throw Error(name+' — '+hint);
+   }
+   return data;
+  };
   const refresh=()=>{
+   $('costPackageB').hidden=!compare.checked;
    try{
-    const out=estimate(values(),L.pages,L.total);
-    $('costSummary').replaceChildren();
-    for(const [desc,value] of [['Papel e tinta por folha',fmtCash(out.sheet)],['Média por etiqueta',fmtCash(out.unit,4)],['Total do pedido',fmtCash(out.order)]]){
-     const row=document.createElement('div');row.textContent=desc;
-     const b=document.createElement('b');b.textContent=value;row.append(b);$('costSummary').append(row);
-    }
+    const data=values();
+    $('costSummary').innerHTML=costTable(costOptions(data,L.pages,L.total),data[3]);
     $('rememberCost').disabled=false;
+    return data;
    }catch(e){txt('costSummary',e.message);$('rememberCost').disabled=true}
   };
   inputs.forEach((el,i)=>{
-   const n=prev?.[i];el.value=String(Number.isFinite(n)?n:i===1?100:0).replace('.',',');
+   el.value=String(prev?.[i]??(i===1?100:i<5?0:'')).replace('.',',');
    el.oninput=refresh;el.onfocus=()=>el.select();
   });
+  compare.onchange=()=>{
+   if(compare.checked&&!inputs[5].value&&!inputs[6].value){
+    inputs[5].value=inputs[0].value;inputs[6].value=inputs[1].value;
+   }
+   refresh();
+  };
   $('rememberCost').onclick=()=>{
-   try{localStorage.setItem('matriz.costs',JSON.stringify(values()));$('dialog').close();notify('Valores guardados neste navegador.')}
+   const data=refresh();if(!data)return;
+   try{localStorage.setItem('matriz.costs',JSON.stringify(data));$('dialog').close();notify('Valores guardados neste navegador.')}
    catch{txt('costSummary','O navegador impediu o salvamento.')}
   };
   refresh();
@@ -10228,7 +10533,7 @@ const Extras=(()=>{
   $('mixed').disabled=!!s.batch;$('mixed').checked=mixed;
   $('packOpen').hidden=!mixed;
   txt('mixedHint',s.batch?'Uma lista usa a mesma medida para todos os registros.':mixed?
-   (s.packing?'Encaixe por '+(s.packing==='rows'?'altura':'largura')+'. A ordem muda para aproveitar as sobras.':'Cada arte tem seu formato. A folha é preenchida em linhas, na ordem das imagens.'):
+   (s.packing==='auto'?'Encaixe automático. A distribuição se adapta à orientação do papel sem girar as peças.':s.packing?'Encaixe por '+(s.packing==='rows'?'altura':'largura')+'. A ordem muda para aproveitar as sobras.':'Cada arte tem seu formato. A folha é preenchida em linhas, na ordem das imagens.'):
    'Combine tamanhos e formatos no mesmo papel sem pré-corte.');
   for(const id of ['presets','positionGroup','compare','optimize','gridHint','repeatGroup','divide']){
    if(id==='repeatGroup'){if(mixed)$(id).hidden=true;continue}
@@ -10265,7 +10570,7 @@ const Extras=(()=>{
   document.querySelector('[data-slider="sticker"]').hidden=!stick;
   $('preview').classList.toggle('checker',!!stick&&mode==='one');
  }
- return {bleed,estimate,safe,init,sync:syncUI,pagesFor,pickPages,cropLines,markPreview,markStatus};
+ return {bleed,estimate,costOptions,safe,init,sync:syncUI,pagesFor,pickPages,cropLines,markPreview,markStatus};
 })();
 </script>
 <script>'use strict';
@@ -10487,7 +10792,7 @@ const Variants=(()=>{
  function compare(p){
   const options=[];
   for(const orientation of [p.orientation,p.orientation==='portrait'?'landscape':'portrait']){
-   for(const packing of ['', 'rows','columns']){
+   for(const packing of ['auto','', 'rows','columns']){
     const grid=layout({...p,orientation,packing});
     if(grid.error)continue;
     const current=(p.packing||'')===packing&&p.orientation===orientation;
@@ -10503,7 +10808,7 @@ const Variants=(()=>{
   if(!s.mixed)return;
   const options=compare(s);
   modal('Comparar encaixes','<div id="packing"><p id="packNote"></p><div id="packList"></div>'+
-   '<p>As miniaturas mostram a primeira folha. Os encaixes por altura ou largura mudam a ordem das artes, sem girá-las ou alterar as medidas, margens e distâncias.</p></div>');
+   '<p>As miniaturas mostram a primeira folha. O automático procura espaços livres ao lado das peças maiores. Preserva as medidas, a orientação das artes, as margens e as distâncias de corte.</p></div>');
   const saved=options.length&&!L.error?L.pages-options[0].pages:0;
   txt('packNote',!options.length?'Nenhuma opção cabe no papel. Revise o formato e as margens.':
    saved?'É possível economizar '+saved+' folha'+(saved===1?'':'s')+'. Escolha uma opção para aplicar.':
@@ -10511,7 +10816,7 @@ const Variants=(()=>{
   for(const option of options){
    const b=document.createElement('button');
    b.className='sheetOption';b.disabled=option.current;
-   const title=option.packing==='rows'?'Por altura':option.packing==='columns'?'Por largura':'Ordem da lista';
+   const title=option.packing==='auto'?'Automático':option.packing==='rows'?'Por altura':option.packing==='columns'?'Por largura':'Ordem da lista';
    const paper=option.orientation==='portrait'?'Retrato':'Paisagem';
    b.innerHTML='<canvas aria-hidden="true"></canvas><span><strong></strong><small></small></span><b></b>';
    b.querySelector('strong').textContent=title+' · '+paper;
@@ -10537,6 +10842,12 @@ const Variants=(()=>{
   $('cloneArt').onclick=()=>open(true);
   $('nameArt').onclick=()=>open(false);
   $('packOpen').onclick=compareDialog;
+  $('packAuto').onchange=e=>{
+   if(!s.mixed)return;
+   page=0;
+   update({packing:e.target.checked?'auto':''});
+   changeMode('sheet');
+  };
  }
  return {init,hit,tap,change,compare};
 })();
@@ -11310,7 +11621,7 @@ const Records=(()=>{
    index,qty,name:values.filter(Boolean).join(' · '),search:fold(values.join(' ')),pages:[]
   }));
   // Cortar e empilhar pode distribuir um único nome em folhas não consecutivas.
-  if(!sheet.error)for(let p=0;p<sheet.pages;p++){
+  if(sheet&&!sheet.error)for(let p=0;p<sheet.pages;p++){
    for(const {id} of sheet.cells(p)){
     const pages=rows[id].pages;
     if(pages[pages.length-1]!==p+1)pages.push(p+1);
@@ -11442,8 +11753,314 @@ const Records=(()=>{
 })();
 </script>
 <script>'use strict';
+// Uma tiragem independente. Os índices originais associam cada cópia à sua arte ou linha.
+const Reprint=(()=>{
+ function plan(source,counts,respectSlots=true){
+  const list=source.batch?.rows||source.arts;
+  if(counts.length!==list.length||counts.some(n=>!Number.isInteger(n)||n<0||n>10000))
+   throw Error('Use quantidades inteiras entre 0 e 10.000.');
+  const total=counts.reduce((a,b)=>a+b,0);
+  if(!total)throw Error('Indique as cópias desejadas. Deixe as outras em zero.');
+  if(total>10000)throw Error('Escolha até 10.000 etiquetas por vez.');
+  const numbered=list.map((item,i)=>({...item,qty:counts[i]}));
+  const project=source.batch?
+   {...source,arts:[{...source.arts[0],qty:total}],batch:{...source.batch,rows:numbered}}:
+   {...source,arts:numbered};
+  if(!respectSlots){
+   project.skip=0;
+   for(const key of ['omit','slotCols','slotRows'])delete project[key];
+  }
+  const sheet=layout(project);
+  if(sheet.error)throw Error(sheet.error);
+  return {project,sheet};
+ }
+ function open(exportPDF){
+  if(busy||importing||!ready())return;
+  const source=s,active=source.batch?Batch.index:source.active;
+  const names=source.batch?source.batch.rows.map(r=>r.values.filter(Boolean).join(' · ')):source.arts.map(artName);
+  const indexed=Records.indexRows({rows:names.map(name=>({values:[name],qty:1}))});
+  const copies=names.map(()=>0);
+  const occupied=!!(source.skip||source.omit?.length);
+  modal('Reimprimir etiquetas',
+   '<div class="reprint"><p>Monte um novo PDF com as cópias escolhidas. A lista e as quantidades do projeto ficam como estão.</p>'+
+   '<input type="search" id="rpFind" placeholder="Buscar ou ir ao nº (#12)" aria-label="Buscar para reimprimir" autocomplete="off" maxlength="180">'+
+   '<div class="rpTools"><button id="rpCurrent">1 da atual (#'+(active+1)+')</button><button id="rpClear">Limpar</button></div>'+
+   '<div id="rpList" aria-label="Cópias para reimprimir" role="group"></div>'+
+   '<div class="rpPages" id="rpPages"><button aria-label="Anteriores" id="rpPrev">‹</button><span id="rpCount"></span><button aria-label="Próximas" id="rpNext">›</button></div>'+
+   '<label id="rpSlots"><input type="checkbox" id="rpExisting" checked> Pular as posições marcadas em Folha</label>'+
+   '<p id="rpNote"></p><div role="status" id="rpTotal"></div>'+
+   '<button class="primary" id="rpGo">Baixar PDF de reimpressão</button></div>');
+  const search=$('rpFind'),list=$('rpList'),go=$('rpGo'),slots=$('rpExisting');
+  search.hidden=names.length<2;
+  $('rpSlots').hidden=!occupied;
+  let start=active,visible,job;
+  const size=6;
+  function update(){
+   const selected=copies.filter(n=>n!==0).length;
+   const hidden=selected-visible.filter(r=>copies[r.index]!==0).length;
+   $('rpClear').disabled=!selected;
+   txt('rpNote',hidden?hidden+(hidden===1?' item da seleção está fora desta tela.':' itens da seleção estão fora desta tela.'):'');
+   $('rpNote').hidden=!hidden;
+   try{
+    job=plan(source,copies,slots.checked);
+    const {total,pages}=job.sheet;
+    txt('rpTotal',total+(total===1?' etiqueta':' etiquetas')+' · '+pages+(pages===1?' folha':' folhas')+
+     (occupied&&slots.checked?' · Posições preservadas':' · Folha nova'));
+    go.disabled=false;
+   }catch(err){
+    go.disabled=true;job=null;txt('rpTotal',err.message);
+   }
+  }
+  function render(){
+   const {from,rows,length}=Records.windowOf(indexed,search.value,start,size);
+   visible=rows;start=from;
+   list.replaceChildren();list.scrollTop=0;
+   $('rpPages').hidden=length<=size;
+   $('rpPrev').disabled=from===0;$('rpNext').disabled=from+size>=length;
+   txt('rpCount',(start+1)+'–'+(start+rows.length)+' de '+length);
+   if(!rows.length)list.textContent='Nenhum resultado. Confira o nome ou o número.';
+   for(const {index:i,name} of rows){
+    const row=document.createElement('div'),id=i+1;
+    row.innerHTML='<span></span><button>−</button><input inputmode="numeric" maxlength="5" autocomplete="off"><button>+</button>';
+    const [title,minus,field,plus]=row.children;
+    title.textContent='#'+id+' · '+name;
+    title.title=name;
+    field.setAttribute('aria-label','Cópias de '+id+' · '+name);
+    minus.setAttribute('aria-label','Diminuir cópias de '+id);
+    plus.setAttribute('aria-label','Aumentar cópias de '+id);
+    function sync(){
+     const n=copies[i];
+     row.classList.toggle('chosen',n>0);
+     field.setAttribute('aria-invalid',!Number.isInteger(n)||n>10000?'true':'false');
+     minus.disabled=!n;plus.disabled=n>=10000;
+    }
+    function set(n){
+     field.value=copies[i]=n;sync();update();
+    }
+    field.value=Number.isNaN(copies[i])?'':copies[i];
+    field.oninput=()=>{
+     copies[i]=/^\d*$/.test(field.value)?Number(field.value):NaN;
+     sync();update();
+    };
+    field.onfocus=()=>field.select();
+    field.onblur=()=>{if(field.value==='')field.value='0'};
+    plus.onclick=()=>set((copies[i]||0)+1);
+    minus.onclick=()=>set(Math.max(0,(copies[i]||0)-1));
+    sync();list.append(row);
+   }
+   update();
+  }
+  $('rpCurrent').onclick=()=>{
+   copies[active]=1;search.value='';start=active;render();
+  };
+  $('rpClear').onclick=()=>{copies.fill(0);render()};
+  $('rpNext').onclick=()=>{start+=size;render()};
+  $('rpPrev').onclick=()=>{start-=size;render()};
+  slots.onchange=update;
+  search.oninput=()=>{start=0;render()};
+  go.onclick=()=>{
+   if(!job||source!==s||busy||importing)return;
+   $('dialog').close();exportPDF(null,job);
+  };
+  render();
+ }
+ return {plan,open};
+})();
+</script>
+<script>'use strict';
+const Finder=(()=>{
+  const areas={menu:'Menu do projeto',top:'Barra superior',image:'Imagens',layers:'Camadas',
+    shape:'Formato',paper:'Folha',cut:'Corte'};
+  // Só janelas de consulta ou configuração recebem cliques. Comandos como baixar,
+  // mudar o tema ou adicionar camadas precisam de uma segunda ação da pessoa.
+  const tools=[
+    ['Criar com um modelo','menu','Modelos prontos','modelsMenu','categoria começar etiquetas prontas exemplo','open'],
+    ['Importar planilha ou lista','image','Planilha','openData','excel csv xls xlsx tabela mala direta nomes colar dados variados registros ordenar','open'],
+    ['Numerar ou gerar datas','menu','Números e datas','seriesMenu','numeração sequencial série sequência contador calendários dias meses cópias','open'],
+    ['Remover fundo da imagem','image','Recorte com IA e borracha','eraseImage','tirar apagar recortar foto fundo transparente branco limpar','open'],
+    ['Calcular custos','cut','Calcular custos','costOpen','preço valor gasto tinta custo orçamento pedido quanto custa por etiqueta folha comparar pacotes compra','open'],
+    ['Calibrar a impressora','cut','Calibrar impressora','calibration','alinhar folha acertar impressão torta desalinhada ajustar posição corrigir deslocamento margem'],
+    ['Reimprimir etiquetas','cut','Reimprimir etiquetas','reprintOpen','imprimir de novo novamente repetir impressão segunda via reposição','open'],
+    ['Salvar cópia do projeto','menu','Baixar cópia do projeto','save2','salvamento guardar arquivo editável exportar json compartilhar'],
+    ['Usar offline','menu','Usar offline','offlineHelp','uso sem internet instalar celular aplicativo tela inicial desconectado baixar atualizar','open'],
+    ['Organizar camadas','layers','Como usar as camadas','ly-tips','sobrepor mover ordenar esconder alinhamento alinhar travar copiar logo camadas'],
+    ['Adicionar texto','layers','Texto','ly-new','escrever letras frase nome fonte curva curvado arco negrito sombra contorno contraste'],
+    ['Colar várias linhas de texto','layers','Colar várias linhas','ly-paste','endereço destinatário remetente parágrafo múltiplos textos','open'],
+    ['Adicionar imagem por cima','layers','Imagem','ly-upload','sobrepor logotipo logo marca d água foto'],
+    ['Criar QR Code','layers','QR Code','ly-qr','qrcode código qr link endereço wifi wi fi whatsapp site contato','open'],
+    ['Criar código de barras','layers','Barras','ly-barcode','ean ean13 code 128 code128 produto','open'],
+    ['Adicionar foto','image','Imagem','quickPhoto','importar inserir carregar arquivo imagem galeria'],
+    ['Trocar imagem','image','Trocar','swap','substituir foto manter ajustes'],
+    ['Ajustar imagem','image','Ajustar','cropping','enquadrar enquadramento girar rotação tamanho posição escala inverter preencher centralizar'],
+    ['Editar imagem','image','Editar imagem','editImage','brilho contraste saturação nitidez efeitos foto sombra','open'],
+    ['Copiar ajustes de imagem','image','Copiar ajustes','copyStyle','replicar configurações estilo foto','open'],
+    ['Repetir artes por folha','image','Ordem das etiquetas','artOrder','intercalar agrupar misturar distribuir repetir combinação folhas iguais'],
+    ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes','open'],
+    ['Exportar lista em CSV','image','Exportar CSV','batchExport','baixar dados excel planilha registros','open'],
+    ['Alterar tamanho da etiqueta','shape','Formato da etiqueta','shapeSize','formato medida diâmetro largura altura redonda circular retangular oval mm'],
+    ['Escolher cor de fundo','shape','Escolher cor','paletteOpen','cores mudar fundo etiqueta paleta conta gotas','open'],
+    ['Adicionar moldura','shape','Molduras','framesOpen','borda desenho decorar enfeite','open'],
+    ['Criar figurinha','shape','Figurinha','stickerToggle','adesivo sticker recorte contorno borda branca'],
+    ['Editar quantidades','shape','Quantidades','counts','quantidade cópias imagem etiqueta repetir'],
+    ['Usar gabarito de folha','paper','Gabaritos de folha','presetOpen','modelo etiqueta adesiva marca código papel template','open'],
+    ['Reaproveitar folha usada','paper','Posições da primeira folha','firstCell','reutilizar pular espaços posições já usadas começar meio etiquetas faltando','open'],
+    ['Mudar ordem de impressão','paper','Ordem na folha','printFlow','cortar empilhar linhas colunas sequência'],
+    ['Definir tamanho do papel','paper','Papel','size','folha a3 a4 a5 carta personalizado paisagem retrato orientação'],
+    ['Ajustar margens','paper','Margens mínimas','margins','margem laterais topo base espaço bordas folha'],
+    ['Espaçar etiquetas','paper','Distribuição','gridHint','espaçamento distância intervalo linhas colunas grade manual automática folha'],
+    ['Misturar tamanhos na folha','paper','Folha mista','mixed','artes vários formatos diferentes juntas'],
+    ['Aproveitar melhor a folha','paper','Distribuição → Comparar','compare','quantas cabem encaixe distribuição economizar espaço calcular otimizar','open'],
+    ['Verificar impressão','cut','Antes de imprimir','preflight','qualidade nitidez resolução dpi ppp pixelada borrada revisão avisos','open'],
+    ['Corrigir pela prova','cut','Calibrar impressora → Corrigir pela prova','adjustByProof','medir teste alinhamento régua','open'],
+    ['Guardar perfil de impressora','cut','Perfis de impressão','printerProfiles','exportar importar salvar ajustes calibração'],
+    ['Testar sem gastar tinta nas imagens','cut','Só contornos','economy','modo econômico prova impressão teste rascunho'],
+    ['Espelhar impressão','cut','Impressão espelhada','mirror','transferência transfer inverter folha sublimação'],
+    ['Evitar bordas brancas','cut','Acabamento → Sangria','r-bleed','estender fundo margem sangria corte'],
+    ['Proteger o texto do corte','cut','Acabamento → Área segura','r-safe','segurança evitar cortar letras área segura'],
+    ['Marcar linhas de corte','cut','Linha de corte','[data-key=guide]','contorno marca recortar guia tesoura tracejada'],
+    ['Escolher páginas do PDF','cut','Escolher páginas do PDF','rangeOpen','intervalo imprimir parte algumas folhas','open'],
+    ['Baixar PDF para imprimir','top','Baixar PDF','pdf','impressão exportar salvar documento arquivo'],
+    ['Exportar PNG','menu','Exportar PNG','pngMenu','baixar imagem individual fundo transparente zip','open'],
+    ['Exportar SVG','menu','Exportar SVG','svgMenu','baixar vetor vetorial corte','open'],
+    ['Simular aplicação','menu','Simular aplicação','previewMenu','ver produto mockup prévia','open'],
+    ['Criar kit de festa','menu','Kit de festa','partyMenu','aniversário lembrancinha','open'],
+    ['Localizar e substituir','menu','Localizar e substituir','replaceMenu','buscar encontrar trocar palavra nome texto','open'],
+    ['Meus projetos e backups','menu','Meus projetos','libraryMenu','biblioteca favoritos recentes duplicar salvar automático backup parcial restaurar recuperar excluídos lixeira','open'],
+    ['Abrir projeto salvo','menu','Abrir projeto','open','importar arquivo matriz json carregar'],
+    ['Renomear projeto','menu','Renomear projeto','rename','mudar nome título','open'],
+    ['Começar em branco','menu','Novo projeto','new','criar zero limpar'],
+    ['Alternar tema claro ou escuro','menu','Modo claro ou escuro','themeMenu','modo noturno dark escurecer'],
+    ['Consultar a licença','menu','Uso não comercial','licenseInfo','regras gratuito vender permitido','open'],
+    ['Como usar o Gerador','menu','Como usar','help','ajuda tutorial instruções aprender','open']
+  ];
+  const words=text=>text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').match(/[a-z0-9]+/g)||[];
+  const index=tools.map(([name,area,label,id,aliases,action])=>{
+    const path=areas[area]+' → '+label;
+    return {name,area,path,id,action,title:words(name),terms:words(path+' '+aliases)};
+  });
+  const skip=new Set(words('a o as os um uma de do da dos das e em no na nos nas meu minha meus minhas pra para com eu quero como posso faço onde fica'));
+  function find(query){
+    const parts=words(query).filter(word=>!skip.has(word));
+    const score=(tokens,q)=>tokens.includes(q)?2:
+      tokens.some(t=>t.startsWith(q)||q===t+'s')?1:0;
+    const matches=[];
+    for(const tool of index){
+      let rank=0;
+      for(const q of parts){
+        const weight=score(tool.title,q)*3||score(tool.terms,q);
+        if(!weight){rank=-1;break}
+        rank+=weight;
+      }
+      if(rank>=0)matches.push({tool,rank});
+    }
+    return matches.sort((a,b)=>b.rank-a.rank).map(item=>item.tool);
+  }
+  function point(target){
+    if(target.tagName==='DETAILS'){
+      target.open=true;
+      target=target.querySelector('summary');
+    }
+    if(target.tabIndex<0)target.tabIndex=-1;
+    target.classList.add('finder-target');
+    target.addEventListener('blur',()=>target.classList.remove('finder-target'),{once:true});
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',inline:'nearest'});
+  }
+  function visit({area,path,id,action}){
+    const panel=area!=='menu'&&area!=='top';
+    if(panel)changeTab(area);
+    const target=id.startsWith('[')?document.querySelector(id):$(id);
+    if(area==='menu'&&!action&&$('options').hidden)$('menu').click();
+    if(!target||target.disabled||(area!=='menu'&&target.closest('[hidden]'))){
+      if(panel)point(document.querySelector('[data-tab="'+area+'"]'));
+      const hint=id==='reviewLabels'||id==='batchExport'?'Primeiro, importe uma planilha ou crie uma série.':
+        id==='rangeOpen'?'Disponível quando o PDF tem mais de uma página.':
+        id==='copyStyle'?'Adicione outra imagem para copiar os ajustes.':'Indisponível na configuração atual.';
+      notify(path+'. '+hint);
+      return;
+    }
+    if(action==='open'){
+      const button=id==='preflight'?target.querySelector('button'):target;
+      if(panel)point(button);
+      button.click();
+    }else point(target);
+  }
+  function init(){
+    const dialog=document.createElement('dialog');
+    dialog.id='finderDialog';
+    dialog.setAttribute('aria-labelledby','finderTitle');
+    dialog.innerHTML='<div class="title"><h2 id="finderTitle">Buscar ferramentas</h2><kbd>Ctrl+K / ⌘+K</kbd>'+
+      '<button id="finderClose" aria-label="Fechar busca">×</button></div>'+
+      '<input id="finderQuery" type="search" autofocus autocomplete="off" spellcheck="false" maxlength="100" '+
+      'aria-label="O que você quer fazer?" aria-controls="finderResults" placeholder="Ex.: preço, Excel, tirar fundo">'+
+      '<p id="finderStatus" role="status"></p><div id="finderResults" role="group" aria-label="Ferramentas"></div>';
+    document.body.append(dialog);
+    const input=$('finderQuery'),results=$('finderResults'),entry=$('finderMenu');
+    function render(){
+      const matches=find(input.value);
+      $('finderStatus').textContent=!input.value.trim()?'Escolha uma ferramenta ou busque pelo que deseja fazer.':
+        !matches.length?'Sem resultados. Tente “fundo”, “salvar” ou “alinhar folha”.':
+        matches.length===1?'1 ferramenta encontrada':matches.length+' ferramentas encontradas';
+      results.replaceChildren();
+      for(const tool of matches){
+        const item=document.createElement('button'),title=document.createElement('strong'),path=document.createElement('small');
+        title.textContent=tool.name;path.textContent=tool.path;
+        item.append(title,path);
+        item.onclick=e=>{
+          // Não deixe o clique inicial fechar o menu que acabou de ser aberto.
+          e.stopPropagation();
+          if(!dialog.open)return;
+          dialog.close();
+          visit(tool);
+        };
+        results.append(item);
+      }
+      results.scrollTop=0;
+    }
+    function open(){
+      if(document.querySelector('dialog[open]'))return;
+      if(busy||importing)return notify('Aguarde a operação terminar.');
+      if(!$('options').hidden||document.activeElement===entry)$('menu').focus({preventScroll:true});
+      closeMenu();
+      input.value='';
+      render();
+      dialog.showModal();
+      input.focus();
+    }
+    entry.setAttribute('aria-keyshortcuts','Control+k Meta+k');
+    entry.setAttribute('aria-haspopup','dialog');
+    entry.title='Buscar ferramentas (Ctrl+K ou ⌘+K)';
+    entry.onclick=open;
+    $('finderClose').onclick=()=>dialog.close();
+    input.oninput=render;
+    dialog.onkeydown=e=>{
+      if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+      const fromInput=e.target===input;
+      if(fromInput&&e.key==='Enter'){
+        e.preventDefault();
+        if(!e.repeat)results.firstElementChild?.click();
+      }
+      if(!['ArrowDown','ArrowUp'].includes(e.key)||(!fromInput&&e.target.parentElement!==results))return;
+      e.preventDefault();
+      const next=e.key==='ArrowDown'?(fromInput?results.firstElementChild:e.target.nextElementSibling):
+        (fromInput?results.lastElementChild:e.target.previousElementSibling);
+      (next||input).focus();
+    };
+    document.addEventListener('keydown',e=>{
+      if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='k'||
+        e.defaultPrevented||e.repeat||e.isComposing||e.target.isContentEditable||
+        /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+      e.preventDefault();
+      open();
+    });
+  }
+  return {init};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
  numbers:'M10 3L6 21M18 3l-4 18M4 8h17M3 16h17',
  layers:'M12 3 2 8l10 5 10-5-10-5M2 12l10 5 10-5M2 16l10 5 10-5',
@@ -11690,6 +12307,7 @@ function sync(){
  txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=Inspect.zoomLimit();
  $('expandWork').disabled=busy||importing||!ready();
  $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
+ $('reprintOpen').disabled=busy||importing||!ready();
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
@@ -12014,7 +12632,12 @@ async function openProject(file){
 }
 $('pdf').onclick=()=>exportPDF();
 $('rangeOpen').onclick=()=>Extras.pickPages(exportPDF);
-async function exportPDF(indices){
+$('reprintOpen').onclick=()=>Reprint.open(exportPDF);
+async function exportPDF(indices,job){
+ const project=job?.project||s,sheet=job?.sheet||L;
+ return printRun(project,sheet,indices,!!job);
+}
+async function printRun(s,L,indices,reprint){
  if(busy||L.error||!ready()||importing)return;
  busy=true;$('rangeOpen').disabled=$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
  const artworks=new Map();
@@ -12027,7 +12650,7 @@ async function exportPDF(indices){
   const chosen=new Set();
   let count=0;
   for(const cells of pages)for(const cell of cells){chosen.add(cell.id);count++}
-  if(!await Preflight.confirm(chosen))return;
+  if(!await Preflight.confirm(chosen,s,L))return;
   const n=s.batch?1:chosen.size,pad=Extras.bleed(s,L);
   const contours=new Map();
   let renderArtwork;
@@ -12054,7 +12677,7 @@ async function exportPDF(indices){
    if(c.cutPaths)contours.set(id,c.cutPaths);
    artworks.set(id,c);
   });
-  const name=fileName()+'-'+count+(count!==L.total?'-parcial':'')+'.pdf';
+  const name=fileName()+'-'+count+(reprint?'-reimpressao':count!==L.total?'-parcial':'')+'.pdf';
   const marks=s.edgeMarks?pages.map(cells=>Extras.cropLines(s,L,cells)):null;
   const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;
@@ -12082,6 +12705,7 @@ TextReplace.init();
 Contrast.init();
 Inspect.init();
 $('reviewLabels').onclick=Records.open;
+Finder.init();
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

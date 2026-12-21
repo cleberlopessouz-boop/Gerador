@@ -93,7 +93,7 @@ const Variants=(()=>{
  function compare(p){
   const options=[];
   for(const orientation of [p.orientation,p.orientation==='portrait'?'landscape':'portrait']){
-   for(const packing of ['', 'rows','columns']){
+   for(const packing of ['auto','', 'rows','columns']){
     const grid=layout({...p,orientation,packing});
     if(grid.error)continue;
     const current=(p.packing||'')===packing&&p.orientation===orientation;
@@ -109,7 +109,7 @@ const Variants=(()=>{
   if(!s.mixed)return;
   const options=compare(s);
   modal('Comparar encaixes','<div id="packing"><p id="packNote"></p><div id="packList"></div>'+
-   '<p>As miniaturas mostram a primeira folha. Os encaixes por altura ou largura mudam a ordem das artes, sem girá-las ou alterar as medidas, margens e distâncias.</p></div>');
+   '<p>As miniaturas mostram a primeira folha. O automático procura espaços livres ao lado das peças maiores. Preserva as medidas, a orientação das artes, as margens e as distâncias de corte.</p></div>');
   const saved=options.length&&!L.error?L.pages-options[0].pages:0;
   txt('packNote',!options.length?'Nenhuma opção cabe no papel. Revise o formato e as margens.':
    saved?'É possível economizar '+saved+' folha'+(saved===1?'':'s')+'. Escolha uma opção para aplicar.':
@@ -117,7 +117,7 @@ const Variants=(()=>{
   for(const option of options){
    const b=document.createElement('button');
    b.className='sheetOption';b.disabled=option.current;
-   const title=option.packing==='rows'?'Por altura':option.packing==='columns'?'Por largura':'Ordem da lista';
+   const title=option.packing==='auto'?'Automático':option.packing==='rows'?'Por altura':option.packing==='columns'?'Por largura':'Ordem da lista';
    const paper=option.orientation==='portrait'?'Retrato':'Paisagem';
    b.innerHTML='<canvas aria-hidden="true"></canvas><span><strong></strong><small></small></span><b></b>';
    b.querySelector('strong').textContent=title+' · '+paper;
@@ -143,6 +143,12 @@ const Variants=(()=>{
   $('cloneArt').onclick=()=>open(true);
   $('nameArt').onclick=()=>open(false);
   $('packOpen').onclick=compareDialog;
+  $('packAuto').onchange=e=>{
+   if(!s.mixed)return;
+   page=0;
+   update({packing:e.target.checked?'auto':''});
+   changeMode('sheet');
+  };
  }
  return {init,hit,tap,change,compare};
 })();

@@ -51,23 +51,35 @@ test('A comparação encontra uma folha em vez de duas e mantém as dimensões o
  const p=mixed(),original=JSON.stringify(p);
  assert.equal(layout(p).pages,2);
  const plans=Variants.compare(p);
- assert.equal(plans[0].pages,1);assert.equal(plans.length,3);
+ assert.equal(plans[0].pages,1);assert.equal(plans.length,4);
+ assert.deepEqual(Array.from(plans,o=>o.packing).sort(),['','auto','columns','rows']);
  assert.ok(plans.every(o=>o.orientation==='portrait')); // 220 mm não cabem na altura de uma A4 em paisagem.
  assert.equal(plans.filter(v=>v.current).length,1);
  assert.equal(JSON.stringify(p),original);
  assert.throws(()=>restore({...p,packing:'invalid'}));
  const q=restore({...p,packing:plans[0].packing,orientation:plans[0].orientation});
  assert.equal(layout(q).pages,1);
+ const chosen=Variants.compare(restore({...p,packing:'auto'})).filter(o=>o.current);
+ assert.deepEqual(Array.from(chosen,o=>o.packing),['auto']);
 });
 test('Encaixes preservam quantidades, distâncias mínimas e calibração em ambas as orientações',()=>{
- for(let i=1;i<=32;i++)for(const packing of ['rows','columns']){
+ for(let i=1;i<=32;i++)for(const packing of ['rows','columns','auto']){
   const p={...mixed(),packing,shiftX:1,shiftY:-1,orientation:i%2?'portrait':'landscape'};
   p.arts=Array.from({length:i%8+2},(_,j)=>({...p.arts[j%2],qty:(i+j*11)%8,
    format:{w:20+(i*13+j*7)%95,h:12+(i*31+j*23)%119,radius:1,shape:['circle','rect','oval'][j%3]}}));
   const g=layout(restore(p)),counts=p.arts.map(()=>0);
   assert.equal(g.error,'');
+  if(packing==='auto'){
+   assert.equal(restore(p).packing,'auto');
+   for(const option of ['','rows','columns']){
+    const plan=layout({...p,packing:option});
+    assert.equal(plan.error,'');
+    assert.ok(g.pages<=plan.pages,'Cenário '+i+' usa mais folhas em automático do que em '+(option||'ordem da lista'));
+   }
+  }
   for(let k=0;k<g.pages;k++){
    const cells=g.cells(k);
+   assert.ok(cells.length);
    for(const [j,c] of cells.entries()){
     const f=p.arts[c.id].format;counts[c.id]++;
     assert.equal(c.w,f.w);assert.equal(c.h,f.shape==='circle'?f.w:f.h);
@@ -80,9 +92,23 @@ test('Encaixes preservam quantidades, distâncias mínimas e calibração em amb
  }
 });
 test('Encaixes recusam a peça grande demais e limitam o número de folhas',()=>{
- const p={...mixed(),packing:'rows'};p.arts[0].format.w=400;
- assert.match(layout(p).error,/não cabe/);p.arts[0].format.w=120;p.arts[0].qty=251;
+ for(const packing of ['rows','columns','auto']){
+  const p={...mixed(),packing};p.arts[0].format.w=400;
+  assert.match(layout(p).error,/não cabe/);p.arts[0].format.w=120;p.arts[0].qty=251;
+  assert.match(layout(p).error,/250/);
+ }
+});
+test('O automático descarta uma opção que excede 250 folhas quando outro encaixe atende ao pedido inteiro',()=>{
+ const p=mixed();
+ p.arts[0].qty=250;p.arts[1].qty=1000;
  assert.match(layout(p).error,/250/);
+ const g=layout(restore({...p,packing:'auto'}));
+ assert.equal(g.error,'');assert.equal(g.pages,250);
+ for(let page=0;page<g.pages;page++){
+  const cells=g.cells(page);
+  assert.equal(cells.filter(c=>c.id===0).length,1);
+  assert.equal(cells.filter(c=>c.id===1).length,4);
+ }
 });
 const {Series,blankProject}=vm.runInContext('({Series,blankProject})',env);
 function series(n,flow='stack',copies=1){

@@ -10,8 +10,10 @@ const Studio=(()=>{
  let gap=.8,installEvent,offlineReady=portable,upgrade=false;
  function sync(){
   const packed=s.mixed&&s.packing;
+  $('packAutoBox').hidden=!s.mixed;
+  $('packAuto').checked=packed==='auto';
   document.querySelector('[data-options="order"]').hidden=!!packed;
-  txt('orderHelp',packed?'A ordem segue o encaixe da folha mista. Em Folha → Comparar encaixes, use “Ordem da lista” para voltar.':orderHelp[s.order]);
+  txt('orderHelp',packed==='auto'?'Encaixe automático. As peças menores aproveitam o espaço ao lado das maiores.':packed?'A ordem segue o encaixe da folha mista. Em Folha → Comparar encaixes, use “Ordem da lista” para voltar.':orderHelp[s.order]);
   $('startHere').hidden=!(Samples.public&&s.name===Samples.title&&s.arts.length===2&&
    s.arts.every((a,i)=>a.src===samples[i]&&!a.layers.length));
   $('repeatGroup').hidden=!!L.error||!!s.batch||!!L.skip||s.order!=='repeat'||L.total!==L.per;
@@ -81,6 +83,8 @@ const Studio=(()=>{
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
    '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir, ordenar e marcar as linhas que deseja imprimir.</p>'+
+   '<p><strong>Kit de festa.</strong> Use Aproveitar espaços em Imagens para encaixar peças pequenas ao lado do topo. Em Corte, Reimprimir etiquetas cria um PDF só com as cópias escolhidas.</p>'+
+   '<p><strong>Encontrar uma ferramenta.</strong> Toque no nome do projeto e escolha Buscar ferramentas. No computador, use Ctrl+K ou ⌘+K fora dos campos de texto.</p>'+
    '<p><strong>Conferir a lista.</strong> Em Imagens, use Ver etiquetas para buscar um nome ou ir direto a um registro com #12, por exemplo. Exportar CSV baixa os dados e as quantidades. As imagens e os ajustes ficam no projeto.</p>'+
    '<p><strong>Conferir a arte.</strong> Abra a prévia em tela cheia pelo rodapé. Use dois dedos ou os botões para ampliar. Arraste para conferir os detalhes sem mover a arte. Se aparecer um aviso de corte, use Encaixar na área segura em Camadas.</p>'+
    '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+

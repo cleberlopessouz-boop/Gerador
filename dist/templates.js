@@ -524,6 +524,7 @@ const Templates = (() => {
     const project=makeProject(included[0],blankImage);
     project.name=('Kit de festa · '+name.trim()).slice(0,60);
     project.mixed=included.length>1;
+    if(project.mixed)project.packing='auto';
     project.arts=included.map(d=>{
       const {w,h,radius,shape,bg}=d;
       const src=encode?illustration(d,20).toDataURL('image/png'):blankImage;
@@ -586,7 +587,7 @@ const Templates = (() => {
         });
         last=signature;
         status.textContent=grid.total+(grid.total===1?' peça em ':' peças em ')+grid.pages+
-          (grid.pages===1?' folha A4. ':' folhas A4. ')+'Use zero para retirar uma peça.';
+          (grid.pages===1?' folha A4. ':' folhas A4. ')+(grid.mixed?'Encaixe automático. ':'')+'Use zero para retirar uma peça.';
         parts=current;apply.disabled=false;
       }catch(e){status.textContent=e.message}
     }

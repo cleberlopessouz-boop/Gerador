@@ -57,40 +57,88 @@ const Extras=(()=>{
   update({mixed,packing:'',flow:'',arts,...f,grid:'auto',order:s.order==='repeat'?'group':s.order,skip:0,omit:[],slotCols:0,slotRows:0});
  }
  const fmtCash=(value,digits=2)=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const validCost=(v,i)=>Number.isFinite(v)&&v>=0&&v<=1000000&&
+  (![1,3,6].includes(i)||Number.isInteger(v)&&(i===3||v>=1));
  function estimate(values,pages,total){
-  if(!Array.isArray(values)||values.length!==5||values.some(v=>!Number.isFinite(v)||v<0||v>1000000)||
-   !Number.isInteger(values[1])||values[1]<1||!Number.isInteger(values[3])||pages<1||total<1)throw Error('Informe o número de folhas por pacote e valores válidos, sem negativos.');
-  const [pack,count,ink,loss,extra]=values;
-  const paper=pack/count,sheet=paper+ink,order=sheet*(pages+loss)+extra;
-  return {paper,sheet,order,unit:order/total};
+  if(!Array.isArray(values)||values.length!==5||!Array.from(values).every(validCost)||
+   !Number.isSafeInteger(pages)||pages<1||!Number.isSafeInteger(total)||total<1)throw Error('Informe o número de folhas por pacote e valores válidos, sem negativos.');
+  const [,count,,loss]=values;
+  // A entrada aceita até quatro casas. Divida o valor do pacote sem arredondar o preço da folha para centavos.
+  const scale=10000,pack=Math.round(values[0]*scale),ink=Math.round(values[2]*scale),extra=Math.round(values[4]*scale);
+  const used=pages+loss,packs=Math.ceil(used/count),left=packs*count-used;
+  const paper=pack/count,paperUsed=pack*used/count,paperBuy=pack*packs,inkUsed=ink*used;
+  const order=(paperUsed+inkUsed+extra)/scale,buy=(paperBuy+inkUsed+extra)/scale;
+  return {paper:paper/scale,sheet:(paper+ink)/scale,order,unit:order/total,used,packs,left,
+   paperUsed:paperUsed/scale,paperBuy:paperBuy/scale,inkUsed:inkUsed/scale,buy};
+ }
+ // Os cinco valores originais continuam na mesma ordem. Só o preço e a quantidade variam no pacote B.
+ function costOptions(values,pages,total){
+  if(!Array.isArray(values)||![5,7].includes(values.length))throw Error('Confira os dados dos pacotes.');
+  const options=[estimate(values.slice(0,5),pages,total)];
+  if(values.length===7)options.push(estimate([...values.slice(5),...values.slice(2,5)],pages,total));
+  return options;
+ }
+ function costTable(options,proof){
+  const a=options[0],row=(label,key,digits=2,emphasis=false)=>
+   '<tr'+(emphasis?' class="costTotal"':'')+'><th scope="row">'+label+'</th>'+
+   options.map(v=>'<td>'+(digits?fmtCash(v[key],digits):v[key].toLocaleString('pt-BR'))+'</td>').join('')+'</tr>';
+  return '<table><caption>'+a.used+' folha'+(a.used===1?'':'s')+(proof?' incluindo testes':'')+' · '+fmtCash(a.inkUsed)+' de tinta</caption>'+
+   '<thead><tr><th scope="col">Projeto</th><th scope="col">Pacote A</th>'+(options.length>1?'<th scope="col">Pacote B</th>':'')+'</tr></thead><tbody>'+
+   row('Papel por folha','paper',4)+row('Folha com tinta','sheet',4)+row('Papel usado','paperUsed')+
+   row('Total de uso','order',2,true)+row('Uso por etiqueta','unit',4)+
+   '</tbody><tbody>'+row('Pacotes inteiros','packs',0)+row('Folhas que sobram','left',0)+row('Compra de papel','paperBuy')+
+   row('Total com compra','buy',2,true)+'</tbody></table>';
  }
  function cost(){
   if(L.error)return notify(L.error);
-  const labels=['Pacote de papel (R$)','Folhas por pacote','Tinta por folha (R$)','Folhas extras para teste','Outros gastos (R$)'];
-  modal('Calculadora de custos','<div class="costBox"><p>Para '+L.total+' etiqueta'+(L.total===1?'':'s')+' em '+L.pages+' folha'+(L.pages===1?'':'s')+'. Use seus próprios valores. Esta estimativa é para uso não comercial.</p>'+
-   labels.map((l,i)=>'<label>'+l+'<input maxlength="10" inputmode="'+(i===1||i===3?'numeric':'decimal')+'"></label>').join('')+
-   '<div role="status" id="costSummary"></div><button class="primary" id="rememberCost">Guardar valores neste aparelho</button></div>');
-  const inputs=all('.costBox input');
+  const field=(id,label,integer=false)=>'<label>'+label+'<input id="cost'+id+'" maxlength="12" inputmode="'+(integer?'numeric':'decimal')+'"></label>';
+  const pack=suffix=>'<fieldset id="costPackage'+(suffix||'A')+'"'+(suffix?' hidden':'')+'><legend>Pacote '+(suffix||'A')+'</legend><div>'+
+   field('Price'+suffix,'Preço (R$)')+field('Count'+suffix,'Folhas no pacote',true)+'</div></fieldset>';
+  modal('Calculadora de custos','<div class="costBox"><p>'+L.total+' etiqueta'+(L.total===1?'':'s')+' em '+L.pages+' folha'+(L.pages===1?'':'s')+'. Estimativa para uso não comercial.</p>'+
+   pack('')+'<label class="costToggle"><input type="checkbox" id="costCompare" aria-controls="costPackageB">Comparar outro pacote</label>'+pack('B')+
+   '<div class="costShared">'+field('Ink','Tinta por folha (R$)')+field('Proof','Folhas extras para teste',true)+field('Extra','Outros gastos (R$)')+'</div>'+
+   '<div role="status" id="costSummary"></div><p>O <strong>total de uso</strong> conta o papel consumido. O <strong>total com compra</strong> considera pacotes fechados, sem estoque inicial. Ambos incluem tinta e outros gastos.</p>'+
+   '<button class="primary" id="rememberCost">Guardar valores neste aparelho</button></div>');
+  const compare=$('costCompare'),inputs=['Price','Count','Ink','Proof','Extra','PriceB','CountB'].map(id=>$('cost'+id));
   let prev;
-  try{prev=JSON.parse(localStorage.getItem('matriz.costs')||'null')}catch{}
-  const values=()=>inputs.map(e=>/^\d+(?:[.,]\d{1,4})?$/.test(e.value.trim())?parse(e.value):NaN);
+  try{
+   const saved=JSON.parse(localStorage.getItem('matriz.costs')||'null');
+   costOptions(saved,L.pages,L.total);prev=saved;
+  }catch{}
+  compare.checked=prev?.length===7;
+  const values=()=>{
+   const data=inputs.slice(0,compare.checked?7:5).map(e=>/^\d+(?:[.,]\d{1,4})?$/.test(e.value.trim())?parse(e.value):NaN);
+   const bad=data.findIndex((v,i)=>!validCost(v,i));
+   inputs.forEach((el,i)=>el.setAttribute('aria-invalid',String(i===bad)));
+   if(bad>=0){
+    const name=['Preço do pacote A','Folhas no pacote A','Tinta por folha','Folhas de teste','Outros gastos','Preço do pacote B','Folhas no pacote B'][bad];
+    const hint=[1,3,6].includes(bad)?'use um número inteiro de '+(bad===3?0:1)+' a 1.000.000.':'use de 0 a 1.000.000, com até quatro casas decimais.';
+    throw Error(name+' — '+hint);
+   }
+   return data;
+  };
   const refresh=()=>{
+   $('costPackageB').hidden=!compare.checked;
    try{
-    const out=estimate(values(),L.pages,L.total);
-    $('costSummary').replaceChildren();
-    for(const [desc,value] of [['Papel e tinta por folha',fmtCash(out.sheet)],['Média por etiqueta',fmtCash(out.unit,4)],['Total do pedido',fmtCash(out.order)]]){
-     const row=document.createElement('div');row.textContent=desc;
-     const b=document.createElement('b');b.textContent=value;row.append(b);$('costSummary').append(row);
-    }
+    const data=values();
+    $('costSummary').innerHTML=costTable(costOptions(data,L.pages,L.total),data[3]);
     $('rememberCost').disabled=false;
+    return data;
    }catch(e){txt('costSummary',e.message);$('rememberCost').disabled=true}
   };
   inputs.forEach((el,i)=>{
-   const n=prev?.[i];el.value=String(Number.isFinite(n)?n:i===1?100:0).replace('.',',');
+   el.value=String(prev?.[i]??(i===1?100:i<5?0:'')).replace('.',',');
    el.oninput=refresh;el.onfocus=()=>el.select();
   });
+  compare.onchange=()=>{
+   if(compare.checked&&!inputs[5].value&&!inputs[6].value){
+    inputs[5].value=inputs[0].value;inputs[6].value=inputs[1].value;
+   }
+   refresh();
+  };
   $('rememberCost').onclick=()=>{
-   try{localStorage.setItem('matriz.costs',JSON.stringify(values()));$('dialog').close();notify('Valores guardados neste navegador.')}
+   const data=refresh();if(!data)return;
+   try{localStorage.setItem('matriz.costs',JSON.stringify(data));$('dialog').close();notify('Valores guardados neste navegador.')}
    catch{txt('costSummary','O navegador impediu o salvamento.')}
   };
   refresh();
@@ -209,7 +257,7 @@ const Extras=(()=>{
   $('mixed').disabled=!!s.batch;$('mixed').checked=mixed;
   $('packOpen').hidden=!mixed;
   txt('mixedHint',s.batch?'Uma lista usa a mesma medida para todos os registros.':mixed?
-   (s.packing?'Encaixe por '+(s.packing==='rows'?'altura':'largura')+'. A ordem muda para aproveitar as sobras.':'Cada arte tem seu formato. A folha é preenchida em linhas, na ordem das imagens.'):
+   (s.packing==='auto'?'Encaixe automático. A distribuição se adapta à orientação do papel sem girar as peças.':s.packing?'Encaixe por '+(s.packing==='rows'?'altura':'largura')+'. A ordem muda para aproveitar as sobras.':'Cada arte tem seu formato. A folha é preenchida em linhas, na ordem das imagens.'):
    'Combine tamanhos e formatos no mesmo papel sem pré-corte.');
   for(const id of ['presets','positionGroup','compare','optimize','gridHint','repeatGroup','divide']){
    if(id==='repeatGroup'){if(mixed)$(id).hidden=true;continue}
@@ -246,5 +294,5 @@ const Extras=(()=>{
   document.querySelector('[data-slider="sticker"]').hidden=!stick;
   $('preview').classList.toggle('checker',!!stick&&mode==='one');
  }
- return {bleed,estimate,safe,init,sync:syncUI,pagesFor,pickPages,cropLines,markPreview,markStatus};
+ return {bleed,estimate,costOptions,safe,init,sync:syncUI,pagesFor,pickPages,cropLines,markPreview,markStatus};
 })();

@@ -7,7 +7,7 @@ const Records=(()=>{
    index,qty,name:values.filter(Boolean).join(' · '),search:fold(values.join(' ')),pages:[]
   }));
   // Cortar e empilhar pode distribuir um único nome em folhas não consecutivas.
-  if(!sheet.error)for(let p=0;p<sheet.pages;p++){
+  if(sheet&&!sheet.error)for(let p=0;p<sheet.pages;p++){
    for(const {id} of sheet.cells(p)){
     const pages=rows[id].pages;
     if(pages[pages.length-1]!==p+1)pages.push(p+1);

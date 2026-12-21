@@ -137,3 +137,75 @@ test('O kit respeita as quantidades, inclusive zero, e não aceita uma folha vaz
   for(const invalid of [{age:0},{age:1.4},{name:'   '},{theme:4},{qty:[0,0,0]},{qty:[1,-1,2]},{qty:[1,2.2,1]}])
     assert.throws(()=>Templates.partyParts({...opts,...invalid}));
 });
+
+// O encaixe trabalha com os retângulos de corte, inclusive para os círculos.
+const kitSizes=[[100,100,'circle',0],[38,38,'circle',0],[55,32,'rect',3.5]];
+function checkPartySheet(g,qty,orientation){
+  assert.equal(g.error,'');
+  assert.deepEqual([g.width,g.height],orientation==='portrait'?[210,297]:[297,210]);
+  assert.equal(g.total,qty.reduce((n,x)=>n+x,0));
+  const counts=qty.filter(Boolean).map(()=>0),sizes=kitSizes.filter((_,i)=>qty[i]>0);
+  for(let page=0;page<g.pages;page++){
+    const cells=g.cells(page);
+    assert.ok(cells.length,'A folha '+(page+1)+' não pode sair em branco');
+    for(const [i,a] of cells.entries()){
+      assert.deepEqual([a.w,a.h,a.shape,a.radius],sizes[a.id]);
+      counts[a.id]++;
+      assert.ok(a.x>=5&&a.y>=5&&a.x+a.w<=g.width-5&&a.y+a.h<=g.height-5,'Peça fora da margem de 5 mm');
+      for(const b of cells.slice(0,i))
+        assert.ok(a.x+a.w+2<=b.x||b.x+b.w+2<=a.x||a.y+a.h+2<=b.y||b.y+b.h+2<=a.y,'Faltam 2 mm entre peças');
+    }
+  }
+  assert.deepEqual(counts,qty.filter(Boolean));
+}
+for(const orientation of ['portrait','landscape']){
+  const paper=orientation==='portrait'?'retrato':'paisagem';
+  test('Kit de festa em A4 '+paper+' usa a lateral do topo e imprime 1 topo, 6 adesivos e 12 tags em uma folha',t=>{
+    const {Templates,layout,readSaved}=gallery();
+    for(let theme=0;theme<4;theme++){
+      const qty=[1,6,12],parts=Templates.partyParts({theme,name:'Helena',age:5,qty});
+      const kit={...Templates.kitProject(parts,'Helena'),orientation};
+      assert.equal(kit.packing,'auto');
+      assert.deepEqual([kit.size,kit.mx,kit.my,kit.gx,kit.gy],['A4',5,5,2,2]);
+      const before=JSON.stringify(kit),first=layout(kit);
+      assert.equal(JSON.stringify(kit),before);
+      const p=readSaved({matriz:3,project:JSON.parse(before)}),g=layout(p);
+      assert.equal(p.packing,'auto');
+      assert.deepEqual(Array.from(p.arts,a=>[a.format.w,a.format.h,a.format.shape,a.format.radius]),kitSizes);
+      assert.ok(p.arts.every(a=>a.angle===0));
+      assert.equal(g.pages,1);assert.equal(g.per,19);
+      assert.deepEqual(g.cells(0),first.cells(0));
+      checkPartySheet(g,qty,orientation);
+      const cells=g.cells(0),top=cells.find(c=>c.id===0);
+      // Conte apenas a interseção com a faixa de 100 mm à direita do topo.
+      const left=top.x+top.w,width=g.width-5-left;
+      assert.ok(width>=55+2,'Precisa haver espaço para as tags ao lado do topo');
+      const used=cells.reduce((area,c)=>{
+        const w=Math.max(0,c.x+c.w-Math.max(left,c.x));
+        const h=Math.max(0,Math.min(c.y+c.h,top.y+top.h)-Math.max(c.y,top.y));
+        return area+w*h;
+      },0);
+      const occupied=(100*used/(width*top.h)).toFixed(1);
+      assert.ok(used>=width*top.h/2,'O kit usa apenas '+occupied+'% da lateral do topo');
+      if(theme===0)t.diagnostic('A4 '+paper+' ocupa '+occupied+'% da área à direita do topo de bolo.');
+    }
+  });
+}
+test('O encaixe dos kits preserva cópias, inclusive quando se omite uma peça ou são necessárias várias folhas',()=>{
+  const {Templates,layout,readSaved}=gallery();
+  for(const orientation of ['portrait','landscape']){
+    for(const [theme,qty] of [[1,1,1],[1,6,0],[1,0,12],[0,6,12],[2,19,17],[4,31,42]].entries()){
+      const parts=Templates.partyParts({theme:theme%4,name:'Caio',age:8,qty});
+      const project={...Templates.kitProject(parts,'Caio',false),orientation};
+      const p=readSaved({matriz:3,project:JSON.parse(JSON.stringify(project))});
+      assert.equal(p.packing,'auto');
+      const g=layout(p);
+      checkPartySheet(g,qty,orientation);
+      for(const packing of ['','rows','columns']){
+        const other=layout({...p,packing});
+        assert.equal(other.error,'');
+        assert.ok(g.pages<=other.pages,'O automático usou mais folhas que '+(packing||'a ordem da lista'));
+      }
+    }
+  }
+});

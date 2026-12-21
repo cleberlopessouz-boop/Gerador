@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..');
 const website=path.join(root,'site');
 const shared=['400Regular.ttf','700Bold.ttf','mark.svg','OFL.txt','style.css',
+ 'reprint.js','reprint.css','finder.js','finder.css',
  'layers.css','library.css','printer.css','studio.css','pdf.js','layers.js','library.js',
  'printer.js','engine.js','studio.js','qr.js','templates.js','templates.css','batch.js','batch.css',
  'series.js','dates.css','replace.js','replace.css','contrast.js','contrast.css','inspect.js','inspect.css','records.js','records.css','presets.js','presets.css','preflight.js','preflight.css','png.js','png.css','app.js',
@@ -27,10 +28,16 @@ const index=fs.readFileSync(path.join(root,'dist','index.html'),'utf8')
  '<link rel="manifest" href="./manifest.webmanifest">\n<link rel="apple-touch-icon" href="./icon-192.png">');
 fs.writeFileSync(path.join(website,'index.html'),index);
 const digest=crypto.createHash('sha256');
-for(const name of files)digest.update(name).update(fs.readFileSync(path.join(website,name)));
+const integrity={};
+for(const name of files){
+ const bytes=fs.readFileSync(path.join(website,name));
+ digest.update(name).update(bytes);
+ integrity[name]='sha256-'+crypto.createHash('sha256').update(bytes).digest('base64');
+}
 const worker=fs.readFileSync(path.join(root,'tools','worker.js'),'utf8');
 digest.update(worker);
 fs.writeFileSync(path.join(website,'sw.js'),worker
  .replace('__RELEASE__',digest.digest('hex').slice(0,16))
+ .replace('__INTEGRITY__',JSON.stringify(integrity))
  .replace('__FILES__',JSON.stringify(files)));
 console.log('Versão pública pronta em site/ · '+(files.length+1)+' arquivos.');

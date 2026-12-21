@@ -3,12 +3,22 @@ const scope=self.registration.scope;
 const prefix='matriz-v3:'+scope+':';
 const version=prefix+'__RELEASE__';
 const files=__FILES__;
+const integrity=__INTEGRITY__;
 // A Cloudflare redireciona index.html para a pasta. Navegações precisam da resposta direta.
 const assetURL=file=>file==='index.html'?scope:new URL(file,scope).href;
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(version);
-  await cache.addAll(files.map(file=>new Request(assetURL(file),{cache:'reload'})));
+  // Na propagação do site, um arquivo pode chegar de uma versão anterior.
+  // addAll é atômico. Só ativamos o conjunto completo após conferir os bytes.
+  const install=()=>cache.addAll(files.map(file=>new Request(assetURL(file),{
+   cache:'reload',integrity:integrity[file]
+  })));
+  try{await install()}
+  catch{
+   await new Promise(resolve=>setTimeout(resolve,3000));
+   await install();
+  }
   await self.skipWaiting();
  })());
 });

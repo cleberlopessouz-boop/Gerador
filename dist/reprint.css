@@ -1,0 +1,22 @@
+#dialog:has(.reprint){width:min(490px,96vw);max-height:95dvh;overflow-y:auto;overscroll-behavior:contain}
+#body .reprint p{font-size:.91rem;margin:10px 0}
+.reprint input{width:100%;border:1px solid var(--edge);background:var(--soft);border-radius:9px;height:42px;padding:0 9px;font-size:16px}
+.rpTools,.rpPages,#rpList>div,#rpSlots{display:flex;align-items:center;gap:5px}
+.rpTools,.rpPages{justify-content:space-between;font-size:.88rem;margin:5px 0}
+#body .reprint button:not(.primary){width:auto;min-width:40px;min-height:40px;height:auto;margin:0;background:var(--pale);color:var(--brand)}
+#body .rpPages button,#body #rpList button{font-size:1.25rem}
+#rpList{max-height:min(335px,38vh);overscroll-behavior:contain;overflow:auto}
+#rpList>div{border-top:1px solid var(--edge);padding:6px 4px;gap:3px}
+#rpList .chosen{background:var(--soft)}
+#rpList span{flex:1;overflow-wrap:anywhere;font-size:.88rem}
+#rpList input{width:61px;text-align:center;padding:0;background:var(--panel,white)}
+#rpList input[aria-invalid=true]{border-color:#df454f}
+#rpSlots{font-size:.88rem;gap:8px;margin-top:8px}
+#rpSlots input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+#rpTotal{margin-top:10px;font-weight:700;font-size:.95rem}
+#rpNote{color:var(--brand)}
+@media(max-width:420px){
+ #dialog:has(.reprint){padding:14px}
+ #dialog:has(.reprint) h2{font-size:1.1rem}
+ #body #rpGo{white-space:normal;min-height:45px;height:auto}
+}

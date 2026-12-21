@@ -16,9 +16,13 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 
 ## Recursos do Gerador
 
+No menu do nome do projeto, abra **Buscar ferramentas** ou use **Ctrl+K** (⌘+K no Mac). Busque pela tarefa, por exemplo “alinhar folha” ou “preço”.
+
 | Onde encontrar | O que fazer |
 | --- | --- |
 | Imagens → Criar por categoria | Escolha entre 20 modelos para etiquetas, adesivos, escola, festas, cartões e organização. Edite os textos em Camadas. Em **Kit de festa**, personalize o tema, o nome e as quantidades das peças. |
+| Imagens → Ordem das etiquetas → Aproveitar espaços | Os novos kits com peças diferentes já usam o encaixe automático. Ative essa opção em um kit anterior para preencher os espaços ao lado do topo. O Gerador compara alternativas para a orientação escolhida sem girar ou redimensionar as peças. Desative para voltar à ordem da lista. |
+| Camadas → Colar várias linhas | Cole um endereço, convite ou mensagem. Confira a prévia e adicione uma camada editável por linha. **Desfazer** retira o conjunto. |
 | Imagens → Editar imagem | Ajuste brilho, contraste, saturação, nitidez e sombra. **Copiar ajustes** aplica as configurações às artes escolhidas. **Trocar** mantém o tamanho e a posição. |
 | Imagens → Duplicar arte | Crie uma variação com camadas, efeitos e formato independentes. Edite a quantidade. Use **Nome e posição** para renomear ou reordenar. Cada projeto aceita até 12 artes. |
 | Prévia da folha | Toque em uma etiqueta para abrir a arte ou o registro correspondente. Arraste para mover a folha. Em **Imagens**, as miniaturas mostram os textos e os ajustes de cada arte. |
@@ -44,6 +48,8 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 | Folha → Ordem na folha | Preencha por linhas ou colunas. Para listas e numeração, escolha **Cortar e empilhar** quando for cortar várias folhas de uma vez. |
 | Folha → Posições da primeira folha | Use **Começar em** para pular o início da folha ou **Escolher posições** para marcar os espaços disponíveis. **Reiniciar** libera todos os lugares. |
 | Corte → Verificar impressão | Confira os avisos de baixa resolução, proximidade do corte e tamanho dos QR Codes. O Gerador também verifica o projeto antes de gerar o PDF. |
+| Corte → Reimprimir etiquetas | Informe o número de cópias das artes ou registros desejados. Um PDF separado redistribui as peças e mantém as quantidades originais no projeto. Confira as posições da primeira folha. |
+| Corte → Calcular custos | Compare dois pacotes. Confira o custo do papel consumido e o gasto para comprar pacotes inteiros partindo do zero. Os totais incluem as folhas de teste, a tinta e outros gastos informados. |
 | Corte → Corrigir pela prova | Informe para que lado a grade saiu e quantos milímetros mediu no papel. Confira as margens, aplique e faça outra prova a 100%. A correção leva em conta o espelhamento. Salve o perfil da impressora se quiser reutilizá-la. |
 | Corte → Perfis de impressão | Transfira nomes e correções em um arquivo `.matriz-impressoras.json`. Confira os perfis antes de confirmar. Os já existentes e a calibração atual ficam como estavam. Faça uma nova prova ao mudar de impressora. |
 | Corte → Marcas nas margens | Em grades uniformes de retângulos, alinhe a régua ou guilhotina às marcas externas. Reserve 2,5 mm além da sangria em cada margem. Se quiser manter também o contorno de cada etiqueta, reative **Linha de corte**. |

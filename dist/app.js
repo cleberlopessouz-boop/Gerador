@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
  numbers:'M10 3L6 21M18 3l-4 18M4 8h17M3 16h17',
  layers:'M12 3 2 8l10 5 10-5-10-5M2 12l10 5 10-5M2 16l10 5 10-5',
@@ -247,6 +248,7 @@ function sync(){
  txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=Inspect.zoomLimit();
  $('expandWork').disabled=busy||importing||!ready();
  $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
+ $('reprintOpen').disabled=busy||importing||!ready();
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
@@ -571,7 +573,12 @@ async function openProject(file){
 }
 $('pdf').onclick=()=>exportPDF();
 $('rangeOpen').onclick=()=>Extras.pickPages(exportPDF);
-async function exportPDF(indices){
+$('reprintOpen').onclick=()=>Reprint.open(exportPDF);
+async function exportPDF(indices,job){
+ const project=job?.project||s,sheet=job?.sheet||L;
+ return printRun(project,sheet,indices,!!job);
+}
+async function printRun(s,L,indices,reprint){
  if(busy||L.error||!ready()||importing)return;
  busy=true;$('rangeOpen').disabled=$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
  const artworks=new Map();
@@ -584,7 +591,7 @@ async function exportPDF(indices){
   const chosen=new Set();
   let count=0;
   for(const cells of pages)for(const cell of cells){chosen.add(cell.id);count++}
-  if(!await Preflight.confirm(chosen))return;
+  if(!await Preflight.confirm(chosen,s,L))return;
   const n=s.batch?1:chosen.size,pad=Extras.bleed(s,L);
   const contours=new Map();
   let renderArtwork;
@@ -611,7 +618,7 @@ async function exportPDF(indices){
    if(c.cutPaths)contours.set(id,c.cutPaths);
    artworks.set(id,c);
   });
-  const name=fileName()+'-'+count+(count!==L.total?'-parcial':'')+'.pdf';
+  const name=fileName()+'-'+count+(reprint?'-reimpressao':count!==L.total?'-parcial':'')+'.pdf';
   const marks=s.edgeMarks?pages.map(cells=>Extras.cropLines(s,L,cells)):null;
   const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;
@@ -639,6 +646,7 @@ TextReplace.init();
 Contrast.init();
 Inspect.init();
 $('reviewLabels').onclick=Records.open;
+Finder.init();
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

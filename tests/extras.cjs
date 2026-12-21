@@ -64,6 +64,55 @@ test('Cálculo separa papel, tinta, folhas de teste e despesas únicas',()=>{
  assert.equal(r.paper,.3);assert.equal(r.sheet,1.1);assert.equal(r.order,16);assert.equal(r.unit,.16);
  for(const wrong of [[1,0,2,0,0],[3,10,0,-2,0],[5,20,.4,.1,0],[0,1,NaN,0,0]])assert.throws(()=>Extras.estimate(wrong,3,1));
 });
+test('O papel mais barato por folha pode exigir um desembolso maior pelo pacote',()=>{
+ const [a,b]=Extras.costOptions([30,100,.8,1,5,4,10],1,30);
+ assert.equal(a.used,2);assert.equal(a.used,b.used);assert.equal(a.inkUsed,1.6);assert.equal(a.inkUsed,b.inkUsed);
+ assert.equal(a.left,98);assert.equal(b.left,8);
+ assert.equal(a.paperUsed,.6);assert.equal(b.paperUsed,.8);
+ assert.equal(a.order,7.2);assert.equal(b.order,7.4);
+ assert.equal(a.buy,36.6);assert.equal(b.buy,10.6);
+ assert.equal(a.unit,7.2/30);assert.ok(a.order<b.order&&a.buy>b.buy);
+});
+test('Os totais usam o preço integral do pacote antes de arredondar',()=>{
+ const [a,b]=Extras.costOptions([.29,3,.005,0,0,1,6],3,1);
+ assert.equal(a.order,.305);assert.equal(a.order,a.buy);
+ assert.equal(b.order,.515);assert.equal(b.buy,1.015);
+});
+test('Provas podem exigir outro pacote e a quantidade de etiquetas independe da sobra',()=>{
+ const values=[5,10,.25,1,2,7,11];
+ const [a,b]=Extras.costOptions(values,10,200);
+ assert.equal(a.packs,2);assert.equal(a.left,9);assert.equal(a.paperBuy,10);
+ assert.equal(a.order,10.25);assert.equal(a.buy,14.75);assert.equal(a.unit,10.25/200);
+ assert.equal(b.packs,1);assert.equal(b.left,0);assert.equal(b.order,b.buy);assert.equal(b.order,11.75);
+ const g=layout(load(mixed()));
+ for(const item of Extras.costOptions(values,g.pages,g.total)){
+  assert.equal(item.used,g.pages+1);assert.equal(item.unit,item.order/g.total);
+ }
+ for(const suffix of [[1],[1,0],[1,-3],[4,3.2],[Infinity,3],[null,3],[1,1,1]]){
+  assert.throws(()=>Extras.costOptions([...values.slice(0,5),...suffix],1,1));
+ }
+});
+test('Valores antigos abrem sem comparação. B acompanha a escolha salva e só participa se marcado',()=>{
+ const nodes={},$=id=>nodes[id]??={value:'',close(){},querySelector(){return {}},setAttribute(k,v){this[k]=v}};
+ let saved='[30,100,0.8,1,5]';
+ const ctx=vm.createContext({$,all:()=>[],document:{documentElement:{classList:{toggle(){}}}},
+  parse:v=>Number(v.replace(',','.')),L:{pages:1,total:30},modal(){},notify(){},txt:(id,v)=>{$(id).textContent=v},
+  localStorage:{getItem:k=>k==='matriz.costs'?saved:null,setItem(k,v){assert.equal(k,'matriz.costs');saved=v}}});
+ vm.runInContext(fs.readFileSync('dist/extras.js','utf8')+'\nExtras.init()',ctx);
+ $('costOpen').onclick();
+ assert.equal($('costCompare').checked,false);assert.equal($('costPackageB').hidden,true);
+ assert.equal($('costInk').value,'0,8');assert.doesNotMatch($('costSummary').innerHTML,/Pacote B/);
+ $('costCompare').checked=true;$('costCompare').onchange();
+ assert.equal($('costPackageB').hidden,false);
+ $('costPriceB').value='4,00';$('costCountB').value='10';$('costCountB').oninput();
+ assert.match($('costSummary').innerHTML,/Pacote B/);assert.match($('costSummary').innerHTML,/10,60/);
+ $('rememberCost').onclick();assert.deepEqual(JSON.parse(saved),[30,100,.8,1,5,4,10]);
+ $('costMenu').onclick();assert.equal($('costCompare').checked,true);assert.equal($('costCountB').value,'10');
+ $('costCountB').value='0';$('costCountB').oninput();assert.equal($('rememberCost').disabled,true);
+ assert.match($('costSummary').textContent,/Folhas no pacote B/);assert.equal($('costCountB')['aria-invalid'],'true');
+ $('costCompare').checked=false;$('costCompare').onchange();assert.equal($('rememberCost').disabled,false);
+ $('rememberCost').onclick();assert.deepEqual(JSON.parse(saved),[30,100,.8,1,5]);
+});
 test('Modelo local distingue cores de frente e fundo e obedece às amostras manuais',()=>{
  const data=new Uint8ClampedArray(100*100*4);
  for(let i=0;i<10000;i++)data.set(Math.hypot(i%100-50,Math.floor(i/100)-50)<23?[180,50,80,255]:[245,245,242,255],4*i);

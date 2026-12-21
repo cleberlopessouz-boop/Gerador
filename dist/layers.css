@@ -10,7 +10,15 @@
 .ly-stack .select svg{width:16px;right:8px}
 .ly-add{margin:14px 0 12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .ly-add button{grid-column:span 2;padding:0 3px;font-size:.85rem;gap:4px}
-.ly-add #ly-barcode,.ly-add #ly-frames{grid-column:span 3}
+.ly-add #ly-paste{white-space:normal;line-height:1.16;min-height:44px}
+#body #ly-paste-box p{font-size:.89rem;line-height:1.4;color:var(--muted);margin:8px 0;overflow-wrap:anywhere}
+#ly-paste-box label{font-weight:700}
+#ly-lines{display:block;width:100%;font:inherit;font-size:1rem;line-height:1.4;padding:9px 12px;border:1px solid var(--edge);border-radius:10px;resize:vertical;color:var(--ink);background:var(--soft)}
+#ly-lines:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+#ly-line-preview{display:block;max-height:clamp(90px,19dvh,172px);max-width:100%;height:auto;width:auto;object-fit:contain;background:var(--soft);margin:12px auto;border-radius:5px}
+#body #ly-paste-box #ly-line-result{color:var(--ink);font-weight:700}
+#body #ly-paste-box #ly-line-warning{color:var(--ink);border-left:3px solid var(--brand);padding-left:10px}
+#body #ly-insert{margin-top:6px}
 .ly-add button:first-child{background:var(--pale);color:var(--brand);border-color:transparent}
 .ly-add button:first-child:hover{background:#e8e3ff}
 .ly-add svg{width:17px}
