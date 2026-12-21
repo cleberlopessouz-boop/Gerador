@@ -54,7 +54,8 @@ for(const el of all('[data-swatch]')){
 let s=example(), L=layout(s), tab='image',mode='sheet',zoom=1,page=0,offset={x:0,y:0};
 let frame=0,msgTimer,historyKey='',lastChange=0,busy=false,importing=false;
 const selected=()=>s.arts[s.active];
-const setting=k=>artKeys.includes(k)?selected()[k]:s[k];
+const setting=k=>s.mixed&&formatKeys.includes(k)?formatOf(s)[k]:k==='sticker'?selected().sticker||0:
+ artKeys.includes(k)||k==='fx'?selected()[k]:['safe','bleed'].includes(k)?s[k]||0:s[k];
 const images=new Map(),masks=new Map(),loading=new Set(),failed=new Set();
 const resolveImage=src=>globalThis.matrizAssets?.[src]||src;
 const ready=()=>s.arts.every(a=>sourcesOf(a).every(src=>images.has(src)));
@@ -62,7 +63,10 @@ const artName=a=>a.file.replace(/\.[^.]+$/,'')||'Imagem';
 function applyPatch(patch){
  let piece=null;
  for(const [k,v] of Object.entries(patch)){
-  if(artKeys.includes(k)){if(!piece)piece={...selected()};piece[k]=v}
+  if(s.mixed&&patch.mixed===undefined&&formatKeys.includes(k)){
+   if(!piece)piece={...selected()};
+   piece.format={...piece.format,[k]:v};
+  }else if(artKeys.includes(k)||k==='sticker'||k==='fx'){if(!piece)piece={...selected()};piece[k]=v}
   else s[k]=v;
  }
  if(piece)s.arts=s.arts.map((o,i)=>i===s.active?piece:o);
@@ -144,9 +148,18 @@ $('counts').onclick=()=>s.batch?Batch.open(true):changeTab('image');
 const back=[],forward=[];
 const active=(b,v)=>{b.classList.toggle('active',v);b.setAttribute('aria-pressed',v)};
 function notify(msg){clearTimeout(msgTimer);txt('toast',msg);$('toast').hidden=false;msgTimer=setTimeout(()=>$('toast').hidden=true,3600)}
+let sliderGesture=null;
+document.addEventListener('pointerdown',e=>{
+ if(e.target.matches('input[type="range"]'))sliderGesture={id:e.pointerId,control:e.target};
+},true);
+for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,e=>{
+ if(e.pointerId===sliderGesture?.id)sliderGesture=null;
+},true);
+window.addEventListener('blur',()=>{sliderGesture=null});
 function record(key=''){
  const time=Date.now();
- if(!key||key!==historyKey||time-lastChange>650){
+ // Um gesto dura até soltar o mouse ou o dedo, mesmo quando há uma pausa.
+ if(!key||key!==historyKey||(typeof key==='string'&&time-lastChange>650)){
   back.push({...s});
   if(back.length>45)back.shift();
   const sources=new Set();let cost=0;
@@ -159,7 +172,8 @@ function record(key=''){
 }
 function update(patch,key=''){
  if(!Object.keys(patch).some(k=>setting(k)!==patch[k]))return;
- record(key);
+ const movingLayer=gesture?.layer&&tab==='layers'&&patch.layers;
+ record(movingLayer?gesture:sliderGesture&&key&&sliderGesture.control.isConnected?sliderGesture:key);
  applyPatch(patch);
  Library.mark();
  sync();
@@ -174,7 +188,7 @@ function sync(){
  L=layout(s);page=clamp(page,0,Math.max(0,L.pages-1));
  const sheet=mode==='sheet';
  txt('name',s.name);listPieces();
- Layers.sync();Printer.sync();Studio.sync();Batch.sync();Presets.sync();
+ Layers.sync();Printer.sync();Studio.sync();Batch.sync();Presets.sync();Extras.sync();
  $('undo').disabled=!back.length;$('redo').disabled=!forward.length;
  for(const b of all('[data-val]'))active(b,setting(b.parentElement.dataset.options)===b.dataset.val);
  for(const b of all('[data-mode]'))active(b,b.dataset.mode===mode);
@@ -191,26 +205,26 @@ function sync(){
  }
  for(const x of all('[data-swatch]')){
   const k=x.dataset.swatch;
-  x.querySelector('input').value=s[k];
-  for(const b of x.querySelectorAll('button'))active(b,b.dataset.color===s[k]);
+  x.querySelector('input').value=setting(k);
+  for(const b of x.querySelectorAll('button'))active(b,b.dataset.color===setting(k));
  }
- for(const b of all('#sizes button'))active(b,parse(b.textContent)===s.w);
+ for(const b of all('#sizes button'))active(b,parse(b.textContent)===L.w);
  $('size').value=s.size;
  $('tolerance').hidden=!selected().remove;$('guides').hidden=!s.guide;$('custom').hidden=s.size!=='custom';
- const circle=s.shape==='circle',wd=document.querySelector('[data-num=w]');
+ const circle=setting('shape')==='circle',wd=document.querySelector('[data-num=w]');
  wd.querySelector('span').textContent=circle?'Diâmetro':'Largura';
  wd.querySelector('input').setAttribute('aria-label',circle?'Diâmetro':'Largura');
  wd.style.gridColumn=circle?'1/-1':'';
  document.querySelector('[data-num=h]').hidden=circle;
- $('sizes').hidden=!circle;document.querySelector('[data-slider=radius]').hidden=s.shape!=='rect';
+ $('sizes').hidden=!circle;document.querySelector('[data-slider=radius]').hidden=setting('shape')!=='rect';
  const count=L.total+' etiqueta'+(L.total===1?'':'s'),pages=L.pages+' folha'+(L.pages===1?'':'s');
  const label=s.size==='custom'?'Papel':s.size;
  txt('n',L.error?'—':L.total);
  txt('quantity',L.error?'Revisar medidas':count);
- txt('matrix',L.cols+' × '+L.rows);
+ txt('matrix',s.mixed?'Mista':L.cols+' × '+L.rows);
  txt('paperName',label+' · '+fmt(L.width)+' × '+fmt(L.height)+' mm');
  txt('status',L.error?'Ajuste necessário':pages+' para imprimir');$('status').classList.toggle('bad',!!L.error);
- txt('fits',L.error||'Cabem '+L.per+' etiquetas por folha com a distribuição atual.');
+ txt('fits',L.error||(s.mixed?'Editando o formato de '+artName(selected())+'. '+count+' em '+pages+'.':'Cabem '+L.per+' etiquetas por folha com a distribuição atual.'));
  txt('countShape',L.error||count+' em '+pages+'.');
  txt('margins',L.error||(s.shiftX||s.shiftY?
   'Margens em mm · esquerda '+fmt(L.x)+', direita '+fmt(L.right)+', topo '+fmt(L.y)+', base '+fmt(L.bottom)+'.':
@@ -228,11 +242,14 @@ function sync(){
  txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=3;
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
+ $('rangeOpen').disabled=$('pdf').disabled;
+ $('rangeOpen').hidden=L.pages<2||!!L.error;
  requestDraw();
 }
 function requestDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}
 function getArt(a){
  const im=images.get(a.src);
+ if(a.fx)return Photo.filter(a,im);
  if(!a.remove)return im;
  const mask=masks.get(a.src);
  if(mask&&mask.tolerance===a.tolerance)return mask.canvas;
@@ -257,18 +274,25 @@ function render(){
  canvas.width=Math.max(1,Math.round(w*density));canvas.height=Math.max(1,Math.round(h*density));
  canvas.style.borderRadius=sheet?'0':L.shape==='circle'?'50%':L.radius*ratio+'px';
  canvas.style.cursor=sheet?(zoom>1?'grab':'default'):'move';
- if(!sheet){paintLabel(canvas,L,{...s,...Batch.forRow(selected(),s.batch,Batch.index,L)},getArt(selected()));return}
+ if(!sheet){
+  paintLabel(canvas,L,{...s,...formatOf(s),...Batch.forRow(selected(),s.batch,Batch.index,L)},getArt(selected()));
+  Extras.safe(canvas,L,s.safe);
+  return;
+ }
  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
  if(L.error)return;
  const q=canvas.width/W,tiles=new Map();
  ctx.scale(q,canvas.height/H);
+ if(s.mirror){ctx.translate(W,0);ctx.scale(-1,1)}
+ const pad=Extras.bleed(s,L);
  for(const cell of L.cells(page)){
   if(!tiles.has(cell.id)){
-   const a=s.arts[s.batch?0:cell.id],tile=surface(L.w*q,L.h*q);
-   paintLabel(tile,L,{...s,...Batch.forRow(a,s.batch,cell.id,L)},getArt(a));
+   const a=s.arts[s.batch?0:cell.id],grid=tileGrid(s,L,cell.id);
+   const tile=surface((grid.w+2*pad)*q,(grid.h+2*pad)*q);
+   paintLabel(tile,grid,{...s,...formatOf(s,a),...Batch.forRow(a,s.batch,cell.id,grid)},getArt(a),false,pad);
    tiles.set(cell.id,tile);
   }
-  ctx.drawImage(tiles.get(cell.id),cell.x,cell.y,cell.w,cell.h);
+  ctx.drawImage(tiles.get(cell.id),cell.x-pad,cell.y-pad,cell.w+2*pad,cell.h+2*pad);
  }
 }
 function changeMode(m){mode=m;zoom=1;offset={x:0,y:0};sync()}
@@ -288,7 +312,7 @@ for(const b of all('[data-val]'))b.onclick=()=>{
  const patch={[k]:v};
  if(k==='order'){mode='sheet';zoom=1;page=0;offset={x:0,y:0}}
  if(k==='fit')Object.assign(patch,{scale:100,dx:0,dy:0});
- if(k==='shape'&&s.shape==='circle'&&v!=='circle')patch.h=bounded('h',s.w*.72);
+ if(k==='shape'&&setting('shape')==='circle'&&v!=='circle')patch.h=bounded('h',L.w*.72);
  if(k==='grid'&&v==='manual'&&s.grid==='auto')Object.assign(patch,{cols:Math.max(1,L.maxC),rows:Math.max(1,L.maxR)});
  update(patch);
 };
@@ -315,7 +339,7 @@ for(const el of all('[data-swatch]')){
  for(const b of el.querySelectorAll('button'))b.onclick=()=>update({[k]:b.dataset.color});
  el.querySelector('input').oninput=e=>update({[k]:e.target.value},k);
 }
-$('size').onchange=e=>update({size:e.target.value});
+$('size').onchange=e=>update(paperChange(e.target.value,L));
 $('center').onclick=()=>update({dx:0,dy:0});
 $('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain'});
 $('prev').onclick=()=>{page--;sync()};$('next').onclick=()=>{page++;sync()};
@@ -335,7 +359,7 @@ target.onpointerdown=e=>{
  target.setPointerCapture(e.pointerId);pointers.set(e.pointerId,pos(e));
  const box=target.getBoundingClientRect();
  if(pointers.size===2){
-  if(tab==='layers')gesture.layer=Layers.start();
+  if(tab==='layers')gesture.layer=Layers.start(gesture.layer);
   Object.assign(gesture,{pinch:true,distance:distance(),scale:selected().scale,zoom});return;
  }
  gesture={...pos(e),layer:tab==='layers'?Layers.start():null,dx:selected().dx,dy:selected().dy,scale:selected().scale,zoom,offset:{...offset},cx:box.x+box.width/2,cy:box.y+box.height/2,ratio:L.w/box.width,corner:e.target.tagName==='B',pan:mode==='sheet'||(zoom>1&&e.shiftKey),edited:false};
@@ -420,8 +444,8 @@ async function importImages(files,replace=false){
    arts[at]={...old,src:a.src,file:a.file,remove:false};
   }
   else{
-   const free=Math.max(results.length,L.per-L.skip-(empty?0:L.total));
-   results.forEach(({a},i)=>arts.push({...a,qty:portion(free,results.length,i)}));
+   const free=s.mixed?results.length:Math.max(results.length,L.per-L.skip-(empty?0:L.total));
+   results.forEach(({a},i)=>arts.push({...a,...(s.mixed?{format:formatOf(s)}:{}),qty:portion(free,results.length,i)}));
   }
   if(projectWeight(arts)>60000000)throw Error('O projeto ficou muito grande. Use imagens menores.');
   for(const {a,im} of results)images.set(a.src,im);
@@ -433,7 +457,7 @@ async function importImages(files,replace=false){
    page=Math.max(0,L.pages-1);sync();
    $('items').children[s.active].scrollIntoView({block:'nearest'});
   }
-  notify(replace?'Imagem trocada. Enquadramento e camadas mantidos.':'Ajuste as quantidades ou toque em Dividir igualmente.');
+  notify(replace?'Imagem trocada. Tamanho, posição e camadas mantidos.':'Ajuste as quantidades ou toque em Dividir igualmente.');
  }catch(e){notify(e.message)}
  finally{importing=false;sync()}
 }
@@ -447,7 +471,7 @@ window.addEventListener('drop',e=>{
  const list=[...e.dataTransfer.files],file=list[0];
  if(!file||document.querySelector('dialog[open]'))return;
  if(/\.json$/i.test(file.name))openProject(file);
- else if(/\.(csv|tsv)$/i.test(file.name))Batch.open(false,file);
+ else if(/\.(csv|tsv|xlsx)$/i.test(file.name))Batch.open(false,file);
  else importImages(list);
 });
 window.addEventListener('paste',e=>{
@@ -493,7 +517,7 @@ $('save').onclick=$('save2').onclick=async()=>{
   // Um projeto muito grande ainda pode ser aberto na própria edição.
   const internal=projectWeight(project.arts)>60000000;
   download(new Blob([JSON.stringify({matriz:3,project:internal?original:project})],{type:'application/json'}),name+'.matriz.json');
-  notify(internal?'Arquivo grande. Abra na mesma edição para recuperar as artes de exemplo.':'Cópia editável gerada. Use “Abrir projeto” para continuar.');
+  notify(internal?'Arquivo grande. Abra na mesma edição para recuperar as artes de exemplo.':'Cópia editável baixada. Use “Abrir projeto” para recuperar o arquivo.');
  }catch{notify('Não foi possível incluir as artes no arquivo. Confira o carregamento do exemplo.')}
 };
 $('open').onclick=()=>$('load').click();
@@ -523,39 +547,50 @@ async function openProject(file){
  }catch{notify('Use um .matriz.json válido. Para exemplos antigos, salve a cópia na edição de origem.')}
  finally{importing=false;sync()}
 }
-$('pdf').onclick=async()=>{
+$('pdf').onclick=()=>exportPDF();
+$('rangeOpen').onclick=()=>Extras.pickPages(exportPDF);
+async function exportPDF(indices){
  if(busy||L.error||!ready()||importing)return;
- busy=true;$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
+ busy=true;$('rangeOpen').disabled=$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
  const artworks=new Map();
  let batchCanvas,progress;
  try{
   await fontsLoaded;
   if(L.error||!ready())return;
-  if(!await Preflight.confirm())return;
-  const n=s.arts.filter(a=>a.qty).length;
+  const pages=(indices||Array.from({length:L.pages},(_,i)=>i)).map(i=>L.cells(i));
+  if(!pages.length||pages.some(cells=>!cells.length))throw Error('Confira as páginas selecionadas.');
+  const chosen=new Set();
+  let count=0;
+  for(const cells of pages)for(const cell of cells){chosen.add(cell.id);count++}
+  if(!await Preflight.confirm(chosen))return;
+  const n=s.batch?1:chosen.size,pad=Extras.bleed(s,L);
+  const contours=new Map();
   let renderArtwork;
   if(s.batch){
    const state={...s},grid=L,base=state.arts[0],im=getArt(base);
-   const q=Math.min(1600/Math.max(grid.w,grid.h),360/25.4);
-   batchCanvas=surface(grid.w*q,grid.h*q);
+   const q=Math.min(1600/(Math.max(grid.w,grid.h)+2*pad),360/25.4);
+   batchCanvas=surface((grid.w+2*pad)*q,(grid.h+2*pad)*q);
    modal('Gerando PDF','<p id="exportStatus" role="status"></p><button class="outline" id="cancelPDF">Cancelar</button>');
    progress=$('exportStatus');
    $('cancelPDF').onclick=()=>$('dialog').close();
    renderArtwork=id=>{
     if(!$('dialog').open||!progress.isConnected)throw Error('Exportação cancelada.');
     progress.textContent='Registro '+(id+1)+' de '+state.batch.rows.length;
-    paintLabel(batchCanvas,grid,{...state,...Batch.forRow(base,state.batch,id,grid)},im,true);
+    paintLabel(batchCanvas,grid,{...state,...Batch.forRow(base,state.batch,id,grid)},im,true,pad);
+    if(batchCanvas.cutPaths)contours.set(id,batchCanvas.cutPaths);
     return batchCanvas;
    };
   }else s.arts.forEach((a,id)=>{
-   if(!a.qty)return;
-   const art=getArt(a),q=Math.min(3200/Math.max(L.w,L.h),Math.sqrt(14000000/n/L.w/L.h),Math.max(600/25.4,Math.max(art.width,art.height)/Math.max(L.w,L.h)*1.1));
-   const c=surface(L.w*q,L.h*q);
-   paintLabel(c,L,{...s,...a},art,true);
+   if(!chosen.has(id))return;
+   const grid=tileGrid(s,L,id),w=grid.w+2*pad,h=grid.h+2*pad;
+   const art=getArt(a),q=Math.min(3200/Math.max(w,h),Math.sqrt(14000000/n/w/h),Math.max(600/25.4,Math.max(art.width,art.height)/Math.max(w,h)*1.1));
+   const c=surface(w*q,h*q);
+   paintLabel(c,grid,{...s,...formatOf(s,a),...a},art,true,pad);
+   if(c.cutPaths)contours.set(id,c.cutPaths);
    artworks.set(id,c);
   });
-  const name=fileName()+'-'+L.total+'.pdf';
-  const blob=await makePDF({width:L.width,height:L.height,pages:Array.from({length:L.pages},(_,i)=>L.cells(i)),shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork});
+  const name=fileName()+'-'+count+(count!==L.total?'-parcial':'')+'.pdf';
+  const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;
   download(blob,name);notify('PDF gerado. Imprima em tamanho real (100%).');
  }catch(e){notify(e.message||'Não foi possível gerar o PDF. Tente uma imagem menor.')}
@@ -566,7 +601,7 @@ $('pdf').onclick=async()=>{
   busy=false;$('pdf').querySelector('span').textContent='Baixar PDF';sync();
  }
 };
-const fontsLoaded=Promise.all([document.fonts.load('400 16px DM'),document.fonts.load('700 16px DM')])
+const fontsLoaded=Promise.all([document.fonts.load('400 16px DM'),document.fonts.load('700 16px DM'),...Layers.loadFonts()])
  .catch(()=>notify('A fonte local não carregou. Confira os textos antes de imprimir.'));
 Layers.init();
 Printer.init();
@@ -574,6 +609,9 @@ Studio.init();
 Batch.init();
 Presets.init();
 Preflight.init();
+Extras.init();
+Photo.init();
+$('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();
 $('openSeries').onclick=$('seriesMenu').onclick=()=>Series.open();
 changeTab('image');

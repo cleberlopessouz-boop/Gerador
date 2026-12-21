@@ -66,6 +66,7 @@ const Batch=(()=>{
   if(!batch)return art;
   const row=batch.rows[index]||batch.rows[0];
   const layers=art.layers.map(layer=>{
+   if(layer.type==='code')return Codes.forRow(layer,batch,row);
    if(layer.type!=='text')return layer;
    let matched=false;
    const text=layer.text.replace(/\{([^{}]+)\}/g,(str,h)=>{
@@ -86,6 +87,7 @@ const Batch=(()=>{
   const layers=art.layers.slice();
   let next=0;
   if(previous){
+   for(const [i,l] of layers.entries())if(l.type==='code')layers[i]=Codes.remap(l,previous,batch);
    if(values.length!==previous.fields.length&&art.src===blankImage){
     const original=makeArt(previous,null,grid).layers;
     const intact=original.every((l,i)=>Object.keys(l).every(k=>l[k]===layers[i]?.[k]));
@@ -131,6 +133,12 @@ const Batch=(()=>{
   if(layers.filter(l=>l.type!=='base').length>16)throw Error('Remova algumas camadas ou use um fundo em branco.');
   return {...art,file:base?base.file:'Planilha',qty:total(batch),layers};
  }
+ function codeArt(batch,kind,grid){
+  const layer=Codes.create(kind,grid,'',batch.fields[0]);
+  const art={...blankProject().arts[0],file:layer.file,qty:total(batch),layers:[layer]};
+  Codes.validateProject({arts:[art],batch});
+  return art;
+ }
  function serialize(batch){
   const head=[...batch.fields];
   let title='Cópias';while(head.includes(title))title+=' 2';
@@ -141,22 +149,28 @@ const Batch=(()=>{
  function open(edit=false,file=null){
   const previous=edit?s.batch:null;
   modal(previous?'Editar lista':'Importar planilha',
-   '<div class="batchBox"><p>Use um CSV com cabeçalhos ou cole células de uma planilha. A primeira linha dá nome às colunas.</p>'+
-   '<div class="batchTools"><button id="pickCSV" class="outline">Escolher CSV</button><button id="demoCSV" class="link">Usar exemplo</button>'+
-   '<input hidden id="csvFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"></div>'+
+   '<div class="batchBox"><p>Use Excel (.xlsx), CSV ou cole as células. A primeira linha dá nome às colunas.</p>'+
+   '<div class="batchTools"><button id="pickCSV" class="outline">Escolher arquivo</button><button id="demoCSV" class="link">Usar exemplo</button>'+
+   '<input hidden id="csvFile" type="file" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values,text/plain"></div>'+
+   '<label class="batchSelect" id="sheetLine" hidden>Aba do Excel<select id="sheetChoice"></select></label>'+
+   '<p id="sheetNote" hidden>Fórmulas usam os resultados salvos no arquivo. Confira datas, valores e zeros à esquerda.</p>'+
    '<textarea id="rawCSV" spellcheck="false" maxlength="2000000" aria-label="Dados da planilha" placeholder="Nome;Turma;Quantidade&#10;Ana Lima;3º A;2"></textarea>'+
-   '<div id="mapBatch" hidden><h3>Texto das etiquetas</h3><div id="fieldMap"></div>'+
-   '<label class="toggle" id="useLabelLine"><span>Usar a arte selecionada</span><input type="checkbox" id="useLabel"></label>'+
+   '<div id="mapBatch" hidden><h3>Dados das etiquetas</h3>'+
+   '<label class="batchSelect" id="outputLine">Criar com<select id="batchOutput"><option value="">Textos da lista</option><option value="qr">QR Code por registro</option>'+
+   '<option value="code128">Code 128 por registro</option><option value="ean13">EAN-13 por registro</option></select></label><div id="fieldMap"></div>'+
+   '<label class="toggle" id="useLabelLine"><span>Usar a arte selecionada</span><input type="checkbox" id="useLabel" aria-describedby="artInfo"></label>'+
    '<p id="artInfo"></p><div id="sampleBatch"><canvas id="batchCanvas" aria-label="Exemplo da primeira etiqueta"></canvas>'+
    '<div><strong id="rowTitle"></strong><p id="previewBatch"></p></div></div></div>'+
    '<p role="alert" id="batchError" hidden></p>'+
    '<button id="makeBatch" class="primary" disabled>'+(previous?'Atualizar lista':'Criar projeto com a lista')+'</button></div>');
   const area=$('rawCSV'),error=$('batchError'),button=$('makeBatch'),controls=$('fieldMap'),use=$('useLabel');
-  const editingArt=selected();
-  use.checked=!!previous||(!s.batch&&editingArt.layers.some(l=>l.type==='text'&&!l.hidden));
+  const editingArt=selected(),output=$('batchOutput'),sheet=$('sheetChoice');
+  const slots=editingArt.layers.filter(l=>l.type==='text'&&!l.hidden).length;
+  let wantsArt=!s.batch;
+  $('outputLine').hidden=!!previous;
+  $('demoCSV').hidden=!!previous;
   $('useLabelLine').hidden=!!previous||!!s.batch;
-  if(!previous&&s.batch)use.checked=false;
-  let parsed,prepared,inputs,sourceName='Etiquetas da planilha',timer,readId=0;
+  let parsed,prepared,inputs,sourceName='Etiquetas da planilha',timer,readId=0,workbook;
   function fail(msg){
    error.hidden=false;error.textContent=msg;button.disabled=true;prepared=null;
    $('sampleBatch').hidden=true;
@@ -164,19 +178,37 @@ const Batch=(()=>{
   function configure(){
    if(!area.isConnected||!inputs||$('mapBatch').hidden)return;
    try{
-    const cols=inputs.slice(0,3).map(e=>+e.value).filter(n=>n>=0);
+    const kind=output.value;
+    $('useLabelLine').hidden=!!previous||!!s.batch||!!kind;
+    for(let i=1;i<=2;i++)inputs[i].parentElement.hidden=!!kind;
+    const title=kind?'Coluna do código':'Linha 1';
+    inputs[0].parentElement.firstChild.textContent=title;
+    inputs[0].setAttribute('aria-label',title);
+    const cols=inputs.slice(0,kind?1:3).map(e=>+e.value).filter(n=>n>=0);
+    // Reavalie ao mudar as colunas. Nunca sobrescreva a arte ou descarte dados
+    // só para encaixar uma lista nova em menos camadas de texto.
+    const short=!s.batch&&!kind&&slots<cols.length;
+    use.disabled=short;
+    use.checked=!!previous||(wantsArt&&!short&&!kind);
+    const custom=use.checked;
     const batch=mapData(parsed,cols,+inputs[3].value);
-    const art=makeArt(batch,use.checked?editingArt:null,L,previous);
-    const next={...s,arts:[art],batch,active:0,order:'group',bg:use.checked?s.bg:'#ffffff',name:previous?s.name:sourceName};
+    const art=kind?codeArt(batch,kind,L):makeArt(batch,custom?editingArt:null,L,previous);
+    delete art.format;
+    const next={...s,...formatOf(s),mixed:false,arts:[art],batch,active:0,order:'group',bg:custom?formatOf(s).bg:'#ffffff',name:previous?s.name:sourceName};
+    if(!kind)Codes.validateProject(next);
     const g=layout(next);
     if(g.error)throw Error(g.error);
-    if(!images.has(art.src)&&use.checked)throw Error('Aguarde a imagem carregar ou desative a arte selecionada.');
+    if(!images.has(art.src)&&custom)throw Error('Aguarde a imagem carregar ou desative a arte selecionada.');
     const canvas=$('batchCanvas'),q=320/Math.max(g.w,g.h);
     canvas.width=Math.round(g.w*q);canvas.height=Math.round(g.h*q);
-    const base=use.checked?getArt(art):surface(1,1);
-    paintLabel(canvas,g,{...next,...forRow(art,batch,0,g)},base);
-    txt('artInfo',previous?'Os campos seguem a ordem das linhas. Os ajustes da arte serão mantidos.':
-     use.checked?'Cada linha substitui um texto visível, de cima para baixo na lista de Camadas.':'Fundo branco com as medidas atuais. Ajuste os textos em Camadas.');
+    const base=custom?getArt(art):surface(1,1),first=forRow(art,batch,0,g);
+    paintLabel(canvas,g,{...next,...first},base);
+    txt('artInfo',kind?(Codes.warning(first.layers[0],g)||'Cada registro terá seu próprio código. Confira a leitura após imprimir.'):
+     previous?'Os campos seguem a ordem das linhas. Os ajustes da arte serão mantidos.':
+     short?'O novo projeto terá uma etiqueta em branco com '+(cols.length===1?'1 linha de texto':cols.length+' linhas de texto')+
+      ' e as mesmas medidas. '+(slots?'Para usar sua arte, escolha “Não usar” nas linhas extras.':'Sua arte atual não tem textos visíveis.'):
+     (custom?'Os textos visíveis são substituídos de cima para baixo. ':'O projeto começa em branco. ')+
+     'Para combinar textos e códigos, adicione QR Code ou Barras em Camadas e escolha uma coluna.');
     txt('rowTitle',batch.rows.length+(batch.rows.length===1?' registro':' registros'));
     txt('previewBatch',g.total+(g.total===1?' etiqueta em ':' etiquetas em ')+g.pages+(g.pages===1?' folha':' folhas'));
     $('sampleBatch').hidden=false;error.hidden=true;button.disabled=false;prepared=next;
@@ -206,30 +238,55 @@ const Batch=(()=>{
     $('mapBatch').hidden=false;configure();
    }catch(e){fail(e.message)}
   }
+  function resetSheet(){
+   workbook=null;sheet.replaceChildren();$('sheetLine').hidden=$('sheetNote').hidden=true;
+  }
+  async function showSheet(){
+   if(!workbook)return;
+   const id=++readId;
+   clearTimeout(timer);prepared=null;button.disabled=true;error.hidden=true;
+   $('mapBatch').hidden=true;area.value='';
+   try{
+    const data=await workbook.sheet(+sheet.value);
+    if(!area.isConnected||id!==readId)return;
+    area.value=data;inputs=undefined;loadData();
+   }catch(e){if(area.isConnected&&id===readId)fail(e.message)}
+  }
   async function read(file){
    if(!file)return;
    const id=++readId;
-   clearTimeout(timer);button.disabled=true;
+   clearTimeout(timer);prepared=null;button.disabled=true;resetSheet();$('mapBatch').hidden=true;
    try{
-    if(file.size>MAX_SIZE)throw Error('Use um arquivo CSV de até 2 MB.');
+    if(file.size>MAX_SIZE)throw Error('Use um arquivo de até 2 MB.');
     const bytes=await file.arrayBuffer();
     if(!area.isConnected||id!==readId)return;
+    const fileName=file.name.replace(/\.[^.]*$/,'').trim().slice(0,60)||sourceName;
+    if(/\.xlsx$/i.test(file.name)){
+     const book=await Workbook.open(bytes);
+     if(!area.isConnected||id!==readId)return;
+     workbook=book;sourceName=fileName;
+     book.names.forEach((name,i)=>sheet.add(new Option(name,String(i))));
+     $('sheetLine').hidden=book.names.length<2;$('sheetNote').hidden=false;
+     return showSheet();
+    }
     let data;
     try{data=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
     catch{data=new TextDecoder('windows-1252').decode(bytes)}
-    if(data.includes('\0')||data.startsWith('PK\u0003\u0004'))throw Error('Exporte a planilha como CSV antes de importar.');
-    sourceName=file.name.replace(/\.[^.]*$/,'').trim().slice(0,60)||sourceName;
+    if(data.includes('\0')||data.startsWith('PK\u0003\u0004'))throw Error('Salve a planilha como .xlsx ou CSV antes de importar.');
+    sourceName=fileName;
     area.value=data;loadData();
    }catch(e){if(area.isConnected&&id===readId)fail(e.message)}
   }
   $('pickCSV').onclick=()=>$('csvFile').click();
   $('csvFile').onchange=e=>{read(e.target.files[0]);e.target.value=''};
-  $('demoCSV').onclick=()=>{readId++;area.value=demo;loadData()};
+  $('demoCSV').onclick=()=>{readId++;resetSheet();output.value='';sourceName='Etiquetas da planilha';area.value=demo;loadData()};
   area.oninput=()=>{
    readId++;button.disabled=true;prepared=null;clearTimeout(timer);$('mapBatch').hidden=true;
    timer=setTimeout(()=>{if(area.isConnected)loadData()},140);
   };
-  use.onchange=configure;
+  use.onchange=()=>{wantsArt=use.checked;configure()};
+  output.onchange=configure;
+  sheet.onchange=showSheet;
   button.onclick=async()=>{
    if(!prepared||button.disabled)return;
    button.disabled=true;
@@ -265,7 +322,7 @@ const Batch=(()=>{
    if(batch){
     batch.rows.forEach(({values,qty},i)=>select.add(new Option((i+1)+'. '+values.filter(Boolean).join(' · ').slice(0,72)+' × '+qty,String(i))));
     txt('batchStats',batch.rows.length+(batch.rows.length===1?' registro':' registros')+' · '+total(batch)+(total(batch)===1?' etiqueta':' etiquetas'));
-    txt('batchHelp','Em Camadas, use '+tokens(batch).join(', ')+' nos textos. Escolha um registro para ver a etiqueta.');
+    txt('batchHelp','Em Camadas, use '+tokens(batch).join(', ')+' nos textos ou escolha uma coluna ao criar um QR Code ou código de barras.');
    }
   }
   if(batch){
@@ -373,6 +430,11 @@ const Batch=(()=>{
  }
  function syncUI(){
   syncBatch();
+  if(s.mixed){
+   $('firstReset').hidden=$('firstCell').disabled=true;
+   txt('firstLabel','Grade mista');txt('skipHint','Os espaços individuais exigem uma grade uniforme.');
+   return;
+  }
   const individual=!!s.omit?.length,invalid=L.staleSlots||L.skip>=L.per;
   $('firstReset').hidden=!L.skip;
   $('firstCell').disabled=!L.per;
@@ -392,5 +454,5 @@ const Batch=(()=>{
   $('firstCell').onclick=position;
   $('firstReset').onclick=()=>setSlots(0);
  }
- return {validate,total,parseCSV,mapData,serialize,makeArt,forRow,open,init,sync:syncUI,get index(){return recordIndex}};
+ return {validate,total,parseCSV,mapData,serialize,makeArt,codeArt,forRow,open,init,sync:syncUI,get index(){return recordIndex}};
 })();

@@ -1,0 +1,14 @@
+#dialog:has(.cutBox,.fxBox){width:min(480px,96vw)}
+.checker{background:repeating-conic-gradient(#e3e3ea 0 25%,#fff 0 50%) 0 0/16px 16px}
+:is(.fxBox,.cutBox) .checker{height:clamp(130px,30dvh,300px);display:grid;place-items:center;grid-template:100% / 100%;border-radius:12px;margin:12px auto;overflow:hidden}
+:is(.fxBox,.cutBox) canvas{max-width:100%;max-height:100%;object-fit:contain}
+#eraseCanvas{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+:is(.fxBox,.cutBox) label{display:flex;align-items:center;gap:10px;font-size:.9rem;min-height:42px}
+:is(.fxBox,.cutBox) output{width:52px;text-align:right;font-variant-numeric:tabular-nums}
+#body .cutBox p{font-size:.86rem;margin:10px auto}
+#body #maskModes{grid-template-columns:repeat(4,1fr);gap:4px}
+#body #maskModes button{font-size:.79rem;padding:0 2px;height:42px}
+#body #maskModes .active{background:var(--pale);border-color:var(--brand);color:var(--brand)}
+#body #autoMask{color:var(--brand);margin-top:10px}
+#body #maskApply{margin-top:2px}
+@media(max-width:401px){#dialog:has(.cutBox,.fxBox){padding:14px}#body #maskModes{grid-template-columns:repeat(2,1fr)}}

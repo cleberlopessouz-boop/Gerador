@@ -54,7 +54,7 @@ const Library = (() => {
   const key = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
   const session = key();
   const blank = () => ({id:key(), version:null});
-  const failed = 'Não foi possível salvar neste navegador. Use “Salvar projeto” para guardar um arquivo.';
+  const failed = 'Não foi possível salvar neste navegador. Use “Baixar cópia” para guardar um arquivo.';
   let db, connection, timer, dialog, rows, message, opening = false;
   let current = blank(), edits = 0, saved = 0, generation = 0, queue = Promise.resolve(true);
   let listing = [], lastFailure = '';
@@ -63,11 +63,11 @@ const Library = (() => {
     const el = $('autoStatus');
     el.textContent = label;
     el.dataset.state = state;
-    el.title = lastFailure || 'Salvamento local neste navegador. Use Salvar projeto para fazer um backup.';
+    el.title = lastFailure || 'Salvamento local neste navegador. Use Baixar cópia para fazer um backup.';
   }
   function warn(error) {
     const text = error?.name === 'QuotaExceededError'
-      ? 'Espaço local insuficiente. Use “Salvar projeto” para guardar um arquivo.'
+      ? 'Espaço local insuficiente. Use “Baixar cópia” para guardar um arquivo.'
       : failed;
     if (lastFailure !== text) notify(text);
     lastFailure = text;
@@ -121,7 +121,7 @@ const Library = (() => {
       if (!ready()) return '';
       const a = selected(), ratio = 128 / Math.max(L.w,L.h);
       const thumb = surface(L.w*ratio,L.h*ratio);
-      paintLabel(thumb,L,{...s,...Batch.forRow(a,s.batch,0,L)},getArt(a));
+      paintLabel(thumb,L,{...s,...formatOf(s,a),...Batch.forRow(a,s.batch,0,L)},getArt(a));
       return thumb.toDataURL('image/png');
     } catch { return '' }
   }
@@ -197,7 +197,7 @@ const Library = (() => {
         if (slot === current) {
           saved = revision;
           lastFailure = '';
-          if (edits === revision) status('Salvo aqui', 'ok');
+          if (edits === revision) status('Salvo no navegador', 'ok');
         }
         return true;
       } catch (error) {
@@ -234,7 +234,7 @@ const Library = (() => {
       saved = edits;
       if (item) {
         lastFailure = '';
-        status('Salvo aqui','ok');
+        status('Salvo no navegador','ok');
         if (!restoring) {
           try {
             await transaction(['settings'], true, store => store('settings').put(item.id,'recent'));
@@ -252,7 +252,8 @@ const Library = (() => {
     try {
       await connection;
       const id = await recentProject();
-      if (!id || token !== generation) return;
+      if (token !== generation) return;
+      if (!id) { if (token === 0) Welcome.firstVisit(); return }
       const record = await read(id);
       if (!record || token !== generation) return;
       await switchTo(readSaved(record.file), record.meta, true);
@@ -296,7 +297,7 @@ const Library = (() => {
       report(onlyCurrent ? 'Backup do projeto aberto. Nenhum outro projeto disponível neste navegador.' :
         'Backup gerado com ' + quantity(count) + (savedHere ? '.' : ', incluindo a edição pendente.'),'ok');
     } catch {
-      report('Não foi possível gerar o backup completo. Use “Salvar projeto” para guardar o projeto aberto.');
+      report('Não foi possível gerar o backup completo. Use “Baixar cópia” para guardar o projeto aberto.');
     }
   }
 
@@ -356,7 +357,7 @@ const Library = (() => {
     if (deleted && here) {
       current = blank();
       saved = edits;
-      status('Salva ao editar');
+      status('Salva no navegador ao editar');
       await activateProject(example());
     }
     await refresh();
@@ -452,14 +453,14 @@ const Library = (() => {
     dialog.id = 'libraryDialog';
     dialog.setAttribute('aria-labelledby','libraryTitle');
     dialog.innerHTML = '<div class="title"><h2 id="libraryTitle">Meus projetos</h2><button id="libraryClose" aria-label="Fechar biblioteca">×</button></div>' +
-      '<p>O backup reúne todos os projetos deste navegador. Restaurar cria cópias e mantém os originais.</p>' +
+      '<p>Seus projetos ficam apenas neste navegador. Baixe o backup de todos antes de limpar os dados ou trocar de aparelho.</p>' +
       '<div class="lib-tools">' +
       '<button id="libraryExport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.download+'"/></svg>Baixar backup</button>' +
       '<button id="libraryImport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.upload+'"/></svg>Restaurar backup</button>' +
       '<input id="libraryFile" type="file" accept=".json,application/json" hidden></div>' +
       '<input id="libraryFilter" type="search" aria-label="Pesquisar projetos" placeholder="Pesquisar projetos" hidden>' +
       '<p class="lib-message" role="status"></p><div class="lib-rows"></div>' +
-      '<div class="lib-end"><button id="libraryBackup" class="outline">Salvar projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
+      '<div class="lib-end"><button id="libraryBackup" class="outline">Baixar só este projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
     document.body.append(dialog);
     rows = dialog.querySelector('.lib-rows');
     message = dialog.querySelector('.lib-message');
@@ -476,9 +477,9 @@ const Library = (() => {
     };
     $('library').onclick = $('libraryMenu').onclick = () => openLibrary();
     dialog.oncancel = e => { if (dialog.hasAttribute('aria-busy')) e.preventDefault() };
-    status('Salva ao editar');
+    status('Salva no navegador ao editar');
     connection = connect();
-    restore();
+    restore().finally(() => { $('welcomeMenu').disabled = false });
     document.addEventListener('visibilitychange', () => { if (document.hidden) flush() });
     window.addEventListener('pagehide',emergency);
   }

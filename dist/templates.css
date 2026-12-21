@@ -3,6 +3,33 @@
 #templateGallery .title button{font-size:1.5rem;font-weight:400;color:var(--muted);width:38px;flex:none}
 #templateGallery p{margin:4px 5px 14px;font-size:.93rem;line-height:1.45;color:var(--muted)}
 #templateGallery[aria-busy] button{pointer-events:none;opacity:.6}
+.tpl-body{display:flex;flex-direction:column;min-height:0}
+.tpl-filters{display:flex;gap:7px;flex-wrap:wrap;margin:10px 5px 6px}
+.tpl-filters button{padding:0 12px;border-radius:10px;font-size:.88rem;color:#525167;background:#f5f5f9}
+.tpl-filters button[aria-pressed=true]{background:#ede8ff;color:#512bc4;box-shadow:inset 0 0 0 1px #8b72ef}
+.tpl-grid button.tpl-kit{background:#f7f4ff;border-color:#d3cafc;color:#4929ad}
+.tpl-kit .tpl-art{position:relative;background:linear-gradient(150deg,#fff0e0,#ffdbda 52%,#ece2ff)}
+.tpl-kit .tpl-art canvas{position:absolute;inset:8% auto auto 12%;width:62%;height:80%;transform:rotate(-10deg)}
+.tpl-kit .tpl-art canvas:nth-child(2){width:29%;height:35%;left:62%;top:13%;transform:rotate(11deg)}
+.tpl-kit .tpl-art canvas:nth-child(3){width:51%;height:45%;left:39%;top:46%;transform:rotate(6deg)}
+.tpl-grid .tpl-sticker canvas{filter:drop-shadow(0 -2px 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 3px 3px #28174d39)}
+#templateGallery.tpl-party{width:min(740px,96vw)}
+.tpl-party .tpl-body{overflow:auto;overscroll-behavior:contain;padding:6px}
+.party-inputs{display:grid;grid-template-columns:minmax(0,1.5fr) 85px minmax(0,1fr);gap:12px}
+.party-inputs label{min-width:0;font-size:.86rem;color:#545364}
+#partyForm input,#partyForm select{display:block;height:42px;margin:5px 0 0;border:1px solid #dcdce6;background:white;color:var(--ink);border-radius:9px;padding:0 8px;font-size:16px;width:100%;min-width:0}
+.party-toolbar,.party-actions{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.party-toolbar{margin:16px 0 8px;font-size:.94rem}
+.party-toolbar .link{margin:0;min-height:38px}
+.party-actions button{min-height:43px}
+#partyParts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#partyParts label{display:block;min-width:0;border:1px solid #e5e5eb;border-radius:13px;padding:0 0 10px;text-align:center}
+#partyParts label.off .tpl-art{opacity:.36}
+#partyParts input{width:min(90px,92%);margin:6px auto 0;text-align:center}
+#partyParts strong,#partyParts small{display:block}
+#partyParts strong{margin:8px 0 2px;font-size:.94rem}
+#partyParts small{font-size:.8rem;font-weight:400;color:var(--muted)}
+#templateGallery #partyStatus{margin:15px 0}
 .tpl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:12px;overflow:auto;overscroll-behavior:contain;padding:5px}
 .tpl-grid button{display:block;text-align:left;padding:0 0 12px;border:1px solid var(--edge);border-radius:13px;background:#fff;white-space:normal}
 .tpl-grid strong,.tpl-grid small{display:block;margin:0 12px}
@@ -12,6 +39,17 @@
 .tpl-art canvas{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #252b4217)}
 .tpl-grid button:focus-visible,.tpl-grid button:not(:disabled):hover{border-color:var(--brand);color:var(--brand);background:#fff}
 @media(max-width:760px){
+ .tpl-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 5px}
+ .tpl-filters button{padding:0 4px;font-size:.81rem;min-height:38px}
+ .tpl-filters button:last-child{grid-column:span 2}
+ .party-inputs{grid-template-columns:minmax(0,1fr) 80px;gap:8px}
+ .party-inputs label:last-child{grid-column:1/-1}
+ #partyParts{gap:6px}
+ #partyParts .tpl-art{height:clamp(75px,24vw,112px);padding:6px}
+ #partyParts strong{font-size:.8rem;min-height:2.65em;line-height:1.25;align-content:center}
+ #partyParts small{font-size:.73rem;white-space:normal}
+ .party-toolbar{font-size:.85rem;margin:10px 0 4px}
+ .party-toolbar .link{font-size:.82rem}
  #templateGallery[open]{padding:12px}
  .tpl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .tpl-grid strong,.tpl-grid small{margin-left:9px;margin-right:9px}
@@ -20,7 +58,14 @@
  #templateGallery p{font-size:.87rem}
 }
 @media(max-height:490px){
+ .tpl-filters{display:flex;margin:5px;gap:4px}
+ .tpl-filters button{font-size:.75rem;padding:0 7px;min-height:33px}
  #templateGallery[open]{padding:9px 12px;max-height:96dvh}
  #templateGallery p{margin:0 5px 6px;font-size:.82rem}
  .tpl-art{height:90px;padding:9px}
+}
+@media(max-width:360px){
+ .tpl-filters button{font-size:.76rem;padding:0 1px}
+ .tpl-party .tpl-body{padding:4px}
+ .party-toolbar{display:grid;grid-template-columns:1fr auto;gap:3px}
 }

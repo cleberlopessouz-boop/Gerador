@@ -1,0 +1,101 @@
+#welcomeDialog{
+ --wc-bg:#fff;--wc-hero:#5732c8;--wc-tint:#8054dd;
+ width:min(700px,94vw);max-width:calc(100vw - 16px);max-height:94vh;max-height:94dvh;
+ padding:26px 28px 19px;background:var(--wc-bg);color:var(--ink);overflow:auto;overscroll-behavior:contain;
+ border-radius:22px;box-shadow:0 17px 78px #16122a38
+}
+.dark #welcomeDialog{--wc-bg:var(--panel);--wc-hero:#43269e;--wc-tint:#7144ce}
+#welcomeDialog::backdrop{background:#19162d66;backdrop-filter:blur(3px)}
+.dark #welcomeDialog::backdrop{background:#060617af}
+#welcomeDialog button{white-space:normal;line-height:1.25;min-height:44px;min-width:0;text-align:left;overflow-wrap:anywhere}
+#welcomeDialog .wc-heading{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#welcomeTitle{font-size:clamp(1.27rem,3vw,1.68rem);letter-spacing:-.04em;line-height:1.14}
+#welcomeDialog [data-start=close]{color:var(--muted);width:44px;flex:none;margin:-5px -8px -5px 0}
+#welcomeDialog [data-start=close] svg{width:21px;height:21px}
+#welcomeIntro,#welcomeDialog .wc-notice{margin:6px 0 18px;color:var(--muted);font-size:.95rem;line-height:1.4}
+#welcomeDialog .wc-feature,#welcomeDialog .wc-feature:hover{
+ display:grid;grid-template-columns:1.36fr minmax(0,1fr);align-items:center;
+ width:100%;padding:14px 18px 14px 23px;border-radius:16px;overflow:hidden;
+ background:radial-gradient(ellipse at top right,#ffacc64d,transparent 53%),
+ linear-gradient(115deg,var(--wc-hero) 12%,var(--wc-tint));
+ color:#fff
+}
+#welcomeDialog .wc-feature strong,#welcomeDialog .wc-feature small{display:block;color:#fff}
+#welcomeDialog .wc-feature strong{display:flex;align-items:center;gap:5px;font-size:1.24rem;letter-spacing:-.035em}
+#welcomeDialog .wc-feature strong svg{width:20px;height:20px;stroke-width:2.3}
+#welcomeDialog .wc-feature small{margin-top:7px;font-size:.94rem;font-weight:400;line-height:1.38;max-width:30ch}
+#welcomeDialog .wc-samples{position:relative;display:block;height:110px;pointer-events:none}
+#welcomeDialog .wc-samples canvas{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 5px 4px #240c593d)}
+#welcomeDialog .wc-samples canvas:first-child{width:63%;height:98%;left:0;top:0;transform:rotate(-8deg)}
+#welcomeDialog .wc-samples canvas:nth-child(2){width:44%;height:94%;right:0;top:1%;transform:rotate(11deg)}
+#welcomeDialog .wc-samples canvas:nth-child(3){width:35%;height:76%;left:39%;bottom:-20%;transform:rotate(7deg)}
+#welcomeDialog .wc-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0 18px}
+#welcomeDialog .wc-choices button{
+ justify-content:flex-start;gap:13px;padding:15px 13px;border:1px solid var(--edge);border-radius:14px;
+ color:var(--ink);background:var(--wc-bg);box-shadow:0 2px 4px #25223205
+}
+#welcomeDialog .wc-icon{
+ display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:12px;color:#6940cf;background:#efeaff
+}
+#welcomeDialog [data-start=photos] .wc-icon{color:#285ac4;background:#e7f1ff}
+#welcomeDialog [data-start=openData] .wc-icon{color:#106852;background:#e0f6ef}
+#welcomeDialog [data-start=openSeries] .wc-icon{color:#ab420e;background:#fff0df}
+#welcomeDialog .wc-icon svg{width:23px;height:23px}
+.dark #welcomeDialog .wc-icon{background:#393050;color:#c9adff}
+.dark #welcomeDialog [data-start=photos] .wc-icon{background:#283956;color:#91c2ff}
+.dark #welcomeDialog [data-start=openData] .wc-icon{background:#1c413b;color:#71e9c9}
+.dark #welcomeDialog [data-start=openSeries] .wc-icon{background:#4f3128;color:#ffb284}
+#welcomeDialog .wc-choices strong{display:block;font-size:1rem;letter-spacing:-.024em}
+#welcomeDialog .wc-choices small{display:block;margin-top:3px;font-size:.855rem;color:var(--muted);font-weight:400;line-height:1.35}
+#welcomeDialog .wc-existing{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:11px}
+#welcomeDialog .wc-existing button{padding:0 10px;color:var(--ink);font-size:.904rem;gap:7px}
+#welcomeDialog .wc-existing button:last-child{margin-left:auto;color:var(--brand)}
+#welcomeDialog .wc-existing svg{color:var(--brand)}
+#welcomeDialog .wc-notice{margin:8px 0 0;padding:12px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:.91rem}
+#welcomeDialog .wc-notice:empty{display:none}
+#welcomeDialog .wc-error{background:#ffefec;color:#943313}
+.dark #welcomeDialog .wc-error{color:#ffd1d5;background:#512933}
+@media(hover:hover){
+ #welcomeDialog .wc-feature:hover{box-shadow:0 5px 16px #36198c36}
+ #welcomeDialog .wc-choices button:not(:disabled):hover{border-color:var(--brand);background:var(--soft)}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #welcomeDialog .wc-feature canvas{transition:transform .18s ease-out}
+ #welcomeDialog .wc-feature:hover canvas:first-child{transform:translate(-4px,-2px) rotate(-12deg)}
+ #welcomeDialog .wc-feature:hover canvas:nth-child(2){transform:translate(3px,-2px) rotate(15deg)}
+ #welcomeDialog .wc-feature:hover canvas:nth-child(3){transform:translateY(-4px) rotate(1deg)}
+}
+@media(max-width:620px){
+ #welcomeDialog{width:95vw;padding:17px 15px 10px;border-radius:18px}
+ #welcomeIntro{font-size:.887rem;margin:5px 0 14px}
+ #welcomeDialog .wc-feature,#welcomeDialog .wc-feature:hover{padding:14px 10px 14px 14px;grid-template-columns:1.37fr minmax(0,1fr);border-radius:13px}
+ #welcomeDialog .wc-feature strong{font-size:1.07rem;gap:0}
+ #welcomeDialog .wc-feature small{font-size:.825rem;margin-top:5px}
+ #welcomeDialog .wc-samples{height:92px}
+ #welcomeDialog .wc-samples canvas:first-child{width:93%;height:88%;top:0}
+ #welcomeDialog .wc-samples canvas:nth-child(2){display:none}
+ #welcomeDialog .wc-samples canvas:nth-child(3){width:65%;height:72%;left:42%;bottom:-14%}
+ #welcomeDialog .wc-choices{gap:8px;margin:9px 0 13px}
+ #welcomeDialog .wc-choices button{flex-direction:column;align-items:flex-start;padding:12px 10px;gap:7px;border-radius:12px}
+ #welcomeDialog .wc-icon{width:34px;height:34px;border-radius:10px}
+ #welcomeDialog .wc-icon svg{width:20px;height:20px}
+ #welcomeDialog .wc-choices strong{font-size:.925rem}
+ #welcomeDialog .wc-choices small{font-size:.795rem}
+ #welcomeDialog .wc-existing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding-top:5px}
+ #welcomeDialog .wc-existing button{padding:0 2px;font-size:.865rem;gap:5px;text-align:center}
+ #welcomeDialog .wc-existing button:last-child{grid-column:1/-1;margin-left:0}
+}
+@media(max-width:369px){
+ #welcomeDialog{padding-left:12px;padding-right:12px}
+ #welcomeDialog .wc-choices button{padding:9px 8px}
+ #welcomeDialog .wc-choices small{font-size:.765rem}
+ #welcomeDialog .wc-existing button{font-size:.81rem}
+ #welcomeDialog .wc-icon{width:30px;height:30px}
+}
+@media(max-height:500px){
+ #welcomeDialog{max-height:96dvh;padding-top:13px;padding-bottom:10px}
+ #welcomeDialog .wc-samples{height:77px}
+ #welcomeDialog .wc-choices{margin:10px 0;gap:8px}
+ #welcomeDialog .wc-choices button{padding-top:9px;padding-bottom:9px}
+ #welcomeIntro{margin:5px 0 10px}
+}

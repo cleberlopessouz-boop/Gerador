@@ -1,4 +1,10 @@
 #presetOpen span{flex:1;overflow-wrap:anywhere;margin-left:4px}
+#myGrids{margin-top:6px}
+#saveGrid{display:grid;gap:8px;margin-top:12px}
+#saveGrid button{width:100%;margin:0}
+.myGrid{padding:14px;border:1px solid var(--edge);border-radius:12px;margin-top:10px;overflow-wrap:anywhere}
+.myGrid span{display:block;color:var(--muted);font-size:.88rem;margin-top:3px}
+#body .myGrid .toolsRow button{width:100%}
 #dialog:has(.presetPanel){width:min(455px,94vw)}
 .presetPanel{margin-top:14px}
 .presetPanel .select{margin-top:10px}

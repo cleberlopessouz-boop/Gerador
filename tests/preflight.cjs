@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const vm = require('node:vm'), path = require('node:path'), fs = require('node:fs');
 
 const env = vm.createContext({artName:a=>a.file,window:{}});
-for (const file of ['samples','layers','engine','batch','preflight']) {
+for (const file of ['samples','qr','codes','layers','engine','batch','preflight']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/'+file+'.js'),'utf8'),env,{filename:file+'.js'});
 }
 const {Preflight,blankProject,layout,example} =
@@ -57,6 +57,34 @@ const inspect = s => Preflight.inspect(s,layout(s),loaded,a=>loaded.get(a.src));
 const image = {type:'image',file:'Marca',src:'photo',size:15,angle:0,x:0,y:0,hidden:false};
 const qr = {...image,src:'qr',size:11,qrText:'Olá'};
 const text = {type:'text',arc:'straight',text:'Texto',size:4,angle:0,radius:7,x:0,y:0,hidden:false};
+
+test('QR e barras consideram a área segura, inclusive com rotação',()=>{
+  const Codes=vm.runInContext('Codes',env);
+  const state=project([],{w:30,h:30,safe:3});
+  const code={...Codes.create('qr',layout(state),'TEST'),size:12,x:8};
+  state.arts[0].layers=[code];
+  assert.match(inspect(state)[0].message,/área segura/);
+  code.x=0;
+  assert.equal(inspect(state).length,0);
+  code.angle=45;code.x=5;
+  assert.match(inspect(state)[0].message,/área segura/);
+  state.arts[0].layers=[{...Codes.create('ean13',layout(state),'4006381333931'),size:26}];
+  assert.match(inspect(state)[0].message,/área segura/);
+});
+
+test('Revisão calcula a largura impressa de QR, QR antigo e barras dentro da figurinha',()=>{
+  const Codes=vm.runInContext('Codes',env);
+  const state=project([],{w:30,h:30,safe:0});
+  for(const code of [{...Codes.create('qr',layout(state),'TEST'),size:12},{...qr,size:12}]){
+    state.arts[0].layers=[code];state.arts[0].sticker=0;
+    assert.equal(inspect(state).length,0);
+    state.arts[0].sticker=5;
+    assert.match(inspect(state)[0].message,/15,3 mm/);
+  }
+  state.w=40;
+  state.arts[0].layers=[{...Codes.create('ean13',layout(state),'4006381333931'),size:32}];
+  assert.match(inspect(state)[0].message,/largura/);
+});
 
 test('Exclui fundo em branco, arte sem cópias e elementos ocultos',()=>{
   const state=project([{...image,src:'tiny',hidden:true},{...text,y:10,hidden:true}]);

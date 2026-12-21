@@ -37,14 +37,15 @@ const PNGExport=(()=>{
 
  function paint(canvas,project,grid,{index,transparent,guide}){
   const art=project.arts[project.batch?0:index];
-  const state={...project,...Batch.forRow(art,project.batch,index,grid),guide:false};
+  const state={...project,...formatOf(project,art),...Batch.forRow(art,project.batch,index,grid),guide:false};
   if(transparent)state.bg='transparent';
   paintLabel(canvas,grid,state,getArt(art),!transparent);
   if(guide){
    const ctx=canvas.getContext('2d');
    ctx.save();
    ctx.scale(canvas.width/grid.w,canvas.height/grid.h);
-   drawGuide(ctx,grid,{...state,guide:true});
+   if(canvas.cutPaths?.length)Stickers.guide(ctx,canvas.cutPaths,{...state,guide:true});
+   else drawGuide(ctx,grid,{...state,guide:true});
    ctx.restore();
   }
  }
@@ -53,7 +54,8 @@ const PNGExport=(()=>{
  async function open(){
   if(exporting||busy||importing||!ready())return notify('Aguarde o carregamento e tente de novo.');
   await fontsLoaded;
-  const project=s,grid=layout(project),batch=project.batch;
+  const project=s,baseGrid=layout(project),batch=project.batch;
+  let grid=baseGrid;
   modal('Exportar etiqueta em PNG',`
    <div id="pngBox">
     <div class="pngSample"><canvas id="pngPreview" aria-label="Prévia da etiqueta"></canvas></div>
@@ -64,6 +66,7 @@ const PNGExport=(()=>{
      <option value="300" selected>300 dpi · Impressão</option>
      <option value="600">600 dpi · Alta definição</option>
     </select></label>
+    <p>DPI indica quantos pontos cabem em uma polegada. Para imprimir, comece com 300 dpi.</p>
     <label class="toggle">Fundo transparente<input type="checkbox" id="pngTransparent"></label>
     <label class="toggle">Incluir contorno de corte<input type="checkbox" id="pngGuide"></label>
     <div id="pngError" role="alert"></div>
@@ -82,9 +85,10 @@ const PNGExport=(()=>{
   guide.checked=project.guide;
   const choice=()=>({index:+pick.value,transparent:transparent.checked,guide:guide.checked});
   const size=()=>dimensions(grid,+dpi.value);
-  const q=520/Math.max(grid.w,grid.h);
-  preview.width=Math.round(grid.w*q);preview.height=Math.round(grid.h*q);
   function refresh(){
+   grid=tileGrid(project,baseGrid,+pick.value);
+   const q=520/Math.max(grid.w,grid.h);
+   preview.width=Math.round(grid.w*q);preview.height=Math.round(grid.h*q);
    const {width,height,dpi,limited}=size();
    $('pngSize').textContent=fmt(grid.w)+' × '+fmt(grid.h)+' mm · '+width+' × '+height+' px'+
     (limited?' · Resolução limitada a '+dpi+' dpi para poupar memória.':'');

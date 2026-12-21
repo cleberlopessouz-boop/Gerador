@@ -1,0 +1,25 @@
+#objectGallery{width:min(914px,96vw);padding:20px;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+#objectGallery .title{margin-bottom:10px}
+#objectGallery .title button{font-size:1.5rem;font-weight:400;color:var(--muted);width:38px}
+.obj-body{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(260px,1fr);gap:20px;align-items:center}
+.obj-body canvas{width:100%;max-height:76dvh;display:block;object-fit:contain;border-radius:14px}
+.obj-tools{min-width:0;padding:2px}
+.obj-tools .segments{margin:0 0 8px}
+.obj-tools p{font-size:.87rem;margin:12px 0;overflow-wrap:anywhere}
+.obj-tools label{display:block;color:var(--ink);font-size:.91rem;margin-top:6px}
+.obj-tools input[type=range]{display:block;width:100%;height:36px}
+.obj-tools output{float:right;font-variant-numeric:tabular-nums;color:var(--brand)}
+#objReset{margin:0;min-height:38px;padding:0;font-size:.86rem}
+#objSave{width:100%;height:45px}
+@media(max-width:694px){
+ #objectGallery{padding:14px}
+ .obj-body{grid-template-columns:1fr;gap:12px}
+ .obj-body canvas{width:auto;max-width:100%;max-height:32dvh;margin:auto}
+ .obj-tools p{margin:6px 0;font-size:.82rem}
+ .obj-tools label{margin-top:1px}
+ .obj-tools input[type=range]{height:31px}
+}
+@media(max-height:560px) and (min-width:695px){
+ .obj-body{align-items:start}
+ .obj-body canvas{position:sticky;top:0}
+}

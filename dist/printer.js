@@ -88,7 +88,7 @@ const Printer = (() => {
     if (L.error) return notify(L.error);
     const {width, height, x, y, cols, rows, w, h, shape, radius} = L;
     // A prova cobre a folha inteira, inclusive se o pedido só ocupa parte dela.
-    const grid = Array.from({length:cols * rows}, (_, i) => ({
+    const grid = L.mixed ? L.cells(page) : Array.from({length:cols * rows}, (_, i) => ({
       x:x + i % cols * (w + s.gx), y:y + Math.floor(i / cols) * (h + s.gy), w, h
     }));
     try {

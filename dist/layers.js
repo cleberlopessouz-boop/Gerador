@@ -28,9 +28,9 @@ const QRLabel = (() => {
       return Math.hypot(Math.max(0,x-w+r),Math.max(0,y-h+r)) > r;
     }));
   }
-  function hint(layer,layout,image) {
+  function hint(layer,layout,image,factor=1) {
     if (clipped(layer,layout)) return 'A margem branca sai da etiqueta. Centralize ou diminua o QR Code.';
-    if (image && layer.size < image.width / pixels * .35)
+    if (image && layer.size*factor < image.width / pixels * .35)
       return 'A leitura pode ficar difícil. Amplie o QR Code ou encurte o conteúdo.';
     return 'Preserve a margem branca e teste a leitura na etiqueta impressa.';
   }
@@ -43,6 +43,20 @@ const Layers = (() => {
   const maxLayers = 16;
   const bounds = {size:[.1,500], radius:[.1,500], x:[-500,500], y:[-500,500], angle:[-180,180]};
   const arcs = ['straight','top','bottom'];
+  const fonts = [
+    ['DM','DM Sans','Padrão'],
+    ['Dancing','Dancing Script','Manuscrita'],
+    ['Fredoka','Fredoka','Infantil'],
+    ['Cormorant','Cormorant Garamond','Elegante'],
+    ['Limelight','Limelight','Decorativa']
+  ];
+  const effects = [
+    ['gradient','Degradê','#9953ef'],
+    ['outline','Contorno','#ffffff',4,15],
+    ['shadow','Sombra','#15102f',10,30]
+  ];
+  const loadFonts = () => fonts.slice(1).map(([id]) => document.fonts.load('400 16px '+id));
+  const colorValue = value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value);
   const baseVisible = layers => layers?.[0]?.type !== 'base';
   const sources = layers => (layers || []).filter(l => l.type === 'image').map(l => l.src);
   const limit = (k,v) => +Math.min(bounds[k][1], Math.max(bounds[k][0], v)).toFixed(2);
@@ -58,6 +72,7 @@ const Layers = (() => {
       }
       for (const k of ['size','x','y','angle']) check(Number.isFinite(l[k]) && limit(k,l[k]) === l[k]);
       const props = {type,hidden,size,x,y,angle};
+      if (type === 'code') return Codes.validate(l,props);
       if (type === 'image') {
         const {file,src} = l;
         check(typeof file === 'string' && file.length <= 100 && typeof src === 'string' &&
@@ -70,8 +85,23 @@ const Layers = (() => {
       }
       const {text,color,bold,arc,radius} = l;
       check(type === 'text' && typeof text === 'string' && text.length <= 180 &&
-        typeof color === 'string' && /^#[a-f0-9]{6}$/i.test(color) && typeof bold === 'boolean' &&
+        colorValue(color) && typeof bold === 'boolean' &&
         arcs.includes(arc) && Number.isFinite(radius) && limit('radius',radius) === radius);
+      if (l.font !== undefined) {
+        check(fonts.some(([id]) => id === l.font));
+        props.font = l.font;
+      }
+      for (const [key,,,,max] of effects) {
+        if (l[key] !== undefined) {
+          check(l[key] === '' || colorValue(l[key]));
+          props[key] = l[key];
+        }
+        const amount = key+'Size';
+        if (max && l[amount] !== undefined) {
+          check(Number.isInteger(l[amount]) && l[amount] >= 1 && l[amount] <= max);
+          props[amount] = l[amount];
+        }
+      }
       return {...props,text,color,bold,arc,radius};
     });
   }
@@ -80,15 +110,44 @@ const Layers = (() => {
   const units = 32;
   const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ?
     new Intl.Segmenter('pt-BR',{granularity:'grapheme'}) : null;
-  function paintText(ctx,l) {
-    ctx.scale(1 / units,1 / units);
-    ctx.font = (l.bold ? '700 ' : '400 ') + l.size * units + 'px DM, Arial, sans-serif';
-    ctx.fillStyle = l.color;
+  function setFont(ctx,l) {
+    ctx.font = (l.bold ? '700 ' : '400 ') + l.size * units + 'px '+(l.font || 'DM')+', Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+  }
+  // Deslocamentos e espessura seguem a escala da letra, inclusive no PDF e nos arcos.
+  function paintRun(ctx,l,value,width) {
+    const height = l.size * units;
+    const args = width > 0 ? [value,0,0,width*units] : [value,0,0];
+    if (l.shadow) {
+      const d = (l.shadowSize ?? 10) * height / 100;
+      ctx.save();
+      ctx.translate(d,d);
+      ctx.fillStyle = l.shadow;
+      ctx.globalAlpha = .65;
+      ctx.fillText(...args);
+      ctx.restore();
+    }
+    if (l.outline) {
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = (l.outlineSize ?? 4) * height / 50;
+      ctx.strokeStyle = l.outline;
+      ctx.strokeText(...args);
+    }
+    if (l.gradient) {
+      const fill = ctx.createLinearGradient(0,-height*.32,0,height*.32);
+      fill.addColorStop(0,l.color);
+      fill.addColorStop(1,l.gradient);
+      ctx.fillStyle = fill;
+    } else ctx.fillStyle = l.color;
+    ctx.fillText(...args);
+  }
+  // A exportação SVG reutiliza os mesmos avanços e transformações de cada letra.
+  function paintText(ctx,l,run = paintRun) {
+    ctx.scale(1 / units,1 / units);
+    setFont(ctx,l);
     if (l.arc === 'straight') {
-      if (l.maxWidth > 0) ctx.fillText(l.text,0,0,l.maxWidth * units);
-      else ctx.fillText(l.text,0,0);
+      run(ctx,l,l.text,l.maxWidth,units);
       return;
     }
     const chars = segmenter ? Array.from(segmenter.segment(l.text), g => g.segment) : Array.from(l.text);
@@ -104,7 +163,7 @@ const Layers = (() => {
       ctx.rotate(sign * (offset + widths[i]/2) * fit / radius);
       ctx.translate(0,-sign * radius);
       ctx.scale(fit,fit);
-      ctx.fillText(c,0,0);
+      run(ctx,l,c,undefined,units);
       ctx.restore();
       offset += widths[i];
     });
@@ -116,6 +175,7 @@ const Layers = (() => {
       ctx.translate(layout.w/2 + l.x, layout.h/2 + l.y);
       ctx.rotate(l.angle * Math.PI / 180);
       if (l.type === 'text') paintText(ctx,l);
+      else if (l.type === 'code') Codes.paint(ctx,l);
       else if (l.type === 'image') {
         const im = images.get(l.src);
         if (im) {
@@ -144,19 +204,261 @@ const Layers = (() => {
     list[index] = {...layer,...values};
     commit(list,key);
   }
-  function start() {
+  // As guias são elementos da interface. Nunca são pintadas na arte, no PNG ou no PDF.
+  let pointer = null;
+  const guides = {};
+  function hideGuides() {
+    for (const line of Object.values(guides)) line.hidden = true;
+  }
+  function initGuides() {
+    const target = $('subject');
+    const message = document.createElement('span');
+    message.id = 'ly-boundary';
+    message.hidden = true;
+    message.setAttribute('role','status');
+    message.textContent = 'Parte da camada sai da etiqueta';
+    $('view').append(message);
+    for (const axis of ['x','y']) {
+      const line = document.createElement('span');
+      line.id = 'ly-guide-'+axis;
+      line.hidden = true;
+      line.setAttribute('aria-hidden','true');
+      target.append(line);
+      guides[axis] = line;
+    }
+    target.addEventListener('pointerdown', e => {
+      hideGuides();
+      pointer = e.isPrimary && tab === 'layers' && mode === 'one' && e.button === 0 ? e.pointerId : null;
+    },true);
+    const release = () => { pointer = null; hideGuides(); };
+    for (const event of ['pointerup','pointercancel','lostpointercapture'])
+      target.addEventListener(event,release);
+    window.addEventListener('blur',release);
+    $('ly-snap').onchange = release;
+  }
+  // Distância de cada borda ao ponto de posicionamento, em milímetros.
+  function extents(l,ctx,loaded) {
+    const a = l.angle * Math.PI / 180;
+    const c = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+    let w = 0, h = 0;
+    if (l.type === 'text') {
+      // Os textos curvos se alinham pelo centro do círculo.
+      if (l.arc === 'straight') {
+        setFont(ctx,l);
+        const m = ctx.measureText(l.text);
+        w = Math.min(l.maxWidth || Infinity,m.width / units);
+        h = l.size;
+      }
+    } else if (l.type === 'image') {
+      const image = loaded.get(l.src);
+      if (image) {
+        const scale = l.size/Math.max(image.width,image.height);
+        w = image.width * scale;
+        h = image.height * scale;
+      }
+    } else if (l.type === 'code') {
+      w = l.size;
+      h = Codes.height(l);
+    }
+    return {x:(w*c+h*sn)/2,y:(h*c+w*sn)/2};
+  }
+
+  // O teste segue a geometria de corte, inclusive elipses e cantos arredondados.
+  function beyond(g,x,y) {
+    const w = g.w/2, h = g.h/2, r = g.radius || 0;
+    if (g.shape === 'circle') return (x/w)**2 + (y/h)**2 > 1+1e-7;
+    return Math.hypot(Math.max(0,Math.abs(x)-w+r),Math.max(0,Math.abs(y)-h+r)) > r+1e-7;
+  }
+  const alphaEdges = new WeakMap();
+  // Desconsidere cantos transparentes (especialmente de molduras). Leia uma vez por imagem.
+  function edges(image) {
+    if (alphaEdges.has(image)) return alphaEdges.get(image);
+    const size = 96, ctx = surface(size,size).getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(image,0,0,size,size);
+    const data = ctx.getImageData(0,0,size,size).data, points = [];
+    for (let y=0;y<size;y++) {
+      let x=0, end=size;
+      while (x<size && data[4*(y*size+x)+3]<24) x++;
+      if (x===size) continue;
+      while (data[4*(y*size+end-1)+3]<24) end--;
+      for (const u of [x,end]) for (const v of [y,y+1]) points.push([u/size-.5,v/size-.5]);
+    }
+    alphaEdges.set(image,points);
+    return points;
+  }
+  let ruler;
+  function clipped(l,g,loaded) {
+    if (!l || l.hidden || l.type === 'base') return false;
+    const angle = l.angle*Math.PI/180, c = Math.cos(angle), sn = Math.sin(angle);
+    const out = (x,y) => beyond(g,l.x+c*x-sn*y,l.y+sn*x+c*y);
+    if (l.type === 'text') {
+      if (!l.text.trim()) return false;
+      // A pintura fornece a posição de cada letra nos dois arcos e o ajuste da lista.
+      const ctx = ruler ??= surface(1,1).getContext('2d');
+      let risk = false;
+      ctx.save();
+      paintText(ctx,l,(t,layer,value,maxWidth) => {
+        if (risk || !value.trim()) return;
+        const m = t.getTransform(), metrics = t.measureText(value), half = layer.size*units/2;
+        const fit = maxWidth ? Math.min(1,maxWidth*units/metrics.width) : 1;
+        const pad = layer.outline ? (layer.outlineSize ?? 4)*half/50 : 0;
+        const shadow = layer.shadow ? (layer.shadowSize ?? 10)*half/50 : 0;
+        const left = -(metrics.actualBoundingBoxLeft ?? metrics.width/2)*fit-pad;
+        const right = (metrics.actualBoundingBoxRight ?? metrics.width/2)*fit+Math.max(pad,shadow);
+        const top = -(metrics.actualBoundingBoxAscent ?? half)-pad;
+        const bottom = (metrics.actualBoundingBoxDescent ?? half)+Math.max(pad,shadow);
+        for (const x of [left,right]) for (const y of [top,bottom]) {
+          if (out(m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f)) risk = true;
+        }
+      });
+      ctx.restore();
+      return risk;
+    }
+    const image = l.type === 'image' && loaded.get(l.src);
+    if (l.type === 'image' && !image) return false;
+    const scale = image ? l.size/Math.max(image.width,image.height) : 1;
+    const w = image ? image.width*scale : l.size, h = image ? image.height*scale : Codes.height(l);
+    for (const x of [-w/2,w/2]) for (const y of [-h/2,h/2]) {
+      if (!out(x,y)) continue;
+      if (!image || l.qrText) return true;
+      return edges(image).some(([u,v]) => out(u*w,v*h));
+    }
+    return false;
+  }
+
+  // Uma pequena máscara transparente e sua soma acumulada permitem consultar
+  // muitos lugares sem desenhar a arte novamente a cada tentativa.
+  function coverage(g,draw) {
+    const n = 160, stride = n+1, data = new Uint32Array(stride*stride);
+    const ctx = surface(n,n).getContext('2d',{willReadFrequently:true});
+    ctx.scale(n/g.w,n/g.h);
+    draw(ctx);
+    const rgba = ctx.getImageData(0,0,n,n).data;
+    for (let y=0;y<n;y++) {
+      let row = 0;
+      for (let x=0;x<n;x++) {
+        if (rgba[4*(y*n+x)+3]>=24) row++;
+        data[(y+1)*stride+x+1] = row+data[y*stride+x+1];
+      }
+    }
+    return (x,y,w,h) => {
+      const left = Math.max(0,Math.floor(n*(.5+(x-w)/g.w)));
+      const right = Math.min(n,Math.ceil(n*(.5+(x+w)/g.w)));
+      const top = Math.max(0,Math.floor(n*(.5+(y-h)/g.h)));
+      const bottom = Math.min(n,Math.ceil(n*(.5+(y+h)/g.h)));
+      const hit = data[bottom*stride+right]-data[top*stride+right]-data[bottom*stride+left]+data[top*stride+left];
+      return hit/Math.max(1,(right-left)*(bottom-top));
+    };
+  }
+  function placement(item,g,list,loaded,art,base) {
+    if (item.type === 'code' && !list.length) {
+      // Reserve espaço para a próxima legenda sem comprometer a leitura inicial.
+      const ratio = Codes.height(item)/item.size;
+      const size = limit('size',Math.min(item.size,.56*g.h/ratio));
+      const compact = {...item,size};
+      if (!Codes.warning(compact,g,0,stickerScale(g,art?.sticker))) item = compact;
+    }
+    const half = extents(item,surface(1,1).getContext('2d'),loaded);
+    const pad = .018*Math.min(g.w,g.h);
+    const occupied = list.length ? coverage(g,ctx => paint(ctx,g,list,loaded)) : () => 0;
+    const background = base ? coverage(g,ctx => {
+      const k = (art.fit === 'cover'?Math.max:Math.min)(g.w/base.width,g.h/base.height)*art.scale/100;
+      ctx.translate(g.w/2+art.dx,g.h/2+art.dy);
+      ctx.rotate(art.angle*Math.PI/180);
+      ctx.drawImage(base,-base.width*k/2,-base.height*k/2,base.width*k,base.height*k);
+    }) : () => 0;
+    let best, cost = Infinity;
+    // Prioridade para não cobrir camadas. Fotos que preenchem a etiqueta inteira
+    // admitem uma sobreposição, com aviso. O restante continua onde o usuário pôs.
+    for (let step=0;step<=13;step++) {
+      const size = limit('size',item.size*(1-step*.05)), k = size/item.size;
+      const w = half.x*k, h = half.y*k;
+      if (w>g.w/2 || h>g.h/2) continue;
+      const dx = Math.max(0,g.w/2-w-pad)/12, dy = Math.max(0,g.h/2-h-pad)/12;
+      for (let j=-12;j<=12;j++) for (let i=-12;i<=12;i++) {
+        const x = limit('x',i*dx), y = limit('y',j*dy);
+        if (beyond(g,Math.abs(x)+w,Math.abs(y)+h)) continue;
+        const a = occupied(x,y,w+pad,h+pad), b = background(x,y,w+pad,h+pad);
+        const score = (a?1000+a*100:0)+(b?50+b*20:0)+step+Math.hypot(x/g.w,y/g.h);
+        if (score<cost) {
+          cost = score;
+          best = {x,y,size,overlap:!!(a||b)};
+        }
+      }
+      if (cost < 1+step) break;
+    }
+    return best || {x:0,y:0,size:item.size,overlap:true};
+  }
+
+  function references(list,active,ctx,loaded) {
+    const half = extents(list[active],ctx,loaded);
+    const axes = {x:[{to:0,line:0}],y:[{to:0,line:0}]};
+    for (let i=0;i<list.length;i++) {
+      const l = list[i];
+      if (i === active || l.hidden) continue;
+      const other = extents(l,ctx,loaded);
+      for (const axis of ['x','y']) {
+        axes[axis].push({to:l[axis],line:l[axis]});
+        if (!half[axis] || !other[axis]) continue;
+        for (const sign of [-1,1]) {
+          const line = l[axis] + sign*other[axis];
+          axes[axis].push({to:line-sign*half[axis],line});
+        }
+      }
+    }
+    return axes;
+  }
+  function snap(refs,v,tolerance,span) {
+    let match, nearest = Infinity;
+    for (const {to,line} of refs) {
+      const d = Math.abs(to-v);
+      if (Math.abs(line) <= span/2 && d <= tolerance && d < nearest && Math.abs(to) <= 500) {
+        nearest = d;
+        match = {to,line};
+      }
+    }
+    return match;
+  }
+  function start(previous) {
     const item = current();
     if (!item || item.hidden) return null;
-    return {item,index,owner,gesture:performance.now()};
+    const origin = {item,index,owner,gesture:previous?.gesture ?? performance.now()};
+    if (pointer !== null && selected().sticker) {
+      // A figurinha reserva uma faixa branca antes de desenhar as camadas.
+      origin.factor = stickerScale(L,selected().sticker);
+    }
+    if (pointer !== null && $('ly-snap').checked) {
+      const box = $('subject').getBoundingClientRect();
+      const list = Batch.forRow(selected(),s.batch,Batch.index,L).layers.filter(l => l.type !== 'base');
+      origin.refs = references(list,index,surface(1,1).getContext('2d'),images);
+      origin.tolerance = Math.min(2.5,5 * L.w / Math.max(1,box.width)) / (origin.factor || 1);
+    }
+    return origin;
   }
   function drag(origin,dx,dy,scale = 1) {
     if (!origin || origin.owner !== owner || origin.index !== index) return;
     const l = origin.item;
-    patch({x:limit('x',l.x + dx), y:limit('y',l.y + dy), size:limit('size',l.size * scale)},
-      'drag-'+origin.gesture);
+    const factor = origin.factor || 1;
+    const position = {x:l.x + dx/factor,y:l.y + dy/factor};
+    for (const axis of ['x','y']) {
+      if (origin.refs && pointer !== null && scale === 1) {
+        const span = axis === 'x' ? L.w : L.h;
+        const threshold = position[axis] === l[axis] ? .005 : origin.tolerance;
+        const match = snap(origin.refs[axis],position[axis],threshold,span);
+        guides[axis].hidden = !match;
+        if (match) {
+          position[axis] = match.to;
+          guides[axis].style[axis === 'x' ? 'left' : 'top'] = (50+100*factor*match.line/span)+'%';
+        }
+      }
+      position[axis] = limit(axis,position[axis]);
+    }
+    patch({...position,size:limit('size',l.size * scale)},'drag-'+origin.gesture);
   }
 
   const paths = {
+    code:'M3 5v14M6 5v14M10 5v14M12 5v14M16 5v14M21 5v14',
+    frame:'M3 3h18v18H3zM7 7h10v10H7zM3 3l4 4M17 17l4 4M3 21l4-4M17 7l4-4',
     text:'M4 6V4h16v2M12 4v16m-4 0h8',
     qr:'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h4M14 18v3h3M21 13v1M21 21h-.1',
     image:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M3 17l4-4 3 3 6-6 5 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
@@ -174,6 +476,16 @@ const Layers = (() => {
     '<div class="slider" id="ly-'+k+'-row"><label for="ly-'+k+'">'+title+'</label>'+
     '<input type="range" id="ly-'+k+'" min="'+bounds[k][0]+'" max="'+bounds[k][1]+'" step="'+
     (k === 'angle' ? 1 : .1)+'">'+numberInput(k,title,unit)+'</div>';
+  function effectMarkup([key,title,,initial,max]) {
+    const id = 'ly-'+key;
+    const help = key === 'gradient' ? 'Segunda cor' : key === 'outline' ? 'Espessura' : 'Distância';
+    const range = max ?
+      '<input type="range" id="'+id+'-size" min="1" max="'+max+'" value="'+initial+'" aria-label="'+help+' em % do tamanho do texto">'+
+      '<output id="'+id+'-value" for="'+id+'-size"></output>' : '';
+    return '<div class="ly-effect"><label class="ly-check"><input type="checkbox" id="'+id+'">'+title+'</label>'+
+      '<div id="'+id+'-tools" hidden><label for="'+id+(max ? '-size' : '-ink')+'">'+help+'</label>'+range+
+      '<input type="color" id="'+id+'-ink" aria-label="Cor · '+title+'"></div></div>';
+  }
   function init() {
     $('layers').innerHTML = `
       <div class="group ly-stack">
@@ -185,10 +497,17 @@ const Layers = (() => {
           <button class="outline" id="ly-new" aria-label="Adicionar texto">${icon('text')}Texto</button>
           <button class="outline" id="ly-upload">${icon('image')}Imagem</button>
           <button class="outline" id="ly-qr">${icon('qr')}QR Code</button>
+          <button class="outline" id="ly-barcode" aria-label="Código de barras">${icon('code')}Barras</button>
+          <button class="outline" id="ly-frames">${icon('frame')}Molduras</button>
           <input type="file" hidden id="ly-file" accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">
         </div>
         <div id="ly-list"></div>
-        <p id="ly-empty">Adicione texto, imagem ou QR Code. Para começar com o fundo vazio, oculte a imagem de base.</p>
+        <p id="ly-empty">Adicione texto, imagem, código ou moldura. Para começar com o fundo vazio, oculte a imagem de base.</p>
+        <details id="ly-tips"><summary>Como usar as camadas</summary>
+          <p>Toque no nome para editar. A primeira camada da lista fica na frente. Use as setas para mudar a ordem ou o olho para ocultar.</p>
+          <p>Arraste na etiqueta para mover e use dois dedos para redimensionar. Se a camada sair da etiqueta, toque em Centralizar. Para posicionar livremente, desative o encaixe.</p>
+        </details>
+        <label id="ly-snap-line" class="ly-check"><input type="checkbox" id="ly-snap" checked>Guias de alinhamento e encaixe</label>
       </div>
       <div id="ly-editor" class="group" hidden>
         <div class="title">
@@ -200,6 +519,7 @@ const Layers = (() => {
         <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
           <label class="input"><input type="text" id="ly-text" aria-label="Texto da camada" maxlength="180" placeholder="Escreva aqui"></label>
+          <label class="select ly-font"><select id="ly-font" aria-label="Fonte do texto"></select>${icon('down')}</label>
           <div class="ly-style">
             <button class="outline" id="ly-bold" aria-label="Negrito" title="Negrito">N</button>
             <div id="ly-colors"></div>
@@ -208,6 +528,10 @@ const Layers = (() => {
           <div class="segments" id="ly-arc">
             <button>Reto</button><button>Arco superior</button><button>Arco inferior</button>
           </div>
+          <details id="ly-effects">
+            <summary>Efeitos de texto<span id="ly-effect-list"></span></summary>
+            ${effects.map(effectMarkup).join('')}
+          </details>
         </div>
         ${slider('size','Tamanho')}
         ${slider('radius','Raio')}
@@ -230,11 +554,15 @@ const Layers = (() => {
     };
     $('ly-upload').onclick = () => $('ly-file').click();
     $('ly-file').onchange = addImage;
-    $('ly-qr').onclick = () => qrDialog();
-    $('ly-qr-change').onclick = () => qrDialog(current());
+    const codeTools = {add,patch,current};
+    $('ly-qr').onclick = () => Codes.open('qr',null,codeTools);
+    $('ly-barcode').onclick = () => Codes.open('code128',null,codeTools);
+    $('ly-qr-change').onclick = () => Codes.open(current().kind || 'qr',current(),codeTools);
+    $('ly-frames').onclick = () => Frames.open();
+    initGuides();
     $('ly-copy').onclick = () => {
       const l = current();
-      if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false});
+      if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false},false);
     };
     $('ly-delete').onclick = () => {
       const list = editable();
@@ -249,6 +577,18 @@ const Layers = (() => {
     $('ly-text').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
     $('ly-bold').onclick = () => patch({bold:!current().bold});
     $('ly-color').oninput = e => patch({color:e.target.value},'color');
+    for (const [id,name,description] of fonts) {
+      const option = new Option(name+' · '+description,id);
+      option.style.fontFamily = id+', sans-serif';
+      $('ly-font').add(option);
+    }
+    $('ly-font').onchange = e => patch({font:e.target.value});
+    for (const [key,,color,,max] of effects) {
+      const id = 'ly-'+key;
+      $(id).onchange = e => patch({[key]:e.target.checked ? color : ''});
+      $(id+'-ink').oninput = e => patch({[key]:e.target.value},key);
+      if (max) $(id+'-size').oninput = e => patch({[key+'Size']:+e.target.value},key+'Size');
+    }
     for (const [name,color] of [['Escuro','#202128'],['Branco','#ffffff'],['Violeta','#6743ed'],
       ['Coral','#df493d'],['Dourado','#e7aa39'],['Verde','#127b68']]) {
       const b = document.createElement('button');
@@ -302,74 +642,32 @@ const Layers = (() => {
     const box = $('ly-editor').getBoundingClientRect(), frame = scroll.getBoundingClientRect();
     if (box.top + Math.min(240,box.height) > frame.bottom) scroll.scrollTop += box.top - frame.top;
   }
-  function add(layer) {
+  function add(layer,auto = true) {
     const list = editable();
     if (list.length >= maxLayers) return notify('Limite de '+maxLayers+' camadas por arte.');
     if (layer.type === 'image') {
       const cost = projectWeight(s.arts);
       if (cost + layer.src.length > 60000000) return notify('Projeto muito grande. Use uma imagem menor.');
     }
+    if (auto && (layer.type === 'code' || layer.type === 'text')) {
+      const art = Batch.forRow({...selected(),layers:[...list,layer]},s.batch,Batch.index,L);
+      const item = art.layers.at(-1), visible = art.layers.slice(0,-1).filter(l => !l.hidden);
+      const original = layer.size;
+      const base = baseVisible(allLayers()) && selected().src !== blankImage && images.has(selected().src) ?
+        getArt(selected()) : null;
+      const spot = placement(item,L,visible,images,selected(),base);
+      layer = {...layer,x:spot.x,y:spot.y,size:spot.size};
+      if (spot.overlap) notify('Sem espaço livre. Arraste a camada ou reduza o tamanho para evitar a sobreposição.');
+      else if (item.type === 'code' && spot.size < original) {
+        const warning = Codes.warning({...item,...spot},L,s.safe,stickerScale(L,selected().sticker));
+        if (warning) notify('Código reduzido para caber. '+warning);
+      }
+    }
     index = list.length;
     commit([...list,layer]);
     $('ly-list').scrollTop = 0;
     openEditor(layer.type === 'text');
     return true;
-  }
-  function qrDialog(layer) {
-    const target = selected();
-    const props = layer || {type:'image',file:'QR Code',hidden:false,x:0,y:0,angle:0,
-      size:limit('size',Math.min(L.w,L.h) * .66)};
-    modal(layer ? 'Editar QR Code' : 'Criar QR Code',`
-      <form id="ly-qr-form">
-        <label for="ly-qr-text">Texto ou link</label>
-        <textarea id="ly-qr-text" rows="3" placeholder="https://exemplo.com" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-        <div id="ly-qr-sample">
-          <canvas role="img" aria-label="Prévia do QR Code" id="ly-qr-preview" hidden></canvas>
-          <span id="ly-qr-icon" aria-hidden="true">${icon('qr')}</span>
-          <p role="status" id="ly-qr-status"></p>
-        </div>
-        <button class="primary" type="submit" disabled>${layer ? 'Salvar QR Code' : 'Inserir QR Code'}</button>
-      </form>`);
-    const field = $('ly-qr-text'), sample = $('ly-qr-preview'), status = $('ly-qr-status');
-    const submit = $('ly-qr-form').querySelector('button');
-    field.value = layer?.qrText || '';
-    function preview() {
-      const text = field.value.trim();
-      submit.disabled = sample.hidden = true;
-      $('ly-qr-icon').hidden = false;
-      if (!text) {
-        status.textContent = 'Digite até '+QRLabel.max+' caracteres. O código é gerado neste aparelho.';
-        return;
-      }
-      try {
-        QRLabel.draw(sample,text);
-        sample.hidden = submit.disabled = false;
-        $('ly-qr-icon').hidden = true;
-        status.textContent = QRLabel.hint(props,L,sample);
-      } catch {
-        status.textContent = !QRLabel.valid(text) ? 'Encurte o conteúdo para até '+QRLabel.max+' caracteres.' :
-          'Não foi possível gerar o código. Confira o conteúdo.';
-      }
-    }
-    field.oninput = preview;
-    preview();
-    field.focus();
-    $('ly-qr-form').onsubmit = e => {
-      e.preventDefault();
-      if (submit.disabled) return;
-      if (selected() !== target || tab !== 'layers' || (layer && current() !== layer)) {
-        $('dialog').close();
-        return notify('A arte mudou. Abra o QR Code novamente.');
-      }
-      const src = sample.toDataURL('image/png'), qrText = field.value.trim();
-      if (projectWeight(s.arts) - (layer?.src.length || 0) + src.length > 60000000) {
-        status.textContent = 'O projeto ficou muito grande. Reduza as imagens antes de continuar.';
-        return;
-      }
-      $('dialog').close();
-      if (layer) patch({src,qrText});
-      else add({...props,src,qrText});
-    };
   }
   async function addImage() {
     const file = $('ly-file').files[0], target = selected();
@@ -454,7 +752,7 @@ const Layers = (() => {
         label.lastChild.textContent = title;
         label.title = title;
         label.setAttribute('aria-label','Editar '+title);
-        const type = l.qrText ? 'qr' : l.type;
+        const type = l.qrText || l.kind === 'qr' ? 'qr' : l.type;
         if (label.dataset.type !== type) {
           label.dataset.type = type;
           label.firstChild.innerHTML = icon(type);
@@ -474,6 +772,10 @@ const Layers = (() => {
     }
   }
   function syncUI() {
+    if (tab !== 'layers' || mode !== 'one') {
+      hideGuides();
+      $('ly-boundary').hidden = true;
+    }
     if (tab !== 'layers' || !$('ly-art')) return;
     const list = editable(), art = $('ly-art');
     if (owner !== selected().src || index >= list.length || index < 0) index = list.length-1;
@@ -486,21 +788,47 @@ const Layers = (() => {
     });
     art.value = s.active;
     $('ly-new').disabled = $('ly-copy').disabled = $('ly-qr').disabled = list.length >= maxLayers;
+    $('ly-frames').disabled = $('ly-barcode').disabled = $('ly-new').disabled;
     $('ly-upload').disabled = $('ly-new').disabled || loading;
     $('ly-empty').hidden = list.length > 0;
+    $('ly-snap-line').hidden = !list.length;
     syncRows(list);
     const l = list[index];
     $('ly-editor').hidden = !l;
-    if (!l) return;
+    if (!l) { $('ly-boundary').hidden = true; return; }
     const isText = l.type === 'text', curved = isText && l.arc !== 'straight';
-    txt('ly-heading',isText ? 'Texto' : l.qrText ? 'QR Code' : 'Imagem');
-    $('ly-qr-change').hidden = !l.qrText;
-    $('ly-warning').hidden = !l.hidden;
+    txt('ly-heading',isText ? 'Texto' : l.type === 'code' ? l.file : l.qrText ? 'QR Code' : 'Imagem');
+    $('ly-qr-change').hidden = !l.qrText && l.type !== 'code';
+    if (!$('ly-qr-change').hidden) $('ly-qr-change').innerHTML =
+      icon(l.qrText || l.kind === 'qr' ? 'qr' : 'code')+'Editar conteúdo';
+    const actual = s.batch ? Batch.forRow(selected(),s.batch,Batch.index,L).layers.filter(a=>a.type!=='base')[index] : l;
+    const outside = !l.hidden && clipped(actual,L,images);
+    $('ly-boundary').hidden = !outside || mode !== 'one';
+    $('ly-warning').hidden = !l.hidden && !outside;
+    txt('ly-warning',l.hidden ? 'Camada oculta na prévia e na impressão. Toque no olho para exibir.' :
+      'Parte da camada sai da etiqueta. Arraste para dentro, reduza o tamanho ou toque em Centralizar.');
     $('ly-text-tools').hidden = !isText;
     $('ly-radius-row').hidden = !curved;
     if (isText) {
       if ($('ly-text').value !== l.text) $('ly-text').value = l.text;
       $('ly-color').value = l.color;
+      $('ly-font').value = l.font || 'DM';
+      $('ly-font').style.fontFamily = (l.font || 'DM')+', sans-serif';
+      const selectedEffects = [];
+      for (const [key,title,color,initial,max] of effects) {
+        const id = 'ly-'+key;
+        $(id).checked = !!l[key];
+        $(id+'-tools').hidden = !l[key];
+        $(id+'-ink').value = l[key] || color;
+        if (l[key]) selectedEffects.push(title);
+        if (max) {
+          const input = $(id+'-size');
+          input.value = l[key+'Size'] ?? initial;
+          input.style.setProperty('--p',100*(input.value-1)/(max-1)+'%');
+          txt(id+'-value',input.value+'%');
+        }
+      }
+      txt('ly-effect-list',selectedEffects.join(' · '));
       setPressed($('ly-bold'),l.bold);
       for (const b of $('ly-colors').children) setPressed(b,b.dataset.ink === l.color.toLowerCase());
       Array.from($('ly-arc').children).forEach((b,i) => setPressed(b,l.arc === arcs[i]));
@@ -517,10 +845,11 @@ const Layers = (() => {
       const k = input.dataset.layerNumber;
       if (k in l && input !== document.activeElement) input.value = fmt(l[k]);
     }
-    txt('ly-help',l.qrText ? QRLabel.hint(l,L,images.get(l.src)) :
+    txt('ly-help',l.type === 'code' ? Codes.hint(l,L) : l.qrText ? QRLabel.hint(l,L,images.get(l.src),stickerScale(L,selected().sticker)) :
       'Na prévia da etiqueta, arraste a camada selecionada ou use dois dedos para mudar o tamanho.'+
       (curved ? ' O raio ajusta a curva. Textos longos diminuem para caber em uma volta.' :
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
-  return {init,sync:syncUI,validate,sources,paint,baseVisible,start,drag};
+  const fontName = id => fonts.find(([key]) => key === id)?.[1];
+  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped};
 })();

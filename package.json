@@ -9,7 +9,7 @@
     "dev": "npm start",
     "preview": "npm start",
     "build": "node tools/build.cjs",
-    "test": "node --test tests/test.cjs tests/layers.cjs tests/printer.cjs tests/studio.cjs tests/worker.cjs tests/templates.cjs tests/qr.cjs tests/backup.cjs tests/batch.cjs tests/series.cjs tests/presets.cjs tests/preflight.cjs tests/png.cjs",
+    "test": "node --test tests/test.cjs tests/layers.cjs tests/printer.cjs tests/studio.cjs tests/worker.cjs tests/templates.cjs tests/qr.cjs tests/backup.cjs tests/batch.cjs tests/series.cjs tests/presets.cjs tests/preflight.cjs tests/png.cjs tests/extras.cjs tests/codes.cjs tests/xlsx.cjs tests/vector.cjs tests/frames.cjs tests/mockups.cjs tests/welcome.cjs tests/usability.cjs",
     "offline": "node tools/build.cjs && node tools/offline.cjs"
   },
   "engines": {

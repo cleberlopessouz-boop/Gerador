@@ -9,10 +9,11 @@ const images={'cha.png':data('cha.png','image/png'),'cafe.png':data('cafe.png','
 let html=read('index.html')
  .replace('<!-- app-manifest -->','')
  .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g,'')
- .replace('</head>',()=>'<script type="text/plain" id="font-license">'+read('OFL.txt')+'</script>\n</head>')
+ .replace('</head>',()=>'<script type="text/plain" id="font-license">'+read('OFL.txt')+'\n'+read('Fonts.txt')+'</script>\n</head>')
  .replace(/(?:\.\/)?mark\.svg/g,()=>data('mark.svg','image/svg+xml'))
  .replace(/<link rel="stylesheet" href="\.\/(\w+\.css)">/g,(_,file)=>{
-   const css=read(file).replace(/(400Regular|700Bold)\.ttf/g,font=>data(font,'font/ttf'));
+   const css=read(file).replace(/(400Regular|700Bold)\.ttf/g,font=>data(font,'font/ttf'))
+    .replace(/\w+\.woff2/g,font=>data(font,'font/woff2'));
    return '<style>'+css+'</style>';
  })
  .replace(/<script src="\.\/(\w+\.js)"><\/script>/g,(_,file)=>{

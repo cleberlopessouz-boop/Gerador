@@ -75,7 +75,8 @@
 
   window.makePDF = async function makePDF({
     width, height, pages, shape = 'circle', radius = 0, line = 0,
-    color = '#666666', dash = false, artworks, renderArtwork, proof = false
+    color = '#666666', dash = false, artworks, renderArtwork, proof = false,
+    pad = 0, mirror = false, contours, outlinesOnly = false
   }) {
     if (!(width > 0 && height > 0 && pages.length)) throw new Error('Confira o tamanho e o conteúdo da folha.');
     // Os trechos de sintaxe do PDF contêm somente ASCII. Os bytes das fotos ficam em Blobs.
@@ -93,7 +94,7 @@
       line = 0.12;
       color = '#666666';
       dash = false;
-    } else for (const page of pages) {
+    } else if (!outlinesOnly) for (const page of pages) {
       for (const {id} of page) {
         // Uma planilha reutiliza a mesma tela para todas as linhas. Só os JPEGs ficam na memória.
         if (renderArtwork && images.has(id)) continue;
@@ -115,15 +116,24 @@
       for (const cell of page) {
         const {x, w, h, id} = cell, y = height - cell.y - h;
         if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) throw new Error('Confira as medidas das etiquetas.');
-        if (!proof) {
+        if (!proof && !outlinesOnly) {
           const ref = images.get(renderArtwork ? id : artworks.get(id));
           used.add(ref);
-          art += 'q ' + mm(w) + ' 0 0 ' + mm(h) + ' ' + xy(x, y) + ' cm /Im' + ref + ' Do Q\n';
+          art += 'q ' + mm(w + 2*pad) + ' 0 0 ' + mm(h + 2*pad) + ' ' + xy(x-pad, y-pad) + ' cm /Im' + ref + ' Do Q\n';
         }
-        if (line > 0) outlines += guide(x, y, w, h, shape, radius, line);
+        if (line > 0) {
+          const paths=contours?.get(id);
+          if(paths?.length){
+            for(const path of paths) {
+              for(let j=0;j<path.length;j++)outlines+=xy(x+path[j][0],y+h-path[j][1])+(j?' l\n':' m\n');
+              outlines+='h S\n';
+            }
+          }else outlines += guide(x, y, w, h, cell.shape??shape, cell.radius??radius, line);
+        }
       }
       if (outlines) art += rgb + ' RG ' + mm(line) + ' w ' +
         (dash ? '[' + xy(1, 0.7) + '] 0 d' : '[] 0 d') + '\n' + outlines;
+      if (mirror) art='q -1 0 0 1 '+mm(width)+' 0 cm\n'+art+'Q\n';
       if (proof) art += ruler(width, height, page);
       const contents = stream('', art);
       const resources = proof ? '/Font << /F1 ' + font + ' 0 R >>' :

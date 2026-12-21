@@ -1,14 +1,7 @@
 'use strict';
 const Preflight = (() => {
   const minPpi = 150;
-  // Mesmo contorno de outline(), com a origem no centro da etiqueta.
-  function outside(grid, x, y, inset) {
-    const w = grid.w/2-inset, h = grid.h/2-inset;
-    if (grid.shape === 'circle') return (x/w)**2 + (y/h)**2 > 1 + 1e-7;
-    const r = Math.max(0,grid.radius-inset);
-    return Math.hypot(Math.max(0,Math.abs(x)-w+r),Math.max(0,Math.abs(y)-h+r)) > r + 1e-7;
-  }
-
+  const outside=outsideLabel;
   // Nível 1 indica proximidade, 2 indica que parte da caixa sai da etiqueta.
   function edgeRisk(grid, margin, m, x0, y0, x1, y1) {
     let level = 0;
@@ -56,29 +49,33 @@ const Preflight = (() => {
       const half = layer.size * 16;
       const left = t.actualBoundingBoxLeft ?? t.width/2;
       const right = t.actualBoundingBoxRight ?? t.width/2;
+      const edge=layer.outline?(layer.outlineSize??4)/100*layer.size*32:0;
       risk = Math.max(risk,edgeRisk(grid,margin,ctx.getTransform(),
-        x-fit*left,y-(t.actualBoundingBoxAscent ?? half),
-        x+fit*right,y+(t.actualBoundingBoxDescent ?? half)));
+        x-fit*left-edge,y-(t.actualBoundingBoxAscent ?? half)-edge,
+        x+fit*right+edge,y+(t.actualBoundingBoxDescent ?? half)+edge));
     };
     Layers.paint(ctx,grid,[layer],loaded);
     return risk;
   }
 
-  function inspect(state, grid, loaded, baseImage, ctx=surface(1,1).getContext('2d')) {
+  function inspect(state, sheet, loaded, baseImage, ctx=surface(1,1).getContext('2d'),chosen) {
     const issues = new Map();
-    const margin = Math.min(1,Math.min(grid.w,grid.h)*.04) + (state.guide ? state.line : 0);
-    const n = state.arts.filter(a=>a.qty).length;
-    const largest = Math.max(grid.w,grid.h);
+    const n = chosen&&!state.batch?chosen.size:state.arts.filter(a=>a.qty).length;
+    const pad=state.bleed?Extras.bleed(state,sheet):0;
+    const ppi = density => Math.max(1,Math.floor(density*25.4+1e-6));
+    state.arts.forEach((art,i) => {
+    if (!art.qty || (chosen&&!state.batch&&!chosen.has(i))) return;
+    const grid=state.mixed?tileGrid(state,sheet,i):sheet;
+    const factor=stickerScale(grid,art.sticker);
+    const margin = (state.safe||Math.min(1,Math.min(grid.w,grid.h)*.04)) + (state.guide ? state.line : 0);
+    const largest = Math.max(grid.w,grid.h)+2*pad;
     // Tetos de pixels usados ao criar as telas do PDF.
     const output = state.batch ? Math.min(1600/largest,360/25.4) :
-      Math.min(3200/largest,Math.sqrt(14000000/n/grid.w/grid.h));
-    const ppi = density => Math.max(1,Math.floor(density*25.4+1e-6));
+      Math.min(3200/largest,Math.sqrt(14000000/n/(grid.w+2*pad)/(grid.h+2*pad)));
     if (ppi(output)<minPpi) issues.set('pdf',{
       title:'Resolução do PDF',
       message:'Cerca de '+ppi(output)+' ppp. Reduza a etiqueta ou divida as artes em PDFs menores.'
     });
-    state.arts.forEach((art,i) => {
-      if (!art.qty) return;
       const name = 'Arte '+(i+1)+' · '+artName(art);
       const add = (index,code,item,message,row) => {
         const key = i+'-'+index+'-'+code;
@@ -93,20 +90,27 @@ const Preflight = (() => {
       };
       if (art.src!==blankImage && Layers.baseVisible(art.layers)) {
         const im = baseImage(art);
-        const ratio = (art.fit==='cover'?Math.max:Math.min)(grid.w/im.width,grid.h/im.height)*art.scale/100;
+        const ratio = (art.fit==='cover'?Math.max((grid.w+2*pad)/im.width,(grid.h+2*pad)/im.height):Math.min(grid.w/im.width,grid.h/im.height))*art.scale/100;
         resolution(-1,'Imagem de fundo',1/ratio);
         // O fundo pode preencher a etiqueta de propósito. Só destaque deslocamentos graves.
         if (outside(grid,art.dx,art.dy,margin))
           add(-1,'edge','Imagem de fundo','O centro da imagem está na borda ou fora da etiqueta. Confira a posição em Imagens.');
       }
       const rows = state.batch ? state.batch.rows.length : 1;
+      let first=true;
       for (let r=0; r<rows; r++) {
+        if (chosen&&state.batch&&!chosen.has(r)) continue;
         const current = Batch.forRow(art,state.batch,r,grid);
         current.layers.forEach((layer,j) => {
           const variable = layer!==art.layers[j];
-          if (layer.hidden || (r>0 && !variable)) return;
+          if (layer.hidden || (!first && !variable)) return;
           const row = variable ? r+1 : undefined;
           let item, risk;
+          if(layer.type==='code'){
+            const warning=Codes.warning(layer,grid,margin,factor);
+            if(warning)add(j,'code',layer.file||'Código',warning,row);
+            return;
+          }
           if (layer.type==='text') {
             if (!layer.text.trim()) return;
             item = 'Texto “'+layer.text.slice(0,36)+(layer.text.length>36?'…':'')+'”';
@@ -123,9 +127,9 @@ const Preflight = (() => {
             if (layer.qrText) {
               // QRLabel.draw gera oito pixels por módulo, contando a margem branca.
               const minimum = im.width/8*.35;
-              if (layer.size<minimum)
+              if (layer.size*factor<minimum)
                 add(j,'size',item,'O código pode ficar difícil de ler. Amplie para pelo menos '+
-                  (Math.ceil(minimum*10)/10).toLocaleString('pt-BR')+' mm ou encurte o conteúdo.');
+                  (Math.ceil(minimum*10/factor)/10).toLocaleString('pt-BR')+' mm ou encurte o conteúdo.');
             } else resolution(j,item,Math.max(im.width,im.height)/layer.size);
           }
           if (risk) {
@@ -134,6 +138,7 @@ const Preflight = (() => {
               ' Mova para o centro ou reduza o tamanho em Camadas.',row);
           }
         });
+        first=false;
       }
     });
     return [...issues.values()];
@@ -175,7 +180,7 @@ const Preflight = (() => {
     return result;
   }
 
-  async function review(exporting) {
+  async function review(exporting,chosen) {
     await fontsLoaded;
     if (L.error || !ready()) {
       notify(L.error || 'Aguarde o carregamento das imagens.');
@@ -183,7 +188,7 @@ const Preflight = (() => {
     }
     let issues;
     try {
-      issues = inspect(s,L,images,getArt);
+      issues = inspect(s,L,images,getArt,undefined,chosen);
     } catch {
       issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
     }
@@ -193,9 +198,9 @@ const Preflight = (() => {
     const panel = $('preflight');
     panel.classList.add('group');
     panel.innerHTML = '<h2>Antes de imprimir</h2>'+
-      '<p>Confira a resolução das imagens, a distância até o corte e o tamanho dos QR Codes.</p>'+
+      '<p>Confira a nitidez das imagens, a distância até o corte e o tamanho dos códigos. A resolução é medida em pixels por polegada (ppp).</p>'+
       '<button class="outline" aria-haspopup="dialog">Verificar impressão</button>';
     panel.querySelector('button').onclick = () => review(false);
   }
-  return {init,inspect,confirm:()=>review(true)};
+  return {init,inspect,confirm:chosen=>review(true,chosen)};
 })();

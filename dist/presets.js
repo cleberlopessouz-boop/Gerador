@@ -44,7 +44,80 @@ const Presets=(()=>{
   });
  }
  function patchFor(item){
-  return {...item.grid,guide:false,skip:0,omit:[],slotCols:0,slotRows:0};
+  return {...item.grid,mixed:false,guide:false,skip:0,omit:[],slotCols:0,slotRows:0};
+ }
+ const storageKey='matriz.gabaritos.v1';
+ // Só ficam as medidas do papel e das etiquetas. Exclui arte, dados, posições usadas e calibração.
+ function customGrid(p){
+  if(p.mixed)throw Error('Para salvar um gabarito, use uma única medida de etiqueta.');
+  const fields=['size','orientation','shape','grid','cols','rows','w','h','radius','mx','my','gx','gy'];
+  if(p.size==='custom')fields.push('pw','ph');
+  const grid=Object.fromEntries(fields.map(k=>[k,p[k]]));
+  const sample=blankProject();
+  sample.arts[0].qty=1;
+  const checked=readSaved({matriz:3,project:{...sample,...grid}});
+  if(layout(checked).error)throw Error('Confira as medidas da folha antes de salvar.');
+  return grid;
+ }
+ function savedGrids(){
+  try{
+   const list=JSON.parse(localStorage.getItem(storageKey)||'[]');
+   if(!Array.isArray(list))return [];
+   const result=[];
+   for(const entry of list.slice(0,50))try{
+    if(typeof entry.name==='string'&&entry.name.trim()&&entry.name.length<=48)
+     result.push({name:entry.name.trim(),grid:customGrid(entry.grid)});
+   }catch{}
+   return result;
+  }catch{return []}
+ }
+ function manage(){
+  modal('Meus gabaritos','<div class="presetPanel"><p>Guarde as medidas atuais neste navegador para outros projetos. Fotos, textos, posições usadas e calibração ficam de fora.</p>'+
+   '<form id="saveGrid"><label class="input"><input id="gridName" aria-label="Nome do gabarito" placeholder="Ex. Adesivo redondo 30 mm" required maxlength="48"></label>'+
+   '<button class="outline">Salvar medidas atuais</button></form><p id="gridStatus" role="status"></p><div id="savedGrids"></div></div>');
+  const list=$('savedGrids'),name=$('gridName');
+  function store(items){
+   try{localStorage.setItem(storageKey,JSON.stringify(items));render();return true}
+   catch{txt('gridStatus','O navegador não conseguiu guardar os gabaritos. Confira o espaço disponível.');return false}
+  }
+  function render(){
+   list.replaceChildren();
+   const items=savedGrids();
+   if(!items.length)return;
+   const info=document.createElement('p');
+   info.textContent='Aplicar preserva as artes e a calibração, libera as posições usadas e desativa as linhas de corte.';
+   list.append(info);
+   for(const item of items){
+    const patch=patchFor(item),g=layout({...s,...patch}),card=document.createElement('div');
+    card.className='myGrid';
+    card.innerHTML='<strong></strong><span></span><div class="toolsRow"><button class="outline">Excluir</button><button class="primary">Aplicar</button></div>';
+    card.querySelector('strong').textContent=item.name;
+    card.querySelector('span').textContent=fmt(g.width)+' × '+fmt(g.height)+' mm · '+dimensions(g)+' · '+g.cols+' × '+g.rows+(g.error?' · '+g.error:'');
+    const [remove,apply]=card.querySelectorAll('button');
+    remove.setAttribute('aria-label','Excluir '+item.name);
+    remove.onclick=()=>{
+     if(confirm('Excluir o gabarito “'+item.name+'” deste navegador?')&&store(savedGrids().filter(i=>i.name!==item.name)))txt('gridStatus','Gabarito excluído.');
+    };
+    apply.setAttribute('aria-label','Aplicar '+item.name);
+    apply.disabled=!!g.error;
+    apply.onclick=()=>{
+     $('dialog').close();page=0;update(patch);changeMode('sheet');
+     notify('Medidas aplicadas. Confira a folha antes de imprimir.');
+    };
+    list.append(card);
+   }
+  }
+  $('saveGrid').onsubmit=e=>{
+   e.preventDefault();
+   const label=name.value.trim(),items=savedGrids();
+   if(!label)return txt('gridStatus','Dê um nome ao gabarito.');
+   if(items.some(i=>i.name.toLowerCase()===label.toLowerCase()))return txt('gridStatus','Já existe um gabarito com esse nome. Escolha outro.');
+   if(items.length>=50)return txt('gridStatus','Há 50 gabaritos salvos. Exclua um para guardar outro.');
+   let grid;
+   try{grid=customGrid(s)}catch{return txt('gridStatus','Confira as medidas da folha antes de salvar.')}
+   if(store([{name:label,grid},...items])){name.value='';txt('gridStatus','Medidas salvas neste navegador.')}
+  };
+  render();
  }
  function preview(g,grid){
   let cells='';
@@ -112,8 +185,11 @@ const Presets=(()=>{
  }
  function init(){
   $('presets').innerHTML='<h2>Gabaritos de folha</h2><button id="presetOpen" class="compareSummary" aria-haspopup="dialog">'+
-   icon('table')+'<span id="presetLabel"></span>'+icon('next')+'</button>';
+   icon('table')+'<span id="presetLabel"></span>'+icon('next')+'</button>'+
+   '<p>O gabarito define as medidas e posições das etiquetas. Use o código da embalagem se o papel já vier cortado.</p>'+
+   '<button class="link" id="myGrids" aria-haspopup="dialog">Meus gabaritos</button>';
   $('presetOpen').onclick=open;
+  $('myGrids').onclick=manage;
  }
- return {init,sync,search,patchFor};
+ return {init,sync,search,patchFor,customGrid,savedGrids};
 })();

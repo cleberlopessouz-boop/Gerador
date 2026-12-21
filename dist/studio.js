@@ -20,7 +20,7 @@ const Studio=(()=>{
    for(const cell of L.cells(page))counts[cell.id]++;
    detail.textContent='Folha '+(page+1)+' de '+L.pages+' · '+counts.map((n,i)=>n?n+' '+artName(s.arts[i]):'').filter(Boolean).join(' · ');
   }
-  if(tab==='paper'){
+  if(tab==='paper'&&!s.mixed){
    const best=compareSheets(s,gap).find(c=>!c.grid.error);
    let label='Comparar grades e posições do papel';
    if(best){
@@ -77,13 +77,14 @@ const Studio=(()=>{
  }
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
-   '<p><strong>Modelos e planilha.</strong> Em Imagens, escolha um modelo editável ou importe uma lista CSV. Cada registro pode ter até três textos e uma quantidade de cópias.</p>'+
+   '<p><strong>Criar por categoria.</strong> Em Imagens, comece por um modelo ou monte um kit de festa. Em Planilha, escolha uma aba do Excel ou um CSV para gerar os textos e códigos de cada registro.</p>'+
    '<p><strong>Numeração.</strong> Em Imagens, toque em Numerar. Defina o intervalo e as cópias. Escolha se quer começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
-   '<p><strong>Camadas.</strong> Adicione textos, fotos ou QR Codes. Arraste a camada na prévia. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
+   '<p><strong>Camadas.</strong> Adicione textos com efeitos, códigos, fotos e molduras. As guias ajudam a alinhar durante o arraste. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
+   '<p><strong>Fotos.</strong> Em Imagens, escolha Editar imagem ou Recorte com IA e borracha. Em Formato, ative Figurinha para seguir a silhueta ou use Simular aplicação.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
-   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. As páginas seguintes usam a folha inteira.</p>'+
+   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. Para combinar medidas diferentes em papel liso, ative Folha mista e edite cada arte em Formato.</p>'+
    '<p><strong>Impressão.</strong> Em Corte, verifique os avisos, baixe uma prova e salve a correção da sua impressora. Imprima em tamanho real (100%).</p>'+
-   '<p><strong>Uma etiqueta.</strong> Em Formato, escolha Exportar PNG, selecione a arte ou o registro e defina se deseja fundo transparente.</p>'+
+   '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Em Corte, confira a área segura, a sangria e o espelhamento, teste só os contornos ou estime os gastos. O menu do projeto oferece o modo escuro.</p>'+
    '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, use Baixar backup para guardar todos os projetos em um único arquivo.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;
@@ -92,7 +93,7 @@ const Studio=(()=>{
   modal('Uso não comercial',
    '<p>O Matriz é gratuito para fins não comerciais. Você pode estudar e adaptar o programa para esses fins. Ao compartilhar uma cópia, inclua os termos ou o endereço oficial da licença e preserve os avisos exigidos.</p>'+
    '<p>O uso comercial do editor requer autorização separada. Um exemplo é usá-lo para produzir etiquetas para venda.</p>'+
-   '<p>A fonte DM Sans segue a SIL Open Font License 1.1. O gerador de QR Code usa uqr de Project Nayuki e Anthony Fu, com licença MIT.</p>'+
+   '<p>DM Sans, Dancing Script, Fredoka, Cormorant e Limelight usam a SIL Open Font License. O gerador de QR Code usa uqr de Project Nayuki e Anthony Fu, com licença MIT.</p>'+
    '<details class="terms"><summary>PolyForm Noncommercial 1.0.0</summary><pre></pre></details>');
   $('body').querySelector('.terms pre').textContent=$('software-license').textContent;
  }
@@ -109,7 +110,7 @@ const Studio=(()=>{
    '<p>Esta cópia portátil já inclui o editor, as fontes e as artes de exemplo. Abra o mesmo arquivo no navegador para continuar.</p>':
    webApp?'<p id="offlineState"></p><p>No Android ou computador, abra o menu do navegador e escolha instalar ou adicionar à tela inicial. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Abra o aplicativo uma vez com internet e confira o aviso “Offline pronto”.</p>':
    '<p>Esta é a prévia local de desenvolvimento. Para trabalhar offline, abra Matriz.html ou use a versão instalável do site.</p>');
-  $('body').insertAdjacentHTML('beforeend','<p>A biblioteca é local. Para mudar de navegador ou de aparelho, use Salvar projeto e depois Abrir projeto. Guarde uma cópia antes de limpar os dados.</p>');
+  $('body').insertAdjacentHTML('beforeend','<p>A biblioteca é local. Para mudar de navegador ou de aparelho, use Baixar cópia e depois Abrir projeto. Guarde uma cópia antes de limpar os dados.</p>');
   badge();
   if(installEvent){
    const button=document.createElement('button');

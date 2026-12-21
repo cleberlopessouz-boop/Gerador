@@ -21,21 +21,34 @@
 <link rel="stylesheet" href="./presets.css">
 <link rel="stylesheet" href="./preflight.css">
 <link rel="stylesheet" href="./png.css">
+<link rel="stylesheet" href="./codes.css">
+<link rel="stylesheet" href="./frames.css">
+<link rel="stylesheet" href="./photo.css">
+<link rel="stylesheet" href="./mockups.css">
+<link rel="stylesheet" href="./extras.css">
+<link rel="stylesheet" href="./welcome.css">
+<link rel="stylesheet" href="./dark.css">
 </head>
 <body>
 <header>
  <div class="logo"><img src="mark.svg" alt=""><b>Matriz</b><span class="version">3.0</span></div><span class="divider"></span>
  <div class="project"><button id="menu" aria-haspopup="true" aria-expanded="false"><span id="name">Projeto</span><i data-i="down"></i></button>
  <div id="options" hidden>
+  <button id="welcomeMenu" disabled><i data-i="magic"></i>Por onde começar?</button>
   <button id="new"><i data-i="plus"></i>Novo projeto</button>
   <button id="modelsMenu"><i data-i="collection"></i>Modelos prontos</button>
+  <button id="partyMenu"><i data-i="magic"></i>Kit de festa</button>
   <button id="dataMenu"><i data-i="table"></i>Importar planilha</button>
   <button id="seriesMenu"><i data-i="numbers"></i>Numeração automática</button>
   <button id="pngMenu"><i data-i="image"></i>Exportar PNG</button>
+  <button id="svgMenu"><i data-i="pen"></i>Exportar SVG</button>
+  <button id="previewMenu"><i data-i="tag"></i>Simular aplicação</button>
+  <button id="costMenu"><i data-i="table"></i>Calculadora de custos</button>
+  <button id="themeMenu"><i data-i="round"></i><span>Modo escuro</span></button>
   <button id="libraryMenu"><i data-i="collection"></i>Meus projetos</button>
   <button id="rename"><i data-i="pen"></i>Renomear projeto</button>
   <button id="open"><i data-i="folder"></i>Abrir projeto</button>
-  <button id="save2"><i data-i="save"></i>Salvar projeto</button>
+  <button id="save2"><i data-i="download"></i>Baixar cópia do projeto</button>
   <button id="restore"><i data-i="refresh"></i>Restaurar exemplo</button>
   <button id="offlineHelp"><i data-i="download"></i>Usar offline</button>
   <button id="help"><i data-i="help"></i>Como usar</button>
@@ -46,7 +59,7 @@
  <button id="library" title="Meus projetos" aria-label="Meus projetos"><i data-i="collection"></i><span>Meus projetos</span></button>
  <div class="history"><button id="undo" title="Desfazer" aria-label="Desfazer" disabled><i data-i="undo"></i></button><button id="redo" title="Refazer" aria-label="Refazer" disabled><i data-i="redo"></i></button></div>
  <span class="divider right"></span>
- <button id="save" class="outline"><i data-i="save"></i>Salvar projeto</button>
+ <button id="save" class="outline" title="Baixar este projeto em arquivo editável para guardar ou abrir em outro aparelho"><i data-i="save"></i>Baixar cópia</button>
  <button id="pdf" class="primary" disabled><i data-i="download"></i><span>Baixar PDF</span></button>
 </header>
 <main>
@@ -60,8 +73,9 @@
   </nav>
   <div id="scroll">
   <section id="image">
+    <div class="launch"><button id="openModels"><i data-i="collection"></i>Criar por categoria<i data-i="next"></i></button><button id="party">Kit de festa</button></div>
     <div class="quickCreate">
-     <button id="openModels"><i data-i="collection"></i>Modelos</button>
+     <button id="quickPhoto"><i data-i="image"></i>Imagem</button>
      <button id="openData"><i data-i="table"></i>Planilha</button>
      <button id="openSeries"><i data-i="numbers"></i>Numerar</button>
     </div>
@@ -91,13 +105,16 @@
      </div>
     </div>
     <div class="group" id="cropping">
-     <div class="title"><h2 id="editing">Enquadramento</h2><button class="quiet" id="reset" title="Redefinir enquadramento" aria-label="Redefinir enquadramento"><i data-i="refresh"></i></button></div>
+     <div class="title"><h2 id="editing">Ajustar imagem</h2><button class="quiet" id="reset" title="Redefinir tamanho e posição" aria-label="Redefinir tamanho e posição"><i data-i="refresh"></i></button></div>
      <small id="pixels"></small>
      <div data-options="fit" class="segments"><button data-val="contain"><i data-i="fit"></i>Ajustar</button><button data-val="cover"><i data-i="expand"></i>Preencher</button></div>
+     <p>Ajustar mostra a imagem inteira. Preencher pode cortar as bordas.</p>
      <div data-slider="scale" data-label="Escala" data-unit="%"></div>
      <div data-slider="angle" data-label="Rotação" data-unit="°"></div>
      <div class="position"><span>Posição</span><button class="link" id="center"><i data-i="center"></i>Centralizar</button></div>
      <div class="pair"><div data-num="dx" data-label="X"></div><div data-num="dy" data-label="Y"></div></div>
+     <div class="toolsRow"><button id="editImage" class="outline">Editar imagem</button><button class="outline" id="copyStyle">Copiar ajustes</button></div>
+     <button id="eraseImage" class="compareSummary"><i data-i="magic"></i>Recorte com IA e borracha<i data-i="next"></i></button>
     </div>
     <div class="group">
      <label class="toggle"><span><i data-i="magic"></i>Remover fundo</span><input type="checkbox" data-key="remove"></label>
@@ -107,7 +124,8 @@
   <section id="layers" hidden></section>
   <section id="shape" hidden>
    <div class="group" id="shapeSize">
-    <h2>Formato da etiqueta</h2>
+    <div class="title"><h2>Formato da etiqueta</h2><button id="framesOpen" class="link">Molduras</button></div>
+    <select id="formatPick" aria-label="Arte para ajustar" hidden></select>
     <div class="tiles" data-options="shape"><button data-val="circle"><i data-i="round"></i>Redonda</button><button data-val="rect"><i data-i="rect"></i>Retangular</button><button data-val="oval"><i data-i="oval"></i>Oval</button></div>
     <div class="pair"><div data-num="w" data-label="Diâmetro"></div><div data-num="h" data-label="Altura"></div></div>
     <div class="sizes" id="sizes"><button>20</button><button>25</button><button>28,28</button><button>30</button><button>40</button><button>50</button></div>
@@ -117,6 +135,13 @@
    <div class="group">
     <div class="title"><h2>Fundo da etiqueta</h2><button class="link" id="openPNG">Exportar PNG</button></div>
     <div data-swatch="bg"></div>
+    <div class="toolsRow"><button class="outline" id="svgOpen">Exportar SVG</button><button class="outline" id="previewOpen">Simular aplicação</button></div>
+   </div>
+   <div class="group">
+    <div class="title"><h2>Figurinha</h2><button class="link" id="stickerToggle">Ativar</button></div>
+    <p>O recorte acompanha a parte visível da arte. Use uma imagem sem fundo.</p>
+    <div data-slider="sticker" data-label="Borda" data-unit="mm"></div>
+    <p id="stickerInfo" hidden></p>
    </div>
    <div class="group">
     <div class="title"><h2>Quantidades</h2><button class="link" id="counts">Editar por imagem</button></div>
@@ -124,6 +149,11 @@
    </div>
   </section>
   <section id="paper" hidden>
+   <div id="mixedGroup" class="group">
+    <label class="toggle"><span>Folha mista</span><input type="checkbox" id="mixed"></label>
+    <p id="mixedHint"></p>
+    <button class="outline" id="mixedFormat" hidden>Editar tamanhos e formatos</button>
+   </div>
    <div class="group" id="presets"></div>
    <div class="group" id="positionGroup">
     <div class="title"><h2>Posições da primeira folha</h2><button class="link" id="firstReset" hidden>Reiniciar</button></div>
@@ -142,7 +172,7 @@
     <div class="segments" data-options="grid"><button data-val="auto">Automática</button><button data-val="manual">Manual</button></div>
     <div class="pair"><div data-num="cols" data-label="Colunas"></div><div data-num="rows" data-label="Linhas"></div></div>
     <div class="pair"><div data-num="gx" data-label="Entre colunas"></div><div data-num="gy" data-label="Entre linhas"></div></div>
-    <p>A grade parte do centro da folha. Para corrigir a impressão, use Corte.</p>
+    <p id="gridHint">A grade parte do centro da folha. Para corrigir a impressão, use Corte.</p>
    </div>
    <div class="group">
     <h2>Margens mínimas</h2>
@@ -152,6 +182,21 @@
   </section>
   <section id="cut" hidden>
    <div id="preflight"></div>
+   <div class="group">
+    <button id="rangeOpen" class="compareSummary" aria-haspopup="dialog" hidden><i data-i="paper"></i>Escolher páginas do PDF<i data-i="next"></i></button>
+    <label class="toggle"><span>Impressão espelhada</span><input type="checkbox" id="mirror"></label>
+    <p>Inverte a folha no PDF para transferência. Confira a prévia antes de imprimir.</p>
+    <div class="toolsRow"><button class="outline" id="economy">Só contornos</button><button class="outline" id="costOpen">Calcular custos</button></div>
+    <p>O teste econômico usa somente a página atual, sem tinta nas imagens.</p>
+   </div>
+   <div class="group">
+    <h2>Acabamento</h2>
+    <div data-slider="safe" data-label="Área segura" data-unit="mm"></div>
+    <p>O tracejado interno aparece só na prévia da etiqueta. Deixe textos e códigos dentro dele.</p>
+    <div data-slider="bleed" data-label="Sangria" data-unit="mm"></div>
+    <p>A sangria estende o fundo além da linha de corte para evitar bordas brancas.</p>
+    <p id="bleedInfo"></p>
+   </div>
    <div id="calibration"></div>
    <div class="group">
     <label class="toggle"><span><i data-i="cut"></i>Linha de corte</span><input data-key="guide" type="checkbox"></label>
@@ -201,6 +246,8 @@
 <script src="./samples.js"></script>
 <script src="./pdf.js"></script>
 <script src="./qr.js"></script>
+<script src="./codes.js"></script>
+<script src="./xlsx.js"></script>
 <script src="./layers.js"></script>
 <script src="./engine.js"></script>
 <script src="./printer.js"></script>
@@ -212,5 +259,12 @@
 <script src="./presets.js"></script>
 <script src="./preflight.js"></script>
 <script src="./png.js"></script>
+<script src="./frames.js"></script>
+<script src="./stickers.js"></script>
+<script src="./photo.js"></script>
+<script src="./vector.js"></script>
+<script src="./mockups.js"></script>
+<script src="./extras.js"></script>
+<script src="./welcome.js"></script>
 <script src="./app.js"></script>
 </body></html>

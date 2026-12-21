@@ -4,6 +4,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const root = path.resolve(__dirname,'../site');
 const mime = {'.webmanifest':'application/manifest+json','.css':'text/css', '.js':'text/javascript', '.html':'text/html', '.ttf':'font/ttf', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png','.txt':'text/plain'};
+mime['.woff2']='font/woff2';
 const port = Number(process.env.PORT || 4174);
 const server = http.createServer((req, res) => {
   const pathname = req.url.split('?')[0];

@@ -75,7 +75,7 @@ const Series=(()=>{
     const rows=batch.rows,first=rows[0].values[0],last=rows.at(-1).values[0];
     const use=pick.value!=='blank';
     const art=makeArt(batch,L,use?base:null,pick.value);
-    const next={...s,arts:[art],batch,active:0,order:'group',bg:use?s.bg:'#ffffff',
+    const next={...s,...formatOf(s),mixed:false,arts:[art],batch,active:0,order:'group',bg:use?formatOf(s).bg:'#ffffff',
      name:('Série '+first+(rows.length>1?' a '+last:'')).slice(0,60)};
     const g=layout(next);
     if(g.error)throw Error(g.error);

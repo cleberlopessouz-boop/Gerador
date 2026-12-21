@@ -77,6 +77,61 @@ test('O primeiro campo ocupa o título do modelo e editar a lista mantém textos
  assert.equal(preview.layers.at(-1).text,'Aluno · João');
  assert.equal(updated.layers.at(-1).text,'Aluno · {Aluno}');
 });
+// Exercite o botão da janela de importação com o próprio exemplo incluído no aplicativo.
+function importDialog(p){
+ const ids={},projects=[],previews=[];
+ const node=()=>({isConnected:true,value:'',children:[],firstChild:{},setAttribute(){},add(){},close(){},
+  replaceChildren(){this.children=[]},append(child){child.parentElement=this;this.children.push(child)}});
+ const $=id=>ids[id]??=node();
+ const ui=vm.createContext({s:p,L:layout(p),selected:()=>p.arts[p.active],$,document:{createElement:node},Option:class{},
+  clearTimeout,modal(){},notify(){},images:new Map(p.arts.map(a=>[a.src,{}])),getArt:()=>({}),
+  Library:{start:async next=>{projects.push(next);return true}},txt:(id,text)=>{$(id).textContent=text}});
+ for(const name of ['samples','qr','layers','codes','engine','batch'])
+  vm.runInContext(fs.readFileSync('dist/'+name+'.js','utf8'),ui);
+ ui.paintLabel=(_canvas,_g,state)=>previews.push(state);
+ vm.runInContext('Batch.open()',ui);
+ $('demoCSV').onclick();
+ return {ids,projects,previews};
+}
+test('Usar exemplo cria duas linhas e seis etiquetas mesmo sem textos visíveis suficientes',async()=>{
+ const base=project().arts[0].layers;
+ for(const layers of [[],[base[0]],[base[0],{...base[1],hidden:true}]]){
+  const p=example();p.arts[0].layers=layers;
+  const before=copy(p);
+  const {ids,projects,previews}=importDialog(p);
+  assert.equal(ids.batchError.hidden,true,ids.batchError.textContent);
+  assert.equal(ids.makeBatch.disabled,false);
+  assert.equal(ids.useLabel.checked,false);assert.equal(ids.useLabel.disabled,true);
+  assert.match(ids.artInfo.textContent,/2 linhas/);
+  assert.deepEqual(copy(previews[0].layers.map(l=>l.text)),['Ana Lima','3º A']);
+  await ids.makeBatch.onclick();
+  assert.equal(projects.length,1,ids.batchError.textContent);
+  const result=roundTrip(projects[0]);
+  assert.equal(result.arts[0].src,blankProject().arts[0].src);
+  assert.deepEqual(copy(result.arts[0].layers.map(l=>l.text)),['{Nome}','{Turma}']);
+  assert.equal(layout(result).total,6);assert.equal(result.w,p.w);
+  assert.deepEqual(copy(p),before);
+ }
+});
+test('A seleção das colunas volta a habilitar o modelo quando cabe e respeita a escolha manual',async()=>{
+ const p=example();p.arts[0].layers=project().arts[0].layers.slice(0,1);
+ const {ids,projects,previews}=importDialog(p);
+ const second=ids.fieldMap.children[1].children[0];
+ second.value='-1';second.onchange();
+ assert.equal(ids.useLabel.disabled,false);assert.equal(ids.useLabel.checked,true);
+ assert.equal(previews.at(-1).src,p.arts[0].src);
+ ids.useLabel.checked=false;ids.useLabel.onchange();
+ second.value='1';second.onchange();
+ second.value='-1';second.onchange();
+ assert.equal(ids.useLabel.checked,false);
+ await ids.makeBatch.onclick();
+ assert.equal(projects[0].arts[0].src,blankProject().arts[0].src);
+ const ready=example();ready.arts[0].layers=project().arts[0].layers;
+ const ok=importDialog(ready);
+ assert.equal(ok.ids.useLabel.checked,true);
+ await ok.ids.makeBatch.onclick();
+ assert.equal(ok.projects[0].arts[0].src,ready.arts[0].src);
+});
 test('Adicionar uma coluna redistribui as linhas automáticas e preserva os ajustes manuais',()=>{
  const one=Batch.mapData(data,[0],2),grid=layout(project());
  const base=Batch.makeArt(one,null,grid);
