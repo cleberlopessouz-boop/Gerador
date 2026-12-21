@@ -12,10 +12,10 @@ const Studio=(()=>{
   txt('orderHelp',orderHelp[s.order]);
   $('startHere').hidden=!(Samples.public&&s.name===Samples.title&&s.arts.length===2&&
    s.arts.every((a,i)=>a.src===samples[i]&&!a.layers.length));
-  $('repeatGroup').hidden=!!L.error||s.order!=='repeat'||L.total!==L.per;
+  $('repeatGroup').hidden=!!L.error||!!s.batch||!!L.skip||s.order!=='repeat'||L.total!==L.per;
   const detail=$('breakdown');
   detail.hidden=!!L.error||L.pages<=1;
-  if(!detail.hidden&&tab==='image'){
+  if(!s.batch&&!detail.hidden&&tab==='image'){
    const counts=s.arts.map(()=>0);
    for(const cell of L.cells(page))counts[cell.id]++;
    detail.textContent='Folha '+(page+1)+' de '+L.pages+' · '+counts.map((n,i)=>n?n+' '+artName(s.arts[i]):'').filter(Boolean).join(' · ');
@@ -77,10 +77,11 @@ const Studio=(()=>{
  }
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
-   '<p><strong>Camadas.</strong> Selecione uma arte, adicione textos ou fotos e arraste a camada na prévia. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
+   '<p><strong>Modelos e planilha.</strong> Em Imagens, escolha um modelo editável ou importe uma lista CSV. Cada registro pode ter até três textos e uma quantidade de cópias.</p>'+
+   '<p><strong>Camadas.</strong> Adicione textos, fotos ou QR Codes. Arraste a camada na prévia. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
-   '<p><strong>Impressão.</strong> Ajuste o formato e compare grades em Folha. Em Corte, baixe uma prova e salve a correção da sua impressora. Use o tamanho real (100%).</p>'+
-   '<p><strong>Privacidade.</strong> A edição, as imagens e a geração do PDF ficam no aparelho. Meus projetos pertence a este navegador. Limpar seus dados pode apagar a biblioteca. Use Salvar projeto para manter uma cópia em arquivo.</p>'+
+   '<p><strong>Impressão.</strong> Em Folha, escolha a primeira etiqueta para reaproveitar papel. Em Corte, baixe uma prova e salve a correção da sua impressora. Imprima em tamanho real (100%).</p>'+
+   '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, use Baixar backup para guardar todos os projetos em um único arquivo.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;
  }
@@ -88,7 +89,7 @@ const Studio=(()=>{
   modal('Uso não comercial',
    '<p>O Matriz é gratuito para fins não comerciais. Você pode estudar e adaptar o programa para esses fins. Ao compartilhar uma cópia, inclua os termos ou o endereço oficial da licença e preserve os avisos exigidos.</p>'+
    '<p>O uso comercial do editor requer autorização separada. Um exemplo é usá-lo para produzir etiquetas para venda.</p>'+
-   '<p>A fonte DM Sans tem licença própria, a SIL Open Font License 1.1.</p>'+
+   '<p>A fonte DM Sans segue a SIL Open Font License 1.1. O gerador de QR Code usa uqr de Project Nayuki e Anthony Fu, com licença MIT.</p>'+
    '<details class="terms"><summary>PolyForm Noncommercial 1.0.0</summary><pre></pre></details>');
   $('body').querySelector('.terms pre').textContent=$('software-license').textContent;
  }

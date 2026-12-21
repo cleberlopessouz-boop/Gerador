@@ -4,11 +4,11 @@
   const pt = 72 / 25.4;
   const mm = v => String(+(v * pt).toFixed(5));
   const xy = (x, y) => mm(x) + ' ' + mm(y);
-  const jpeg = canvas => new Promise((resolve, reject) => {
+  const jpeg = (canvas, quality) => new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
       if (blob && blob.type === 'image/jpeg') resolve(blob);
       else reject(new Error('Não foi possível converter a imagem para impressão.'));
-    }, 'image/jpeg', 1);
+    }, 'image/jpeg', quality);
   });
 
   // Contorno inscrito no retângulo da etiqueta, já com a origem no canto inferior esquerdo.
@@ -75,7 +75,7 @@
 
   window.makePDF = async function makePDF({
     width, height, pages, shape = 'circle', radius = 0, line = 0,
-    color = '#666666', dash = false, artworks, proof = false
+    color = '#666666', dash = false, artworks, renderArtwork, proof = false
   }) {
     if (!(width > 0 && height > 0 && pages.length)) throw new Error('Confira o tamanho e o conteúdo da folha.');
     // Os trechos de sintaxe do PDF contêm somente ASCII. Os bytes das fotos ficam em Blobs.
@@ -95,13 +95,15 @@
       dash = false;
     } else for (const page of pages) {
       for (const {id} of page) {
-        const canvas = artworks.get(id);
+        // Uma planilha reutiliza a mesma tela para todas as linhas. Só os JPEGs ficam na memória.
+        if (renderArtwork && images.has(id)) continue;
+        const canvas = renderArtwork ? renderArtwork(id) : artworks.get(id);
         if (!canvas) throw new Error('Uma arte está ausente. Confira as imagens da folha.');
-        if (images.has(canvas)) continue;
-        const data = await jpeg(canvas);
+        if (!renderArtwork && images.has(canvas)) continue;
+        const data = await jpeg(canvas,renderArtwork ? .94 : 1);
         const ref = stream('/Type /XObject /Subtype /Image /Width ' + canvas.width +
           ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', data);
-        images.set(canvas, ref);
+        images.set(renderArtwork ? id : canvas, ref);
       }
     }
     const rgb = (/^#[0-9a-f]{6}$/i.test(color) ? color : '#666666').slice(1)
@@ -114,7 +116,7 @@
         const {x, w, h, id} = cell, y = height - cell.y - h;
         if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) throw new Error('Confira as medidas das etiquetas.');
         if (!proof) {
-          const ref = images.get(artworks.get(id));
+          const ref = images.get(renderArtwork ? id : artworks.get(id));
           used.add(ref);
           art += 'q ' + mm(w) + ' 0 0 ' + mm(h) + ' ' + xy(x, y) + ' cm /Im' + ref + ' Do Q\n';
         }

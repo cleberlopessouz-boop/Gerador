@@ -1,4 +1,42 @@
 'use strict';
+// A imagem PNG acompanha o projeto. O texto permite editar o código sem conexão.
+const QRLabel = (() => {
+  const pixels = 8, max = 500;
+  const valid = text => typeof text === 'string' && text.length <= 2*max &&
+    text.trim().length > 0 && Array.from(text).length <= max;
+  function draw(canvas,text) {
+    if (!valid(text)) throw Error('Digite um texto ou link de até '+max+' caracteres.');
+    const {size,data} = encodeQR(text,{border:4,ecc:'M',boostEcc:true});
+    canvas.width = canvas.height = size * pixels;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#000';
+    data.forEach((row,y) => row.forEach((dark,x) => {
+      if (dark) ctx.fillRect(x*pixels,y*pixels,pixels,pixels);
+    }));
+  }
+  // Verifique os quatro cantos da margem branca na etiqueta já girada e deslocada.
+  function clipped(layer,layout) {
+    const a = layer.angle * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+    const w = layout.w / 2, h = layout.h / 2, r = layout.radius;
+    const offsets = [-layer.size/2,layer.size/2];
+    return offsets.some(dx => offsets.some(dy => {
+      const x = Math.abs(layer.x + cos*dx - sin*dy);
+      const y = Math.abs(layer.y + sin*dx + cos*dy);
+      if (layout.shape === 'circle') return (x/w)**2 + (y/h)**2 > 1;
+      return Math.hypot(Math.max(0,x-w+r),Math.max(0,y-h+r)) > r;
+    }));
+  }
+  function hint(layer,layout,image) {
+    if (clipped(layer,layout)) return 'A margem branca sai da etiqueta. Centralize ou diminua o QR Code.';
+    if (image && layer.size < image.width / pixels * .35)
+      return 'A leitura pode ficar difícil. Amplie o QR Code ou encurte o conteúdo.';
+    return 'Preserve a margem branca e teste a leitura na etiqueta impressa.';
+  }
+  return {max,valid,draw,hint};
+})();
+
 // As camadas são locais a cada arte. A primeira é a mais ao fundo.
 // A marca opcional "base" suprime a arte original sem perder o arquivo.
 const Layers = (() => {
@@ -24,6 +62,10 @@ const Layers = (() => {
         const {file,src} = l;
         check(typeof file === 'string' && file.length <= 100 && typeof src === 'string' &&
           src.length < 60000000 && /^data:image\/(png|jpg|jpeg|webp|avif);base64,[a-z0-9+/]+=*$/i.test(src));
+        if (l.qrText !== undefined) {
+          check(QRLabel.valid(l.qrText) && src.startsWith('data:image/png;base64,'));
+          props.qrText = l.qrText;
+        }
         return {...props,file,src};
       }
       const {text,color,bold,arc,radius} = l;
@@ -45,7 +87,8 @@ const Layers = (() => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (l.arc === 'straight') {
-      ctx.fillText(l.text,0,0);
+      if (l.maxWidth > 0) ctx.fillText(l.text,0,0,l.maxWidth * units);
+      else ctx.fillText(l.text,0,0);
       return;
     }
     const chars = segmenter ? Array.from(segmenter.segment(l.text), g => g.segment) : Array.from(l.text);
@@ -78,7 +121,7 @@ const Layers = (() => {
         if (im) {
           const scale = l.size / Math.max(im.width,im.height);
           const w = im.width * scale, h = im.height * scale;
-          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingEnabled = !l.qrText;
           ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(im,-w/2,-h/2,w,h);
         }
@@ -115,6 +158,7 @@ const Layers = (() => {
 
   const paths = {
     text:'M4 6V4h16v2M12 4v16m-4 0h8',
+    qr:'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h4M14 18v3h3M21 13v1M21 21h-.1',
     image:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M3 17l4-4 3 3 6-6 5 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
     show:'M2 12Q12-4 22 12Q12 28 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
     hide:'M3 3l18 18M9 5q7-2 13 7l-3 4M5 8l-3 4q6 9 13 7',
@@ -138,12 +182,13 @@ const Layers = (() => {
           <label class="select"><select id="ly-art" aria-label="Arte para editar"></select>${icon('down')}</label>
         </div>
         <div class="ly-add">
-          <button class="outline" id="ly-new">${icon('text')}Adicionar texto</button>
+          <button class="outline" id="ly-new" aria-label="Adicionar texto">${icon('text')}Texto</button>
           <button class="outline" id="ly-upload">${icon('image')}Imagem</button>
+          <button class="outline" id="ly-qr">${icon('qr')}QR Code</button>
           <input type="file" hidden id="ly-file" accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">
         </div>
         <div id="ly-list"></div>
-        <p id="ly-empty">Adicione texto ou um logotipo a esta arte. Para começar com o fundo vazio, oculte a imagem de base.</p>
+        <p id="ly-empty">Adicione texto, imagem ou QR Code. Para começar com o fundo vazio, oculte a imagem de base.</p>
       </div>
       <div id="ly-editor" class="group" hidden>
         <div class="title">
@@ -152,6 +197,7 @@ const Layers = (() => {
           <button class="link" id="ly-delete">Excluir</button>
         </div>
         <p id="ly-warning" hidden>Camada oculta na prévia e no PDF. Toque no olho para exibi-la.</p>
+        <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
           <label class="input"><input type="text" id="ly-text" aria-label="Texto da camada" maxlength="180" placeholder="Escreva aqui"></label>
           <div class="ly-style">
@@ -184,6 +230,8 @@ const Layers = (() => {
     };
     $('ly-upload').onclick = () => $('ly-file').click();
     $('ly-file').onchange = addImage;
+    $('ly-qr').onclick = () => qrDialog();
+    $('ly-qr-change').onclick = () => qrDialog(current());
     $('ly-copy').onclick = () => {
       const l = current();
       if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false});
@@ -266,6 +314,62 @@ const Layers = (() => {
     $('ly-list').scrollTop = 0;
     openEditor(layer.type === 'text');
     return true;
+  }
+  function qrDialog(layer) {
+    const target = selected();
+    const props = layer || {type:'image',file:'QR Code',hidden:false,x:0,y:0,angle:0,
+      size:limit('size',Math.min(L.w,L.h) * .66)};
+    modal(layer ? 'Editar QR Code' : 'Criar QR Code',`
+      <form id="ly-qr-form">
+        <label for="ly-qr-text">Texto ou link</label>
+        <textarea id="ly-qr-text" rows="3" placeholder="https://exemplo.com" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+        <div id="ly-qr-sample">
+          <canvas role="img" aria-label="Prévia do QR Code" id="ly-qr-preview" hidden></canvas>
+          <span id="ly-qr-icon" aria-hidden="true">${icon('qr')}</span>
+          <p role="status" id="ly-qr-status"></p>
+        </div>
+        <button class="primary" type="submit" disabled>${layer ? 'Salvar QR Code' : 'Inserir QR Code'}</button>
+      </form>`);
+    const field = $('ly-qr-text'), sample = $('ly-qr-preview'), status = $('ly-qr-status');
+    const submit = $('ly-qr-form').querySelector('button');
+    field.value = layer?.qrText || '';
+    function preview() {
+      const text = field.value.trim();
+      submit.disabled = sample.hidden = true;
+      $('ly-qr-icon').hidden = false;
+      if (!text) {
+        status.textContent = 'Digite até '+QRLabel.max+' caracteres. O código é gerado neste aparelho.';
+        return;
+      }
+      try {
+        QRLabel.draw(sample,text);
+        sample.hidden = submit.disabled = false;
+        $('ly-qr-icon').hidden = true;
+        status.textContent = QRLabel.hint(props,L,sample);
+      } catch {
+        status.textContent = !QRLabel.valid(text) ? 'Encurte o conteúdo para até '+QRLabel.max+' caracteres.' :
+          'Não foi possível gerar o código. Confira o conteúdo.';
+      }
+    }
+    field.oninput = preview;
+    preview();
+    field.focus();
+    $('ly-qr-form').onsubmit = e => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      if (selected() !== target || tab !== 'layers' || (layer && current() !== layer)) {
+        $('dialog').close();
+        return notify('A arte mudou. Abra o QR Code novamente.');
+      }
+      const src = sample.toDataURL('image/png'), qrText = field.value.trim();
+      if (projectWeight(s.arts) - (layer?.src.length || 0) + src.length > 60000000) {
+        status.textContent = 'O projeto ficou muito grande. Reduza as imagens antes de continuar.';
+        return;
+      }
+      $('dialog').close();
+      if (layer) patch({src,qrText});
+      else add({...props,src,qrText});
+    };
   }
   async function addImage() {
     const file = $('ly-file').files[0], target = selected();
@@ -350,9 +454,10 @@ const Layers = (() => {
         label.lastChild.textContent = title;
         label.title = title;
         label.setAttribute('aria-label','Editar '+title);
-        if (label.dataset.type !== l.type) {
-          label.dataset.type = l.type;
-          label.firstChild.innerHTML = icon(l.type);
+        const type = l.qrText ? 'qr' : l.type;
+        if (label.dataset.type !== type) {
+          label.dataset.type = type;
+          label.firstChild.innerHTML = icon(type);
         }
         row.children[1].disabled = i === list.length-1;
         row.children[2].disabled = i === 0;
@@ -380,7 +485,7 @@ const Layers = (() => {
       option.textContent = artName(a);
     });
     art.value = s.active;
-    $('ly-new').disabled = $('ly-copy').disabled = list.length >= maxLayers;
+    $('ly-new').disabled = $('ly-copy').disabled = $('ly-qr').disabled = list.length >= maxLayers;
     $('ly-upload').disabled = $('ly-new').disabled || loading;
     $('ly-empty').hidden = list.length > 0;
     syncRows(list);
@@ -388,7 +493,8 @@ const Layers = (() => {
     $('ly-editor').hidden = !l;
     if (!l) return;
     const isText = l.type === 'text', curved = isText && l.arc !== 'straight';
-    txt('ly-heading',isText ? 'Texto' : 'Imagem');
+    txt('ly-heading',isText ? 'Texto' : l.qrText ? 'QR Code' : 'Imagem');
+    $('ly-qr-change').hidden = !l.qrText;
     $('ly-warning').hidden = !l.hidden;
     $('ly-text-tools').hidden = !isText;
     $('ly-radius-row').hidden = !curved;
@@ -411,7 +517,8 @@ const Layers = (() => {
       const k = input.dataset.layerNumber;
       if (k in l && input !== document.activeElement) input.value = fmt(l[k]);
     }
-    txt('ly-help','Na prévia da etiqueta, arraste a camada selecionada ou use dois dedos para mudar o tamanho.'+
+    txt('ly-help',l.qrText ? QRLabel.hint(l,L,images.get(l.src)) :
+      'Na prévia da etiqueta, arraste a camada selecionada ou use dois dedos para mudar o tamanho.'+
       (curved ? ' O raio ajusta a curva. Textos longos diminuem para caber em uma volta.' :
       isText ? '' : ' O tamanho indica o maior lado.'));
   }

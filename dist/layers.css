@@ -3,11 +3,22 @@
 .ly-stack .select{height:34px;margin:0;max-width:64%;font-size:.875rem}
 .ly-stack .select select{font-size:inherit;padding-left:9px;padding-right:30px;text-overflow:ellipsis}
 .ly-stack .select svg{width:16px;right:8px}
-.ly-add{margin:14px 0 12px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
-.ly-add button{padding:0 7px;font-size:.875rem;gap:6px}
+.ly-add{margin:14px 0 12px;display:grid;grid-template-columns:.9fr 1fr 1.1fr;gap:6px}
+.ly-add button{padding:0 4px;font-size:.875rem;gap:5px}
 .ly-add button:first-child{background:var(--pale);color:var(--brand);border-color:transparent}
 .ly-add button:first-child:hover{background:#e8e3ff}
 .ly-add svg{width:17px}
+#ly-qr-change{width:100%;color:var(--brand)}
+#ly-qr-form{margin-top:16px}
+#ly-qr-form label{font-size:.9rem;font-weight:700}
+#ly-qr-text{display:block;width:100%;font:inherit;color:inherit;line-height:1.35;resize:vertical;margin:7px 0 15px;padding:10px 12px;border:1px solid #dedfe6;border-radius:10px}
+#ly-qr-text:focus{outline:2px solid #9d8aff;outline-offset:2px}
+#ly-qr-sample{display:flex;align-items:center;gap:12px;padding:12px;background:var(--soft);border-radius:12px}
+#ly-qr-preview,#ly-qr-icon{width:42%;aspect-ratio:1;border:1px solid var(--edge);border-radius:9px;background:white;flex:none}
+#ly-qr-preview{image-rendering:pixelated}
+#ly-qr-icon{display:grid;place-items:center;color:#9085b6}
+#ly-qr-icon svg{width:43%;height:auto;stroke-width:1.4}
+#body #ly-qr-status{margin:0;font-size:.875rem;line-height:1.45}
 #ly-list{display:grid;gap:5px;max-height:165px;overflow-y:auto;scrollbar-width:thin}
 .ly-row{display:flex;align-items:center;min-width:0;padding:2px 3px;border:1px solid var(--edge);border-radius:10px}
 .ly-row button{width:34px;min-height:32px;padding:0;flex:none;color:var(--muted)}
@@ -55,6 +66,7 @@
  #ly-color,#ly-colors button{width:26px;height:26px}
  .ly-style{gap:6px}
  #ly-arc button{font-size:.78rem}
- .ly-add button{padding:0 4px;font-size:.82rem}
+ .ly-add button{padding:0 2px;font-size:.82rem;gap:3px}
+ .ly-add svg{width:15px}
  .ly-row button{width:33px}
 }

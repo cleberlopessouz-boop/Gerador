@@ -1,0 +1,44 @@
+.quickCreate{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 20px;border-bottom:1px solid var(--edge)}
+.quickCreate button{min-height:40px;border:1px solid #e4defb;background:#f8f6ff;color:#5738c5;font-size:.88rem}
+.quickCreate button svg{width:17px}
+.quickCreate button:hover{background:var(--pale)}
+#positionGroup{padding-block:16px}
+#firstCell{margin-top:10px;justify-content:flex-start;gap:9px}
+#firstCell span{flex:1}
+#skipHint,#batchHelp,#batchStats{margin-top:9px;font-size:.85rem;overflow-wrap:anywhere}
+.recordPicker{display:flex;align-items:center;margin-top:12px;gap:5px}
+.recordPicker button{color:var(--brand);padding:5px}
+.recordPicker select,#fieldMap select,.slotPicker input{display:block;flex:1;min-width:0;width:100%;border:1px solid #dcdce6;background:white;border-radius:9px;padding:9px 10px;font-size:.9rem;min-height:42px}
+#dialog:has(.batchBox){width:min(525px,96vw)}
+#body .batchBox p,#body .slotPicker p{font-size:.9rem;margin:10px 0;line-height:1.46;overflow-wrap:anywhere}
+.batchTools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0 12px}
+#body .batchTools button{width:auto;height:39px;margin:0}
+#rawCSV{display:block;border:1px solid #d9d8e5;border-radius:10px;width:100%;height:98px;resize:vertical;color:var(--ink);background:#fcfcff;padding:12px;line-height:1.5;font: .89rem/1.5 monospace;white-space:pre;overflow:auto}
+#rawCSV:focus{outline:2px solid var(--brand);outline-offset:1px}
+.batchBox h3{font-size:.96rem;margin:15px 0 10px}
+#fieldMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#fieldMap label{font-size:.82rem;color:#555567;min-width:0}
+#fieldMap select{color:var(--ink);margin-top:4px;text-overflow:ellipsis}
+#useLabelLine{margin:15px 0 8px;font-size:.95rem}
+#body #artInfo{font-size:.82rem}
+#sampleBatch{display:flex;align-items:center;gap:20px;background:#f5f3fb;border-radius:12px;padding:14px}
+#batchCanvas{display:block;width:auto;height:auto;max-width:42%;max-height:110px;object-fit:contain}
+#body #previewBatch{margin:3px 0 0}
+#body #batchError{color:#ad3543;background:#fff3f5;padding:10px;border-radius:8px}
+#dialog:has(.slotPicker){width:min(485px,95vw)}
+.slotPicker label{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:10px}
+.slotPicker input{width:105px;flex:none}
+#slotMap{display:grid;gap:6px;padding:5px;max-height:min(41dvh,350px);overflow:auto;overscroll-behavior:contain}
+#body #slotMap button{margin:0;height:39px;padding:0 2px;font-size:.88rem;border:1px solid #e0dfea}
+#body #slotMap button.used{background:#f4f4f8;color:#747484;text-decoration:line-through}
+#body #slotMap button[aria-pressed=true]{color:white;background:var(--brand);border-color:var(--brand)}
+#body #slotText{font-size:.88rem}
+@media(max-width:760px){
+ .quickCreate{padding:11px 16px}
+ #rawCSV,#fieldMap select,.slotPicker input,.recordPicker select{font-size:16px}
+ #rawCSV{height:85px}
+ #batchCanvas{max-height:90px}
+ #sampleBatch{gap:12px;padding:10px}
+ #body .batchTools button{font-size:.85rem;padding:0 8px}
+ #body .batchBox p{font-size:.86rem}
+}

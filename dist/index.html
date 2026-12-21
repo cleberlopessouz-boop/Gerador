@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="./printer.css">
 <link rel="stylesheet" href="./library.css">
 <link rel="stylesheet" href="./studio.css">
+<link rel="stylesheet" href="./batch.css">
+<link rel="stylesheet" href="./templates.css">
 </head>
 <body>
 <header>
@@ -23,6 +25,8 @@
  <div class="project"><button id="menu" aria-haspopup="true" aria-expanded="false"><span id="name">Projeto</span><i data-i="down"></i></button>
  <div id="options" hidden>
   <button id="new"><i data-i="plus"></i>Novo projeto</button>
+  <button id="modelsMenu"><i data-i="collection"></i>Modelos prontos</button>
+  <button id="dataMenu"><i data-i="table"></i>Importar planilha</button>
   <button id="libraryMenu"><i data-i="collection"></i>Meus projetos</button>
   <button id="rename"><i data-i="pen"></i>Renomear projeto</button>
   <button id="open"><i data-i="folder"></i>Abrir projeto</button>
@@ -51,8 +55,18 @@
   </nav>
   <div id="scroll">
   <section id="image">
+    <div class="quickCreate">
+     <button id="openModels"><i data-i="collection"></i>Modelos</button>
+     <button id="openData"><i data-i="table"></i>Planilha</button>
+    </div>
+    <div class="group" id="batchSummary" hidden>
+     <div class="title"><h2>Dados da planilha</h2><button class="link" id="editBatch">Editar lista</button></div>
+     <p id="batchStats"></p>
+     <div class="recordPicker"><button id="prevRow" aria-label="Registro anterior"><i data-i="prev"></i></button><select id="rowPick" aria-label="Registro da etiqueta"></select><button id="nextRow" aria-label="Próximo registro"><i data-i="next"></i></button></div>
+     <p id="batchHelp"></p>
+    </div>
     <div id="startHere" hidden><span>Este é um exemplo</span><button id="startBlank" class="link">Criar em branco<i data-i="next"></i></button></div>
-    <div class="group collection">
+    <div class="group collection" id="collection">
      <div class="title"><h2>Imagens da folha</h2><button id="add" class="link"><i data-i="plus"></i>Adicionar</button></div>
      <div id="items"></div>
      <div class="summary"><span id="sum"></span><button id="divide" class="link">Dividir igualmente</button></div>
@@ -104,6 +118,11 @@
    </div>
   </section>
   <section id="paper" hidden>
+   <div class="group" id="positionGroup">
+    <div class="title"><h2>Primeira etiqueta</h2><button class="link" id="firstReset" hidden>Reiniciar</button></div>
+    <button id="firstCell" class="compareSummary"><i data-i="grid"></i><span id="firstLabel"></span><i data-i="next"></i></button>
+    <p id="skipHint"></p>
+   </div>
    <div class="group">
     <h2>Papel</h2>
     <div class="select"><select id="size" aria-label="Tamanho do papel"><option value="A4">A4 · 210 × 297 mm</option><option value="A3">A3 · 297 × 420 mm</option><option value="A5">A5 · 148 × 210 mm</option><option value="Carta">Carta · 215,9 × 279,4 mm</option><option value="custom">Personalizado</option></select><i data-i="down"></i></div>
@@ -173,10 +192,13 @@
 <div id="toast" hidden role="status"></div>
 <script src="./samples.js"></script>
 <script src="./pdf.js"></script>
+<script src="./qr.js"></script>
 <script src="./layers.js"></script>
 <script src="./engine.js"></script>
 <script src="./printer.js"></script>
 <script src="./library.js"></script>
 <script src="./studio.js"></script>
+<script src="./batch.js"></script>
+<script src="./templates.js"></script>
 <script src="./app.js"></script>
 </body></html>

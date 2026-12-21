@@ -402,11 +402,22 @@ dialog h2{font-size:1.25rem}
 .ly-stack .select{height:34px;margin:0;max-width:64%;font-size:.875rem}
 .ly-stack .select select{font-size:inherit;padding-left:9px;padding-right:30px;text-overflow:ellipsis}
 .ly-stack .select svg{width:16px;right:8px}
-.ly-add{margin:14px 0 12px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
-.ly-add button{padding:0 7px;font-size:.875rem;gap:6px}
+.ly-add{margin:14px 0 12px;display:grid;grid-template-columns:.9fr 1fr 1.1fr;gap:6px}
+.ly-add button{padding:0 4px;font-size:.875rem;gap:5px}
 .ly-add button:first-child{background:var(--pale);color:var(--brand);border-color:transparent}
 .ly-add button:first-child:hover{background:#e8e3ff}
 .ly-add svg{width:17px}
+#ly-qr-change{width:100%;color:var(--brand)}
+#ly-qr-form{margin-top:16px}
+#ly-qr-form label{font-size:.9rem;font-weight:700}
+#ly-qr-text{display:block;width:100%;font:inherit;color:inherit;line-height:1.35;resize:vertical;margin:7px 0 15px;padding:10px 12px;border:1px solid #dedfe6;border-radius:10px}
+#ly-qr-text:focus{outline:2px solid #9d8aff;outline-offset:2px}
+#ly-qr-sample{display:flex;align-items:center;gap:12px;padding:12px;background:var(--soft);border-radius:12px}
+#ly-qr-preview,#ly-qr-icon{width:42%;aspect-ratio:1;border:1px solid var(--edge);border-radius:9px;background:white;flex:none}
+#ly-qr-preview{image-rendering:pixelated}
+#ly-qr-icon{display:grid;place-items:center;color:#9085b6}
+#ly-qr-icon svg{width:43%;height:auto;stroke-width:1.4}
+#body #ly-qr-status{margin:0;font-size:.875rem;line-height:1.45}
 #ly-list{display:grid;gap:5px;max-height:165px;overflow-y:auto;scrollbar-width:thin}
 .ly-row{display:flex;align-items:center;min-width:0;padding:2px 3px;border:1px solid var(--edge);border-radius:10px}
 .ly-row button{width:34px;min-height:32px;padding:0;flex:none;color:var(--muted)}
@@ -454,7 +465,8 @@ dialog h2{font-size:1.25rem}
  #ly-color,#ly-colors button{width:26px;height:26px}
  .ly-style{gap:6px}
  #ly-arc button{font-size:.78rem}
- .ly-add button{padding:0 4px;font-size:.82rem}
+ .ly-add button{padding:0 2px;font-size:.82rem;gap:3px}
+ .ly-add svg{width:15px}
  .ly-row button{width:33px}
 }
 </style>
@@ -489,8 +501,13 @@ dialog h2{font-size:1.25rem}
 #libraryDialog>.title{flex:none}
 #libraryClose{width:36px;min-height:36px;padding:0;font-size:1.6rem;font-weight:400;color:var(--muted)}
 #libraryDialog p{margin:0}
+.lib-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lib-tools button{padding:5px 8px;color:var(--brand);background:var(--pale);min-height:42px;white-space:normal;line-height:1.25}
+.lib-tools svg{width:17px;height:17px}
 #libraryFilter{width:100%;min-height:42px;padding:0 12px;border-radius:9px;border:1px solid var(--edge);font-size:1rem}
 #libraryDialog .lib-message{color:#844600;background:#fff6e8;padding:9px 12px;border-radius:9px}
+#libraryDialog .lib-message[data-state=progress]{background:var(--soft);color:var(--ink)}
+#libraryDialog .lib-message[data-state=ok]{background:#eaf8f2;color:#126146}
 #libraryDialog .lib-message:empty{display:none}
 .lib-rows{display:flex;flex-direction:column;gap:10px;min-height:94px;overflow:auto;padding:4px;margin:-4px;color:var(--muted);font-size:.92rem;scrollbar-width:thin}
 .lib-card{display:flex;flex:none;align-items:center;justify-content:space-between;border:1px solid var(--edge);border-radius:13px;gap:6px;padding:5px}
@@ -515,8 +532,10 @@ dialog h2{font-size:1.25rem}
   .lib-open{gap:8px;padding:5px}
   .lib-thumb{width:46px;height:46px}
   .lib-actions button{padding:0 6px;min-height:40px}
-  .lib-end button{min-height:43px}
+  .lib-end button{min-height:43px;white-space:normal;line-height:1.25}
+  .lib-tools button{gap:5px;padding:5px;font-size:.84rem}
 }
+@media(max-width:380px){.lib-tools svg{display:none}}
 @media(max-width:350px){.lib-thumb{width:34px;height:34px}.lib-meta small{font-size:.75rem}}
 @media(max-height:520px){#libraryDialog[open]{display:block}#libraryDialog[open]>*+*{margin-top:10px}.lib-rows{margin:0}}
 </style>
@@ -605,6 +624,78 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #repeatCount{text-align:center}
 #repeatApply{color:var(--brand);padding:0 13px}
 @media(max-width:360px){#startHere{padding:12px}#startHere,#startHere button{font-size:.78rem}}
+</style>
+<style>.quickCreate{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 20px;border-bottom:1px solid var(--edge)}
+.quickCreate button{min-height:40px;border:1px solid #e4defb;background:#f8f6ff;color:#5738c5;font-size:.88rem}
+.quickCreate button svg{width:17px}
+.quickCreate button:hover{background:var(--pale)}
+#positionGroup{padding-block:16px}
+#firstCell{margin-top:10px;justify-content:flex-start;gap:9px}
+#firstCell span{flex:1}
+#skipHint,#batchHelp,#batchStats{margin-top:9px;font-size:.85rem;overflow-wrap:anywhere}
+.recordPicker{display:flex;align-items:center;margin-top:12px;gap:5px}
+.recordPicker button{color:var(--brand);padding:5px}
+.recordPicker select,#fieldMap select,.slotPicker input{display:block;flex:1;min-width:0;width:100%;border:1px solid #dcdce6;background:white;border-radius:9px;padding:9px 10px;font-size:.9rem;min-height:42px}
+#dialog:has(.batchBox){width:min(525px,96vw)}
+#body .batchBox p,#body .slotPicker p{font-size:.9rem;margin:10px 0;line-height:1.46;overflow-wrap:anywhere}
+.batchTools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0 12px}
+#body .batchTools button{width:auto;height:39px;margin:0}
+#rawCSV{display:block;border:1px solid #d9d8e5;border-radius:10px;width:100%;height:98px;resize:vertical;color:var(--ink);background:#fcfcff;padding:12px;line-height:1.5;font: .89rem/1.5 monospace;white-space:pre;overflow:auto}
+#rawCSV:focus{outline:2px solid var(--brand);outline-offset:1px}
+.batchBox h3{font-size:.96rem;margin:15px 0 10px}
+#fieldMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#fieldMap label{font-size:.82rem;color:#555567;min-width:0}
+#fieldMap select{color:var(--ink);margin-top:4px;text-overflow:ellipsis}
+#useLabelLine{margin:15px 0 8px;font-size:.95rem}
+#body #artInfo{font-size:.82rem}
+#sampleBatch{display:flex;align-items:center;gap:20px;background:#f5f3fb;border-radius:12px;padding:14px}
+#batchCanvas{display:block;width:auto;height:auto;max-width:42%;max-height:110px;object-fit:contain}
+#body #previewBatch{margin:3px 0 0}
+#body #batchError{color:#ad3543;background:#fff3f5;padding:10px;border-radius:8px}
+#dialog:has(.slotPicker){width:min(485px,95vw)}
+.slotPicker label{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:10px}
+.slotPicker input{width:105px;flex:none}
+#slotMap{display:grid;gap:6px;padding:5px;max-height:min(41dvh,350px);overflow:auto;overscroll-behavior:contain}
+#body #slotMap button{margin:0;height:39px;padding:0 2px;font-size:.88rem;border:1px solid #e0dfea}
+#body #slotMap button.used{background:#f4f4f8;color:#747484;text-decoration:line-through}
+#body #slotMap button[aria-pressed=true]{color:white;background:var(--brand);border-color:var(--brand)}
+#body #slotText{font-size:.88rem}
+@media(max-width:760px){
+ .quickCreate{padding:11px 16px}
+ #rawCSV,#fieldMap select,.slotPicker input,.recordPicker select{font-size:16px}
+ #rawCSV{height:85px}
+ #batchCanvas{max-height:90px}
+ #sampleBatch{gap:12px;padding:10px}
+ #body .batchTools button{font-size:.85rem;padding:0 8px}
+ #body .batchBox p{font-size:.86rem}
+}
+</style>
+<style>#templateGallery[open]{display:flex;flex-direction:column;width:min(900px,94vw);max-height:90vh;max-height:90dvh;padding:21px 21px 16px}
+#templateGallery .title{justify-content:space-between;padding-left:5px}
+#templateGallery .title button{font-size:1.5rem;font-weight:400;color:var(--muted);width:38px;flex:none}
+#templateGallery p{margin:4px 5px 14px;font-size:.93rem;line-height:1.45;color:var(--muted)}
+#templateGallery[aria-busy] button{pointer-events:none;opacity:.6}
+.tpl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:12px;overflow:auto;overscroll-behavior:contain;padding:5px}
+.tpl-grid button{display:block;text-align:left;padding:0 0 12px;border:1px solid var(--edge);border-radius:13px;background:#fff;white-space:normal}
+.tpl-grid strong,.tpl-grid small{display:block;margin:0 12px}
+.tpl-grid strong{margin-top:10px;font-size:.95rem}
+.tpl-grid small{margin-top:2px;color:var(--muted);font-size:.83rem;font-weight:400}
+.tpl-art{display:flex;align-items:center;justify-content:center;background:#f4f4f7;border-radius:12px 12px 0 0;height:clamp(104px,19dvh,155px);padding:13px}
+.tpl-art canvas{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #252b4217)}
+.tpl-grid button:focus-visible,.tpl-grid button:not(:disabled):hover{border-color:var(--brand);color:var(--brand);background:#fff}
+@media(max-width:760px){
+ #templateGallery[open]{padding:12px}
+ .tpl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .tpl-grid strong,.tpl-grid small{margin-left:9px;margin-right:9px}
+ .tpl-grid strong{font-size:.88rem}
+ .tpl-art{height:clamp(100px,32vw,138px);padding:10px}
+ #templateGallery p{font-size:.87rem}
+}
+@media(max-height:490px){
+ #templateGallery[open]{padding:9px 12px;max-height:96dvh}
+ #templateGallery p{margin:0 5px 6px;font-size:.82rem}
+ .tpl-art{height:90px;padding:9px}
+}
 </style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -707,6 +798,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="project"><button id="menu" aria-haspopup="true" aria-expanded="false"><span id="name">Projeto</span><i data-i="down"></i></button>
  <div id="options" hidden>
   <button id="new"><i data-i="plus"></i>Novo projeto</button>
+  <button id="modelsMenu"><i data-i="collection"></i>Modelos prontos</button>
+  <button id="dataMenu"><i data-i="table"></i>Importar planilha</button>
   <button id="libraryMenu"><i data-i="collection"></i>Meus projetos</button>
   <button id="rename"><i data-i="pen"></i>Renomear projeto</button>
   <button id="open"><i data-i="folder"></i>Abrir projeto</button>
@@ -735,8 +828,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </nav>
   <div id="scroll">
   <section id="image">
+    <div class="quickCreate">
+     <button id="openModels"><i data-i="collection"></i>Modelos</button>
+     <button id="openData"><i data-i="table"></i>Planilha</button>
+    </div>
+    <div class="group" id="batchSummary" hidden>
+     <div class="title"><h2>Dados da planilha</h2><button class="link" id="editBatch">Editar lista</button></div>
+     <p id="batchStats"></p>
+     <div class="recordPicker"><button id="prevRow" aria-label="Registro anterior"><i data-i="prev"></i></button><select id="rowPick" aria-label="Registro da etiqueta"></select><button id="nextRow" aria-label="Próximo registro"><i data-i="next"></i></button></div>
+     <p id="batchHelp"></p>
+    </div>
     <div id="startHere" hidden><span>Este é um exemplo</span><button id="startBlank" class="link">Criar em branco<i data-i="next"></i></button></div>
-    <div class="group collection">
+    <div class="group collection" id="collection">
      <div class="title"><h2>Imagens da folha</h2><button id="add" class="link"><i data-i="plus"></i>Adicionar</button></div>
      <div id="items"></div>
      <div class="summary"><span id="sum"></span><button id="divide" class="link">Dividir igualmente</button></div>
@@ -788,6 +891,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    </div>
   </section>
   <section id="paper" hidden>
+   <div class="group" id="positionGroup">
+    <div class="title"><h2>Primeira etiqueta</h2><button class="link" id="firstReset" hidden>Reiniciar</button></div>
+    <button id="firstCell" class="compareSummary"><i data-i="grid"></i><span id="firstLabel"></span><i data-i="next"></i></button>
+    <p id="skipHint"></p>
+   </div>
    <div class="group">
     <h2>Papel</h2>
     <div class="select"><select id="size" aria-label="Tamanho do papel"><option value="A4">A4 · 210 × 297 mm</option><option value="A3">A3 · 297 × 420 mm</option><option value="A5">A5 · 148 × 210 mm</option><option value="Carta">Carta · 215,9 × 279,4 mm</option><option value="custom">Personalizado</option></select><i data-i="down"></i></div>
@@ -871,11 +979,11 @@ const Samples = {
   const pt = 72 / 25.4;
   const mm = v => String(+(v * pt).toFixed(5));
   const xy = (x, y) => mm(x) + ' ' + mm(y);
-  const jpeg = canvas => new Promise((resolve, reject) => {
+  const jpeg = (canvas, quality) => new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
       if (blob && blob.type === 'image/jpeg') resolve(blob);
       else reject(new Error('Não foi possível converter a imagem para impressão.'));
-    }, 'image/jpeg', 1);
+    }, 'image/jpeg', quality);
   });
 
   // Contorno inscrito no retângulo da etiqueta, já com a origem no canto inferior esquerdo.
@@ -942,7 +1050,7 @@ const Samples = {
 
   window.makePDF = async function makePDF({
     width, height, pages, shape = 'circle', radius = 0, line = 0,
-    color = '#666666', dash = false, artworks, proof = false
+    color = '#666666', dash = false, artworks, renderArtwork, proof = false
   }) {
     if (!(width > 0 && height > 0 && pages.length)) throw new Error('Confira o tamanho e o conteúdo da folha.');
     // Os trechos de sintaxe do PDF contêm somente ASCII. Os bytes das fotos ficam em Blobs.
@@ -962,13 +1070,15 @@ const Samples = {
       dash = false;
     } else for (const page of pages) {
       for (const {id} of page) {
-        const canvas = artworks.get(id);
+        // Uma planilha reutiliza a mesma tela para todas as linhas. Só os JPEGs ficam na memória.
+        if (renderArtwork && images.has(id)) continue;
+        const canvas = renderArtwork ? renderArtwork(id) : artworks.get(id);
         if (!canvas) throw new Error('Uma arte está ausente. Confira as imagens da folha.');
-        if (images.has(canvas)) continue;
-        const data = await jpeg(canvas);
+        if (!renderArtwork && images.has(canvas)) continue;
+        const data = await jpeg(canvas,renderArtwork ? .94 : 1);
         const ref = stream('/Type /XObject /Subtype /Image /Width ' + canvas.width +
           ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', data);
-        images.set(canvas, ref);
+        images.set(renderArtwork ? id : canvas, ref);
       }
     }
     const rgb = (/^#[0-9a-f]{6}$/i.test(color) ? color : '#666666').slice(1)
@@ -981,7 +1091,7 @@ const Samples = {
         const {x, w, h, id} = cell, y = height - cell.y - h;
         if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) throw new Error('Confira as medidas das etiquetas.');
         if (!proof) {
-          const ref = images.get(artworks.get(id));
+          const ref = images.get(renderArtwork ? id : artworks.get(id));
           used.add(ref);
           art += 'q ' + mm(w) + ' 0 0 ' + mm(h) + ' ' + xy(x, y) + ' cm /Im' + ref + ' Do Q\n';
         }
@@ -1014,7 +1124,733 @@ const Samples = {
   };
 })();
 </script>
+<script>/*! uqr 0.1.3 — https://github.com/unjs/uqr
+ * Gerador de matriz do pacote npm (dist/index.mjs), sem os renderizadores de terminal e SVG.
+ *
+MIT License
+
+Copyright (c) Project Nayuki
+Copyright (c) 2023 Anthony Fu <https://github.com/antfu>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+'use strict';
+const encodeQR = (() => {
+var QrCodeDataType = /* @__PURE__ */ ((QrCodeDataType2) => {
+  QrCodeDataType2[QrCodeDataType2["Border"] = -1] = "Border";
+  QrCodeDataType2[QrCodeDataType2["Data"] = 0] = "Data";
+  QrCodeDataType2[QrCodeDataType2["Function"] = 1] = "Function";
+  QrCodeDataType2[QrCodeDataType2["Position"] = 2] = "Position";
+  QrCodeDataType2[QrCodeDataType2["Timing"] = 3] = "Timing";
+  QrCodeDataType2[QrCodeDataType2["Alignment"] = 4] = "Alignment";
+  return QrCodeDataType2;
+})(QrCodeDataType || {});
+
+const LOW = [0, 1];
+const MEDIUM = [1, 0];
+const QUARTILE = [2, 3];
+const HIGH = [3, 2];
+const EccMap = {
+  L: LOW,
+  M: MEDIUM,
+  Q: QUARTILE,
+  H: HIGH
+};
+const NUMERIC_REGEX = /^\d*$/;
+const ALPHANUMERIC_REGEX = /^[A-Z0-9 $%*+./:-]*$/;
+const ALPHANUMERIC_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+const MIN_VERSION = 1;
+const MAX_VERSION = 40;
+const PENALTY_N1 = 3;
+const PENALTY_N2 = 3;
+const PENALTY_N3 = 40;
+const PENALTY_N4 = 10;
+const ECC_CODEWORDS_PER_BLOCK = [
+  // Version: (note that index 0 is for padding, and is set to an illegal value)
+  // 0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40    Error correction level
+  [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  // Low
+  [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+  // Medium
+  [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  // Quartile
+  [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+  // High
+];
+const NUM_ERROR_CORRECTION_BLOCKS = [
+  // Version: (note that index 0 is for padding, and is set to an illegal value)
+  // 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40    Error correction level
+  [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+  // Low
+  [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+  // Medium
+  [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+  // Quartile
+  [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]
+  // High
+];
+class QrCode {
+  /* -- Constructor (low level) and fields -- */
+  // Creates a new QR Code with the given version number,
+  // error correction level, data codeword bytes, and mask number.
+  // This is a low-level API that most users should not use directly.
+  // A mid-level API is the encodeSegments() function.
+  constructor(version, ecc, dataCodewords, msk) {
+    this.version = version;
+    this.ecc = ecc;
+    if (version < MIN_VERSION || version > MAX_VERSION)
+      throw new RangeError("Version value out of range");
+    if (msk < -1 || msk > 7)
+      throw new RangeError("Mask value out of range");
+    this.size = version * 4 + 17;
+    const row = Array.from({ length: this.size }).fill(false);
+    for (let i = 0; i < this.size; i++) {
+      this.modules.push(row.slice());
+      this.types.push(row.map(() => 0));
+    }
+    this.drawFunctionPatterns();
+    const allCodewords = this.addEccAndInterleave(dataCodewords);
+    this.drawCodewords(allCodewords);
+    if (msk === -1) {
+      let minPenalty = 1e9;
+      for (let i = 0; i < 8; i++) {
+        this.applyMask(i);
+        this.drawFormatBits(i);
+        const penalty = this.getPenaltyScore();
+        if (penalty < minPenalty) {
+          msk = i;
+          minPenalty = penalty;
+        }
+        this.applyMask(i);
+      }
+    }
+    this.mask = msk;
+    this.applyMask(msk);
+    this.drawFormatBits(msk);
+  }
+  /* -- Fields -- */
+  // The width and height of this QR Code, measured in modules, between
+  // 21 and 177 (inclusive). This is equal to version * 4 + 17.
+  size;
+  // The index of the mask pattern used in this QR Code, which is between 0 and 7 (inclusive).
+  // Even if a QR Code is created with automatic masking requested (mask = -1),
+  // the resulting object still has a mask value between 0 and 7.
+  mask;
+  // The modules of this QR Code (false = light, true = dark).
+  // Immutable after constructor finishes. Accessed through getModule().
+  modules = [];
+  types = [];
+  /* -- Accessor methods -- */
+  // Returns the color of the module (pixel) at the given coordinates, which is false
+  // for light or true for dark. The top left corner has the coordinates (x=0, y=0).
+  // If the given coordinates are out of bounds, then false (light) is returned.
+  getModule(x, y) {
+    return x >= 0 && x < this.size && y >= 0 && y < this.size && this.modules[y][x];
+  }
+  /* -- Private helper methods for constructor: Drawing function modules -- */
+  // Reads this object's version field, and draws and marks all function modules.
+  drawFunctionPatterns() {
+    for (let i = 0; i < this.size; i++) {
+      this.setFunctionModule(6, i, i % 2 === 0, QrCodeDataType.Timing);
+      this.setFunctionModule(i, 6, i % 2 === 0, QrCodeDataType.Timing);
+    }
+    this.drawFinderPattern(3, 3);
+    this.drawFinderPattern(this.size - 4, 3);
+    this.drawFinderPattern(3, this.size - 4);
+    const alignPatPos = this.getAlignmentPatternPositions();
+    const numAlign = alignPatPos.length;
+    for (let i = 0; i < numAlign; i++) {
+      for (let j = 0; j < numAlign; j++) {
+        if (!(i === 0 && j === 0 || i === 0 && j === numAlign - 1 || i === numAlign - 1 && j === 0))
+          this.drawAlignmentPattern(alignPatPos[i], alignPatPos[j]);
+      }
+    }
+    this.drawFormatBits(0);
+    this.drawVersion();
+  }
+  // Draws two copies of the format bits (with its own error correction code)
+  // based on the given mask and this object's error correction level field.
+  drawFormatBits(mask) {
+    const data = this.ecc[1] << 3 | mask;
+    let rem = data;
+    for (let i = 0; i < 10; i++)
+      rem = rem << 1 ^ (rem >>> 9) * 1335;
+    const bits = (data << 10 | rem) ^ 21522;
+    for (let i = 0; i <= 5; i++)
+      this.setFunctionModule(8, i, getBit(bits, i));
+    this.setFunctionModule(8, 7, getBit(bits, 6));
+    this.setFunctionModule(8, 8, getBit(bits, 7));
+    this.setFunctionModule(7, 8, getBit(bits, 8));
+    for (let i = 9; i < 15; i++)
+      this.setFunctionModule(14 - i, 8, getBit(bits, i));
+    for (let i = 0; i < 8; i++)
+      this.setFunctionModule(this.size - 1 - i, 8, getBit(bits, i));
+    for (let i = 8; i < 15; i++)
+      this.setFunctionModule(8, this.size - 15 + i, getBit(bits, i));
+    this.setFunctionModule(8, this.size - 8, true);
+  }
+  // Draws two copies of the version bits (with its own error correction code),
+  // based on this object's version field, iff 7 <= version <= 40.
+  drawVersion() {
+    if (this.version < 7)
+      return;
+    let rem = this.version;
+    for (let i = 0; i < 12; i++)
+      rem = rem << 1 ^ (rem >>> 11) * 7973;
+    const bits = this.version << 12 | rem;
+    for (let i = 0; i < 18; i++) {
+      const color = getBit(bits, i);
+      const a = this.size - 11 + i % 3;
+      const b = Math.floor(i / 3);
+      this.setFunctionModule(a, b, color);
+      this.setFunctionModule(b, a, color);
+    }
+  }
+  // Draws a 9*9 finder pattern including the border separator,
+  // with the center module at (x, y). Modules can be out of bounds.
+  drawFinderPattern(x, y) {
+    for (let dy = -4; dy <= 4; dy++) {
+      for (let dx = -4; dx <= 4; dx++) {
+        const dist = Math.max(Math.abs(dx), Math.abs(dy));
+        const xx = x + dx;
+        const yy = y + dy;
+        if (xx >= 0 && xx < this.size && yy >= 0 && yy < this.size)
+          this.setFunctionModule(xx, yy, dist !== 2 && dist !== 4, QrCodeDataType.Position);
+      }
+    }
+  }
+  // Draws a 5*5 alignment pattern, with the center module
+  // at (x, y). All modules must be in bounds.
+  drawAlignmentPattern(x, y) {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        this.setFunctionModule(
+          x + dx,
+          y + dy,
+          Math.max(Math.abs(dx), Math.abs(dy)) !== 1,
+          QrCodeDataType.Alignment
+        );
+      }
+    }
+  }
+  // Sets the color of a module and marks it as a function module.
+  // Only used by the constructor. Coordinates must be in bounds.
+  setFunctionModule(x, y, isDark, type = QrCodeDataType.Function) {
+    this.modules[y][x] = isDark;
+    this.types[y][x] = type;
+  }
+  /* -- Private helper methods for constructor: Codewords and masking -- */
+  // Returns a new byte string representing the given data with the appropriate error correction
+  // codewords appended to it, based on this object's version and error correction level.
+  addEccAndInterleave(data) {
+    const ver = this.version;
+    const ecl = this.ecc;
+    if (data.length !== getNumDataCodewords(ver, ecl))
+      throw new RangeError("Invalid argument");
+    const numBlocks = NUM_ERROR_CORRECTION_BLOCKS[ecl[0]][ver];
+    const blockEccLen = ECC_CODEWORDS_PER_BLOCK[ecl[0]][ver];
+    const rawCodewords = Math.floor(getNumRawDataModules(ver) / 8);
+    const numShortBlocks = numBlocks - rawCodewords % numBlocks;
+    const shortBlockLen = Math.floor(rawCodewords / numBlocks);
+    const blocks = [];
+    const rsDiv = reedSolomonComputeDivisor(blockEccLen);
+    for (let i = 0, k = 0; i < numBlocks; i++) {
+      const dat = data.slice(k, k + shortBlockLen - blockEccLen + (i < numShortBlocks ? 0 : 1));
+      k += dat.length;
+      const ecc = reedSolomonComputeRemainder(dat, rsDiv);
+      if (i < numShortBlocks)
+        dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const result = [];
+    for (let i = 0; i < blocks[0].length; i++) {
+      blocks.forEach((block, j) => {
+        if (i !== shortBlockLen - blockEccLen || j >= numShortBlocks)
+          result.push(block[i]);
+      });
+    }
+    return result;
+  }
+  // Draws the given sequence of 8-bit codewords (data and error correction) onto the entire
+  // data area of this QR Code. Function modules need to be marked off before this is called.
+  drawCodewords(data) {
+    if (data.length !== Math.floor(getNumRawDataModules(this.version) / 8))
+      throw new RangeError("Invalid argument");
+    let i = 0;
+    for (let right = this.size - 1; right >= 1; right -= 2) {
+      if (right === 6)
+        right = 5;
+      for (let vert = 0; vert < this.size; vert++) {
+        for (let j = 0; j < 2; j++) {
+          const x = right - j;
+          const upward = (right + 1 & 2) === 0;
+          const y = upward ? this.size - 1 - vert : vert;
+          if (!this.types[y][x] && i < data.length * 8) {
+            this.modules[y][x] = getBit(data[i >>> 3], 7 - (i & 7));
+            i++;
+          }
+        }
+      }
+    }
+  }
+  // XORs the codeword modules in this QR Code with the given mask pattern.
+  // The function modules must be marked and the codeword bits must be drawn
+  // before masking. Due to the arithmetic of XOR, calling applyMask() with
+  // the same mask value a second time will undo the mask. A final well-formed
+  // QR Code needs exactly one (not zero, two, etc.) mask applied.
+  applyMask(mask) {
+    if (mask < 0 || mask > 7)
+      throw new RangeError("Mask value out of range");
+    for (let y = 0; y < this.size; y++) {
+      for (let x = 0; x < this.size; x++) {
+        let invert;
+        switch (mask) {
+          case 0:
+            invert = (x + y) % 2 === 0;
+            break;
+          case 1:
+            invert = y % 2 === 0;
+            break;
+          case 2:
+            invert = x % 3 === 0;
+            break;
+          case 3:
+            invert = (x + y) % 3 === 0;
+            break;
+          case 4:
+            invert = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+            break;
+          case 5:
+            invert = x * y % 2 + x * y % 3 === 0;
+            break;
+          case 6:
+            invert = (x * y % 2 + x * y % 3) % 2 === 0;
+            break;
+          case 7:
+            invert = ((x + y) % 2 + x * y % 3) % 2 === 0;
+            break;
+          default:
+            throw new Error("Unreachable");
+        }
+        if (!this.types[y][x] && invert)
+          this.modules[y][x] = !this.modules[y][x];
+      }
+    }
+  }
+  // Calculates and returns the penalty score based on state of this QR Code's current modules.
+  // This is used by the automatic mask choice algorithm to find the mask pattern that yields the lowest score.
+  getPenaltyScore() {
+    let result = 0;
+    for (let y = 0; y < this.size; y++) {
+      let runColor = false;
+      let runX = 0;
+      const runHistory = [0, 0, 0, 0, 0, 0, 0];
+      for (let x = 0; x < this.size; x++) {
+        if (this.modules[y][x] === runColor) {
+          runX++;
+          if (runX === 5)
+            result += PENALTY_N1;
+          else if (runX > 5)
+            result++;
+        } else {
+          this.finderPenaltyAddHistory(runX, runHistory);
+          if (!runColor)
+            result += this.finderPenaltyCountPatterns(runHistory) * PENALTY_N3;
+          runColor = this.modules[y][x];
+          runX = 1;
+        }
+      }
+      result += this.finderPenaltyTerminateAndCount(runColor, runX, runHistory) * PENALTY_N3;
+    }
+    for (let x = 0; x < this.size; x++) {
+      let runColor = false;
+      let runY = 0;
+      const runHistory = [0, 0, 0, 0, 0, 0, 0];
+      for (let y = 0; y < this.size; y++) {
+        if (this.modules[y][x] === runColor) {
+          runY++;
+          if (runY === 5)
+            result += PENALTY_N1;
+          else if (runY > 5)
+            result++;
+        } else {
+          this.finderPenaltyAddHistory(runY, runHistory);
+          if (!runColor)
+            result += this.finderPenaltyCountPatterns(runHistory) * PENALTY_N3;
+          runColor = this.modules[y][x];
+          runY = 1;
+        }
+      }
+      result += this.finderPenaltyTerminateAndCount(runColor, runY, runHistory) * PENALTY_N3;
+    }
+    for (let y = 0; y < this.size - 1; y++) {
+      for (let x = 0; x < this.size - 1; x++) {
+        const color = this.modules[y][x];
+        if (color === this.modules[y][x + 1] && color === this.modules[y + 1][x] && color === this.modules[y + 1][x + 1]) {
+          result += PENALTY_N2;
+        }
+      }
+    }
+    let dark = 0;
+    for (const row of this.modules)
+      dark = row.reduce((sum, color) => sum + (color ? 1 : 0), dark);
+    const total = this.size * this.size;
+    const k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+    result += k * PENALTY_N4;
+    return result;
+  }
+  /* -- Private helper functions -- */
+  // Returns an ascending list of positions of alignment patterns for this version number.
+  // Each position is in the range [0,177), and are used on both the x and y axes.
+  // This could be implemented as lookup table of 40 variable-length lists of integers.
+  getAlignmentPatternPositions() {
+    if (this.version === 1) {
+      return [];
+    } else {
+      const numAlign = Math.floor(this.version / 7) + 2;
+      const step = this.version === 32 ? 26 : Math.ceil((this.version * 4 + 4) / (numAlign * 2 - 2)) * 2;
+      const result = [6];
+      for (let pos = this.size - 7; result.length < numAlign; pos -= step)
+        result.splice(1, 0, pos);
+      return result;
+    }
+  }
+  // Can only be called immediately after a light run is added, and
+  // returns either 0, 1, or 2. A helper function for getPenaltyScore().
+  finderPenaltyCountPatterns(runHistory) {
+    const n = runHistory[1];
+    const core = n > 0 && runHistory[2] === n && runHistory[3] === n * 3 && runHistory[4] === n && runHistory[5] === n;
+    return (core && runHistory[0] >= n * 4 && runHistory[6] >= n ? 1 : 0) + (core && runHistory[6] >= n * 4 && runHistory[0] >= n ? 1 : 0);
+  }
+  // Must be called at the end of a line (row or column) of modules. A helper function for getPenaltyScore().
+  finderPenaltyTerminateAndCount(currentRunColor, currentRunLength, runHistory) {
+    if (currentRunColor) {
+      this.finderPenaltyAddHistory(currentRunLength, runHistory);
+      currentRunLength = 0;
+    }
+    currentRunLength += this.size;
+    this.finderPenaltyAddHistory(currentRunLength, runHistory);
+    return this.finderPenaltyCountPatterns(runHistory);
+  }
+  // Pushes the given value to the front and drops the last value. A helper function for getPenaltyScore().
+  finderPenaltyAddHistory(currentRunLength, runHistory) {
+    if (runHistory[0] === 0)
+      currentRunLength += this.size;
+    runHistory.pop();
+    runHistory.unshift(currentRunLength);
+  }
+}
+function appendBits(val, len, bb) {
+  if (len < 0 || len > 31 || val >>> len !== 0)
+    throw new RangeError("Value out of range");
+  for (let i = len - 1; i >= 0; i--)
+    bb.push(val >>> i & 1);
+}
+function getBit(x, i) {
+  return (x >>> i & 1) !== 0;
+}
+class QrSegment {
+  // Creates a new QR Code segment with the given attributes and data.
+  // The character count (numChars) must agree with the mode and the bit buffer length,
+  // but the constraint isn't checked. The given bit buffer is cloned and stored.
+  constructor(mode, numChars, bitData) {
+    this.mode = mode;
+    this.numChars = numChars;
+    this.bitData = bitData;
+    if (numChars < 0)
+      throw new RangeError("Invalid argument");
+    this.bitData = bitData.slice();
+  }
+  /* -- Methods -- */
+  // Returns a new copy of the data bits of this segment.
+  getData() {
+    return this.bitData.slice();
+  }
+}
+const MODE_NUMERIC = [1, 10, 12, 14];
+const MODE_ALPHANUMERIC = [2, 9, 11, 13];
+const MODE_BYTE = [4, 8, 16, 16];
+function numCharCountBits(mode, ver) {
+  return mode[Math.floor((ver + 7) / 17) + 1];
+}
+function makeBytes(data) {
+  const bb = [];
+  for (const b of data)
+    appendBits(b, 8, bb);
+  return new QrSegment(MODE_BYTE, data.length, bb);
+}
+function makeNumeric(digits) {
+  if (!isNumeric(digits))
+    throw new RangeError("String contains non-numeric characters");
+  const bb = [];
+  for (let i = 0; i < digits.length; ) {
+    const n = Math.min(digits.length - i, 3);
+    appendBits(Number.parseInt(digits.substring(i, i + n), 10), n * 3 + 1, bb);
+    i += n;
+  }
+  return new QrSegment(MODE_NUMERIC, digits.length, bb);
+}
+function makeAlphanumeric(text) {
+  if (!isAlphanumeric(text))
+    throw new RangeError("String contains unencodable characters in alphanumeric mode");
+  const bb = [];
+  let i;
+  for (i = 0; i + 2 <= text.length; i += 2) {
+    let temp = ALPHANUMERIC_CHARSET.indexOf(text.charAt(i)) * 45;
+    temp += ALPHANUMERIC_CHARSET.indexOf(text.charAt(i + 1));
+    appendBits(temp, 11, bb);
+  }
+  if (i < text.length)
+    appendBits(ALPHANUMERIC_CHARSET.indexOf(text.charAt(i)), 6, bb);
+  return new QrSegment(MODE_ALPHANUMERIC, text.length, bb);
+}
+function makeSegments(text) {
+  if (text === "")
+    return [];
+  else if (isNumeric(text))
+    return [makeNumeric(text)];
+  else if (isAlphanumeric(text))
+    return [makeAlphanumeric(text)];
+  else
+    return [makeBytes(toUtf8ByteArray(text))];
+}
+function isNumeric(text) {
+  return NUMERIC_REGEX.test(text);
+}
+function isAlphanumeric(text) {
+  return ALPHANUMERIC_REGEX.test(text);
+}
+function getTotalBits(segs, version) {
+  let result = 0;
+  for (const seg of segs) {
+    const ccbits = numCharCountBits(seg.mode, version);
+    if (seg.numChars >= 1 << ccbits)
+      return Number.POSITIVE_INFINITY;
+    result += 4 + ccbits + seg.bitData.length;
+  }
+  return result;
+}
+function toUtf8ByteArray(str) {
+  str = encodeURI(str);
+  const result = [];
+  for (let i = 0; i < str.length; i++) {
+    if (str.charAt(i) !== "%") {
+      result.push(str.charCodeAt(i));
+    } else {
+      result.push(Number.parseInt(str.substring(i + 1, i + 3), 16));
+      i += 2;
+    }
+  }
+  return result;
+}
+function getNumRawDataModules(ver) {
+  if (ver < MIN_VERSION || ver > MAX_VERSION)
+    throw new RangeError("Version number out of range");
+  let result = (16 * ver + 128) * ver + 64;
+  if (ver >= 2) {
+    const numAlign = Math.floor(ver / 7) + 2;
+    result -= (25 * numAlign - 10) * numAlign - 55;
+    if (ver >= 7)
+      result -= 36;
+  }
+  return result;
+}
+function getNumDataCodewords(ver, ecl) {
+  return Math.floor(getNumRawDataModules(ver) / 8) - ECC_CODEWORDS_PER_BLOCK[ecl[0]][ver] * NUM_ERROR_CORRECTION_BLOCKS[ecl[0]][ver];
+}
+function reedSolomonComputeDivisor(degree) {
+  if (degree < 1 || degree > 255)
+    throw new RangeError("Degree out of range");
+  const result = [];
+  for (let i = 0; i < degree - 1; i++)
+    result.push(0);
+  result.push(1);
+  let root = 1;
+  for (let i = 0; i < degree; i++) {
+    for (let j = 0; j < result.length; j++) {
+      result[j] = reedSolomonMultiply(result[j], root);
+      if (j + 1 < result.length)
+        result[j] ^= result[j + 1];
+    }
+    root = reedSolomonMultiply(root, 2);
+  }
+  return result;
+}
+function reedSolomonComputeRemainder(data, divisor) {
+  const result = divisor.map((_) => 0);
+  for (const b of data) {
+    const factor = b ^ result.shift();
+    result.push(0);
+    divisor.forEach((coef, i) => result[i] ^= reedSolomonMultiply(coef, factor));
+  }
+  return result;
+}
+function reedSolomonMultiply(x, y) {
+  if (x >>> 8 !== 0 || y >>> 8 !== 0)
+    throw new RangeError("Byte out of range");
+  let z = 0;
+  for (let i = 7; i >= 0; i--) {
+    z = z << 1 ^ (z >>> 7) * 285;
+    z ^= (y >>> i & 1) * x;
+  }
+  return z;
+}
+function encodeSegments(segs, ecl, minVersion = 1, maxVersion = 40, mask = -1, boostEcl = true) {
+  if (!(MIN_VERSION <= minVersion && minVersion <= maxVersion && maxVersion <= MAX_VERSION) || mask < -1 || mask > 7) {
+    throw new RangeError("Invalid value");
+  }
+  let version;
+  let dataUsedBits;
+  for (version = minVersion; ; version++) {
+    const dataCapacityBits2 = getNumDataCodewords(version, ecl) * 8;
+    const usedBits = getTotalBits(segs, version);
+    if (usedBits <= dataCapacityBits2) {
+      dataUsedBits = usedBits;
+      break;
+    }
+    if (version >= maxVersion)
+      throw new RangeError("Data too long");
+  }
+  for (const newEcl of [MEDIUM, QUARTILE, HIGH]) {
+    if (boostEcl && dataUsedBits <= getNumDataCodewords(version, newEcl) * 8)
+      ecl = newEcl;
+  }
+  const bb = [];
+  for (const seg of segs) {
+    appendBits(seg.mode[0], 4, bb);
+    appendBits(seg.numChars, numCharCountBits(seg.mode, version), bb);
+    for (const b of seg.getData())
+      bb.push(b);
+  }
+  const dataCapacityBits = getNumDataCodewords(version, ecl) * 8;
+  appendBits(0, Math.min(4, dataCapacityBits - bb.length), bb);
+  appendBits(0, (8 - bb.length % 8) % 8, bb);
+  for (let padByte = 236; bb.length < dataCapacityBits; padByte ^= 236 ^ 17)
+    appendBits(padByte, 8, bb);
+  const dataCodewords = Array.from({ length: Math.ceil(bb.length / 8) }, () => 0);
+  bb.forEach((b, i) => dataCodewords[i >>> 3] |= b << 7 - (i & 7));
+  return new QrCode(version, ecl, dataCodewords, mask);
+}
+
+function encode(data, options) {
+  const {
+    ecc = "L",
+    boostEcc = false,
+    minVersion = 1,
+    maxVersion = 40,
+    maskPattern = -1,
+    border = 1
+  } = options || {};
+  const segment = typeof data === "string" ? makeSegments(data) : Array.isArray(data) ? [makeBytes(data)] : void 0;
+  if (!segment)
+    throw new Error(`uqr only supports encoding string and binary data, but got: ${typeof data}`);
+  const qr = encodeSegments(
+    segment,
+    EccMap[ecc],
+    minVersion,
+    maxVersion,
+    maskPattern,
+    boostEcc
+  );
+  const result = addBorder({
+    version: qr.version,
+    maskPattern: qr.mask,
+    size: qr.size,
+    data: qr.modules,
+    types: qr.types
+  }, border);
+  if (options?.invert)
+    result.data = result.data.map((row) => row.map((mod) => !mod));
+  options?.onEncoded?.(result);
+  return result;
+}
+function addBorder(input, border = 1) {
+  if (!border)
+    return input;
+  const { size } = input;
+  const newSize = size + border * 2;
+  input.size = newSize;
+  input.data.forEach((row) => {
+    for (let i = 0; i < border; i++) {
+      row.unshift(false);
+      row.push(false);
+    }
+  });
+  for (let i = 0; i < border; i++) {
+    input.data.unshift(Array.from({ length: newSize }, (_) => false));
+    input.data.push(Array.from({ length: newSize }, (_) => false));
+  }
+  const b = QrCodeDataType.Border;
+  input.types.forEach((row) => {
+    for (let i = 0; i < border; i++) {
+      row.unshift(b);
+      row.push(b);
+    }
+  });
+  for (let i = 0; i < border; i++) {
+    input.types.unshift(Array.from({ length: newSize }, (_) => b));
+    input.types.push(Array.from({ length: newSize }, (_) => b));
+  }
+  return input;
+}
+return encode;
+})();
+</script>
 <script>'use strict';
+// A imagem PNG acompanha o projeto. O texto permite editar o código sem conexão.
+const QRLabel = (() => {
+  const pixels = 8, max = 500;
+  const valid = text => typeof text === 'string' && text.length <= 2*max &&
+    text.trim().length > 0 && Array.from(text).length <= max;
+  function draw(canvas,text) {
+    if (!valid(text)) throw Error('Digite um texto ou link de até '+max+' caracteres.');
+    const {size,data} = encodeQR(text,{border:4,ecc:'M',boostEcc:true});
+    canvas.width = canvas.height = size * pixels;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#000';
+    data.forEach((row,y) => row.forEach((dark,x) => {
+      if (dark) ctx.fillRect(x*pixels,y*pixels,pixels,pixels);
+    }));
+  }
+  // Verifique os quatro cantos da margem branca na etiqueta já girada e deslocada.
+  function clipped(layer,layout) {
+    const a = layer.angle * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+    const w = layout.w / 2, h = layout.h / 2, r = layout.radius;
+    const offsets = [-layer.size/2,layer.size/2];
+    return offsets.some(dx => offsets.some(dy => {
+      const x = Math.abs(layer.x + cos*dx - sin*dy);
+      const y = Math.abs(layer.y + sin*dx + cos*dy);
+      if (layout.shape === 'circle') return (x/w)**2 + (y/h)**2 > 1;
+      return Math.hypot(Math.max(0,x-w+r),Math.max(0,y-h+r)) > r;
+    }));
+  }
+  function hint(layer,layout,image) {
+    if (clipped(layer,layout)) return 'A margem branca sai da etiqueta. Centralize ou diminua o QR Code.';
+    if (image && layer.size < image.width / pixels * .35)
+      return 'A leitura pode ficar difícil. Amplie o QR Code ou encurte o conteúdo.';
+    return 'Preserve a margem branca e teste a leitura na etiqueta impressa.';
+  }
+  return {max,valid,draw,hint};
+})();
+
 // As camadas são locais a cada arte. A primeira é a mais ao fundo.
 // A marca opcional "base" suprime a arte original sem perder o arquivo.
 const Layers = (() => {
@@ -1040,6 +1876,10 @@ const Layers = (() => {
         const {file,src} = l;
         check(typeof file === 'string' && file.length <= 100 && typeof src === 'string' &&
           src.length < 60000000 && /^data:image\/(png|jpg|jpeg|webp|avif);base64,[a-z0-9+/]+=*$/i.test(src));
+        if (l.qrText !== undefined) {
+          check(QRLabel.valid(l.qrText) && src.startsWith('data:image/png;base64,'));
+          props.qrText = l.qrText;
+        }
         return {...props,file,src};
       }
       const {text,color,bold,arc,radius} = l;
@@ -1061,7 +1901,8 @@ const Layers = (() => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (l.arc === 'straight') {
-      ctx.fillText(l.text,0,0);
+      if (l.maxWidth > 0) ctx.fillText(l.text,0,0,l.maxWidth * units);
+      else ctx.fillText(l.text,0,0);
       return;
     }
     const chars = segmenter ? Array.from(segmenter.segment(l.text), g => g.segment) : Array.from(l.text);
@@ -1094,7 +1935,7 @@ const Layers = (() => {
         if (im) {
           const scale = l.size / Math.max(im.width,im.height);
           const w = im.width * scale, h = im.height * scale;
-          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingEnabled = !l.qrText;
           ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(im,-w/2,-h/2,w,h);
         }
@@ -1131,6 +1972,7 @@ const Layers = (() => {
 
   const paths = {
     text:'M4 6V4h16v2M12 4v16m-4 0h8',
+    qr:'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h4M14 18v3h3M21 13v1M21 21h-.1',
     image:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M3 17l4-4 3 3 6-6 5 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
     show:'M2 12Q12-4 22 12Q12 28 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
     hide:'M3 3l18 18M9 5q7-2 13 7l-3 4M5 8l-3 4q6 9 13 7',
@@ -1154,12 +1996,13 @@ const Layers = (() => {
           <label class="select"><select id="ly-art" aria-label="Arte para editar"></select>${icon('down')}</label>
         </div>
         <div class="ly-add">
-          <button class="outline" id="ly-new">${icon('text')}Adicionar texto</button>
+          <button class="outline" id="ly-new" aria-label="Adicionar texto">${icon('text')}Texto</button>
           <button class="outline" id="ly-upload">${icon('image')}Imagem</button>
+          <button class="outline" id="ly-qr">${icon('qr')}QR Code</button>
           <input type="file" hidden id="ly-file" accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">
         </div>
         <div id="ly-list"></div>
-        <p id="ly-empty">Adicione texto ou um logotipo a esta arte. Para começar com o fundo vazio, oculte a imagem de base.</p>
+        <p id="ly-empty">Adicione texto, imagem ou QR Code. Para começar com o fundo vazio, oculte a imagem de base.</p>
       </div>
       <div id="ly-editor" class="group" hidden>
         <div class="title">
@@ -1168,6 +2011,7 @@ const Layers = (() => {
           <button class="link" id="ly-delete">Excluir</button>
         </div>
         <p id="ly-warning" hidden>Camada oculta na prévia e no PDF. Toque no olho para exibi-la.</p>
+        <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
           <label class="input"><input type="text" id="ly-text" aria-label="Texto da camada" maxlength="180" placeholder="Escreva aqui"></label>
           <div class="ly-style">
@@ -1200,6 +2044,8 @@ const Layers = (() => {
     };
     $('ly-upload').onclick = () => $('ly-file').click();
     $('ly-file').onchange = addImage;
+    $('ly-qr').onclick = () => qrDialog();
+    $('ly-qr-change').onclick = () => qrDialog(current());
     $('ly-copy').onclick = () => {
       const l = current();
       if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false});
@@ -1282,6 +2128,62 @@ const Layers = (() => {
     $('ly-list').scrollTop = 0;
     openEditor(layer.type === 'text');
     return true;
+  }
+  function qrDialog(layer) {
+    const target = selected();
+    const props = layer || {type:'image',file:'QR Code',hidden:false,x:0,y:0,angle:0,
+      size:limit('size',Math.min(L.w,L.h) * .66)};
+    modal(layer ? 'Editar QR Code' : 'Criar QR Code',`
+      <form id="ly-qr-form">
+        <label for="ly-qr-text">Texto ou link</label>
+        <textarea id="ly-qr-text" rows="3" placeholder="https://exemplo.com" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+        <div id="ly-qr-sample">
+          <canvas role="img" aria-label="Prévia do QR Code" id="ly-qr-preview" hidden></canvas>
+          <span id="ly-qr-icon" aria-hidden="true">${icon('qr')}</span>
+          <p role="status" id="ly-qr-status"></p>
+        </div>
+        <button class="primary" type="submit" disabled>${layer ? 'Salvar QR Code' : 'Inserir QR Code'}</button>
+      </form>`);
+    const field = $('ly-qr-text'), sample = $('ly-qr-preview'), status = $('ly-qr-status');
+    const submit = $('ly-qr-form').querySelector('button');
+    field.value = layer?.qrText || '';
+    function preview() {
+      const text = field.value.trim();
+      submit.disabled = sample.hidden = true;
+      $('ly-qr-icon').hidden = false;
+      if (!text) {
+        status.textContent = 'Digite até '+QRLabel.max+' caracteres. O código é gerado neste aparelho.';
+        return;
+      }
+      try {
+        QRLabel.draw(sample,text);
+        sample.hidden = submit.disabled = false;
+        $('ly-qr-icon').hidden = true;
+        status.textContent = QRLabel.hint(props,L,sample);
+      } catch {
+        status.textContent = !QRLabel.valid(text) ? 'Encurte o conteúdo para até '+QRLabel.max+' caracteres.' :
+          'Não foi possível gerar o código. Confira o conteúdo.';
+      }
+    }
+    field.oninput = preview;
+    preview();
+    field.focus();
+    $('ly-qr-form').onsubmit = e => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      if (selected() !== target || tab !== 'layers' || (layer && current() !== layer)) {
+        $('dialog').close();
+        return notify('A arte mudou. Abra o QR Code novamente.');
+      }
+      const src = sample.toDataURL('image/png'), qrText = field.value.trim();
+      if (projectWeight(s.arts) - (layer?.src.length || 0) + src.length > 60000000) {
+        status.textContent = 'O projeto ficou muito grande. Reduza as imagens antes de continuar.';
+        return;
+      }
+      $('dialog').close();
+      if (layer) patch({src,qrText});
+      else add({...props,src,qrText});
+    };
   }
   async function addImage() {
     const file = $('ly-file').files[0], target = selected();
@@ -1366,9 +2268,10 @@ const Layers = (() => {
         label.lastChild.textContent = title;
         label.title = title;
         label.setAttribute('aria-label','Editar '+title);
-        if (label.dataset.type !== l.type) {
-          label.dataset.type = l.type;
-          label.firstChild.innerHTML = icon(l.type);
+        const type = l.qrText ? 'qr' : l.type;
+        if (label.dataset.type !== type) {
+          label.dataset.type = type;
+          label.firstChild.innerHTML = icon(type);
         }
         row.children[1].disabled = i === list.length-1;
         row.children[2].disabled = i === 0;
@@ -1396,7 +2299,7 @@ const Layers = (() => {
       option.textContent = artName(a);
     });
     art.value = s.active;
-    $('ly-new').disabled = $('ly-copy').disabled = list.length >= maxLayers;
+    $('ly-new').disabled = $('ly-copy').disabled = $('ly-qr').disabled = list.length >= maxLayers;
     $('ly-upload').disabled = $('ly-new').disabled || loading;
     $('ly-empty').hidden = list.length > 0;
     syncRows(list);
@@ -1404,7 +2307,8 @@ const Layers = (() => {
     $('ly-editor').hidden = !l;
     if (!l) return;
     const isText = l.type === 'text', curved = isText && l.arc !== 'straight';
-    txt('ly-heading',isText ? 'Texto' : 'Imagem');
+    txt('ly-heading',isText ? 'Texto' : l.qrText ? 'QR Code' : 'Imagem');
+    $('ly-qr-change').hidden = !l.qrText;
     $('ly-warning').hidden = !l.hidden;
     $('ly-text-tools').hidden = !isText;
     $('ly-radius-row').hidden = !curved;
@@ -1427,7 +2331,8 @@ const Layers = (() => {
       const k = input.dataset.layerNumber;
       if (k in l && input !== document.activeElement) input.value = fmt(l[k]);
     }
-    txt('ly-help','Na prévia da etiqueta, arraste a camada selecionada ou use dois dedos para mudar o tamanho.'+
+    txt('ly-help',l.qrText ? QRLabel.hint(l,L,images.get(l.src)) :
+      'Na prévia da etiqueta, arraste a camada selecionada ou use dois dedos para mudar o tamanho.'+
       (curved ? ' O raio ajusta a curva. Textos longos diminuem para caber em uma volta.' :
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
@@ -1445,8 +2350,8 @@ function bounded(k,val){
 }
 // A ordem é calculada uma vez por configuração e compartilhada entre prévia e PDF.
 // Cada página proporcional divide as posições restantes pelos maiores restos.
-function distribution(arts,order,per,total){
- const remaining=arts.map(a=>a.qty), ids=new Uint8Array(total);
+function distribution(arts,order,per,total,skip=0){
+ const remaining=arts.map(a=>a.qty), ids=new Uint16Array(total);
  let cursor=0;
  const take=(i,n)=>{
   ids.fill(i,cursor,cursor+n);
@@ -1457,7 +2362,7 @@ function distribution(arts,order,per,total){
   while(cursor<total)remaining.forEach((n,i)=>{if(n)take(i,1)});
  }else if(order==='repeat'){
   while(cursor<total){
-   const left=total-cursor, spots=Math.min(left,per);
+   const left=total-cursor, spots=Math.min(left,cursor?per:per-skip);
    const quota=remaining.map(n=>Math.floor(n*spots/left));
    const free=spots-quota.reduce((n,q)=>n+q,0);
    const ranked=remaining.map((n,i)=>({i,rest:n*spots%left}))
@@ -1482,24 +2387,26 @@ function layout(s){
  const right=width-x-cols*w-(cols-1)*s.gx,bottom=height-y-rows*h-(rows-1)*s.gy;
  const per=cols*rows;
  const total=s.arts?s.arts.reduce((n,a)=>n+a.qty,0):s.full?per:s.total;
- const pages=per?Math.ceil(total/per):0;
+ const skip=s.skip??0;
+ const pages=per&&total?Math.ceil((total+skip)/per):0;
  let error='';
  if(!maxC||!maxR)error='A etiqueta não cabe no papel. Diminua as medidas ou as margens.';
  else if(cols>maxC||rows>maxR)error='Cabem até '+maxC+' colunas e '+maxR+' linhas. Ajuste a grade em Folha.';
  else if(Math.min(x,y,right,bottom)<-1e-6)error='A correção desloca a grade para fora do papel. Revise a calibração em Corte.';
+ else if(!Number.isInteger(skip)||skip<0||skip>=per)error='Escolha outra posição inicial em Folha. A grade tem '+per+' lugares.';
  else if(pages>250)error='Limite de 250 folhas por PDF. Reduza a quantidade.';
  else if(!total)error='Escolha pelo menos uma etiqueta em Imagens.';
  let ids;
  const cells=page=>{
   if(error||!Number.isInteger(page)||page<0||page>=pages)return [];
-  if(!ids)ids=distribution(s.arts,s.order,per,total);
-  const first=page*per, count=Math.min(per,total-first),cells=[];
-  for(let i=0;i<count;i++){
+  if(!ids)ids=s.batch?distribution(s.batch.rows,'group',per,total):distribution(s.arts,s.order,per,total,skip);
+  const first=page*per-skip, end=Math.min(per,total-first),cells=[];
+  for(let i=Math.max(0,-first);i<end;i++){
    cells.push({id:ids[first+i],x:x+i%cols*(w+s.gx),y:y+Math.floor(i/cols)*(h+s.gy),w,h});
   }
   return cells;
  };
- return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
+ return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,skip,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
 }
 function compareSheets(s,gap){
  const choices=[];
@@ -1581,7 +2488,7 @@ function paintLabel(c,L,s,img,forPDF=false){
 const artKeys=['file','src','fit','scale','angle','dx','dy','remove','tolerance','layers'];
 const artDefaults={...Object.fromEntries(artKeys.map(k=>[k,initial[k]])),layers:[]};
 const pageDefaults={...Object.fromEntries(Object.entries(initial).filter(([k])=>!artKeys.includes(k)&&!['full','total'].includes(k))),
- order:'group',shiftX:0,shiftY:0};
+ order:'group',shiftX:0,shiftY:0,skip:0};
 const samples=Samples.images.map(a=>a.src);
 const blankImage='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=';
 function example(){
@@ -1609,7 +2516,8 @@ function readSaved({matriz,project:p}){
   }
   return out;
  }
- const next=validate(p,pageDefaults);
+ const next=validate({skip:0,...p},pageDefaults);
+ if(!Number.isInteger(next.skip)||next.skip<0||next.skip>=10000)throw Error();
  const allowed={order:['group','mix','repeat'],size:[...Object.keys(paperSizes),'custom'],shape:['circle','rect','oval'],orientation:['portrait','landscape'],grid:['manual','auto'],stroke:['solid','dash']};
  for(const k in allowed)if(!allowed[k].includes(next[k]))throw Error();
  if(![next.bg,next.color].every(c=>/^#[0-9a-f]{6}$/i.test(c))||next.name.length>60)throw Error();
@@ -1627,6 +2535,11 @@ function readSaved({matriz,project:p}){
   return {...a,qty:item.qty};
  });
  if(projectWeight(next.arts)>60000000)throw Error();
+ if(matriz===3&&p.batch!=null){
+  if(next.arts.length!==1)throw Error();
+  next.batch=Batch.validate(p.batch);
+  if(next.arts[0].qty!==Batch.total(next.batch))throw Error();
+ }
  return next;
 }
 </script>
@@ -1801,7 +2714,56 @@ const Printer = (() => {
   return {init, sync};
 })();
 </script>
-<script>/* Os arquivos completos ficam separados da lista leve de miniaturas. Cada gravação
+<script>'use strict';
+
+// O arquivo não carrega identificadores, histórico ou preferências do navegador.
+// Cada projeto passa pela mesma validação usada para abrir um arquivo individual.
+const LibraryArchive = (() => {
+  function builder() {
+    const parts = ['{"matrizBackup":1,"projetos":['];
+    let count = 0;
+    return {
+      add(file,thumb) {
+        const record = {matriz:3,project:readSaved(file),thumb:thumb || ''};
+        if (count) parts.push(',');
+        // Evita gerar uma única string com todas as imagens da biblioteca.
+        parts.push(new Blob([JSON.stringify(record)]));
+        return ++count;
+      },
+      finish() {
+        if (!count) throw Error();
+        return new Blob([...parts,']}'],{type:'application/json'});
+      }
+    };
+  }
+  async function read(file,progress) {
+    const data = JSON.parse(await file.text());
+    const entries = data?.projetos;
+    if (data?.matrizBackup !== 1 || !Array.isArray(entries) || !entries.length) throw Error();
+    for (const [i,entry] of entries.entries()) {
+      progress(i+1,entries.length);
+      const project = readSaved(entry);
+      // Confira inclusive as imagens das camadas antes da primeira gravação.
+      for (const src of new Set(project.arts.flatMap(sourcesOf))) await decode(src);
+      const thumb = typeof entry.thumb === 'string' && entry.thumb.length <= 100000 &&
+        /^data:image\/png;base64,[a-z0-9+/]+=*$/i.test(entry.thumb) ? entry.thumb : '';
+      entries[i] = {project,thumb};
+    }
+    return entries;
+  }
+  function copyName(name,used) {
+    let result = name;
+    for (let n = 2; used.has(result); ++n) {
+      const suffix = ' (' + n + ')';
+      result = name.slice(0,60-suffix.length).trimEnd() + suffix;
+    }
+    used.add(result);
+    return result;
+  }
+  return {builder,read,copyName};
+})();
+
+/* Os arquivos completos ficam separados da lista leve de miniaturas. Cada gravação
    atualiza os dois e o último projeto em uma única transação local. */
 const Library = (() => {
   'use strict';
@@ -1875,12 +2837,16 @@ const Library = (() => {
       if (!ready()) return '';
       const a = selected(), ratio = 128 / Math.max(L.w,L.h);
       const thumb = surface(L.w*ratio,L.h*ratio);
-      paintLabel(thumb,L,{...s,...a},getArt(a));
+      paintLabel(thumb,L,{...s,...Batch.forRow(a,s.batch,0,L)},getArt(a));
       return thumb.toDataURL('image/png');
     } catch { return '' }
   }
   function snapshot() {
     return {slot:current, data:{...s}, thumb:preview(), writer:session, version:session+'-'+edits, updated:Date.now()};
+  }
+  function metadata(id,data,thumb,version,writer,updated) {
+    return {id,version,writer,name:data.name,updated,thumb,
+      count:data.arts.reduce((sum,a) => sum + a.qty,0), paper:data.size};
   }
   function storeRecord(store, {slot,data,thumb,writer,version,updated}, done) {
     const list = store('list'), previous = list.get(slot.id);
@@ -1890,9 +2856,7 @@ const Library = (() => {
       // Se outra aba atualizou ou apagou este projeto, preserve o trabalho das duas.
       const fork = (old?.version || null) !== slot.version && old?.writer !== writer;
       const id = fork ? key() : slot.id;
-      const meta = {id, version, writer, name:data.name, updated, thumb,
-        count:data.arts.reduce((sum,a) => sum + a.qty,0), paper:data.size};
-      list.put(meta,id);
+      list.put(metadata(id,data,thumb,version,writer,updated),id);
       store('data').put({matriz:3,project:data},id);
       store('settings').put(id,'recent');
       done({id,fork});
@@ -2014,6 +2978,82 @@ const Library = (() => {
     }
   }
   const isCurrent = item => item.id === current.id && item.version === current.version;
+
+  function report(text, state = '') {
+    message.dataset.state = state;
+    message.textContent = text;
+  }
+  const quantity = n => n === 1 ? '1 projeto' : n + ' projetos';
+  async function exportBackup() {
+    report('Preparando o backup…','progress');
+    const savedHere = await flush();
+    const archive = LibraryArchive.builder();
+    let count = 0;
+    try {
+      // A leitura usa uma única transação, mesmo se outra aba editar a biblioteca.
+      if (db) await transaction(['list','data'],false,store => {
+        const request = store('data').openCursor();
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) return;
+          const item = store('list').get(cursor.key);
+          item.onsuccess = () => {
+            count = archive.add(cursor.value,item.result?.thumb);
+            report('Preparando o backup · ' + quantity(count),'progress');
+            cursor.continue();
+          };
+        };
+      });
+      // Em caso de cota cheia, preserve também a edição que ficou só na memória.
+      const onlyCurrent = !count;
+      if (onlyCurrent || !savedHere) count = archive.add({matriz:3,project:s},preview());
+      const date = new Date().toISOString().slice(0,10);
+      download(archive.finish(),'Gerador-' + date + '.matriz-backup.json');
+      report(onlyCurrent ? 'Backup do projeto aberto. Nenhum outro projeto disponível neste navegador.' :
+        'Backup gerado com ' + quantity(count) + (savedHere ? '.' : ', incluindo a edição pendente.'),'ok');
+    } catch {
+      report('Não foi possível gerar o backup completo. Use “Salvar projeto” para guardar o projeto aberto.');
+    }
+  }
+
+  async function importBackup(file) {
+    if (!db) return report('Para restaurar o backup, use um navegador com armazenamento local disponível.');
+    report('Lendo o arquivo de backup…','progress');
+    let entries;
+    try {
+      entries = await LibraryArchive.read(file,(i,n) => report('Conferindo projeto ' + i + ' de ' + n + '…','progress'));
+    } catch {
+      return report('Não foi possível ler todos os projetos. Escolha um backup .matriz-backup.json válido. Nada foi importado.');
+    }
+    report('Restaurando ' + quantity(entries.length) + '…','progress');
+    try {
+      // O conjunto inteiro é confirmado de uma vez. Não altere a preferência “recent”.
+      await transaction(['list','data'],true,store => {
+        const list = store('list'), data = store('data'), request = list.getAll();
+        request.onsuccess = () => {
+          const used = new Set(request.result.map(item => item.name));
+          for (const {project,thumb} of entries) {
+            project.name = LibraryArchive.copyName(project.name,used);
+            const id = key();
+            list.add(metadata(id,project,thumb,key(),session,Date.now()),id);
+            data.add({matriz:3,project},id);
+          }
+        };
+      });
+    } catch (error) {
+      return report((error?.name === 'QuotaExceededError' ? 'Espaço insuficiente.' :
+        'Não foi possível gravar o backup neste navegador.') + ' Nenhum projeto foi importado.');
+    }
+    $('libraryFilter').value = '';
+    await refresh();
+    rows.scrollTop = 0;
+    report(entries.length === 1 ? '1 projeto restaurado como cópia.' : quantity(entries.length) + ' restaurados como cópias.','ok');
+  }
+  function restoreBackup(file) {
+    if (!file) return;
+    return dialog.open ? action(() => importBackup(file)) : openLibrary(file);
+  }
+
   async function remove(item) {
     const here = isCurrent(item);
     const warning = here ? ' O editor voltará ao exemplo inicial.' : '';
@@ -2036,7 +3076,7 @@ const Library = (() => {
       await activateProject(example());
     }
     await refresh();
-    message.textContent = deleted ? 'Projeto excluído.' : 'O projeto mudou em outra aba. A lista foi atualizada.';
+    report(deleted ? 'Projeto excluído.' : 'O projeto mudou em outra aba. A lista foi atualizada.');
   }
 
   const stamp = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -2089,19 +3129,19 @@ const Library = (() => {
     if ($('libraryFilter').hidden) $('libraryFilter').value = '';
     $('libraryKeep').hidden = listing.some(isCurrent) && !lastFailure;
     $('libraryKeep').textContent = lastFailure ? 'Tentar salvar novamente' : 'Guardar projeto atual';
-    message.textContent = lastFailure || '';
+    report(lastFailure || '');
     showRows();
   }
   async function action(fn) {
     if (dialog.getAttribute('aria-busy') === 'true') return;
     dialog.setAttribute('aria-busy','true');
     rows.inert = true;
-    const buttons = dialog.querySelectorAll('#libraryKeep,#libraryClose,#libraryBackup');
+    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#libraryFilter');
     for (const button of buttons) button.disabled = true;
     try { await fn() }
     catch {
       if (!rows.children.length) rows.textContent = '';
-      message.textContent = lastFailure || (db ? 'Não foi possível concluir. Verifique a cópia salva e tente novamente.' : failed);
+      report(lastFailure || (db ? 'Não foi possível concluir. Verifique a cópia salva e tente novamente.' : failed));
     }
     finally {
       dialog.removeAttribute('aria-busy');
@@ -2109,22 +3149,30 @@ const Library = (() => {
       for (const button of buttons) button.disabled = false;
     }
   }
-  function openLibrary() {
+  function openLibrary(backup) {
     if (dialog.open) return;
     ++generation;
     $('libraryFilter').value = '';
     rows.textContent = 'Carregando projetos…';
-    message.textContent = '';
+    report('');
     $('libraryKeep').hidden = true;
     dialog.showModal();
-    action(async () => { await flush(); await refresh() });
+    return action(async () => {
+      await flush();
+      await refresh();
+      if (backup) await importBackup(backup);
+    });
   }
   function init() {
     dialog = document.createElement('dialog');
     dialog.id = 'libraryDialog';
     dialog.setAttribute('aria-labelledby','libraryTitle');
     dialog.innerHTML = '<div class="title"><h2 id="libraryTitle">Meus projetos</h2><button id="libraryClose" aria-label="Fechar biblioteca">×</button></div>' +
-      '<p>Os projetos ficam só neste navegador. Use “Salvar projeto” para levar uma cópia a outro aparelho ou guardá-la antes de limpar seus dados.</p>' +
+      '<p>O backup reúne todos os projetos deste navegador. Restaurar cria cópias e mantém os originais.</p>' +
+      '<div class="lib-tools">' +
+      '<button id="libraryExport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.download+'"/></svg>Baixar backup</button>' +
+      '<button id="libraryImport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.upload+'"/></svg>Restaurar backup</button>' +
+      '<input id="libraryFile" type="file" accept=".json,application/json" hidden></div>' +
       '<input id="libraryFilter" type="search" aria-label="Pesquisar projetos" placeholder="Pesquisar projetos" hidden>' +
       '<p class="lib-message" role="status"></p><div class="lib-rows"></div>' +
       '<div class="lib-end"><button id="libraryBackup" class="outline">Salvar projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
@@ -2135,7 +3183,14 @@ const Library = (() => {
     $('libraryFilter').oninput = showRows;
     $('libraryKeep').onclick = () => action(async () => { mark(); await flush(); await refresh() });
     $('libraryBackup').onclick = () => { dialog.close(); $('save').click() };
-    $('library').onclick = $('libraryMenu').onclick = openLibrary;
+    $('libraryExport').onclick = () => action(exportBackup);
+    $('libraryImport').onclick = () => $('libraryFile').click();
+    $('libraryFile').onchange = e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      restoreBackup(file);
+    };
+    $('library').onclick = $('libraryMenu').onclick = () => openLibrary();
     dialog.oncancel = e => { if (dialog.hasAttribute('aria-busy')) e.preventDefault() };
     status('Salva ao editar');
     connection = connect();
@@ -2143,7 +3198,7 @@ const Library = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden) flush() });
     window.addEventListener('pagehide',emergency);
   }
-  return {init, mark, start:project => switchTo(project,null)};
+  return {init, mark, start:project => switchTo(project,null), restoreBackup};
 })();
 </script>
 <script>'use strict';
@@ -2160,10 +3215,10 @@ const Studio=(()=>{
   txt('orderHelp',orderHelp[s.order]);
   $('startHere').hidden=!(Samples.public&&s.name===Samples.title&&s.arts.length===2&&
    s.arts.every((a,i)=>a.src===samples[i]&&!a.layers.length));
-  $('repeatGroup').hidden=!!L.error||s.order!=='repeat'||L.total!==L.per;
+  $('repeatGroup').hidden=!!L.error||!!s.batch||!!L.skip||s.order!=='repeat'||L.total!==L.per;
   const detail=$('breakdown');
   detail.hidden=!!L.error||L.pages<=1;
-  if(!detail.hidden&&tab==='image'){
+  if(!s.batch&&!detail.hidden&&tab==='image'){
    const counts=s.arts.map(()=>0);
    for(const cell of L.cells(page))counts[cell.id]++;
    detail.textContent='Folha '+(page+1)+' de '+L.pages+' · '+counts.map((n,i)=>n?n+' '+artName(s.arts[i]):'').filter(Boolean).join(' · ');
@@ -2225,10 +3280,11 @@ const Studio=(()=>{
  }
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
-   '<p><strong>Camadas.</strong> Selecione uma arte, adicione textos ou fotos e arraste a camada na prévia. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
+   '<p><strong>Modelos e planilha.</strong> Em Imagens, escolha um modelo editável ou importe uma lista CSV. Cada registro pode ter até três textos e uma quantidade de cópias.</p>'+
+   '<p><strong>Camadas.</strong> Adicione textos, fotos ou QR Codes. Arraste a camada na prévia. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
-   '<p><strong>Impressão.</strong> Ajuste o formato e compare grades em Folha. Em Corte, baixe uma prova e salve a correção da sua impressora. Use o tamanho real (100%).</p>'+
-   '<p><strong>Privacidade.</strong> A edição, as imagens e a geração do PDF ficam no aparelho. Meus projetos pertence a este navegador. Limpar seus dados pode apagar a biblioteca. Use Salvar projeto para manter uma cópia em arquivo.</p>'+
+   '<p><strong>Impressão.</strong> Em Folha, escolha a primeira etiqueta para reaproveitar papel. Em Corte, baixe uma prova e salve a correção da sua impressora. Imprima em tamanho real (100%).</p>'+
+   '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, use Baixar backup para guardar todos os projetos em um único arquivo.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;
  }
@@ -2236,7 +3292,7 @@ const Studio=(()=>{
   modal('Uso não comercial',
    '<p>O Matriz é gratuito para fins não comerciais. Você pode estudar e adaptar o programa para esses fins. Ao compartilhar uma cópia, inclua os termos ou o endereço oficial da licença e preserve os avisos exigidos.</p>'+
    '<p>O uso comercial do editor requer autorização separada. Um exemplo é usá-lo para produzir etiquetas para venda.</p>'+
-   '<p>A fonte DM Sans tem licença própria, a SIL Open Font License 1.1.</p>'+
+   '<p>A fonte DM Sans segue a SIL Open Font License 1.1. O gerador de QR Code usa uqr de Project Nayuki e Anthony Fu, com licença MIT.</p>'+
    '<details class="terms"><summary>PolyForm Noncommercial 1.0.0</summary><pre></pre></details>');
   $('body').querySelector('.terms pre').textContent=$('software-license').textContent;
  }
@@ -2293,8 +3349,655 @@ const Studio=(()=>{
 })();
 </script>
 <script>'use strict';
+// A planilha associa dados a uma única arte editável. As linhas ficam no projeto local.
+const Batch=(()=>{
+ const MAX_ROWS=1000, MAX_SIZE=2000000;
+ const total=batch=>batch.rows.reduce((n,row)=>n+row.qty,0);
+ function validate(batch){
+  const {fields,rows}=batch;
+  if(!Array.isArray(fields)||!fields.length||fields.length>3||
+    fields.some(h=>typeof h!=='string'||!h.trim()||/[{}\r\n\t]/.test(h)||h.length>40)||
+    new Set(fields).size!==fields.length)throw Error('Escolha até três colunas diferentes com títulos de até 40 caracteres, sem chaves.');
+  if(!Array.isArray(rows)||!rows.length||rows.length>MAX_ROWS)throw Error('Use de 1 a 1.000 registros.');
+  const checked=rows.map((row,i)=>{
+   const {values,qty}=row;
+   if(!Array.isArray(values)||values.length!==fields.length||!values.every(v=>typeof v==='string'&&v.length<=180)||
+      !values.some(v=>v.trim()))throw Error('Confira a linha '+(i+2)+'. Preencha algum campo e use até 180 caracteres por célula.');
+   if(!Number.isInteger(qty)||qty<1||qty>10000)throw Error('Use uma quantidade inteira de 1 a 10.000 na linha '+(i+2)+'.');
+   return {values:[...values],qty};
+  });
+  if(total(batch)>10000)throw Error('O limite é de 10.000 etiquetas por lista.');
+  return {fields:[...fields],rows:checked};
+ }
+ function parseCSV(text){
+  if(text.length>MAX_SIZE)throw Error('A planilha ultrapassa 2 MB.');
+  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^\n+|\n+$/g,'');
+  const directive=/^sep=([;,\t])\n/i.exec(text);
+  if(directive)text=text.slice(directive[0].length);
+  const head=text.split('\n',1)[0].replace(/"(?:[^"]|"")*"/g,'');
+  const delimiter=directive?.[1]||['\t',';',','].sort((a,b)=>head.split(b).length-head.split(a).length)[0];
+  const rows=[];
+  let row=[],cell='',quoted=false,closed=false;
+  for(let i=0;i<=text.length;i++){
+   const c=text[i]??'\n';
+   if(quoted){
+    if(c!=='"')cell+=c;
+    else if(text[i+1]==='"'){cell+='"';i++}
+    else{quoted=false;closed=true}
+   }else if(c===delimiter||c==='\n'){
+    row.push(cell.trim().replace(/[\n\t]+/g,' '));cell='';closed=false;
+    if(row.length>80)throw Error('Mantenha até 80 colunas na planilha.');
+    if(c==='\n'){
+     if(row.some(Boolean))rows.push(row);
+     if(rows.length>MAX_ROWS+1)throw Error('Divida a lista em arquivos de até 1.000 registros.');
+     row=[];
+    }
+   }else if(closed){
+    if(c!==' ')throw Error('Confira as aspas no registro '+(rows.length+1)+'.');
+   }else if(c==='"'&&!cell.trim()){cell='';quoted=true}
+   else cell+=c;
+  }
+  if(quoted)throw Error('Faltam aspas no final de uma célula.');
+  const headers=rows.shift();
+  if(!headers||!rows.length)throw Error('Use a primeira linha para os nomes das colunas e as demais para os dados.');
+  if(headers.some(h=>!h)||new Set(headers).size!==headers.length)throw Error('Dê um nome diferente a cada coluna na primeira linha.');
+  const bad=rows.findIndex(r=>r.length!==headers.length);
+  if(bad!==-1)throw Error('A linha '+(bad+2)+' deve ter '+headers.length+' colunas. Confira o separador e as aspas.');
+  return {headers,rows};
+ }
+ function mapData(data,cols,amount){
+  const fields=cols.map(c=>data.headers[c]);
+  if(cols.includes(amount))throw Error('Use uma coluna separada para a quantidade.');
+  const rows=data.rows.map(r=>({values:cols.map(c=>r[c]),qty:amount<0?1:/^\d+$/.test(r[amount])?Number(r[amount]):NaN}));
+  return validate({fields,rows});
+ }
+ function tokens(batch){return batch.fields.map(h=>'{'+h+'}')}
+ function forRow(art,batch,index,grid){
+  if(!batch)return art;
+  const row=batch.rows[index]||batch.rows[0];
+  const layers=art.layers.map(layer=>{
+   if(layer.type!=='text')return layer;
+   let matched=false;
+   const text=layer.text.replace(/\{([^{}]+)\}/g,(str,h)=>{
+    const i=batch.fields.indexOf(h);
+    if(i<0)return str;
+    matched=true;return row.values[i];
+   });
+   if(!matched)return layer;
+   const ratio=grid.shape==='circle'?Math.sqrt(Math.max(.01,1-(2*layer.y/grid.h)**2)):1;
+   const maxWidth=Math.max(.5,grid.w*ratio*.87-2*Math.abs(layer.x));
+   return {...layer,text,maxWidth};
+  });
+  return {...art,layers};
+ }
+ function makeArt(batch,base,grid,previous=null){
+  const art=base||blankProject().arts[0];
+  const values=tokens(batch);
+  const layers=art.layers.slice();
+  let next=0;
+  if(previous){
+   if(values.length!==previous.fields.length&&art.src===blankImage){
+    const original=makeArt(previous,null,grid).layers;
+    const intact=original.every((l,i)=>Object.keys(l).every(k=>l[k]===layers[i]?.[k]));
+    if(intact){
+     layers.splice(0,original.length,...makeArt(batch,null,grid).layers);
+     if(layers.length>16)throw Error('Remova uma camada antes de adicionar outra linha.');
+     return {...art,layers,qty:total(batch)};
+    }
+   }
+   // Mantenha textos personalizados, posição e estilo ao atualizar os dados da lista.
+   for(const [i,l] of layers.entries()){
+    if(l.type!=='text')continue;
+    const text=l.text.replace(/\{([^{}]+)\}/g,(token,key)=>{
+     const pos=previous.fields.indexOf(key);
+     return pos<0?token:values[pos]||'';
+    });
+    if(text.length>180)throw Error('Encurte os títulos ou os textos das camadas.');
+    layers[i]={...l,text};
+   }
+   for(const field of values.slice(previous.fields.length)){
+    if(!layers.some(l=>l.type==='text'&&!l.hidden&&l.text.includes(field))){
+     throw Error('Falta espaço para '+field+'. Em Camadas, posicione um texto com esse campo ou escolha “Não usar” para a linha extra.');
+    }
+   }
+   next=values.length;
+  }else{
+   // A primeira camada na lista visível é a última na pilha de desenho.
+   for(let i=layers.length-1;i>=0&&next<values.length;i--){
+    if(layers[i].type==='text'&&!layers[i].hidden)layers[i]={...layers[i],text:values[next++]};
+   }
+   if(base&&next<values.length){
+    throw Error('Faltam camadas de texto para os campos escolhidos. Adicione um texto em Camadas, escolha menos linhas ou desative “Usar a arte selecionada”.');
+   }
+  }
+  const count=values.length;
+  const size=Math.min(grid.h*([0,.29,.22,.17][count]),grid.w*.14);
+  const round=n=>+n.toFixed(2);
+  for(;next<count;next++){
+   layers.push({type:'text',hidden:false,angle:0,arc:'straight',radius:10,x:0,
+    y:round((next-(count-1)/2)*size*1.45),size:round(size*(next ? .8 : 1)),
+    text:values[next],bold:!next,color:next?'#545068':'#231e39'});
+  }
+  if(layers.filter(l=>l.type!=='base').length>16)throw Error('Remova algumas camadas ou use um fundo em branco.');
+  return {...art,file:base?base.file:'Planilha',qty:total(batch),layers};
+ }
+ function serialize(batch){
+  const head=[...batch.fields];
+  let title='Cópias';while(head.includes(title))title+=' 2';
+  const matrix=[[...head,title],...batch.rows.map(row=>[...row.values,row.qty])];
+  return matrix.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(';')).join('\n');
+ }
+ const demo='Nome;Turma;Quantidade\nAna Lima;3º A;2\nJoão Costa;4º B;1\nLia Silva;2º C;3';
+ function open(edit=false,file=null){
+  const previous=edit?s.batch:null;
+  modal(previous?'Editar lista':'Importar planilha',
+   '<div class="batchBox"><p>Use um CSV com cabeçalhos ou cole células de uma planilha. A primeira linha dá nome às colunas.</p>'+
+   '<div class="batchTools"><button id="pickCSV" class="outline">Escolher CSV</button><button id="demoCSV" class="link">Usar exemplo</button>'+
+   '<input hidden id="csvFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"></div>'+
+   '<textarea id="rawCSV" spellcheck="false" maxlength="2000000" aria-label="Dados da planilha" placeholder="Nome;Turma;Quantidade&#10;Ana Lima;3º A;2"></textarea>'+
+   '<div id="mapBatch" hidden><h3>Texto das etiquetas</h3><div id="fieldMap"></div>'+
+   '<label class="toggle" id="useLabelLine"><span>Usar a arte selecionada</span><input type="checkbox" id="useLabel"></label>'+
+   '<p id="artInfo"></p><div id="sampleBatch"><canvas id="batchCanvas" aria-label="Exemplo da primeira etiqueta"></canvas>'+
+   '<div><strong id="rowTitle"></strong><p id="previewBatch"></p></div></div></div>'+
+   '<p role="alert" id="batchError" hidden></p>'+
+   '<button id="makeBatch" class="primary" disabled>'+(previous?'Atualizar lista':'Criar projeto com a lista')+'</button></div>');
+  const area=$('rawCSV'),error=$('batchError'),button=$('makeBatch'),controls=$('fieldMap'),use=$('useLabel');
+  const editingArt=selected();
+  use.checked=!!previous||(!s.batch&&editingArt.layers.some(l=>l.type==='text'&&!l.hidden));
+  $('useLabelLine').hidden=!!previous||!!s.batch;
+  if(!previous&&s.batch)use.checked=false;
+  let parsed,prepared,inputs,sourceName='Etiquetas da planilha',timer,readId=0;
+  function fail(msg){
+   error.hidden=false;error.textContent=msg;button.disabled=true;prepared=null;
+   $('sampleBatch').hidden=true;
+  }
+  function configure(){
+   if(!area.isConnected||!inputs||$('mapBatch').hidden)return;
+   try{
+    const cols=inputs.slice(0,3).map(e=>+e.value).filter(n=>n>=0);
+    const batch=mapData(parsed,cols,+inputs[3].value);
+    const art=makeArt(batch,use.checked?editingArt:null,L,previous);
+    const next={...s,arts:[art],batch,active:0,order:'group',bg:use.checked?s.bg:'#ffffff',name:previous?s.name:sourceName};
+    const g=layout(next);
+    if(g.error)throw Error(g.error);
+    if(!images.has(art.src)&&use.checked)throw Error('Aguarde a imagem carregar ou desative a arte selecionada.');
+    const canvas=$('batchCanvas'),q=320/Math.max(g.w,g.h);
+    canvas.width=Math.round(g.w*q);canvas.height=Math.round(g.h*q);
+    const base=use.checked?getArt(art):surface(1,1);
+    paintLabel(canvas,g,{...next,...forRow(art,batch,0,g)},base);
+    txt('artInfo',previous?'Os campos seguem a ordem das linhas. Os ajustes da arte serão mantidos.':
+     use.checked?'Cada linha substitui um texto visível, de cima para baixo na lista de Camadas.':'Fundo branco com as medidas atuais. Ajuste os textos em Camadas.');
+    txt('rowTitle',batch.rows.length+(batch.rows.length===1?' registro':' registros'));
+    txt('previewBatch',g.total+(g.total===1?' etiqueta em ':' etiquetas em ')+g.pages+(g.pages===1?' folha':' folhas'));
+    $('sampleBatch').hidden=false;error.hidden=true;button.disabled=false;prepared=next;
+   }catch(e){fail(e.message)}
+  }
+  function loadData(){
+   clearTimeout(timer);$('mapBatch').hidden=true;
+   if(!area.value.trim()){error.hidden=true;button.disabled=true;return}
+   try{
+    const data=parseCSV(area.value);
+    if(inputs&&data.headers.length===parsed.headers.length&&data.headers.every((h,i)=>h===parsed.headers[i])){
+     parsed=data;$('mapBatch').hidden=false;configure();return;
+    }
+    parsed=data;
+    const qty=previous&&area.value===serialize(previous)?parsed.headers.length-1:
+      parsed.headers.findIndex(h=>/^(quantidade|quant|qtde|qtd|c[oó]pias|qty)$/i.test(h));
+    const textCols=parsed.headers.map((_,i)=>i).filter(i=>i!==qty);
+    controls.replaceChildren();
+    inputs=['Linha 1','Linha 2','Linha 3','Quantidade'].map((label,i)=>{
+     const wrap=document.createElement('label'),sel=document.createElement('select');
+     wrap.textContent=label;sel.setAttribute('aria-label',label);
+     if(i!==0)sel.add(new Option(i===3?'Uma por linha':'Não usar','-1'));
+     parsed.headers.forEach((h,c)=>sel.add(new Option(h,String(c))));
+     sel.value=String(i===3?qty:(textCols[i]??(i===0?0:-1)));
+     sel.onchange=configure;wrap.append(sel);controls.append(wrap);return sel;
+    });
+    $('mapBatch').hidden=false;configure();
+   }catch(e){fail(e.message)}
+  }
+  async function read(file){
+   if(!file)return;
+   const id=++readId;
+   clearTimeout(timer);button.disabled=true;
+   try{
+    if(file.size>MAX_SIZE)throw Error('Use um arquivo CSV de até 2 MB.');
+    const bytes=await file.arrayBuffer();
+    if(!area.isConnected||id!==readId)return;
+    let data;
+    try{data=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+    catch{data=new TextDecoder('windows-1252').decode(bytes)}
+    if(data.includes('\0')||data.startsWith('PK\u0003\u0004'))throw Error('Exporte a planilha como CSV antes de importar.');
+    sourceName=file.name.replace(/\.[^.]*$/,'').trim().slice(0,60)||sourceName;
+    area.value=data;loadData();
+   }catch(e){if(area.isConnected&&id===readId)fail(e.message)}
+  }
+  $('pickCSV').onclick=()=>$('csvFile').click();
+  $('csvFile').onchange=e=>{read(e.target.files[0]);e.target.value=''};
+  $('demoCSV').onclick=()=>{readId++;area.value=demo;loadData()};
+  area.oninput=()=>{
+   readId++;button.disabled=true;prepared=null;clearTimeout(timer);$('mapBatch').hidden=true;
+   timer=setTimeout(()=>{if(area.isConnected)loadData()},140);
+  };
+  use.onchange=configure;
+  button.onclick=async()=>{
+   if(!prepared||button.disabled)return;
+   button.disabled=true;
+   try{
+    const project=readSaved({matriz:3,project:prepared});
+    if(previous){
+     if(editingArt!==selected())throw Error('Abra a lista novamente.');
+     page=0;recordIndex=0;update({arts:project.arts,batch:project.batch});
+     changeTab('image');
+    }else if(!await Library.start(project)){button.disabled=false;return}
+    $('dialog').close();notify('Lista pronta. Confira a folha e edite os campos em Camadas.');
+   }catch(e){fail(e.message||'Confira os dados da lista.')}
+  };
+  if(previous){area.value=serialize(previous);loadData()}
+  if(file)read(file);
+ }
+ let recordIndex=0,currentBatch;
+ function selectRecord(idx){
+  recordIndex=clamp(idx,0,s.batch.rows.length-1);
+  let offset=L.skip;
+  for(let i=0;i<recordIndex;i++)offset+=s.batch.rows[i].qty;
+  page=Math.floor(offset/(L.per||1));
+  changeMode('one');
+ }
+ function syncBatch(){
+  const batch=s.batch;
+  $('artOrder').hidden=$('collection').hidden=!!batch;
+  $('batchSummary').hidden=!batch;
+  txt('counts',batch?'Editar lista':'Editar por imagem');
+  if(batch!==currentBatch){
+   currentBatch=batch;recordIndex=0;
+   const select=$('rowPick');select.replaceChildren();
+   if(batch){
+    batch.rows.forEach(({values,qty},i)=>select.add(new Option((i+1)+'. '+values.filter(Boolean).join(' · ').slice(0,72)+' × '+qty,String(i))));
+    txt('batchStats',batch.rows.length+(batch.rows.length===1?' registro':' registros')+' · '+total(batch)+(total(batch)===1?' etiqueta':' etiquetas'));
+    txt('batchHelp','Em Camadas, use '+tokens(batch).join(', ')+' nos textos. Escolha um registro para ver a etiqueta.');
+   }
+  }
+  if(batch){
+   $('rowPick').value=recordIndex;
+   $('prevRow').disabled=!recordIndex;$('nextRow').disabled=recordIndex===batch.rows.length-1;
+  }
+ }
+ function setStart(index){
+  page=0;mode='sheet';zoom=1;offset={x:0,y:0};
+  if(index!==s.skip)update({skip:index});
+  else sync();
+ }
+ function position(){
+  const {per,cols,rows}=L;
+  if(!per)return;
+  modal('Primeira etiqueta',
+   '<div class="slotPicker"><p>Selecione o primeiro espaço livre da folha. As folhas seguintes começam na primeira posição.</p>'+
+   '<label>Posição inicial <input id="slotNum" type="number" inputmode="numeric" min="1" step="1"></label>'+
+   '<div id="slotMap" aria-label="Posições da primeira folha"></div>'+
+   '<p role="status" id="slotText"></p><button id="applyStart" class="primary">Usar posição</button></div>');
+  const input=$('slotNum'),map=$('slotMap'),apply=$('applyStart');
+  let choice=0;
+  input.max=per;input.value=s.skip<per?s.skip+1:1;
+  // Desenhe a grade quando os alvos ainda couberem no painel com rolagem.
+  const buttons=[];
+  if(per<=600){
+   map.style.gridTemplateColumns='repeat('+cols+',minmax(38px,1fr))';
+   for(let n=1;n<=per;n++){
+    const el=document.createElement('button');el.textContent=n;
+    el.setAttribute('aria-label','Posição '+n);
+    el.onclick=()=>{input.value=n;refresh()};
+    buttons.push(el);map.append(el);
+   }
+  }else map.hidden=true;
+  function refresh(){
+   choice=+input.value;
+   const valid=Number.isInteger(choice)&&choice>=1&&choice<=per;
+   apply.disabled=!valid;
+   txt('slotText',valid?'Linha '+(Math.floor((choice-1)/cols)+1)+' de '+rows+' · Coluna '+((choice-1)%cols+1)+' de '+cols+' · '+(per-choice+1)+' livres':'Escolha um número de 1 a '+per+'.');
+   buttons.forEach((b,i)=>{
+    b.classList.toggle('used',valid&&i+1<choice);
+    b.setAttribute('aria-pressed',valid&&i+1===choice);
+   });
+  }
+  input.oninput=refresh;input.onkeydown=e=>{if(e.key==='Enter')apply.click()};
+  apply.onclick=()=>{$('dialog').close();setStart(choice-1)};
+  refresh();buttons[choice-1]?.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ function syncUI(){
+  syncBatch();
+  $('firstReset').hidden=!s.skip;
+  $('firstCell').disabled=!L.per;
+  txt('firstLabel',L.per?'Posição '+(s.skip+1)+' de '+L.per:'Ajustar medidas');
+  txt('skipHint',!s.skip?'Reaproveite uma folha começando no primeiro espaço livre.':
+   s.skip>=L.per?'Posição fora da grade. Escolha outra ou reinicie.':
+   'A primeira folha começa na linha '+(Math.floor(s.skip/L.cols)+1)+', coluna '+(s.skip%L.cols+1)+'. Sobram '+(L.per-s.skip)+' lugares.');
+ }
+ function init(){
+  $('openModels').onclick=$('modelsMenu').onclick=()=>Templates.open();
+  $('openData').onclick=$('dataMenu').onclick=()=>open();
+  $('editBatch').onclick=()=>open(true);
+  $('nextRow').onclick=()=>selectRecord(recordIndex+1);
+  $('prevRow').onclick=()=>selectRecord(recordIndex-1);
+  $('rowPick').onchange=e=>selectRecord(+e.target.value);
+  $('firstCell').onclick=position;
+  $('firstReset').onclick=()=>setStart(0);
+ }
+ return {validate,total,parseCSV,mapData,serialize,makeArt,forRow,open,init,sync:syncUI,get index(){return recordIndex}};
+})();
+</script>
+<script>'use strict';
+// As ilustrações usam milímetros, com a origem no centro da etiqueta.
+// Só a ilustração vira PNG. Cada linha de texto continua sendo uma camada.
+const Templates = (() => {
+  function text(value, size, color, y, x=0, bold=true, arc='straight', radius=10) {
+    return {type:'text', text:value, size, color, x, y, bold, arc, radius, hidden:false, angle:0};
+  }
+  function circle(c, x, y, radius, color) {
+    c.beginPath();
+    c.arc(x,y,radius,0,Math.PI*2);
+    c.fillStyle=color;
+    c.fill();
+  }
+  function box(c, x, y, w, h, radius, color) {
+    c.beginPath();
+    c.roundRect(x,y,w,h,radius);
+    c.fillStyle=color;
+    c.fill();
+  }
+  function oval(c, rx, ry, color, width) {
+    c.beginPath();
+    c.ellipse(0,0,rx,ry,0,0,Math.PI*2);
+    c.strokeStyle=color;
+    c.lineWidth=width;
+    c.stroke();
+  }
+  function path(c, d, color, width=0) {
+    const p=new Path2D(d);
+    if (width) {
+      c.strokeStyle=color;
+      c.lineWidth=width;
+      c.stroke(p);
+    } else {
+      c.fillStyle=color;
+      c.fill(p);
+    }
+  }
+  function sparkle(c, x, y, scale, color) {
+    c.save();
+    c.translate(x,y);
+    c.scale(scale,scale);
+    path(c,'M0 -1 Q.07 -.1 .82 0 Q.07 .1 0 1 Q-.07 .1 -.82 0 Q-.07 -.1 0 -1',color);
+    c.restore();
+  }
+  function leaf(c, x, y, angle, size, color) {
+    c.save();
+    c.translate(x,y);
+    c.rotate(angle);
+    c.scale(size,size);
+    path(c,'M0 0 Q-.56 -.53 0 -1 Q.56 -.53 0 0',color);
+    c.restore();
+  }
+  function flower(c, x, y, size, color) {
+    c.save();
+    c.translate(x,y);
+    for (let i=0;i<6;i++) {
+      circle(c,0,-size*.61,size*.4,color);
+      c.rotate(Math.PI/3);
+    }
+    circle(c,0,0,size*.36,'#e5a72e');
+    c.restore();
+  }
+
+  // O texto principal vem por último para já aparecer selecionado em Camadas.
+  const designs=[
+    {
+      name:'Material escolar', shape:'rect', w:62, h:26, radius:3.5,
+      bg:'#eef5ff', color:'#3752bd', layers:[
+        text('3º ANO  ·  TURMA A',2.9,'#3752bd',4.3,9),
+        text('Lia Martins',6.4,'#1d2860',-2,9)
+      ],
+      draw(c) {
+        circle(c,-28,0,16,'#3752bd');
+        sparkle(c,-25.4,-5.6,1.7,'#fff5c9');
+        sparkle(c,-17,5,1.3,'#fff5c9');
+        circle(c,-24.8,1.3,.45,'#b7ddff');
+        c.save();
+        c.translate(-21,0);
+        c.rotate(.55);
+        box(c,-2.1,-8,4.2,3,1,'#ff9e94');
+        box(c,-2.1,-5.5,4.2,10.5,0,'#ffc746');
+        box(c,-.7,-5.5,1.4,10.5,0,'#ffe794');
+        box(c,-2.15,-5.9,4.3,1.5,.15,'#fff8e7');
+        path(c,'M-2.1 5 L0 9 L2.1 5 Z','#ffecce');
+        path(c,'M-.9 7.3 L0 9 L.9 7.3 Z','#192652');
+        c.restore();
+      }
+    },
+    {
+      name:'Despensa', shape:'circle', w:44, h:44,
+      bg:'#fff6de', color:'#a75534', layers:[
+        text('D E S P E N S A',2.8,'#99482a',0,0,true,'top',16.1),
+        text('Val. 05/2027',3,'#99482a',0,0,false,'bottom',15.6),
+        text('Arroz',8.4,'#344c32',.6)
+      ],
+      draw(c) {
+        oval(c,20.4,20.4,'#b16b3c',.6);
+        oval(c,19.3,19.3,'#b16b3c',.16);
+        path(c,'M-7 7.3 H-1.6 M1.6 7.3 H7','#bf8043',.32);
+        for(const side of [-1,1]) {
+          sparkle(c,side*16,0,1.6,'#aa5b31');
+          c.save();
+          c.scale(side,1);
+          path(c,'M0 -5.8 Q3.5 -6 6 -9','#486449',.35);
+          leaf(c,2,-6.2,.04,3.5,'#789552');
+          leaf(c,4.7,-7.8,1.39,3.8,'#75934b');
+          leaf(c,4.6,-7.8,.52,4,'#38593c');
+          c.restore();
+        }
+        circle(c,0,7.3,.67,'#99482a');
+      }
+    },
+    {
+      name:'Lembrancinha', shape:'oval', w:58, h:36,
+      bg:'#fff2ed', color:'#b56d76', layers:[
+        text('ANA  &  RUI',2.7,'#8e4c58',5.8),
+        text('Com carinho',5.8,'#6a3047',-.75)
+      ],
+      draw(c) {
+        oval(c,26.7,15.7,'#c9807c',.28);
+        for (let i=0;i<2;i++) {
+          c.rotate(Math.PI);
+          path(c,'M-10 -11 Q-6 -9 0 -11 T10 -11','#688165',.32);
+          leaf(c,-7,-10.5,-1.26,4.5,'#6f8e79');
+          leaf(c,-5,-10.4,-2.11,3.4,'#87a78c');
+          leaf(c,5,-11.6,.95,3.8,'#6f8e79');
+          leaf(c,7,-11.6,1.77,4.8,'#98af8c');
+          flower(c,-3.1,-10.4,2.2,'#f4b494');
+          flower(c,.4,-11.5,2.67,'#cb5b6c');
+          flower(c,3.5,-10.6,1.65,'#e77e87');
+          sparkle(c,22,0,1.45,'#b77b3e');
+        }
+      }
+    },
+    {
+      name:'Organização', shape:'rect', w:58, h:30, radius:2.5,
+      bg:'#f1f9f6', color:'#124645', layers:[
+        text('CAIXA  04',3.35,'#ffffff',-10.15,-15),
+        text('ARQUIVO  PESSOAL',2.65,'#296360',8,0,false),
+        text('Documentos',6.2,'#103e40',.9)
+      ],
+      draw(c) {
+        box(c,-29,-15,58,9.5,0,'#124645');
+        box(c,-29,-5.5,58,.85,0,'#69ccb4');
+        for(let i=0;i<4;i++)box(c,11+i*3.4,-11.9,2.5,3.3,.42,'#92e3cc');
+        path(c,'M-23 8 H-16 M16 8 H23','#71aaa0',.35);
+      }
+    },
+    {
+      name:'Aniversário', shape:'circle', w:46, h:46,
+      bg:'#ffe1d9', color:'#c26e70', layers:[
+        text('F E S T A  D A',2.8,'#813759',0,0,true,'top',17.4),
+        text('5 ANOS',3.25,'#9b3e55',11.3),
+        text('Cecília',7.25,'#602950',4.2)
+      ],
+      draw(c) {
+        for(let i=0;i<48;i++) {
+          c.rotate(2*Math.PI/48);
+          circle(c,0,20.6,.48,'#c56962');
+        }
+        for(const [i,color] of ['#db5154','#f8a836','#fff9e6','#45a398'].entries()){
+          c.beginPath();
+          c.arc(0,-2,9.1-i*2,Math.PI,2*Math.PI);
+          c.lineWidth=2.1;
+          c.strokeStyle=color;
+          c.stroke();
+        }
+        for(const side of [-1,1]) {
+          circle(c,6.3*side,-2.3,2.1,'#fffdf6');
+          circle(c,9.4*side,-2,1.6,'#fffdf6');
+          sparkle(c,13.3*side,-7.6,2.2,'#d15a59');
+          sparkle(c,10.1*side,11.4,1.8,'#ec9b33');
+        }
+      }
+    },
+    {
+      name:'Geleia caseira', shape:'rect', w:54, h:38, radius:3,
+      bg:'#fff9ed', color:'#a63840', layers:[
+        text('GELEIA CASEIRA',2.7,'#a13739',-3.5),
+        text('Feita com amor',2.8,'#80534a',10.7,0,false),
+        text('Morango',7.1,'#822133',3.25)
+      ],
+      draw(c) {
+        for (let x=-26;x<=26;x+=4)box(c,x-1,-19,2,38,0,'#d8444638');
+        for (let y=-18;y<=18;y+=4)box(c,-27,y-1,54,2,0,'#d8444638');
+        box(c,-23.9,-15.9,47.8,31.8,2.4,'#fff9ed');
+        c.beginPath();
+        c.roundRect(-23.2,-15.2,46.4,30.4,2);
+        c.strokeStyle='#b5424d';
+        c.lineWidth=.22;
+        c.stroke();
+        path(c,'M0 -7 C-7 -11 -3.5 -14 0 -12.5 C3.5 -14 7 -11 0 -7','#da3442');
+        for(const a of [-1.25,0,1.25])leaf(c,0,-12,a,2.4,'#456e41');
+        for(const x of [-1.5,0,1.5])circle(c,x,-10.7,.28,'#ffedb4');
+        for(const x of [-.7,.7])circle(c,x,-9.4,.25,'#ffedb4');
+        path(c,'M-16 -10 H-6 M6 -10 H16','#ba625b',.23);
+      }
+    },
+    {
+      name:'Biblioteca', shape:'rect', w:40, h:50, radius:2,
+      bg:'#172b4c', color:'#172b4c', layers:[
+        text('DA BIBLIOTECA DE',2.5,'#f6d198',-.1),
+        text('João Lima',5.65,'#fff6d8',7.2)
+      ],
+      draw(c) {
+        c.beginPath();
+        c.roundRect(-18,-23,36,46,1);
+        c.lineWidth=.37;
+        c.strokeStyle='#eaba75';
+        c.stroke();
+        for (const [x,y,r] of [[-10,-9,1.2],[-8,-17,1.7],[8,-8,1.5],[3,-15,1.1],[10,-14,.75]])
+          sparkle(c,x,y,r,'#ffdf97');
+        path(c,'M.6 -19 A6.8 6.8 0 1 0 6.5 -9 A6.6 6.6 0 0 1 .6 -19','#ffdb91');
+        path(c,'M-11 16 H-3 M3 16 H11','#eaba75',.35);
+        sparkle(c,0,16,2.6,'#ffdc97');
+      }
+    },
+    {
+      name:'Horta', shape:'rect', w:52, h:24, radius:5,
+      bg:'#eaf3d2', color:'#47663a', layers:[
+        text('SOL PLENO',2.65,'#406836',4,7.5),
+        text('Manjericão',5,'#234528',-1.8,7.5)
+      ],
+      draw(c) {
+        circle(c,-15.8,0,8.35,'#fdfbe9');
+        path(c,'M-17 5.7 Q-14 -1 -17 -5','#2a5e3d',.45);
+        leaf(c,-15.7,3.5,-1.15,6.4,'#729d45');
+        leaf(c,-16.4,4.4,.94,7.4,'#35703b');
+        leaf(c,-15.8,.1,-.83,6.5,'#3c783c');
+        leaf(c,-15.6,1,.72,6.5,'#6b9744');
+        leaf(c,-16.3,-2,.23,5,'#255c3a');
+      }
+    }
+  ];
+
+  function illustration(design, density) {
+    const canvas=surface(design.w*density,design.h*density);
+    const ctx=canvas.getContext('2d');
+    ctx.translate(canvas.width/2,canvas.height/2);
+    ctx.scale(density,density);
+    design.draw(ctx);
+    return canvas;
+  }
+  function makeProject(d, src) {
+    const p=blankProject();
+    const {name,w,h,bg,shape,color,radius=0}=d;
+    Object.assign(p,{name,w,h,bg,shape,color,radius,mx:5,my:5,gx:2,gy:2});
+    Object.assign(p.arts[0],{file:name+'.png',src,layers:Layers.validate(d.layers)});
+    p.arts[0].qty=layout(p).per;
+    return p;
+  }
+  function preview(d) {
+    const density=Math.ceil(330/Math.max(d.w,d.h));
+    const label=surface(d.w*density,d.h*density);
+    const project=makeProject(d,blankImage);
+    paintLabel(label,layout(project),{...project,...project.arts[0]},illustration(d,density));
+    label.setAttribute('aria-hidden','true');
+    return label;
+  }
+  async function create(d, dialog) {
+    if (dialog.hasAttribute('aria-busy')) return;
+    const message=dialog.querySelector('[role="status"]');
+    dialog.setAttribute('aria-busy','true');
+    message.textContent='Criando projeto…';
+    try {
+      const src=illustration(d,24).toDataURL('image/png');
+      const project=readSaved({matriz:3,project:makeProject(d,src)});
+      if (await Library.start(project)) {
+        dialog.close();
+        changeTab('layers');
+      } else message.textContent='Seu projeto atual continua aberto.';
+    } catch {
+      message.textContent='Não foi possível abrir este modelo. Tente novamente.';
+    } finally {
+      dialog.removeAttribute('aria-busy');
+    }
+  }
+  function open() {
+    if ($('templateGallery')) return;
+    const dialog=document.createElement('dialog');
+    dialog.id='templateGallery';
+    dialog.setAttribute('aria-labelledby','templateTitle');
+    dialog.innerHTML='<div class="title"><h2 id="templateTitle">Modelos prontos</h2>'+
+      '<button aria-label="Fechar modelos" autofocus>×</button></div>'+
+      '<p role="status">Escolha um modelo para criar um novo projeto. Personalize os textos em <strong>Camadas</strong>.</p>'+
+      '<div class="tpl-grid"></div>';
+    const close=dialog.querySelector('button'), list=dialog.querySelector('.tpl-grid');
+    close.onclick=()=>{if (!dialog.hasAttribute('aria-busy')) dialog.close()};
+    dialog.oncancel=e=>{if(dialog.hasAttribute('aria-busy'))e.preventDefault()};
+    dialog.onclose=()=>dialog.remove();
+    for(const d of designs) {
+      const button=document.createElement('button');
+      button.innerHTML='<span class="tpl-art"></span><strong></strong><small></small>';
+      button.querySelector('strong').textContent=d.name;
+      button.querySelector('small').textContent=(d.shape==='circle'?'Ø '+d.w:d.w+' × '+d.h)+' mm';
+      button.onclick=()=>create(d,dialog);
+      list.append(button);
+    }
+    document.body.append(dialog);
+    dialog.showModal();
+    fontsLoaded.then(()=>{
+      if (!dialog.open) return;
+      designs.forEach((d,i)=>list.children[i].firstChild.append(preview(d)));
+    });
+  }
+  return {open};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
+ table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
  layers:'M12 3 2 8l10 5 10-5-10-5M2 12l10 5 10-5M2 16l10 5 10-5',
  collection:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
  first:'M4 4h16M6 13l6-6 6 6M12 7v14',
@@ -2412,14 +4115,15 @@ function listPieces(){
  $('add').disabled=importing||s.arts.length>=12;
  $('swap').disabled=importing;
  $('remove').disabled=s.arts.length===1;$('moveUp').disabled=!s.active;
- $('divide').disabled=!L.per||L.cols>L.maxC||L.rows>L.maxR;
+ $('divide').disabled=L.per<=L.skip||L.cols>L.maxC||L.rows>L.maxR;
  txt('divide',s.arts.length===1?'Preencher folha':'Dividir igualmente');
- txt('sum',L.pages>1?L.total+' em '+L.pages+' folhas':L.total+' de '+L.per+' lugares');
+ txt('sum',L.pages>1?L.total+' em '+L.pages+' folhas':L.total+' de '+Math.max(0,L.per-L.skip)+' lugares');
 }
 $('divide').onclick=()=>{
  page=0;mode='sheet';zoom=1;
- const arts=s.arts.map((a,i)=>({...a,qty:portion(L.per,s.arts.length,i)}));
- update({arts});notify('Uma folha com '+L.per+' etiquetas.');
+ const available=L.per-L.skip;
+ const arts=s.arts.map((a,i)=>({...a,qty:portion(available,s.arts.length,i)}));
+ update({arts});notify('Uma folha com '+available+' etiquetas.');
 };
 $('remove').onclick=()=>{
  if(s.arts.length<=1)return;
@@ -2431,7 +4135,7 @@ $('moveUp').onclick=()=>{
  const arts=s.arts.slice();arts.unshift(arts.splice(s.active,1)[0]);page=0;
  update({arts,active:0});changeMode('sheet');
 };
-$('counts').onclick=()=>changeTab('image');
+$('counts').onclick=()=>s.batch?Batch.open(true):changeTab('image');
 const back=[],forward=[];
 const active=(b,v)=>{b.classList.toggle('active',v);b.setAttribute('aria-pressed',v)};
 function notify(msg){clearTimeout(msgTimer);txt('toast',msg);$('toast').hidden=false;msgTimer=setTimeout(()=>$('toast').hidden=true,3600)}
@@ -2465,7 +4169,7 @@ function sync(){
  L=layout(s);page=clamp(page,0,Math.max(0,L.pages-1));
  const sheet=mode==='sheet';
  txt('name',s.name);listPieces();
- Layers.sync();Printer.sync();Studio.sync();
+ Layers.sync();Printer.sync();Studio.sync();Batch.sync();
  $('undo').disabled=!back.length;$('redo').disabled=!forward.length;
  for(const b of all('[data-val]'))active(b,setting(b.parentElement.dataset.options)===b.dataset.val);
  for(const b of all('[data-mode]'))active(b,b.dataset.mode===mode);
@@ -2548,15 +4252,15 @@ function render(){
  canvas.width=Math.max(1,Math.round(w*density));canvas.height=Math.max(1,Math.round(h*density));
  canvas.style.borderRadius=sheet?'0':L.shape==='circle'?'50%':L.radius*ratio+'px';
  canvas.style.cursor=sheet?(zoom>1?'grab':'default'):'move';
- if(!sheet){paintLabel(canvas,L,{...s,...selected()},getArt(selected()));return}
+ if(!sheet){paintLabel(canvas,L,{...s,...Batch.forRow(selected(),s.batch,Batch.index,L)},getArt(selected()));return}
  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
  if(L.error)return;
  const q=canvas.width/W,tiles=new Map();
  ctx.scale(q,canvas.height/H);
  for(const cell of L.cells(page)){
   if(!tiles.has(cell.id)){
-   const a=s.arts[cell.id],tile=surface(L.w*q,L.h*q);
-   paintLabel(tile,L,{...s,...a},getArt(a));
+   const a=s.arts[s.batch?0:cell.id],tile=surface(L.w*q,L.h*q);
+   paintLabel(tile,L,{...s,...Batch.forRow(a,s.batch,cell.id,L)},getArt(a));
    tiles.set(cell.id,tile);
   }
   ctx.drawImage(tiles.get(cell.id),cell.x,cell.y,cell.w,cell.h);
@@ -2696,6 +4400,7 @@ async function readPiece(file){
 let replacing=false;
 async function importImages(files,replace=false){
  if(!files.length||importing)return;
+ if(s.batch&&!replace)return notify('Use Camadas para adicionar uma imagem em todas as etiquetas da lista.');
  const empty=!replace&&s.arts.length===1&&selected().src===blankImage&&!selected().layers.length;
  if(!replace&&files.length+(empty?0:s.arts.length)>12)return notify('Use até 12 imagens por projeto.');
  const previous=s.arts,at=s.active;
@@ -2710,7 +4415,7 @@ async function importImages(files,replace=false){
    arts[at]={...old,src:a.src,file:a.file,remove:false};
   }
   else{
-   const free=Math.max(results.length,empty?L.per:L.per-L.total);
+   const free=Math.max(results.length,L.per-L.skip-(empty?0:L.total));
    results.forEach(({a},i)=>arts.push({...a,qty:portion(free,results.length,i)}));
   }
   if(projectWeight(arts)>60000000)throw Error('O projeto ficou muito grande. Use imagens menores.');
@@ -2732,8 +4437,19 @@ $('add').onclick=()=>choose(false);
 $('swap').onclick=()=>choose(true);
 $('upload').onchange=e=>{importImages([...e.target.files],replacing);e.target.value=''};
 window.addEventListener('dragover',e=>e.preventDefault());
-window.addEventListener('drop',e=>{e.preventDefault();const list=[...e.dataTransfer.files];if(list[0]?.name.endsWith('.json'))openProject(list[0]);else importImages(list)});
-window.addEventListener('paste',e=>{const files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(files.length)importImages(files)});
+window.addEventListener('drop',e=>{
+ e.preventDefault();
+ const list=[...e.dataTransfer.files],file=list[0];
+ if(!file||$('dialog').open)return;
+ if(/\.json$/i.test(file.name))openProject(file);
+ else if(/\.(csv|tsv)$/i.test(file.name))Batch.open(false,file);
+ else importImages(list);
+});
+window.addEventListener('paste',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ const files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));
+ if(files.length)importImages(files);
+});
 function fileName(){return s.name.replace(/[^\p{L}\p{N}_-]+/gu,'-')||'Matriz'}
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000);
@@ -2793,6 +4509,7 @@ async function activateProject(next,canApply=()=>true){
 }
 async function openProject(file){
  if(!file||importing)return;
+ if(/\.matriz-backup(?: \(\d+\))?\.json$/i.test(file.name))return Library.restoreBackup(file);
  importing=true;sync();
  try{
   if(file.size>65000000)throw Error();
@@ -2805,11 +4522,26 @@ $('pdf').onclick=async()=>{
  if(busy||L.error||!ready()||importing)return;
  busy=true;$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
  const artworks=new Map();
+ let batchCanvas,progress;
  try{
   await fontsLoaded;
   if(L.error||!ready())return;
   const n=s.arts.filter(a=>a.qty).length;
-  s.arts.forEach((a,id)=>{
+  let renderArtwork;
+  if(s.batch){
+   const state={...s},grid=L,base=state.arts[0],im=getArt(base);
+   const q=Math.min(1600/Math.max(grid.w,grid.h),360/25.4);
+   batchCanvas=surface(grid.w*q,grid.h*q);
+   modal('Gerando PDF','<p id="exportStatus" role="status"></p><button class="outline" id="cancelPDF">Cancelar</button>');
+   progress=$('exportStatus');
+   $('cancelPDF').onclick=()=>$('dialog').close();
+   renderArtwork=id=>{
+    if(!$('dialog').open||!progress.isConnected)throw Error('Exportação cancelada.');
+    progress.textContent='Registro '+(id+1)+' de '+state.batch.rows.length;
+    paintLabel(batchCanvas,grid,{...state,...Batch.forRow(base,state.batch,id,grid)},im,true);
+    return batchCanvas;
+   };
+  }else s.arts.forEach((a,id)=>{
    if(!a.qty)return;
    const art=getArt(a),q=Math.min(3200/Math.max(L.w,L.h),Math.sqrt(14000000/n/L.w/L.h),Math.max(600/25.4,Math.max(art.width,art.height)/Math.max(L.w,L.h)*1.1));
    const c=surface(L.w*q,L.h*q);
@@ -2817,16 +4549,23 @@ $('pdf').onclick=async()=>{
    artworks.set(id,c);
   });
   const name=fileName()+'-'+L.total+'.pdf';
-  const blob=await makePDF({width:L.width,height:L.height,pages:Array.from({length:L.pages},(_,i)=>L.cells(i)),shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks});
+  const blob=await makePDF({width:L.width,height:L.height,pages:Array.from({length:L.pages},(_,i)=>L.cells(i)),shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork});
+  if(progress&&(!$('dialog').open||!progress.isConnected))return;
   download(blob,name);notify('PDF gerado. Imprima em tamanho real (100%).');
  }catch(e){notify(e.message||'Não foi possível gerar o PDF. Tente uma imagem menor.')}
- finally{for(const c of artworks.values())c.width=c.height=1;busy=false;$('pdf').querySelector('span').textContent='Baixar PDF';sync()}
+ finally{
+  if(progress?.isConnected&&$('dialog').open)$('dialog').close();
+  if(batchCanvas)batchCanvas.width=batchCanvas.height=1;
+  for(const c of artworks.values())c.width=c.height=1;
+  busy=false;$('pdf').querySelector('span').textContent='Baixar PDF';sync();
+ }
 };
 const fontsLoaded=Promise.all([document.fonts.load('400 16px DM'),document.fonts.load('700 16px DM')])
  .catch(()=>notify('A fonte local não carregou. Confira os textos antes de imprimir.'));
 Layers.init();
 Printer.init();
 Studio.init();
+Batch.init();
 changeTab('image');
 Library.init();
 fontsLoaded.then(requestDraw);

@@ -9,8 +9,8 @@ function bounded(k,val){
 }
 // A ordem é calculada uma vez por configuração e compartilhada entre prévia e PDF.
 // Cada página proporcional divide as posições restantes pelos maiores restos.
-function distribution(arts,order,per,total){
- const remaining=arts.map(a=>a.qty), ids=new Uint8Array(total);
+function distribution(arts,order,per,total,skip=0){
+ const remaining=arts.map(a=>a.qty), ids=new Uint16Array(total);
  let cursor=0;
  const take=(i,n)=>{
   ids.fill(i,cursor,cursor+n);
@@ -21,7 +21,7 @@ function distribution(arts,order,per,total){
   while(cursor<total)remaining.forEach((n,i)=>{if(n)take(i,1)});
  }else if(order==='repeat'){
   while(cursor<total){
-   const left=total-cursor, spots=Math.min(left,per);
+   const left=total-cursor, spots=Math.min(left,cursor?per:per-skip);
    const quota=remaining.map(n=>Math.floor(n*spots/left));
    const free=spots-quota.reduce((n,q)=>n+q,0);
    const ranked=remaining.map((n,i)=>({i,rest:n*spots%left}))
@@ -46,24 +46,26 @@ function layout(s){
  const right=width-x-cols*w-(cols-1)*s.gx,bottom=height-y-rows*h-(rows-1)*s.gy;
  const per=cols*rows;
  const total=s.arts?s.arts.reduce((n,a)=>n+a.qty,0):s.full?per:s.total;
- const pages=per?Math.ceil(total/per):0;
+ const skip=s.skip??0;
+ const pages=per&&total?Math.ceil((total+skip)/per):0;
  let error='';
  if(!maxC||!maxR)error='A etiqueta não cabe no papel. Diminua as medidas ou as margens.';
  else if(cols>maxC||rows>maxR)error='Cabem até '+maxC+' colunas e '+maxR+' linhas. Ajuste a grade em Folha.';
  else if(Math.min(x,y,right,bottom)<-1e-6)error='A correção desloca a grade para fora do papel. Revise a calibração em Corte.';
+ else if(!Number.isInteger(skip)||skip<0||skip>=per)error='Escolha outra posição inicial em Folha. A grade tem '+per+' lugares.';
  else if(pages>250)error='Limite de 250 folhas por PDF. Reduza a quantidade.';
  else if(!total)error='Escolha pelo menos uma etiqueta em Imagens.';
  let ids;
  const cells=page=>{
   if(error||!Number.isInteger(page)||page<0||page>=pages)return [];
-  if(!ids)ids=distribution(s.arts,s.order,per,total);
-  const first=page*per, count=Math.min(per,total-first),cells=[];
-  for(let i=0;i<count;i++){
+  if(!ids)ids=s.batch?distribution(s.batch.rows,'group',per,total):distribution(s.arts,s.order,per,total,skip);
+  const first=page*per-skip, end=Math.min(per,total-first),cells=[];
+  for(let i=Math.max(0,-first);i<end;i++){
    cells.push({id:ids[first+i],x:x+i%cols*(w+s.gx),y:y+Math.floor(i/cols)*(h+s.gy),w,h});
   }
   return cells;
  };
- return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
+ return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,skip,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
 }
 function compareSheets(s,gap){
  const choices=[];
@@ -145,7 +147,7 @@ function paintLabel(c,L,s,img,forPDF=false){
 const artKeys=['file','src','fit','scale','angle','dx','dy','remove','tolerance','layers'];
 const artDefaults={...Object.fromEntries(artKeys.map(k=>[k,initial[k]])),layers:[]};
 const pageDefaults={...Object.fromEntries(Object.entries(initial).filter(([k])=>!artKeys.includes(k)&&!['full','total'].includes(k))),
- order:'group',shiftX:0,shiftY:0};
+ order:'group',shiftX:0,shiftY:0,skip:0};
 const samples=Samples.images.map(a=>a.src);
 const blankImage='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=';
 function example(){
@@ -173,7 +175,8 @@ function readSaved({matriz,project:p}){
   }
   return out;
  }
- const next=validate(p,pageDefaults);
+ const next=validate({skip:0,...p},pageDefaults);
+ if(!Number.isInteger(next.skip)||next.skip<0||next.skip>=10000)throw Error();
  const allowed={order:['group','mix','repeat'],size:[...Object.keys(paperSizes),'custom'],shape:['circle','rect','oval'],orientation:['portrait','landscape'],grid:['manual','auto'],stroke:['solid','dash']};
  for(const k in allowed)if(!allowed[k].includes(next[k]))throw Error();
  if(![next.bg,next.color].every(c=>/^#[0-9a-f]{6}$/i.test(c))||next.name.length>60)throw Error();
@@ -191,5 +194,10 @@ function readSaved({matriz,project:p}){
   return {...a,qty:item.qty};
  });
  if(projectWeight(next.arts)>60000000)throw Error();
+ if(matriz===3&&p.batch!=null){
+  if(next.arts.length!==1)throw Error();
+  next.batch=Batch.validate(p.batch);
+  if(next.arts[0].qty!==Batch.total(next.batch))throw Error();
+ }
  return next;
 }
