@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const vm = require('node:vm'), path = require('node:path'), fs = require('node:fs');
 
-const env = vm.createContext({artName:a=>a.file,window:{}});
+const env = vm.createContext({artName:a=>a.file,window:{},setTimeout});
 for (const file of ['samples','qr','codes','layers','engine','batch','extras','preflight']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/'+file+'.js'),'utf8'),env,{filename:file+'.js'});
 }
@@ -181,8 +181,8 @@ function editor(s) {
         if (!fields.has(key)) fields.set(key,element(key));
         return fields.get(key);
       },
-      showModal(){active=this},
-      close(value){this.returnValue=value;this.onclose()},
+      showModal(){active=this;this.open=true},
+      close(value){this.returnValue=value;this.open=false;this.onclose?.()},
       remove(){active=null}
     };
   }
@@ -295,4 +295,111 @@ test('Avisos gerais apontam para o formato ou para as marcas nas margens',async(
     assert.equal(await pending,false);
     assert.deepEqual(ui.result.events.slice(-2),['focus '+focus,'scroll '+focus]);
   }
+});
+
+test('Editor e revisão usam os mesmos limites de sombra, contorno e figurinha, inclusive em arcos',()=>{
+  const Layers=vm.runInContext('Layers',env);
+  const withEffects={...text,shadow:'#121212',shadowSize:15,outline:'#feaa88',outlineSize:10};
+  const risks=new Set();
+  for(const sticker of [0,3])for(const arc of ['straight','top','bottom'])for(const angle of [0,45,90]){
+    for(const x of [0,7,13,17]){
+      const layer={...withEffects,arc,angle,x};
+      const p=project([layer],{guide:false,safe:1});
+      p.arts[0].sticker=sticker;
+      const risk=Layers.fitRisk(layer,layout(p),loaded,1,1-sticker/10);
+      risks.add(risk);
+      const [issue]=inspect(p);
+      if(!risk)assert.equal(issue,undefined);
+      else assert.match(issue.message,risk===2?/sair da etiqueta/:/perto do corte/);
+    }
+  }
+  assert.deepEqual(risks,new Set([0,1,2]));
+  const p=project([{...image,x:12}],{guide:false,safe:1});
+  assert.match(inspect(p)[0].message,/perto do corte/);
+  p.arts[0].sticker=2;
+  assert.equal(inspect(p).length,0);
+});
+
+function batchProject(n=1000){
+  const rows=Array.from({length:n},(_,i)=>({values:[i%2?'Nome para testar':'A'],qty:1}));
+  const p=project([{...text,text:'{Nome}',angle:90}],{batch:{fields:['Nome'],rows}});
+  p.arts[0].qty=n;
+  return p;
+}
+
+test('Mil registros preservam a contagem e medem cada texto repetido uma só vez por camada',async()=>{
+  const p=batchProject(),grid=layout(p),progress=[];
+  const Layers=vm.runInContext('Layers',env),measure=Layers.fitRisk;
+  let calls=0,yields=0;
+  Layers.fitRisk=(...args)=>{calls++;return measure(...args)};
+  env.scheduler={async yield(){yields++}};
+  try{
+    const matches=await Preflight.warningRows(p,grid,loaded,()=>null,(done,total)=>progress.push([done,total]));
+    assert.ok(yields>=15);
+    assert.equal(calls,2);
+    assert.deepEqual(progress.at(-1),[1000,1000]);
+    assert.deepEqual([...matches],Array.from({length:500},(_,i)=>i*2+1));
+    const [issue]=inspect(p);
+    assert.equal(issue.row,2);
+    assert.equal(issue.count,500);
+    assert.equal(calls,4);
+    p.arts[0].layers.push({...image,src:'tiny',size:10});
+    assert.equal((await Preflight.warningRows(p,grid,loaded,()=>null)).size,1000);
+  }finally{
+    Layers.fitRisk=measure;
+    delete env.scheduler;
+  }
+});
+
+test('A busca pode ser cancelada entre blocos sem devolver uma lista parcial',async()=>{
+  const p=batchProject(),steps=[];
+  const result=await Preflight.warningRows(p,layout(p),loaded,()=>null,n=>steps.push(n),()=>steps.length<2);
+  assert.equal(result,null);
+  assert.equal(steps.length,2);
+  assert.ok(steps.at(-1)<1000);
+});
+
+test('Cancelar, Esc e mudança de projeto interrompem a revisão, inclusive antes do PDF',async()=>{
+  for(const exit of ['cancel','escape','project']){
+    const p=batchProject(),ui=editor(p);
+    let resume;
+    env.scheduler={yield:()=>new Promise(resolve=>{resume=resolve})};
+    try{
+      const pending=exit==='escape'?ui.review():Preflight.confirm();
+      await new Promise(resolve=>setImmediate(resolve));
+      const dialog=ui.active,bar=dialog.querySelector('progress');
+      assert.equal(dialog.id,'printScan');
+      assert.equal(bar.max,1000);
+      assert.ok(bar.value<bar.max);
+      assert.equal(await ui.review(),false);
+      if(exit==='cancel')dialog.querySelector('button').onclick();
+      else if(exit==='escape')dialog.close();
+      else env.s=project();
+      resume();
+      assert.equal(await pending,false);
+      assert.equal(ui.active,null);
+      assert.deepEqual(ui.result.events,[]);
+    }finally{delete env.scheduler}
+  }
+});
+
+test('O progresso e os avisos em blocos respeitam somente os registros das páginas solicitadas',async()=>{
+  const p=batchProject(),ui=editor(p);
+  const selection=new Set(Array.from({length:200},(_,i)=>i+400));
+  const totals=[];
+  env.scheduler={async yield(){totals.push(ui.active.querySelector('progress').max)}};
+  try{
+    const pending=Preflight.confirm(selection);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.ok(totals.length>=3&&totals.every(n=>n===200));
+    const [jump]=ui.jumps();
+    assert.match(jump.textContent,/Registro 402/);
+    assert.match(ui.active.querySelector('ul').children[0].children[0].textContent,/Registro 402 e mais 99/);
+    jump.onclick();
+    assert.equal(await pending,false);
+    assert.equal(ui.Batch.index,401);
+    const allSafe=new Set(Array.from({length:500},(_,i)=>i*2));
+    assert.equal(await Preflight.confirm(allSafe),true);
+    assert.equal(ui.active,null);
+  }finally{delete env.scheduler}
 });

@@ -106,38 +106,7 @@ const Variants=(()=>{
   return options.sort((a,b)=>a.pages-b.pages||a.used/a.h-b.used/b.h||Number(b.current)-Number(a.current));
  }
  function compareDialog(){
-  if(!s.mixed)return;
-  const options=compare(s);
-  modal('Comparar encaixes','<div id="packing"><p id="packNote"></p><div id="packList"></div>'+
-   '<p>As miniaturas mostram a primeira folha. O automático procura espaços livres ao lado das peças maiores. Preserva as medidas, a orientação das artes, as margens e as distâncias de corte.</p></div>');
-  const saved=options.length&&!L.error?L.pages-options[0].pages:0;
-  txt('packNote',!options.length?'Nenhuma opção cabe no papel. Revise o formato e as margens.':
-   saved?'É possível economizar '+saved+' folha'+(saved===1?'':'s')+'. Escolha uma opção para aplicar.':
-   'Escolha uma opção para conferir na prévia. Você pode desfazer a troca.');
-  for(const option of options){
-   const b=document.createElement('button');
-   b.className='sheetOption';b.disabled=option.current;
-   const title=option.packing==='auto'?'Automático':option.packing==='rows'?'Por altura':option.packing==='columns'?'Por largura':'Ordem da lista';
-   const paper=option.orientation==='portrait'?'Retrato':'Paisagem';
-   b.innerHTML='<canvas aria-hidden="true"></canvas><span><strong></strong><small></small></span><b></b>';
-   b.querySelector('strong').textContent=title+' · '+paper;
-   b.querySelector('small').textContent=option.pages+' folha'+(option.pages===1?'':'s')+' · '+option.count+' na primeira';
-   b.querySelector('b').textContent=option.current?'Atual':'Usar';
-   const canvas=b.querySelector('canvas'),ctx=canvas.getContext('2d'),k=112/Math.max(option.w,option.h);
-   canvas.width=Math.round(option.w*k);canvas.height=Math.round(option.h*k);
-   ctx.scale(k,k);
-   if(s.mirror){ctx.translate(option.w,0);ctx.scale(-1,1)}
-   for(const c of option.first){
-    ctx.save();ctx.translate(c.x,c.y);outline(ctx,c);
-    ctx.fillStyle=['#7855de','#2b9789','#ef9861','#879de8'][c.id%4];ctx.fill();ctx.restore();
-   }
-   b.onclick=()=>{
-    $('dialog').close();page=0;
-    update({packing:option.packing,orientation:option.orientation});
-    changeMode('sheet');
-   };
-   $('packList').append(b);
-  }
+  if(s.mixed)Studio.compare();
  }
  function init(){
   $('cloneArt').onclick=()=>open(true);

@@ -814,7 +814,7 @@ const Layers = (() => {
   }
   let ruler;
   // Coordenadas locais já giradas. O alerta e o alinhamento usam a mesma tinta.
-  function visitEdges(l,loaded,test,precise=false) {
+  function visitEdges(l,loaded,test,precise=false,measure) {
     if (!l || l.hidden || l.type === 'base') return false;
     const angle = l.angle*Math.PI/180, c = Math.cos(angle), sn = Math.sin(angle);
     const out = (x,y) => test(c*x-sn*y,sn*x+c*y);
@@ -827,6 +827,7 @@ const Layers = (() => {
       paintText(ctx,l,(t,layer,value,maxWidth) => {
         if (risk || !value.trim()) return;
         const m = t.getTransform(), metrics = t.measureText(value), half = layer.size*units/2;
+        if (measure && layer.arc==='straight') measure(metrics.width/units);
         const fit = maxWidth ? Math.min(1,maxWidth*units/metrics.width) : 1;
         const pad = layer.outline ? (layer.outlineSize ?? 4)*half/50 : 0;
         const shadow = layer.shadow ? (layer.shadowSize ?? 10)*half/50 : 0;
@@ -907,18 +908,21 @@ const Layers = (() => {
   // Para cada Y, a tinta delimita um intervalo de X. A região permitida é
   // convexa, portanto a distância mínima por linha tem um só vale.
   function nearest(l,g,loaded,margin,factor) {
+    const points=[];
+    visitEdges(l,loaded,(x,y)=>{points.push([x,y])},true);
+    return nearestPoints(l,g,margin,factor,points);
+  }
+  function nearestPoints(l,g,margin,factor,points) {
     const span = halfSpan(g,true,margin,factor);
     const width = span(0), height = halfSpan(g,false,margin,factor)(0);
     const ceil = n => Math.ceil(n*100-1e-6), floor = n => Math.floor(n*100+1e-6);
-    const points = [];
     let left = -50000, right = 50000, top = -50000, bottom = 50000;
-    visitEdges(l,loaded,(x,y) => {
-      points.push([x,y]);
+    for (const [x,y] of points) {
       left = Math.max(left,ceil(-width-x)); right = Math.min(right,floor(width-x));
       top = Math.max(top,ceil(-height-y)); bottom = Math.min(bottom,floor(height-y));
-      return left>right || top>bottom;
-    },true);
-    if (!points.length || left>right || top>bottom) return null;
+      if (left>right || top>bottom) return null;
+    }
+    if (!points.length) return null;
     // Em retângulos sem arredondamento, bastam os limites dos dois eixos.
     const x0 = Math.min(right,Math.max(left,Math.round(l.x*100)))/100;
     const y0 = Math.min(bottom,Math.max(top,Math.round(l.y*100)))/100;
@@ -1227,6 +1231,7 @@ const Layers = (() => {
         </div>
         <p id="ly-warning" hidden>Camada oculta na prévia e no PDF. Toque no olho para exibi-la.</p>
         <button id="ly-fit-safe" class="outline" aria-describedby="ly-warning" hidden>Encaixar na área segura</button>
+        <button id="ly-fit-list" class="outline" aria-haspopup="dialog" hidden>Encaixar na lista toda</button>
         <button id="ly-share" class="outline" aria-haspopup="dialog" hidden>${icon('copy')}Copiar para outras artes</button>
         <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
@@ -1301,6 +1306,7 @@ const Layers = (() => {
     };
     $('ly-center').onclick = () => patch({x:0,y:0});
     $('ly-fit-safe').onclick = fitSelected;
+    $('ly-fit-list').onclick = () => ListFit.open();
     $('ly-lock').onclick = () => {
       if (!current()) return;
       hideGuides();
@@ -1559,10 +1565,12 @@ const Layers = (() => {
     const risk = fitRisk(actual,L,images,safeInset(),stickerScale(L,selected().sticker));
     $('ly-boundary').hidden = risk!==2 || mode !== 'one';
     $('ly-warning').hidden = !l.hidden && !risk;
-    $('ly-fit-safe').hidden = !risk || locked || l.hidden;
+    const variableText = isText && s.batch && actual !== l;
+    $('ly-fit-list').hidden = !variableText || locked || l.hidden;
+    $('ly-fit-safe').hidden = !!variableText || !risk || locked || l.hidden;
     txt('ly-warning',l.hidden ? 'Camada oculta na prévia e na impressão. Toque no olho para exibir.' :
       (risk===2 ? 'Parte da camada sai da etiqueta.' : 'A camada está perto do corte.')+
-      (locked ? ' Destrave a posição para corrigir.' :
+      (locked ? ' Destrave a posição para corrigir.' : variableText ? ' Confira todos os registros antes de aplicar.' :
         ' O encaixe só reduz se necessário.'+(s.batch ? ' Usa o registro '+(Batch.index+1)+' e altera a camada em toda a lista.' : '')));
     $('ly-text-tools').hidden = !isText;
     $('ly-style-copy').hidden = !isText || !list.some(other => other!==l && other.type==='text');
@@ -1612,5 +1620,5 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,selectLayer,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines,shapePlan,drawShape};
+  return {init,sync:syncUI,current,selectLayer,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,visitEdges,nearestPoints,copyToArts,textLines,shapePlan,drawShape};
 })();

@@ -113,17 +113,17 @@ async function libraryTab(db){
   const node=()=>({
     attrs:{},dataset:{},children:[],value:'',
     setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},
-    append(c){this.children.push(c)},replaceChildren(){this.children=[]},focus(){this.focused=true},
+    append(c){this.children.push(c)},replaceChildren(){this.children=[]},focus(){this.focused=true},select(){this.selected=true},
     showModal(){this.open=true},close(){this.open=false}
   });
   function $(key){if(!nodes.has(key))nodes.set(key,node());return nodes.get(key)}
   const dialog=$('dialog'),rows=$('.lib-rows');
   dialog.querySelector=$;dialog.querySelectorAll=()=>[];
   const document={body:node(),addEventListener:ignore,createElement(type){
-    if(type==='dialog')return dialog;
-    const buttons=[node(),node(),node(),node()],small=[node(),node()],title=node(),check=node();
-    return {...node(),buttons,title,check,querySelectorAll:q=>q==='button'?buttons:small,
-      querySelector:q=>q==='.lib-star'?buttons[1]:q==='strong'?title:q==='input'?check:node()};
+    if(type==='dialog')return dialog.id?$('libraryTemplate'):dialog;
+    const buttons=[node(),node(),node(),node()],small=[node(),node()],title=node(),check=node(),model=node();
+    return {...node(),buttons,title,check,model,querySelectorAll:q=>q.startsWith('button')?buttons:small,
+      querySelector:q=>q==='.lib-star'?buttons[1]:q==='.lib-use'?model:q==='strong'?title:q==='input'?check:node()};
   }};
   const state=vm.createContext({
     $,Blob,URL,setTimeout,clearTimeout,location:new URL('https://example.org/'),document,
@@ -134,7 +134,7 @@ async function libraryTab(db){
     activateProject:async p=>{state.s=p;return true},
     notify:m=>warnings.push(m),download:(file,name)=>{state.backup=file;state.filename=name}
   });
-  for(const f of ['samples','layers','engine','library'])
+  for(const f of ['samples','qr','codes','layers','engine','batch','library'])
     vm.runInContext(fs.readFileSync('dist/'+f+'.js','utf8'),state);
   const lib=vm.runInContext('Library',state);
   lib.init();
@@ -192,6 +192,109 @@ test('A biblioteca filtra pela estrela e pelo nome sem acentos, com ordem cronol
   assert.equal($('libraryFavorites').focused,true);
   $('libraryFavorites').onclick();
   assert.deepEqual(names(),['Açaí 2','Açaí 10']);
+});
+
+test('Usar favorito como modelo cria pedido independente com medidas, camadas e uma folha limpa',async()=>{
+  const db=memoryDB(), {lib,$,state,star,open,card,save}=await libraryTab(db);
+  const original={...env.example(),name:'Kit festa',w:35,h:35,shiftX:-2,shiftY:1,omit:[0,3],slotCols:4,slotRows:8};
+  original.arts[0].layers=[{type:'text',text:'Festa',x:0,y:0,size:4,angle:0,radius:10,arc:'straight',bold:true,color:'#010101',hidden:false}];
+  await lib.start(original);
+  const id=db.settings.get('recent'), saved=copy(db.data.get(id));
+  await open();
+  assert.ok(!card('Kit festa').innerHTML.includes('Usar como modelo'));
+  await star(0).onclick();
+  $('libraryFavorites').onclick();
+  const button=card('Kit festa').model;
+  assert.equal(button.getAttribute('aria-label'),'Usar como modelo · Kit festa');
+  await button.onclick();
+  assert.equal($('libraryTemplate').open,true);
+  assert.equal($('libraryOrderName').value,'Novo pedido');
+  assert.equal($('libraryListNote').hidden,true);
+  assert.equal($('libraryOneEach').checked,true);
+  $('libraryOrderBack').onclick();
+  assert.equal(db.list.size,1);
+  await button.onclick();
+  $('libraryOrderName').value='  Aniversário  ';
+  await $('libraryOrder').onsubmit({preventDefault:ignore});
+  const nextId=db.settings.get('recent');
+  assert.notEqual(nextId,id);
+  assert.equal(db.list.size,2);
+  assert.equal(db.list.get(id).favorite,true);
+  assert.ok(!db.list.get(nextId).favorite);
+  const expected=copy(saved.project);
+  Object.assign(expected,{name:'Aniversário',shiftX:0,shiftY:0});
+  for(const k of ['omit','slotCols','slotRows'])delete expected[k];
+  expected.arts.forEach(a=>a.qty=1);
+  assert.deepEqual(copy(state.s),expected);
+  assert.deepEqual(copy(db.data.get(nextId).project),expected);
+  state.s.arts[0].layers[0].text='Outra festa';
+  await save('Aniversário');
+  assert.deepEqual(copy(db.data.get(id)),saved);
+});
+
+test('Modelo pode manter as quantidades sem aproveitar o início usado. Duplicar continua exato',async()=>{
+  const db=memoryDB(), {lib,$,state,star,open,card}=await libraryTab(db);
+  await lib.start({...env.example(),name:'Novo pedido',skip:2,shiftX:3});
+  const quantities=state.s.arts.map(a=>a.qty);
+  await open();await star(0).onclick();
+  await card('Novo pedido').model.onclick();
+  assert.equal($('libraryOrderName').value,'Novo pedido (2)');
+  $('libraryOneEach').checked=false;
+  await $('libraryOrder').onsubmit({preventDefault:ignore});
+  assert.equal(state.s.skip,0);
+  assert.deepEqual(copy(state.s.arts.map(a=>a.qty)),copy(quantities));
+  await open();
+  await card('Novo pedido').buttons[2].onclick();
+  assert.equal(state.s.name,'Cópia de Novo pedido');
+  assert.equal(state.s.skip,2);
+  assert.equal(state.s.shiftX,3);
+});
+
+test('Modelo de lista substitui registros e quantidades por exemplos válidos para texto, QR, EAN e Code 128',async()=>{
+  const db=memoryDB(), {lib,$,state,star,open,card}=await libraryTab(db);
+  const p={...env.blankProject(),name:'Encomenda',flow:'stack',batch:{
+    fields:['Cliente','Produto','Link'],rows:[
+      {values:['NOME_PRIVADO','1234567890128','LINK_PRIVADO'],qty:4},
+      {values:['OUTRO_NOME','4006381333931','OUTRO_LINK'],qty:5}
+    ]}};
+  const art=p.arts[0];
+  art.qty=9;
+  const codes=vm.runInContext('Codes',state),grid={w:32,h:32,shape:'circle'};
+  art.layers=[
+    {type:'text',text:'Olá {Cliente}',x:0,y:0,size:4,angle:0,radius:10,arc:'straight',bold:true,color:'#010101',hidden:false},
+    codes.create('qr',grid,'','Link'),codes.create('ean13',grid,'','Produto'),
+    codes.create('code128',grid,'','Cliente'),codes.create('qr',grid,'Fixo')
+  ];
+  await lib.start(p);
+  const id=db.settings.get('recent');
+  await open();await star(0).onclick();await card(p.name).model.onclick();
+  assert.equal($('libraryListNote').hidden,false);
+  assert.equal($('libraryQuantity').hidden,true);
+  await $('libraryOrder').onsubmit({preventDefault:ignore});
+  assert.equal(state.s.arts[0].qty,1);
+  assert.deepEqual(copy(state.s.batch),{fields:p.batch.fields,rows:[{values:['Exemplo 1','0000000000000','Exemplo 3'],qty:1}]});
+  assert.deepEqual(copy(state.s.arts[0].layers),copy(art.layers));
+  assert.equal(state.s.flow,'stack');
+  const saved=db.data.get(db.settings.get('recent'));
+  assert.doesNotMatch(JSON.stringify(saved),/PRIVADO|OUTRO_|1234567890128|4006381333931/);
+  assert.doesNotThrow(()=>state.readSaved(saved));
+  assert.deepEqual(copy(db.data.get(id).project.batch),copy(p.batch));
+});
+
+test('Atualização ou remoção da estrela em outra aba cancela o uso do modelo',async()=>{
+  for(const edit of [false,true]){
+    const db=memoryDB(), first=await libraryTab(db);
+    await first.lib.start({...env.blankProject(),name:'Modelo'});
+    await first.open();await first.star(0).onclick();
+    const other=await libraryTab(db);
+    await first.card('Modelo').model.onclick();
+    if(edit)await other.save('Alterado');
+    else {await other.open();await other.star(0).onclick()}
+    await first.$('libraryOrder').onsubmit({preventDefault:ignore});
+    assert.equal(db.list.size,1);
+    assert.equal(first.$('dialog').open,true);
+    assert.match(first.$('.lib-message').textContent,/outra aba/);
+  }
 });
 
 test('Uma estrela em outra aba sobrevive ao próximo salvamento sem forçar cópia e sem sobrescrever revisões',async()=>{

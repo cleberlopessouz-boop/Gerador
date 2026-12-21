@@ -12,6 +12,97 @@ function setup(values,extra={}){
  return Object.assign(p,extra);
 }
 const ids=(g,i)=>Array.from(g.cells(i),c=>c.id);
+function compareDialog(s){
+ const nodes={},patches=[],views=[];
+ const $=id=>nodes[id];
+ function modal(title,html){
+  nodes.dialog={open:true,close(){this.open=false}};
+  for(const [,id] of html.matchAll(/id="([^"]+)"/g)){
+   const drawn=[],scales=[];
+   const ctx={drawn,save(){},restore(){},translate(){},fillRect(){},fill(){},scale(...args){scales.push(args)}};
+   nodes[id]={isConnected:true,options:[],selectedIndex:-1,drawn,scales,
+    getContext:()=>ctx,classList:{toggle(){}},append(item){this.options.push(item)},
+    replaceChildren(){this.options=[];this.selectedIndex=-1}};
+  }
+ }
+ const scope=vm.createContext({s,L:layout(s),page:2,location:{protocol:'file:'},layout,compareSheets,
+  modal,$,txt:(id,value)=>{$(id).textContent=value},fmt:n=>String(n).replace('.',','),
+  parse:value=>Number(value.replace(',','.')),bounded:engine.bounded,notify(){},
+  document:{querySelector:()=>null,createElement:()=>({})},outline:(ctx,c)=>ctx.drawn.push(c),
+  update:patch=>{patches.push(patch);Object.assign(s,patch)},changeMode:value=>views.push(value)});
+ for(const file of ['variants','studio'])vm.runInContext(fs.readFileSync('dist/'+file+'.js','utf8'),scope);
+ vm.runInContext('Studio.compare()',scope);
+ const choose=pattern=>{
+  const menu=nodes.compareChoice;
+  menu.selectedIndex=menu.options.findIndex(o=>!o.disabled&&pattern.test(o.textContent));
+  assert.ok(menu.selectedIndex>=0);
+  menu.onchange();
+ };
+ return {nodes,patches,views,scope,choose};
+}
+test('Comparação lado a lado preserva a primeira folha, a calibração e o projeto até aplicar',()=>{
+ const p=setup([68,68],{shiftX:1,shiftY:-.2,skip:1,mirror:true}),original=JSON.stringify(p);
+ const {nodes:n,patches,views,scope,choose}=compareDialog(p);
+ assert.equal(n.currentPages.textContent,'3 folhas');
+ assert.equal(n.otherPages.textContent,'2 folhas');
+ assert.equal(n.compareDelta.textContent,'Economiza 1 folha.');
+ assert.equal(n.currentPaper.drawn.length,49);
+ assert.equal(n.otherPaper.drawn.length,69);
+ assert.ok(n.otherPaper.drawn.every(c=>c.shape==='circle'));
+ assert.deepEqual(n.currentPaper.scales.at(-1),[-1,1]);
+ choose(/Paisagem.*0,8 mm/);
+ assert.match(n.otherType.textContent,/Paisagem/);
+ assert.ok(n.otherPaper.width>n.otherPaper.height);
+ assert.equal(JSON.stringify(p),original);assert.equal(scope.page,2);
+ assert.equal(patches.length,0);
+ scope.L=layout(p); // A chegada de uma imagem também pode redesenhar a mesma folha.
+ n.compareApply.onclick();
+ assert.equal(patches.length,1);assert.equal(scope.page,0);assert.deepEqual(views,['sheet']);
+ assert.equal(p.orientation,'landscape');assert.equal(p.gx,.8);
+ assert.equal(p.skip,1);assert.equal(p.shiftX,1);
+ assert.equal(layout(p).pages,2);
+ n.compareApply.onclick();assert.equal(patches.length,1);
+});
+test('Comparação indica empate ou gasto extra e bloqueia valores inválidos e projeto trocado',()=>{
+ const p=setup([70,70],{gx:.8,gy:.8});
+ const {nodes:n,scope,patches,choose}=compareDialog(p);
+ assert.equal(n.compareDelta.textContent,'Mesmo total de folhas.');
+ n.compareGap.value='12,48';n.compareGap.oninput();
+ choose(/Retrato.*12,48 mm/);
+ assert.equal(n.compareDelta.textContent,'Usa 2 folhas a mais.');
+ n.compareGap.value='';n.compareGap.oninput();n.compareGap.onblur();
+ assert.equal(n.compareApply.disabled,true);assert.equal(n.otherPaper.hidden,true);
+ n.compareApply.onclick();assert.equal(patches.length,0);
+ n.compareGap.value='1';n.compareGap.oninput();assert.equal(n.compareApply.disabled,false);
+ scope.s=example();n.compareApply.onclick();
+ assert.match(n.compareDelta.textContent,/projeto mudou/);assert.equal(patches.length,0);
+});
+test('Grades incompatíveis ficam bloqueadas e as posições usadas continuam vazias na alternativa',()=>{
+ const p=setup([35,35],{gx:.8,gy:.8,omit:[1,3],slotCols:7,slotRows:10});
+ const {nodes:n,patches}=compareDialog(p);
+ assert.equal(n.compareApply.disabled,true);assert.match(n.compareDelta.textContent,/grade mudou/);
+ n.compareGap.value='0,7';n.compareGap.oninput();
+ assert.equal(n.compareApply.disabled,false);assert.equal(n.otherPaper.drawn.length,68);
+ assert.equal(n.compareChoice.options.filter(o=>!o.disabled).length,1);
+ n.compareApply.onclick();assert.equal(patches.length,1);
+ assert.deepEqual(p.omit,[1,3]);assert.equal(layout(p).cells(0).length,68);
+});
+test('Folha mista mostra as duas formas e a economia sem aplicar a opção ao fechar',()=>{
+ const p=setup([1,4],{mixed:true,shape:'rect',mx:5,my:5,gx:2,gy:2});
+ p.arts[0].format={shape:'rect',w:105,h:220,radius:0};
+ p.arts[1].format={shape:'oval',w:89,h:69,radius:0};
+ const original=JSON.stringify(p),{nodes:n,patches,choose}=compareDialog(p);
+ assert.equal(n.compareGap,undefined);assert.equal(n.currentPages.textContent,'2 folhas');
+ assert.equal(n.otherPages.textContent,'1 folha');assert.equal(n.compareDelta.textContent,'Economiza 1 folha.');
+ assert.deepEqual(new Set(n.otherPaper.drawn.map(c=>c.shape)),new Set(['rect','circle']));
+ choose(/Por altura/);choose(/Automático/);
+ n.dialog.close();n.compareApply.onclick();assert.equal(patches.length,0);
+ assert.equal(JSON.stringify(p),original);
+ const fresh=compareDialog(p);
+ fresh.choose(/Automático/);fresh.nodes.compareApply.onclick();
+ assert.deepEqual(Object.keys(fresh.patches[0]).sort(),['orientation','packing']);
+ assert.equal(p.packing,'auto');assert.equal(layout(p).pages,1);
+});
 test('Atualização distingue a instalação inicial e só recarrega após ação explícita e gravação',async()=>{
  let change,reloads=0,saved=false;
  const service={controller:null,addEventListener(k,fn){assert.equal(k,'controllerchange');change=fn}};
@@ -21,7 +112,7 @@ test('Atualização distingue a instalação inicial e só recarrega após açã
  };
  const scope=vm.createContext({location:{protocol:'https:',reload(){reloads++}},
   document:{querySelector:()=>({})},$:key=>nodes[key],Library:{prepareReload:async()=>saved},busy:false,importing:false});
- const src=fs.readFileSync('dist/studio.js','utf8').replace('return {sync,init,help};','return {watchUpdates,reloadEditor};');
+ const src=fs.readFileSync('dist/studio.js','utf8').replace('return {sync,init,help,compare};','return {watchUpdates,reloadEditor};');
  const api=vm.runInContext(src+'\nStudio',scope);
  api.watchUpdates(service);
  service.controller={};change();

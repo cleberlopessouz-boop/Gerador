@@ -540,7 +540,7 @@ const Templates = (() => {
 
   // O topo e o adesivo reservam a metade inferior ao nome e à idade.
   // Na tag a ilustração fica na coluna sob o furo, à esquerda do texto.
-  function partyArt(c,t,part){
+  function partyArt(c,t,part,photo){
     const tag=part==='tag',small=part!=='top';
     c.save();c.lineJoin='round';c.lineCap='round';
     if(!tag){
@@ -567,9 +567,11 @@ const Templates = (() => {
         c.restore();
       }
     }
-    const k=tag ? .4 : t.draw===balloon ? 1.27 : 1.38;
-    c.translate(tag?-16:0,tag?1:-19);c.scale(k,k);
-    t.draw(c,small);
+    if(!photo){
+      const k=tag ? .4 : t.draw===balloon ? 1.27 : 1.38;
+      c.translate(tag?-16:0,tag?1:-19);c.scale(k,k);
+      t.draw(c,small);
+    }
     c.restore();
   }
   function motif(c,x,y,scale,id){
@@ -598,7 +600,7 @@ const Templates = (() => {
     if(!Number.isInteger(age)||age<1||age>120)throw Error('Use uma idade inteira de 1 a 120.');
     return age+(months?age===1?' mês':' meses':age===1?' ano':' anos');
   }
-  function partyParts({name,age,theme,qty,unit='years'}){
+  function partyParts({name,age,theme,qty,unit='years',photo=null}){
     const t=themes[theme];
     name=name.trim();
     if(!name||name.length>28)throw Error('Digite um nome de até 28 caracteres.');
@@ -620,13 +622,14 @@ const Templates = (() => {
     const round=(label,d,amount)=>{
       const k=d/100;
       return {name:label,theme,qty:amount,w:d,h:d,bg:t.bg,shape:'circle',radius:0,color:t.line,
+        portrait:photo&&{canvas:photo,x:0,y:-20*k,size:38*k},
         layers:[ageLine(8*k,29*k,25*k),title(14*k,73*k,9*k)],
         draw(c){
           c.scale(k,k);
-          if(t.draw)return partyArt(c,t,d===100?'top':'sticker');
+          if(t.draw)return partyArt(c,t,d===100?'top':'sticker',photo);
           oval(c,46.4,46.4,t.line,.75);
           for(let i=0;i<62;i++)circle(c,43.2*Math.cos(2*i*Math.PI/62),43.2*Math.sin(2*i*Math.PI/62),.59,t.line);
-          motif(c,0,-16,1.25,theme);
+          if(!photo)motif(c,0,-16,1.25,theme);
           for(const side of [-1,1]){
             sparkle(c,side*28,-12,3.3,t.accent);
             sparkle(c,side*20,24,1.9,t.accent);
@@ -636,12 +639,15 @@ const Templates = (() => {
     return [
       round('Topo de bolo',100,qty[0]),round('Adesivo',38,qty[1]),
       {name:'Tag de lembrança',theme,qty:qty[2],w:55,h:32,shape:'rect',radius:3.5,bg:t.bg,color:t.line,
+       portrait:photo&&{canvas:photo,x:-16,y:.6,size:13.5},
        layers:[text('COM CARINHO',2.6,t.ink,-7,8),ageLine(2.95,29,7,8),title(5.8,30,.1,8)],
        draw(c){
          frame(c,51,28,2.7,t.line,.35);
          circle(c,-16,-9,1.6,t.line);circle(c,-16,-9,1,t.bg);
-         if(t.draw)partyArt(c,t,'tag');
-         else motif(c,-16,1,.45,theme);
+         if(!photo){
+           if(t.draw)partyArt(c,t,'tag');
+           else motif(c,-16,1,.45,theme);
+         }
          sparkle(c,-16,9,1.6,t.accent);
        }}
     ];
@@ -652,10 +658,17 @@ const Templates = (() => {
     project.name=('Kit de festa · '+name.trim()).slice(0,60);
     project.mixed=included.length>1;
     if(project.mixed)project.packing='auto';
+    let photoSrc;
     project.arts=included.map(d=>{
       const {w,h,radius,shape,bg}=d;
       const src=encode?illustration(d,20).toDataURL('image/png'):blankImage;
       const art=makeProject(d,src).arts[0];
+      // As peças compartilham o mesmo recorte, mas cada camada é independente.
+      if(encode&&d.portrait){
+        const {canvas,x,y,size}=d.portrait;
+        photoSrc??=canvas.toDataURL('image/png');
+        art.layers.unshift({type:'image',file:'Foto do kit.png',src:photoSrc,x,y,size,angle:0,hidden:false});
+      }
       if(project.mixed)art.format={w,h,radius,shape,bg};
       return {...art,qty:d.qty};
     });
@@ -663,6 +676,94 @@ const Templates = (() => {
   }
   function dimensions(d){
     return (d.shape==='circle'?'Ø '+d.w:d.w+' × '+d.h)+' mm';
+  }
+  // X e Y deslocam a foto dentro do círculo. Nos extremos ainda há imagem até a borda.
+  function photoCrop(image,zoom,x,y){
+    const {width,height}=image;
+    const side=Math.min(width,height)*100/Math.max(100,Math.min(300,zoom));
+    const start=(length,offset)=>(length-side)*(100-Math.max(-100,Math.min(100,offset)))/200;
+    return {sx:start(width,x),sy:start(height,y),side};
+  }
+  function drawPhoto(canvas,image,zoom,x,y){
+    const {sx,sy,side}=photoCrop(image,zoom,x,y);
+    // 600 px cobrem 38 mm a 400 dpi. Não amplie fotos menores para preservar o aviso de baixa resolução.
+    const n=Math.max(1,Math.min(600,Math.floor(side)));
+    if(n!==canvas.width)canvas.width=canvas.height=n;
+    const c=canvas.getContext('2d');
+    c.clearRect(0,0,n,n);c.save();
+    circle(c,n/2,n/2,n/2,'#fff');
+    c.beginPath();c.arc(n/2,n/2,n*.484,0,Math.PI*2);c.clip();
+    c.imageSmoothingQuality='high';
+    c.drawImage(image,sx,sy,side,side,0,0,n,n);
+    c.restore();
+    return side;
+  }
+  function partyPhoto(field,refresh,schedule){
+    const add=field('#partyPhotoAdd'),file=field('#partyPhotoFile'),remove=field('#partyPhotoRemove');
+    const tools=field('#partyPhotoTools'),canvas=field('#partyPhotoPreview'),info=field('#partyPhotoStatus');
+    const zoom=field('#partyPhotoZoom'),x=field('#partyPhotoX'),y=field('#partyPhotoY');
+    const state={photo:null,revision:0,loading:false};
+    let image,drag;
+    function adjust(){
+      if(!image)return;
+      const side=drawPhoto(canvas,image,+zoom.value,+x.value,+y.value);
+      x.disabled=image.width===side;y.disabled=image.height===side;
+      for(const input of [zoom,x,y])
+        input.style.setProperty('--p',100*(input.value-input.min)/(input.max-input.min)+'%');
+      field('#partyPhotoScale').textContent=zoom.value+'%';
+      state.revision++;
+    }
+    function reset(){
+      zoom.value=100;x.value=y.value=0;adjust();
+    }
+    function choose(next){
+      image=next;drag=null;
+      state.photo=image?canvas:null;
+      tools.hidden=remove.hidden=!image;
+      add.textContent=image?'Trocar foto':'Adicionar foto';
+      info.textContent=image?'A foto substitui o desenho nas peças. Só o recorte fica no projeto.':'';
+      if(image)reset();
+      else{
+        canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+        state.revision++;
+      }
+    }
+    add.onclick=()=>file.click();
+    remove.onclick=()=>{choose(null);refresh();add.focus()};
+    field('#partyPhotoReset').onclick=()=>{reset();refresh()};
+    file.onchange=async e=>{
+      e.stopPropagation();
+      const selected=file.files[0];file.value='';
+      if(!selected||state.loading)return;
+      state.loading=add.disabled=remove.disabled=true;
+      info.textContent='Abrindo foto…';refresh();
+      try{
+        const {im}=await readPiece(selected);
+        if(file.isConnected)choose(im);
+      }catch(error){
+        info.textContent=(error.message||'Não foi possível abrir a foto.')+(image?' A foto anterior foi mantida.':'');
+      }finally{
+        state.loading=add.disabled=remove.disabled=false;
+        refresh();
+      }
+    };
+    tools.oninput=adjust;
+    canvas.onpointerdown=e=>{
+      if(!image||drag||e.button!==0)return;
+      const {side}=photoCrop(image,+zoom.value,0,0);
+      const scale=200*side/canvas.getBoundingClientRect().width;
+      drag={id:e.pointerId,left:e.clientX,top:e.clientY,x:+x.value,y:+y.value,
+        dx:x.disabled?0:scale/(image.width-side),dy:y.disabled?0:scale/(image.height-side)};
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove=e=>{
+      if(drag?.id!==e.pointerId)return;
+      x.value=drag.x+(e.clientX-drag.left)*drag.dx;
+      y.value=drag.y+(e.clientY-drag.top)*drag.dy;
+      adjust();schedule();
+    };
+    canvas.onlostpointercapture=()=>{drag=null;refresh()};
+    return state;
   }
   function party(dialog){
     const fresh=!dialog;
@@ -676,6 +777,15 @@ const Templates = (() => {
       '<label>Idade<input id="partyAge" type="number" inputmode="numeric" value="5" min="1" max="120" required></label>'+
       '<label>Mostrar idade<select id="partyUnit"><option value="years">Em anos</option><option value="months">Em meses</option><option value="hide">Sem idade</option></select></label>'+
       '<label>Tema<select id="partyTheme"></select></label></div>'+
+      '<div class="party-photo-actions"><button type="button" class="outline" id="partyPhotoAdd">Adicionar foto</button>'+
+      '<input id="partyPhotoFile" type="file" hidden accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">'+
+      '<button type="button" class="link" id="partyPhotoRemove" hidden>Remover foto</button>'+
+      '<small id="partyPhotoStatus" aria-live="polite"></small></div>'+
+      '<div id="partyPhotoTools" hidden><div><canvas id="partyPhotoPreview" width="1" height="1" role="img" aria-label="Recorte da foto. Arraste ou use os controles para mover."></canvas>'+
+      '<button type="button" class="link" id="partyPhotoReset">Redefinir</button></div>'+
+      '<div><label>Zoom <span id="partyPhotoScale"></span><input id="partyPhotoZoom" type="range" min="100" max="300" value="100"></label>'+
+      '<label>Horizontal<input id="partyPhotoX" type="range" min="-100" max="100" value="0"></label>'+
+      '<label>Vertical<input id="partyPhotoY" type="range" min="-100" max="100" value="0"></label></div></div>'+
       '<div class="party-toolbar"><strong>Quantidade por peça</strong><button class="link" type="button" id="partySingle">Uma de cada</button></div>'+
       '<div id="partyParts"></div>'+
       '<p id="partyStatus" role="status"></p>'+
@@ -698,18 +808,20 @@ const Templates = (() => {
       list.append(card);return input;
     });
     let parts,last='',timer;
+    const photo=partyPhoto(field,refresh,schedule);
     function refresh(){
       if(!form.isConnected)return;
       clearTimeout(timer);
       apply.disabled=true;parts=null;
+      if(photo.loading)return;
       try{
         age.disabled=unit.value==='hide';
         const values={name:name.value,age:age.disabled&&(!Number.isInteger(+age.value)||+age.value<1||+age.value>120)?1:+age.value,
-          unit:unit.value,theme:+theme.value,qty:qty.map(input=>input.value===''?NaN:+input.value)};
+          unit:unit.value,theme:+theme.value,photo:photo.photo,qty:qty.map(input=>input.value===''?NaN:+input.value)};
         const current=partyParts(values);
         const grid=layout(kitProject(current,name.value,false));
         if(grid.error)throw Error(grid.error);
-        const signature=JSON.stringify([values.name,values.age,values.theme,values.unit]);
+        const signature=JSON.stringify([values.name,values.age,values.theme,values.unit,photo.revision]);
         current.forEach((d,i)=>{
           const card=list.children[i];
           if(last!==signature)card.firstChild.replaceChildren(preview(d));
@@ -723,10 +835,11 @@ const Templates = (() => {
     }
     field('#partyBack').onclick=()=>catalog(dialog,'Festas');
     field('#partySingle').onclick=()=>{qty.forEach(input=>input.value=1);refresh()};
-    form.oninput=()=>{
+    function schedule(){
       clearTimeout(timer);apply.disabled=true;parts=null;
       timer=setTimeout(refresh,80);
-    };
+    }
+    form.oninput=schedule;
     form.onchange=refresh;
     form.onsubmit=e=>{
       e.preventDefault();refresh();
@@ -738,12 +851,16 @@ const Templates = (() => {
   }
 
 
-  function illustration(design,density){
+  function illustration(design,density,withPhoto=false){
     const canvas=surface(design.w*density,design.h*density);
     const ctx=canvas.getContext('2d');
     ctx.translate(canvas.width/2,canvas.height/2);
     ctx.scale(density,density);
-    design.draw(ctx);
+    ctx.save();design.draw(ctx);ctx.restore();
+    if(withPhoto&&design.portrait){
+      const {canvas:crop,x,y,size}=design.portrait;
+      ctx.drawImage(crop,x-size/2,y-size/2,size,size);
+    }
     return canvas;
   }
   function makeProject(d,src){
@@ -761,7 +878,7 @@ const Templates = (() => {
     const project=makeProject(d,blankImage),art=project.arts[0];
     // A miniatura oferece prévia rápida da silhueta, sem recalcular o corte de cada desenho.
     const item=d.sticker?{...art,sticker:0,guide:false,bg:'transparent'}:art;
-    paintLabel(label,layout(project),{...project,...item},illustration(d,density));
+    paintLabel(label,layout(project),{...project,...item},illustration(d,density,true));
     label.setAttribute('aria-hidden','true');
     return label;
   }
@@ -849,5 +966,5 @@ const Templates = (() => {
     const names=['Geleia caseira','Casa de chá','Sol de bolso'];
     return names.map(name=>designs.find(d=>d.name===name)).filter(Boolean).map(preview);
   }
-  return {open,party:()=>party(),partyThemes,partyParts,ageLabel,kitProject,featured};
+  return {open,party:()=>party(),partyThemes,partyParts,ageLabel,kitProject,photoCrop,featured};
 })();

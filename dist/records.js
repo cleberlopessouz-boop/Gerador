@@ -25,10 +25,10 @@ const Records=(()=>{
   }
   return (pages.length===1?'Folha ':'Folhas ')+parts.join(', ');
  }
- function windowOf(items,query,start,size){
+ function windowOf(items,query,start,size,warningRows){
   const term=fold(query),pick=/^#(\d+)$/.exec(term);
-  const matches=pick?items.filter(a=>a.index+1===Number(pick[1])):
-   term?items.filter(a=>a.search.includes(term)):items;
+  const matches=items.filter(a=>(!warningRows||warningRows.has(a.index))&&
+   (pick?a.index+1===Number(pick[1]):a.search.includes(term)));
   const length=matches.length;
   const from=Math.max(0,Math.floor(Math.min(length-1,start)/size)*size);
   return {length,from,rows:matches.slice(from,from+size)};
@@ -126,35 +126,81 @@ const Records=(()=>{
  }
  function open(){
   if(!s.batch||busy||importing||!ready())return;
-  let project=s;
-  const sheet=L,items=indexRows(project.batch,sheet);
+  let project=s,batch=s.batch,sheet=L;
+  const arts=s.arts,items=indexRows(batch,sheet);
+  const current=()=>s===project&&s.arts===arts&&s.batch===batch&&sheet===L&&!busy&&!importing;
   const dialog=document.createElement('dialog');
   dialog.id='records';
   dialog.setAttribute('aria-labelledby','recordsTitle');
   dialog.innerHTML='<div class="title"><h2 id="recordsTitle">Conferir etiquetas</h2><button autofocus class="exitRecords">Fechar</button></div>'+
-   '<input type="search" placeholder="Buscar dados ou nº (#12)" aria-label="Buscar nas etiquetas" maxlength="180" autocomplete="off">'+
+   '<div class="recordTools"><input type="search" placeholder="Buscar dados ou nº (#12)" aria-label="Buscar nas etiquetas" maxlength="180" autocomplete="off">'+
+   '<label><input id="recordWarnings" type="checkbox" aria-controls="recordList">Só com avisos</label></div>'+
    '<div class="recordNotice"><p role="status">Toque na arte para abrir o registro ou em Editar para corrigir os dados.</p>'+
    '<button type="button" hidden id="recordUndo">Desfazer</button></div>'+
    '<div class="recordPages"><button class="outline">Anteriores</button><strong role="status"></strong><button class="outline">Próximas</button></div>'+
-   '<div class="recordGrid" role="list" aria-label="Prévia dos registros"></div>';
+   '<div class="recordScan" hidden><progress aria-label="Verificação de avisos"></progress><span></span>'+
+   '<p>Para cancelar, desmarque Só com avisos.</p></div>'+
+   '<div class="recordGrid" id="recordList" role="list" aria-label="Prévia dos registros"></div>';
   const search=dialog.querySelector('input'),grid=dialog.querySelector('.recordGrid');
+  const filter=dialog.querySelector('#recordWarnings'),scan=dialog.querySelector('.recordScan');
   const [close,undo,previous,next]=dialog.querySelectorAll('button');
   const count=dialog.querySelector('.recordPages strong'),notice=dialog.querySelector('.recordNotice p');
   const size=matchMedia('(max-width:600px)').matches?4:8;
-  let start=Batch.index,version=0,base,frame;
+  let start=Batch.index,version=0,base,frame,warningRows,checking=false;
   function el(tag,parent,text){
    const child=document.createElement(tag);
    if(text!==undefined)child.textContent=text;
    parent.append(child);return child;
   }
   const image=()=>base??=getArt(project.arts[0]);
+  function stale(){
+   dialog.close();notify('A lista mudou. Abra a galeria novamente.');
+  }
+  // Só a verificação solicitada percorre a lista inteira. A busca e as
+  // páginas reutilizam os índices, sem gerar as miniaturas das outras linhas.
+  async function checkWarnings(request){
+   const progress=scan.querySelector('progress'),value=scan.querySelector('span');
+   const pending=()=>dialog.open&&request===version&&filter.checked;
+   const active=()=>pending()&&current();
+   function report(done,total){
+    if(!active())return;
+    progress.max=total;progress.value=done;
+    value.textContent=done+' de '+total;
+   }
+   checking=undo.disabled=previous.disabled=next.disabled=true;
+   count.textContent='Verificando…';scan.hidden=false;
+   report(0,items.length);
+   let matches;
+   try{
+    await fontsLoaded;
+    if(active())matches=await Preflight.warningRows(project,sheet,images,image,report,active);
+   }catch{} // A lista não deve parecer livre de avisos quando a análise falhar.
+   if(!pending())return;
+   if(!current())return stale();
+   checking=undo.disabled=false;scan.hidden=true;
+   if(!matches){
+    count.textContent='Verificação incompleta';
+    el('p',grid,'Não foi possível conferir a lista. Desmarque Só com avisos para continuar.');
+    return;
+   }
+   warningRows=matches;show();
+  }
   function refreshRow(index,message){
    // As quantidades e posições permanecem iguais. Reaplique a busca com os dados atuais.
-   items[index]=entry(project.batch.rows[index],index,items[index].pages);
+   batch=project.batch;sheet=L;
+   items[index]=entry(batch.rows[index],index,items[index].pages);
+   if(warningRows){
+    try{
+     const found=Preflight.inspect(project,sheet,images,image,undefined,new Set([index]));
+     if(found.length)warningRows.add(index);
+     else warningRows.delete(index);
+    }catch{warningRows=undefined}
+   }
    const scroll=grid.scrollTop;
    show();grid.scrollTop=scroll;
    const edit=grid.querySelector('#recordEdit'+index);
-   notice.textContent=message+(!edit?' Fora desta página ou busca.':'');
+   notice.textContent=message+(filter.checked&&warningRows&&!warningRows.has(index)?
+    ' Sem avisos neste registro.':!edit?' Fora desta página ou busca.':'');
    (edit||(!undo.hidden?undo:search)).focus({preventScroll:true});
    if(edit)edit.scrollIntoView({block:'nearest'});
   }
@@ -162,7 +208,7 @@ const Records=(()=>{
    undo.hidden=false;
    undo.onclick=()=>{
     undo.hidden=true;
-    if(s!==project||s.batch!==after||back.at(-1)?.batch!==before){
+    if(!current()||s.batch!==after||back.at(-1)?.batch!==before){
      notice.textContent='A lista mudou. Abra a galeria novamente.';return;
     }
     travel(back,forward);project=s;
@@ -171,15 +217,19 @@ const Records=(()=>{
    refreshRow(index,'Registro #'+(index+1)+' salvo.');
   }
   function show(){
+   if(!current())return stale();
    const request=++version;
    cancelAnimationFrame(frame);
-   const {length,from,rows}=windowOf(items,search.value,start,size);
-   start=from;
-   count.textContent=length===1?'1 resultado':length?(start+1)+'–'+(start+rows.length)+' de '+length:'0 de '+items.length;
-   previous.disabled=!start;next.disabled=start+rows.length>=length;
+   checking=undo.disabled=false;scan.hidden=true;
    grid.replaceChildren();grid.scrollTop=0;
+   if(filter.checked&&!warningRows)return checkWarnings(request);
+   const {length,from,rows}=windowOf(items,search.value,start,size,filter.checked?warningRows:null);
+   start=from;
+   count.textContent=length===1?'1 resultado':length?(start+1)+'–'+(start+rows.length)+' de '+length:'0 resultados';
+   previous.disabled=!start;next.disabled=start+rows.length>=length;
    if(!length){
-    el('p',grid,'Nenhum registro encontrado. Tente outro texto ou use # seguido do número do registro.');
+    el('p',grid,!filter.checked?'Nenhum registro encontrado. Tente outro texto ou use # seguido do número do registro.':
+     warningRows.size?'Nenhum registro com avisos corresponde à busca.':'Nenhum aviso de impressão nesta lista.');
     return;
    }
    const jobs=rows.map(row=>{
@@ -189,7 +239,7 @@ const Records=(()=>{
     if(row.index===Batch.index)button.setAttribute('aria-current','true');
     button.onclick=()=>{
      dialog.close();
-     if(project===s)Batch.selectRecord(row.index);
+     if(current())Batch.selectRecord(row.index);
     };
     const heading=el('span',button);
     el('b',heading,'#'+(row.index+1));
@@ -207,7 +257,7 @@ const Records=(()=>{
     const edit=el('button',card,'Editar');
     edit.className='recordEdit';edit.id='recordEdit'+row.index;
     edit.setAttribute('aria-label','Editar registro '+(row.index+1));
-    edit.onclick=()=>editor(project,sheet,row,image,saved);
+    edit.onclick=()=>current()?editor(project,sheet,row,image,saved):stale();
     return ()=>{
      try{
       const warnings=draw(canvas,project,sheet,row.index,image());
@@ -237,7 +287,8 @@ const Records=(()=>{
   }
   previous.onclick=()=>{start-=size;show();if(previous.disabled)next.focus()};
   next.onclick=()=>{start+=size;show();if(next.disabled)previous.focus()};
-  search.oninput=()=>{start=0;show()};
+  search.oninput=()=>{start=0;if(!checking)show()};
+  filter.onchange=()=>{start=0;return show()};
   close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
    version++;cancelAnimationFrame(frame);dialog.remove();

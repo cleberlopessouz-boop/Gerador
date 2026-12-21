@@ -29,11 +29,12 @@ function gallery(accept=true) {
     Library:{start:async p=>{projects.push(p);return accept}},
     changeTab:name=>tabs.push(name)
   });
-  for (const file of ['samples','layers','engine','batch','templates'])
+  for (const file of ['samples','layers','engine','batch','templates','partyedit'])
     vm.runInContext(fs.readFileSync('dist/'+file+'.js','utf8'),env);
   vm.runInContext('Templates.open()',env);
   return {buttons:buttons.filter(b=>b.className!=='tpl-kit'),all:buttons,filters,projects,tabs,dialog,
-   layout:env.layout,readSaved:env.readSaved,Batch:vm.runInContext('Batch',env),Templates:vm.runInContext('Templates',env)};
+   layout:env.layout,readSaved:env.readSaved,Batch:vm.runInContext('Batch',env),Templates:vm.runInContext('Templates',env),
+   PartyEdit:vm.runInContext('PartyEdit',env)};
 }
 
 test('Cada modelo cria um projeto independente, editável e com uma folha completa',async()=>{
@@ -181,6 +182,61 @@ test('O kit respeita as quantidades, inclusive zero, e não aceita uma folha vaz
   assert.equal(layout(kit).w,38);assert.equal(layout(kit).pages,1);
   for(const invalid of [{age:0},{age:1.4},{name:'   '},{theme:-1},{theme:1.1},{theme:Templates.partyThemes.length},{qty:[0,0,0]},{qty:[1,-1,2]},{qty:[1,2.2,1]}])
     assert.throws(()=>Templates.partyParts({...opts,...invalid}));
+});
+
+test('O recorte do kit é quadrado, centralizado e não sai da foto nem no limite dos controles',()=>{
+  const {photoCrop}=gallery().Templates;
+  for(const [width,height] of [[1800,1200],[1200,1800],[900,900],[329,101]]){
+    const image={width,height},min=Math.min(width,height);
+    const {sx,sy,side}=photoCrop(image,100,0,0);
+    assert.deepEqual([sx,sy,side],[(width-min)/2,(height-min)/2,min]);
+    for(const zoom of [100,170,300]){
+      const low=photoCrop(image,zoom,100,100),high=photoCrop(image,zoom,-100,-100);
+      assert.equal(low.side,min*100/zoom);
+      assert.deepEqual([low.sx,low.sy],[0,0]);
+      assert.ok(Math.abs(high.sx+high.side-width)<1e-8&&Math.abs(high.sy+high.side-height)<1e-8);
+    }
+  }
+});
+
+test('O kit guarda apenas o recorte em camadas independentes e aceita editar os textos ao reabrir',()=>{
+  const {Templates,layout,readSaved,PartyEdit}=gallery();
+  const src='data:image/png;base64,Rk9UTw==';
+  for(const theme of Templates.partyThemes.keys()){
+    let encodes=0;
+    const photo={toDataURL(type){assert.equal(type,'image/png');encodes++;return src}};
+    const opts={name:'Iara',theme,qty:[1,6,12],age:8,unit:'hide'};
+    const parts=Templates.partyParts({...opts,photo});
+    Templates.kitProject(parts,opts.name,false);
+    assert.equal(encodes,0,'A prévia não deve codificar fotos durante o ajuste');
+    const kit=Templates.kitProject(parts,opts.name);
+    assert.equal(encodes,1);
+    assert.notEqual(kit.arts[0].layers[0],kit.arts[1].layers[0]);
+    const p=readSaved({matriz:3,project:JSON.parse(JSON.stringify(kit))});
+    const plain=Templates.kitProject(Templates.partyParts(opts),opts.name);
+    assert.deepEqual(layout(p).cells(0),layout(plain).cells(0));
+    assert.equal(PartyEdit.items(p).length,3);
+    const after=PartyEdit.change(p,{name:'Ana',age:1,months:true},new Set([0,1,2]),(l,str)=>str.length*.5).patch.arts;
+    for(const [i,art] of p.arts.entries()){
+      const [crop,...texts]=art.layers;
+      assert.deepEqual([crop.type,crop.file,crop.src,crop.hidden],['image','Foto do kit.png',src,false]);
+      assert.deepEqual(texts,Array.from(plain.arts[i].layers));
+      assert.ok(texts.every(l=>l.type==='text'));
+      if(i===2){
+        assert.ok(crop.x+crop.size/2<-7,'Preserva a coluna do nome e da idade');
+        assert.ok(crop.y-crop.size/2>-7.4&&crop.y+crop.size/2<7.4,'Preserva o furo e a estrela');
+      }else{
+        assert.ok(crop.y+crop.size/2<0,'A foto fica acima da faixa de texto');
+        assert.ok(crop.size/2-crop.y<art.format.h*.43,'A foto fica dentro da moldura');
+      }
+      assert.equal(after[i].layers[0],crop);
+      assert.equal(after[i].layers.at(-1).text,'Ana');
+      assert.equal(after[i].layers.at(-2).text,'1 mês');
+    }
+    const single=Templates.kitProject([parts[2]],opts.name);
+    assert.equal(single.arts.length,1);
+    assert.equal(single.arts[0].layers[0].src,src);
+  }
 });
 
 // O encaixe trabalha com os retângulos de corte, inclusive para os círculos.

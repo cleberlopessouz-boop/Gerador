@@ -492,6 +492,61 @@ const Library = (() => {
     rows.scrollTop=0;
     $(select?'libraryFilter':$('libraryChoose').hidden?'libraryActive':'libraryChoose').focus({preventScroll:true});
   }
+  async function currentRecord(item, template = false) {
+    const record = await read(item.id);
+    if (record && !record.meta.trash && record.meta.version === item.version && (!template || record.meta.favorite)) return record;
+    await refresh();
+    report('O projeto mudou em outra aba. Confira a lista atualizada.');
+  }
+  function newOrder(file,name,oneEach) {
+    // readSaved reconstrói inclusive as camadas, sem editar o projeto ou a miniatura do favorito.
+    const project = readSaved(file);
+    Object.assign(project,{name,skip:0,shiftX:0,shiftY:0});
+    delete project.omit;
+    delete project.slotCols;
+    delete project.slotRows;
+    if (project.batch) {
+      const art = project.arts[0];
+      // Conserve as ligações por coluna. A linha fictícia precisa servir também aos códigos.
+      const values = project.batch.fields.map((field,i) =>
+        art.layers.some(l => l.type==='code' && l.field===field && l.kind==='ean13') ? '0000000000000' : 'Exemplo '+(i+1));
+      project.batch.rows = [{values,qty:1}];
+      art.qty = 1;
+      Codes.validateProject(project);
+    } else if (oneEach) {
+      for (const art of project.arts) art.qty = 1;
+    }
+    return project;
+  }
+  function useTemplate(item,button,hasList) {
+    const modal = $('libraryTemplate'), name = $('libraryOrderName'), one = $('libraryOneEach');
+    $('librarySource').textContent = item.name;
+    $('libraryListNote').hidden = !hasList;
+    $('libraryQuantity').hidden = hasList;
+    name.value = LibraryArchive.copyName('Novo pedido',new Set(listing.map(entry => entry.name)));
+    one.checked = true;
+    modal.onclose = () => {
+      if (dialog.open) (button.isConnected ? button : $('libraryFavorites')).focus({preventScroll:true});
+    };
+    $('libraryOrder').onsubmit = e => {
+      e.preventDefault();
+      const title = name.value.trim(), oneEach = one.checked;
+      if (!title) return name.focus();
+      modal.close();
+      return action(async () => {
+        // Outra aba pode ter alterado ou descartado o favorito enquanto o formulário estava aberto.
+        const record = await currentRecord(item,true);
+        if (!record) return;
+        const project = newOrder(record.file,title,oneEach);
+        if (await switchTo(project,null)) {
+          dialog.close();
+          if (!lastFailure) notify(project.batch ? 'Novo projeto aberto. Troque o exemplo em “Editar lista”.' : 'Novo projeto aberto. O favorito foi mantido.');
+        }
+      });
+    };
+    modal.showModal();
+    name.select();
+  }
   function showRows() {
     const query = plain($('libraryFilter').value);
     const favorites = !inTrash && $('libraryFavorites').getAttribute('aria-pressed') === 'true';
@@ -531,7 +586,8 @@ const Library = (() => {
         '<label class="lib-open lib-pick"><input type="checkbox">'+meta+'</label>' : inTrash ?
         '<div class="lib-open">'+meta+'</div><div class="lib-actions"><button>Restaurar</button><button>Excluir de vez</button></div>' :
         '<button class="lib-open">'+meta+'</button><button class="lib-star">'+starIcon+'</button>'+
-        '<div class="lib-actions"><button>Duplicar</button><button>Lixeira</button></div>';
+        '<div class="lib-actions">'+(item.favorite ? '<button class="lib-use">Usar como modelo</button>' : '')+
+        '<button>Duplicar</button><button>Lixeira</button></div>';
       const [count,date] = card.querySelectorAll('small');
       card.querySelector('strong').textContent = item.name;
       count.textContent = (here ? 'Aberto · ' : '') + item.count + (item.count === 1 ? ' etiqueta' : ' etiquetas') + (item.paper === 'custom' ? '' : ' · ' + item.paper);
@@ -563,7 +619,16 @@ const Library = (() => {
         purge.onclick = () => changeRow(card,item,'erase');
         continue;
       }
-      const [open,star,duplicate,discard] = card.querySelectorAll('button');
+      const [open,star,duplicate,discard] = card.querySelectorAll('button:not(.lib-use)');
+      if (item.favorite) {
+        card.className += ' lib-favorite';
+        const use = card.querySelector('.lib-use');
+        use.setAttribute('aria-label','Usar como modelo · '+item.name);
+        use.onclick = () => action(async () => {
+          const record = await currentRecord(item,true);
+          if (record) useTemplate(item,use,!!record.file.project.batch);
+        });
+      }
       discard.setAttribute('aria-label','Mover para a lixeira '+item.name);
       discard.onclick = () => changeRow(card,item,'discard');
       star.title = item.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos';
@@ -581,11 +646,8 @@ const Library = (() => {
       [open,duplicate].forEach((button,i) => {
         button.setAttribute('aria-label', ['Abrir','Duplicar'][i] + ' ' + item.name);
         button.onclick = () => action(async () => {
-          const record = await read(item.id);
-          if (!record || record.meta.trash || record.meta.version !== item.version) {
-            await refresh();
-            return report('O projeto mudou em outra aba. Confira a lista atualizada.');
-          }
+          const record = await currentRecord(item);
+          if (!record) return;
           if (button === open && here) return dialog.close();
           const project = readSaved(record.file);
           if (button === duplicate) project.name = ('Cópia de ' + project.name).slice(0,60);
@@ -674,6 +736,18 @@ const Library = (() => {
       '<button class="primary" id="librarySelected" disabled>Baixar seleção</button></div>'+
       '<div id="libraryEnd" class="lib-end"><button id="libraryBackup" class="outline">Baixar só este projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
     document.body.append(dialog);
+    const template = document.createElement('dialog');
+    template.id = 'libraryTemplate';
+    template.setAttribute('aria-labelledby','libraryOrderTitle');
+    template.innerHTML = '<form id="libraryOrder"><h2 id="libraryOrderTitle">Usar como modelo</h2>'+
+      '<p>O favorito <strong id="librarySource"></strong> fica intacto. O novo projeto mantém as medidas, as artes e as camadas, com folha nova e ajustes da impressora zerados.</p>'+
+      '<label>Nome do novo projeto<input id="libraryOrderName" required maxlength="60" pattern=".*\\S.*" title="Digite o nome do novo projeto" autofocus></label>'+
+      '<label id="libraryQuantity"><input type="checkbox" id="libraryOneEach">Começar com uma etiqueta de cada arte</label>'+
+      '<p id="libraryListNote">A lista mantém as colunas e troca todos os registros por uma linha de exemplo. Substitua em <strong>Editar lista</strong> antes de imprimir. Textos, imagens e códigos fixos continuam iguais.</p>'+
+      '<div class="lib-end"><button type="button" class="outline" id="libraryOrderBack">Cancelar</button>'+
+      '<button class="primary" type="submit">Criar projeto</button></div></form>';
+    document.body.append(template);
+    $('libraryOrderBack').onclick = () => template.close();
     rows = dialog.querySelector('.lib-rows');
     message = dialog.querySelector('.lib-message');
     $('libraryClose').onclick = () => dialog.close();

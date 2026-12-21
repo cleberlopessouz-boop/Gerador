@@ -35,57 +35,123 @@ const Studio=(()=>{
    txt('compareHint',label);
   }
  }
- function compare(){
-  modal('Aproveitamento da folha',
-   '<div class="comparePanel"><p id="currentSheet"></p>'+
-   '<label class="gapInput">Espaço para corte nas alternativas <span class="input"><input type="text" id="compareGap" inputmode="decimal" maxlength="6">mm</span></label>'+
-   '<div id="compareList" aria-live="polite"></div>'+
-   '<p class="compareNote">Em folhas pré-cortadas, siga o gabarito do fabricante. Confira as margens da impressora e faça uma prova a 100%.</p></div>');
-  const input=$('compareGap'),list=$('compareList');
-  input.value=fmt(gap);
-  txt('currentSheet',L.error?'Atual · '+L.error:'Atual · '+L.per+' lugares por folha · '+sheetCount(L.pages)+' para '+L.total+' etiquetas.');
-  function sheetCount(n){return n+(n===1?' folha':' folhas')}
-  function results(){
-   list.replaceChildren();
-   const value=parse(input.value);
-   if(!input.value.trim()||!Number.isFinite(value)||value<0||value>200){
-    list.textContent='Use um espaço de 0 a 200 mm.';return;
-   }
-   gap=bounded('gx',value);
-   for(const {patch,grid:g,compact} of compareSheets(s,gap)){
-    const same=!L.error&&g.cols===L.cols&&g.rows===L.rows&&patch.gx===s.gx&&patch.gy===s.gy&&patch.orientation===s.orientation;
-    const row=document.createElement('button');
-    row.className='sheetOption';
-    row.innerHTML='<span><strong></strong><small></small><small></small></span><b></b>';
-    const [label,details,economy]=row.querySelectorAll('strong,small');
-    const orientation=patch.orientation==='portrait'?'Retrato':'Paisagem';
-    label.textContent=orientation+' · '+(g.error?'Indisponível':g.per+' lugares');
-    details.textContent=compact?'Espaço de '+fmt(gap)+' mm nos dois eixos':'Espaços atuais · '+fmt(s.gx)+' × '+fmt(s.gy)+' mm';
-    const saved=L.error?0:L.pages-g.pages;
-    economy.textContent=g.error||g.cols+' × '+g.rows+' · '+sheetCount(g.pages)+(saved>0?' · poupa '+sheetCount(saved):'');
-    if(!g.error&&saved>0)economy.className='savings';
-    row.disabled=same||!!g.error;
-    row.lastChild.textContent=same?'Atual':g.error?'—':'Aplicar';
-    row.onclick=()=>{
-     $('dialog').close();page=0;mode='sheet';zoom=1;
-     update(patch);notify('Grade aplicada. As quantidades foram mantidas.');
-    };
-    list.append(row);
-   }
+ function sheetCount(n){return n+(n===1?' folha':' folhas')}
+ function paperName(patch){return patch.orientation==='portrait'?'Retrato':'Paisagem'}
+ function layoutName(patch,mixed){
+  if(mixed)return {auto:'Automático',rows:'Por altura',columns:'Por largura'}[patch.packing]||'Ordem da lista';
+  return (patch.gx===patch.gy?fmt(patch.gx):fmt(patch.gx)+' × '+fmt(patch.gy))+' mm';
+ }
+ function sheetPreview(side,option,project){
+  const canvas=$(side+'Paper');
+  canvas.hidden=!option||!!option.error;
+  if(canvas.hidden){
+   txt(side+'Pages','');txt(side+'Type','');txt(side+'Detail',option?.error||'Sem prévia');
+   return;
   }
-  input.oninput=results;
-  input.onfocus=()=>input.select();
-  input.onblur=()=>{if(!input.value.trim()||!(parse(input.value)>=0&&parse(input.value)<=200)){input.value=fmt(gap);results()}else input.value=fmt(gap)};
-  input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+  const {patch,width,height,pages}=option,first=option.first||option.cells(0);
+  txt(side+'Pages',sheetCount(pages));
+  txt(side+'Type',paperName(patch)+' · '+layoutName(patch,project.mixed));
+  txt(side+'Detail',(project.mixed?'':option.cols+' × '+option.rows+' · ')+first.length+' na primeira');
+  const k=560/Math.max(width,height);
+  canvas.width=Math.round(width*k);canvas.height=Math.round(height*k);
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.scale(k,k);
+  if(project.mirror){ctx.translate(width,0);ctx.scale(-1,1)}
+  const colors=['#7855de','#2b9789','#ef9861','#879de8'];
+  for(const c of first){
+   ctx.save();ctx.translate(c.x,c.y);
+   outline(ctx,project.mixed?c:{...c,shape:option.shape,radius:option.radius});
+   ctx.fillStyle=colors[(project.batch?0:c.id)%colors.length];ctx.fill();ctx.restore();
+  }
+ }
+ function alternatives(project,grid){
+  if(project.mixed)return Variants.compare(project).filter(o=>!o.current).map(o=>({
+   patch:{packing:o.packing,orientation:o.orientation},pages:o.pages,width:o.w,height:o.h,first:o.first
+  }));
+  return compareSheets(project,gap).filter(({grid:g,patch})=>grid.error||g.cols!==grid.cols||g.rows!==grid.rows||
+   patch.gx!==project.gx||patch.gy!==project.gy||patch.orientation!==project.orientation)
+   .map(({grid,patch,compact})=>({...grid,patch,compact}));
+ }
+ function compare(){
+  const source=s,project={...s},grid=L,mixed=project.mixed;
+  function panel(side,label){
+   return '<section><strong>'+label+'</strong><b id="'+side+'Pages"></b>'+
+    '<canvas aria-hidden="true" id="'+side+'Paper"></canvas><span id="'+side+'Type"></span><small id="'+side+'Detail"></small></section>';
+  }
+  modal(mixed?'Comparar encaixes':'Aproveitamento da folha',
+   '<div class="comparePanel">'+(mixed?'':
+    '<label class="gapInput">Espaço para corte nas alternativas <span class="input"><input type="text" id="compareGap" inputmode="decimal" maxlength="6">mm</span></label>')+
+   '<label for="compareChoice">Escolha uma alternativa</label><select id="compareChoice"></select>'+
+   '<div class="comparePair">'+panel('current','Atual')+panel('other','Alternativa')+'</div>'+
+   '<div id="compareDelta" role="status"></div><button id="compareApply" class="primary">Aplicar alternativa</button>'+
+   '<p class="compareNote">As prévias mostram a primeira folha. '+(mixed?'O automático aproveita os espaços ao lado das peças maiores sem girar as artes.':
+     (grid.skip?'Confira se as posições usadas ainda coincidem com o papel. ':'')+'Em folhas pré-cortadas, siga o gabarito do fabricante. Confira as margens e faça uma prova a 100%.')+'</p></div>');
+  const choice=$('compareChoice'),apply=$('compareApply'),delta=$('compareDelta');
+  let rows=[];
+  function selected(){return rows[choice.selectedIndex]}
+  function preview(error=''){
+   const row=selected();
+   apply.disabled=!row||!!row.error;
+   sheetPreview('other',row,project);
+   const saved=grid.error||apply.disabled?0:grid.pages-row.pages;
+   delta.classList.toggle('savings',saved>0);
+   delta.textContent=error||row?.error||(!row?'Nenhuma alternativa disponível. Confira as medidas e margens.':
+    grid.error?'A alternativa cabe no papel.':saved>0?'Economiza '+sheetCount(saved)+'.':
+    saved<0?'Usa '+sheetCount(-saved)+' a mais.':'Mesmo total de folhas.');
+  }
+  function results(){
+   const previous=selected();
+   rows=[];choice.replaceChildren();
+   if(!mixed){
+    const input=$('compareGap'),value=parse(input.value);
+    if(!input.value.trim()||!Number.isFinite(value)||value<0||value>200){
+     choice.disabled=true;preview('Use um espaço de 0 a 200 mm.');return;
+    }
+    gap=bounded('gx',value);
+   }
+   rows=alternatives(project,grid);
+   for(const row of rows){
+    const option=document.createElement('option');
+    option.textContent=paperName(row.patch)+' · '+layoutName(row.patch,mixed)+' · '+(row.error?'Indisponível':sheetCount(row.pages));
+    option.disabled=!!row.error;
+    choice.append(option);
+   }
+   const keep=previous&&!mixed?rows.findIndex(r=>!r.error&&r.compact===previous.compact&&r.patch.orientation===previous.patch.orientation):-1;
+   choice.selectedIndex=Math.max(0,keep>=0?keep:rows.findIndex(r=>!r.error));
+   choice.disabled=!rows.some(r=>!r.error);
+   preview();
+  }
+  choice.onchange=()=>preview();
+  apply.onclick=()=>{
+   const row=selected();
+   if(apply.disabled||!row||row.error||!apply.isConnected||!$('dialog').open)return;
+   if(s!==source||Object.keys(project).some(k=>s[k]!==project[k])){
+    apply.disabled=true;delta.textContent='O projeto mudou. Feche e abra a comparação novamente.';return;
+   }
+   $('dialog').close();page=0;
+   update(row.patch);changeMode('sheet');
+   notify((mixed?'Encaixe aplicado.':'Grade aplicada.')+' As quantidades foram mantidas.');
+  };
+  if(!mixed){
+   const input=$('compareGap');
+   input.value=fmt(gap);
+   input.oninput=results;
+   input.onfocus=()=>input.select();
+   input.onblur=()=>{if(rows.length)input.value=fmt(gap)};
+   input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+  }
+  sheetPreview('current',{...grid,patch:project},project);
   results();
  }
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
    '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir, ordenar e marcar as linhas que deseja imprimir.</p>'+
-   '<p><strong>Kit de festa.</strong> Em Imagens, use Personalizar kit para trocar nome e idade em várias peças. Aproveitar espaços encaixa peças pequenas ao lado do topo. Cópias extras testa quantas cabem. Em Corte, Reimprimir etiquetas cria um PDF só com as cópias escolhidas.</p>'+
+   '<p><strong>Kit de festa.</strong> Ao criar o kit, use Adicionar foto e ajuste o recorte nas prévias. Em Imagens, use Personalizar kit para trocar nome e idade. Aproveitar espaços encaixa peças pequenas ao lado do topo. Cópias extras testa quantas cabem.</p>'+
+   '<p><strong>Reutilizar um projeto.</strong> Em Meus projetos, marque a estrela e escolha Usar como modelo. A cópia mantém as artes, os textos fixos e as medidas. Se houver uma lista, troque a linha de exemplo em Editar lista.</p>'+
    '<p><strong>Encontrar uma ferramenta.</strong> Toque no nome do projeto e escolha Buscar ferramentas. No computador, use Ctrl+K ou ⌘+K fora dos campos de texto.</p>'+
-   '<p><strong>Conferir a lista.</strong> Em Imagens, use Ver etiquetas para buscar um nome ou ir direto a um registro com #12, por exemplo. Exportar CSV baixa os dados e as quantidades. As imagens e os ajustes ficam no projeto.</p>'+
+   '<p><strong>Conferir a lista.</strong> Em Imagens, abra Ver etiquetas e filtre por Só com avisos ou busque um registro como #12. Em Camadas, selecione o texto ligado à planilha e use Encaixar na lista toda para comparar o antes e o depois. Exportar CSV baixa os dados e as quantidades.</p>'+
    '<p><strong>Conferir a arte.</strong> Abra a prévia em tela cheia pelo rodapé. Use dois dedos ou os botões para ampliar. Arraste para conferir os detalhes sem mover a arte. Se aparecer um aviso de corte, use Encaixar na área segura em Camadas.</p>'+
    '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
    '<p><strong>Revisar textos.</strong> No menu do nome do projeto, use Localizar e substituir para alterar várias artes com prévia. Em Camadas, use Verificar contraste para experimentar texto preto ou branco sobre o fundo atual.</p>'+
@@ -93,7 +159,8 @@ const Studio=(()=>{
    '<p><strong>Rótulos.</strong> Em Formato, use Medir pote ou garrafa. Passe uma tira de papel em volta da parte reta e meça a tira aberta. Informe a volta e a altura do rótulo. Use Baixar molde para teste e imprima em papel comum a 100% antes de aplicar.</p>'+
    '<p><strong>Fotos.</strong> Em Imagens, escolha Editar imagem ou Recorte com IA e borracha. Em Formato, ative Figurinha para seguir a silhueta ou use Simular aplicação.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
-   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. Meus gabaritos permite levar as medidas para outro aparelho. Para combinar formatos em papel liso, ative Folha mista e use Comparar encaixes.</p>'+
+   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres. Para combinar formatos em papel liso, ative Folha mista. Use Comparar ou Comparar encaixes para ver as opções e o consumo de papel antes de aplicar.</p>'+
+   '<p><strong>Prova com a arte.</strong> Em Corte, use Testar uma etiqueta para imprimir uma única peça a 100% em papel comum. Para escolher várias cópias, use Reimprimir etiquetas.</p>'+
    '<p><strong>Sequências.</strong> Em Folha, escolha a ordem por linhas ou por colunas. Para listas e números, Cortar e empilhar mantém a sequência ao cortar várias folhas juntas. Deixe a primeira folha em cima e siga a ordem indicada na tela.</p>'+
    '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Imprima a prova em tamanho real (100%). Se saiu deslocada, escolha Corrigir pela prova e informe o desvio medido.</p>'+
    '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Lote (ZIP) gera um PNG por arte ou registro. Em Corte, use Só contornos para testes ou calcule o gasto de material. O menu do projeto oferece o modo escuro.</p>'+
@@ -194,5 +261,5 @@ const Studio=(()=>{
    }).catch(()=>notify('O modo offline não carregou. Verifique o armazenamento do navegador.'));
   }
  }
- return {sync,init,help};
+ return {sync,init,help,compare};
 })();

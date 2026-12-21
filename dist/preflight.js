@@ -1,64 +1,9 @@
 'use strict';
 const Preflight = (() => {
   const minPpi = 150;
-  const outside=outsideLabel;
-  // Nível 1 indica proximidade, 2 indica que parte da caixa sai da etiqueta.
-  function edgeRisk(grid, margin, m, x0, y0, x1, y1) {
-    let level = 0;
-    for (const x of [x0,x1]) for (const y of [y0,y1]) {
-      const px = m.a*x + m.c*y + m.e - grid.w/2;
-      const py = m.b*x + m.d*y + m.f - grid.h/2;
-      if (outside(grid,px,py,0)) return 2;
-      if (outside(grid,px,py,margin)) level = 1;
-    }
-    return level;
-  }
-
-  // Desconsidera cantos transparentes de logotipos sem ler a imagem em tamanho real.
-  function imageRisk(grid, margin, m, im, x, y, w, h) {
-    const risk = edgeRisk(grid,margin,m,x,y,x+w,y+h);
-    if (!risk) return 0;
-    const side = 96;
-    const ctx = surface(side,side).getContext('2d',{willReadFrequently:true});
-    ctx.drawImage(im,0,0,side,side);
-    const {data} = ctx.getImageData(0,0,side,side);
-    let visible = 0;
-    // A seção de cada linha dentro do contorno é convexa. Bastam os extremos.
-    for (let row=0; row<side; row++) {
-      const alpha = col => data[4*(row*side+col)+3];
-      let left = 0, right = side-1;
-      while (left<side && alpha(left)<24) left++;
-      if (left===side) continue;
-      while (right>left && alpha(right)<24) right--;
-      visible = Math.max(visible,edgeRisk(grid,margin,m,x+w*left/side,y+h*row/side,
-        x+w*(right+1)/side,y+h*(row+1)/side));
-      if (visible===risk) break;
-    }
-    return visible;
-  }
-
-  // Layers.paint posiciona, gira e comprime o texto, inclusive letra por letra
-  // nos arcos. No contexto local medimos os limites em vez de pintar os glifos.
-  function textRisk(ctx, grid, margin, layer, loaded) {
-    let risk = 0;
-    ctx.fillText = (text,x,y,maxWidth) => {
-      if (risk===2 || !text.trim()) return;
-      const t = ctx.measureText(text);
-      const fit = maxWidth && t.width>maxWidth ? maxWidth/t.width : 1;
-      // Fallback para navegadores sem medidas de tinta. Layers.paint usa 32 unidades/mm.
-      const half = layer.size * 16;
-      const left = t.actualBoundingBoxLeft ?? t.width/2;
-      const right = t.actualBoundingBoxRight ?? t.width/2;
-      const edge=layer.outline?(layer.outlineSize??4)/100*layer.size*32:0;
-      risk = Math.max(risk,edgeRisk(grid,margin,ctx.getTransform(),
-        x-fit*left-edge,y-(t.actualBoundingBoxAscent ?? half)-edge,
-        x+fit*right+edge,y+(t.actualBoundingBoxDescent ?? half)+edge));
-    };
-    Layers.paint(ctx,grid,[layer],loaded);
-    return risk;
-  }
-
-  function inspect(state, sheet, loaded, baseImage, ctx=surface(1,1).getContext('2d'),chosen) {
+  // A galeria consulta uma etiqueta de forma síncrona. Para listas completas,
+  // percorremos o mesmo iterador em blocos sem repetir avisos de camadas fixas.
+  function* scan(state,sheet,loaded,baseImage,chosen,affected) {
     const issues = new Map();
     if (state.edgeMarks) {
       const reason=Extras.markStatus(state,sheet);
@@ -68,22 +13,24 @@ const Preflight = (() => {
     const firstRow = state.batch ? state.batch.rows.findIndex((_,i)=>!chosen||chosen.has(i)) : undefined;
     const pad=state.bleed?Extras.bleed(state,sheet):0;
     const ppi = density => Math.max(1,Math.floor(density*25.4+1e-6));
-    state.arts.forEach((art,i) => {
-    if (!art.qty || (chosen&&!state.batch&&!chosen.has(i))) return;
-    const grid=state.mixed?tileGrid(state,sheet,i):sheet;
-    const factor=stickerScale(grid,art.sticker);
-    const margin = (state.safe||Math.min(1,Math.min(grid.w,grid.h)*.04)) + (state.guide ? state.line : 0);
-    const largest = Math.max(grid.w,grid.h)+2*pad;
-    // Tetos de pixels usados ao criar as telas do PDF.
-    const output = state.batch ? Math.min(1600/largest,360/25.4) :
-      Math.min(3200/largest,Math.sqrt(14000000/n/(grid.w+2*pad)/(grid.h+2*pad)));
-    if (ppi(output)<minPpi) issues.set('pdf'+(state.mixed?i:''),{
-      title:'Resolução do PDF'+(state.mixed?' · Arte '+(i+1)+' · '+artName(art):''),
-      target:{tab:'shape',art:state.mixed?i:state.active,record:firstRow},
-      message:'Cerca de '+ppi(output)+' ppp. Reduza a etiqueta ou divida as artes em PDFs menores.'
-    });
+    let completed=0;
+    for (const [i,art] of state.arts.entries()) {
+      if (!art.qty || (chosen&&!state.batch&&!chosen.has(i))) continue;
+      const grid=state.mixed?tileGrid(state,sheet,i):sheet;
+      const factor=stickerScale(grid,art.sticker);
+      const margin = (state.safe||Math.min(1,Math.min(grid.w,grid.h)*.04)) + (state.guide ? state.line : 0);
+      const largest = Math.max(grid.w,grid.h)+2*pad;
+      // Tetos de pixels usados ao criar as telas do PDF.
+      const output = state.batch ? Math.min(1600/largest,360/25.4) :
+        Math.min(3200/largest,Math.sqrt(14000000/n/(grid.w+2*pad)/(grid.h+2*pad)));
+      if (ppi(output)<minPpi) issues.set('pdf'+(state.mixed?i:''),{
+        title:'Resolução do PDF'+(state.mixed?' · Arte '+(i+1)+' · '+artName(art):''),
+        target:{tab:'shape',art:state.mixed?i:state.active,record:firstRow},
+        message:'Cerca de '+ppi(output)+' ppp. Reduza a etiqueta ou divida as artes em PDFs menores.'
+      });
       const name = 'Arte '+(i+1)+' · '+artName(art);
       const add = (index,code,item,message,row) => {
+        if(row)affected?.add(row-1);
         const key = i+'-'+index+'-'+code;
         const current = issues.get(key);
         if (current) current.count++;
@@ -100,37 +47,41 @@ const Preflight = (() => {
         const ratio = imageRatio(grid,art,im,pad);
         resolution(-1,'Imagem de fundo',1/ratio);
         // O fundo pode preencher a etiqueta de propósito. Só destaque deslocamentos graves.
-        if (outside(grid,art.dx,art.dy,margin))
+        if (outsideLabel(grid,art.dx,art.dy,margin))
           add(-1,'edge','Imagem de fundo','O centro da imagem está na borda ou fora da etiqueta. Confira a posição em Imagens.');
       }
       const rows = state.batch ? state.batch.rows.length : 1;
+      // Dentro de uma camada, só o texto resolvido muda entre registros.
+      const cache = [];
       let first=true;
       for (let r=0; r<rows; r++) {
         if (chosen&&state.batch&&!chosen.has(r)) continue;
         const current = Batch.forRow(art,state.batch,r,grid);
-        current.layers.forEach((layer,j) => {
+        for(const [j,layer] of current.layers.entries()){
           const variable = layer!==art.layers[j];
-          if (layer.hidden || (!first && !variable)) return;
+          if (layer.hidden || (!first && !variable)) continue;
           const row = variable ? r+1 : undefined;
-          let item, risk;
-          if(layer.type==='code'){
-            const warning=Codes.warning(layer,grid,margin,factor);
-            if(warning)add(j,'code',layer.file||'Código',warning,row);
-            return;
+          if(layer.type==='text'&&!layer.text.trim())continue;
+          if(j&&state.batch)yield completed;
+          const saved=variable&&layer.text.length<=256?(cache[j]??=new Map()):null;
+          let warning=saved?.get(layer.text);
+          if(warning===undefined){
+            // O editor e a revisão usam os mesmos contornos de tinta, escala
+            // da figurinha, transparência de imagens e margem branca do QR.
+            warning=layer.type==='code'?Codes.warning(layer,grid,margin,factor):
+              Layers.fitRisk(layer,grid,loaded,margin,factor);
+            if(saved&&saved.size<128)saved.set(layer.text,warning);
           }
-          if (layer.type==='text') {
-            if (!layer.text.trim()) return;
+          if(layer.type==='code'){
+            if(warning)add(j,'code',layer.file||'Código',warning,row);
+            continue;
+          }
+          let item;
+          if(layer.type==='text'){
             item = 'Texto “'+layer.text.slice(0,36)+(layer.text.length>36?'…':'')+'”';
-            risk = textRisk(ctx,grid,margin,layer,loaded);
-          } else {
+          }else{
             const im = loaded.get(layer.src);
             item = layer.qrText ? 'QR Code' : layer.file;
-            ctx.drawImage = (image,x,y,w,h) => {
-              const m = ctx.getTransform();
-              risk = layer.qrText ? edgeRisk(grid,margin,m,x,y,x+w,y+h) :
-                imageRisk(grid,margin,m,image,x,y,w,h);
-            };
-            Layers.paint(ctx,grid,[layer],loaded);
             if (layer.qrText) {
               // QRLabel.draw gera oito pixels por módulo, contando a margem branca.
               const minimum = im.width/8*.35;
@@ -139,16 +90,55 @@ const Preflight = (() => {
                   (Math.ceil(minimum*10/factor)/10).toLocaleString('pt-BR')+' mm ou encurte o conteúdo.');
             } else resolution(j,item,Math.max(im.width,im.height)/layer.size);
           }
-          if (risk) {
+          if (warning) {
             const problem = layer.qrText ? 'A margem branca do QR Code' : 'O conteúdo';
-            add(j,'edge',item,problem+(risk===2?' pode sair da etiqueta.':' está perto do corte.')+
+            add(j,'edge',item,problem+(warning===2?' pode sair da etiqueta.':' está perto do corte.')+
               ' Mova para o centro ou reduza o tamanho em Camadas.',row);
           }
-        });
+        }
         first=false;
+        yield ++completed;
       }
-    });
+    }
     return [...issues.values()];
+  }
+
+  function inspect(state,sheet,loaded,baseImage,_ctx,chosen) {
+    const iterator=scan(state,sheet,loaded,baseImage,chosen);
+    let step;
+    do step=iterator.next();while(!step.done);
+    return step.value;
+  }
+
+  async function scanList(state,sheet,loaded,baseImage,chosen,progress,active,affected) {
+    if(!active())return null;
+    const total=chosen?.size??state.batch.rows.length;
+    const iterator=scan(state,sheet,loaded,baseImage,chosen,affected);
+    let start=Date.now(),from=0;
+    while(true){
+      const {value,done}=iterator.next();
+      if(done){
+        progress(total,total);
+        return active()?value:null;
+      }
+      if(value===total||(value-from<64&&Date.now()-start<14))continue;
+      progress(value,total);
+      if(!active())return null;
+      if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+      else await new Promise(resolve=>setTimeout(resolve,0));
+      if(!active())return null;
+      start=Date.now();
+      from=value;
+    }
+  }
+
+  async function warningRows(state,sheet,loaded,baseImage,progress=()=>{},active=()=>true) {
+    const affected=new Set();
+    const issues=await scanList(state,sheet,loaded,baseImage,null,progress,active,affected);
+    if(!issues)return null;
+    // Avisos do papel, da base e das camadas fixas aparecem em cada miniatura.
+    if(issues.some(issue=>!issue.row))return new Set(state.batch.rows.keys());
+    return affected;
   }
 
   // Os índices da revisão pertencem ao projeto que gerou os avisos. Uma
@@ -226,20 +216,59 @@ const Preflight = (() => {
     return result;
   }
 
+  function progressDialog() {
+    const dialog=document.createElement('dialog');
+    dialog.id='printScan';
+    dialog.setAttribute('aria-labelledby','printScanTitle');
+    dialog.innerHTML='<h2 id="printScanTitle">Verificando impressão</h2>'+
+      '<p></p><progress aria-label="Registros verificados"></progress>'+
+      '<button class="outline" autofocus>Cancelar revisão</button>';
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    document.body.append(dialog);
+    dialog.showModal();
+    return dialog;
+  }
+
+  const snapshot=(project,sheet)=>({project,arts:project.arts,batch:project.batch,sheet});
+  let reviewing=false;
   async function review(exporting,chosen,state=s,sheet=L) {
-    const source = {project:state,arts:state.arts,batch:state.batch,sheet};
-    await fontsLoaded;
-    if (sheet.error || !ready()) {
-      notify(sheet.error || 'Aguarde o carregamento das imagens.');
-      return false;
-    }
-    let issues;
+    if(reviewing)return false;
+    reviewing=true;
+    const source=snapshot(state,sheet),editor=snapshot(s,L);
+    let progress;
+    const active=()=>canNavigate(editor)&&(!progress||progress.open);
+    const updateProgress=(done,total)=>{
+      if(done===total)return;
+      progress??=progressDialog();
+      const bar=progress.querySelector('progress');
+      bar.max=total;bar.value=done;
+      progress.querySelector('p').textContent=done+' de '+total+' registros';
+    };
     try {
-      issues = inspect(state,sheet,images,getArt,undefined,chosen);
-    } catch {
-      issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
+      await fontsLoaded;
+      if(!active())return false;
+      if (sheet.error || !ready()) {
+        notify(sheet.error || 'Aguarde o carregamento das imagens.');
+        return false;
+      }
+      let issues;
+      try {
+        issues=state.batch?
+          await scanList(state,sheet,images,getArt,chosen,updateProgress,active):
+          inspect(state,sheet,images,getArt,undefined,chosen);
+      } catch {
+        if(!active())return false;
+        issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
+      } finally {
+        if(progress?.open)progress.close();
+        progress?.remove();
+      }
+      if(!issues||!canNavigate(editor))return false;
+      if(exporting&&!issues.length)return true;
+      return await report(issues,exporting,source)&&canNavigate(editor);
+    } finally {
+      reviewing=false;
     }
-    return exporting && !issues.length ? true : report(issues,exporting,source);
   }
   function init() {
     const panel = $('preflight');
@@ -249,5 +278,5 @@ const Preflight = (() => {
       '<button class="outline" aria-haspopup="dialog">Verificar impressão</button>';
     panel.querySelector('button').onclick = () => review(false);
   }
-  return {init,inspect,confirm:(chosen,state,sheet)=>review(true,chosen,state,sheet)};
+  return {init,inspect,warningRows,confirm:(chosen,state,sheet)=>review(true,chosen,state,sheet)};
 })();

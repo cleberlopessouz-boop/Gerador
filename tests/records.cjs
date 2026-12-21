@@ -97,9 +97,13 @@ test('O rascunho não grava mudanças vazias e recusa índices ou códigos invá
  }
 });
 
-test('A galeria mantém a busca ao cancelar, salvar e desfazer com uma única entrada no histórico',()=>{
+function galleryUI({rows,inspection}={}){
  const {ctx,Records,p,batch}=projectContext();
- const dialogs={};
+ const dialogs={},messages=[],rendered=[];
+ if(rows){
+  batch.rows=rows;p.arts[0].qty=rows.reduce((sum,row)=>sum+row.qty,0);
+  p.grid='auto';ctx.L=ctx.layout(p);
+ }
  function node(){
   return {children:[],value:'',parts:{},append(child){this.children.push(child)},replaceChildren(){this.children=[]},
    querySelector(q){
@@ -111,17 +115,18 @@ test('A galeria mantém a busca ao cancelar, salvar e desfazer com uma única en
  }
  Object.assign(ctx,{busy:false,importing:false,ready:()=>true,gesture:null,sliderGesture:null,
   document:{createElement:node,body:{append(d){dialogs[d.id]=d}}},
-  requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){},fontsLoaded:new Promise(()=>{}),matchMedia:()=>({matches:true}),
-  getArt:()=>({}),Preflight:{inspect:()=>[]},Library:{mark(){}},sync(){ctx.L=ctx.layout(ctx.s)},
+  requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){},fontsLoaded:Promise.resolve(),matchMedia:()=>({matches:true}),
+  notify:text=>messages.push(text),getArt:()=>({}),Preflight:inspection||{inspect:()=>[]},Library:{mark(){}},sync(){ctx.L=ctx.layout(ctx.s)},
   back:[],forward:[],historyKey:'',lastChange:0});
- ctx.paintLabel=(canvas,sheet,art)=>{canvas.labels=art.layers.map(l=>l.text)};
+ ctx.paintLabel=(canvas,sheet,art)=>{canvas.labels=art.layers.map(l=>l.text);rendered.push(canvas.labels)};
  const app=fs.readFileSync('dist/app.js','utf8');
  const part=(a,b)=>app.slice(app.indexOf(a),app.indexOf(b,app.indexOf(a)));
  vm.runInContext(part('const selected=','const images=')+part('function applyPatch','function setCount')+
   part('function record(',"$('undo').onclick"),ctx);
  Records.open();
  const gallery=dialogs.records,find=q=>gallery.querySelector(q),search=find('input'),grid=find('.recordGrid');
- search.value='joao';search.oninput();
+ const filter=find('#recordWarnings'),toggle=value=>{filter.checked=value;return filter.onchange()};
+ const query=value=>{search.value=value;search.oninput()};
  function draft(value){
   grid.querySelector('#recordEdit1').onclick();
   const box=dialogs.recordEditor,form=box.querySelector('form');
@@ -129,6 +134,11 @@ test('A galeria mantém a busca ao cancelar, salvar e desfazer com uma única en
   assert.ok(box.querySelector('canvas').labels.includes(value));
   return box;
  }
+ return {ctx,p,batch,find,gallery,grid,search,query,toggle,draft,messages,rendered};
+}
+test('A galeria mantém a busca ao cancelar, salvar e desfazer com uma única entrada no histórico',()=>{
+ const {ctx,p,batch,gallery,grid,search,query,draft}=galleryUI();
+ query('joao');
  draft('Joana').querySelector('#recordCancel').onclick();
  assert.equal(p.batch,batch);assert.equal(ctx.back.length,0);
  const box=draft('José');
@@ -138,4 +148,93 @@ test('A galeria mantém a busca ao cancelar, salvar e desfazer com uma única en
  gallery.buttons[1].onclick();
  assert.equal(ctx.s.batch,batch);assert.equal(ctx.back.length,0);assert.equal(ctx.forward.length,1);
  assert.equal(search.value,'joao');assert.ok(grid.querySelector('#recordEdit1'));
+});
+
+const settled=()=>new Promise(resolve=>setImmediate(resolve));
+function pendingScan(){
+ const requests=[];
+ const inspection={inspect:()=>[],warningRows:(_s,_l,_images,_get,progress,active)=>
+  new Promise((resolve,reject)=>requests.push({progress,active,resolve,reject}))};
+ return {inspection,requests};
+}
+test('Só com avisos combina busca, número original e páginas sem pintar as mil miniaturas',async()=>{
+ const {inspection,requests}=pendingScan();
+ const rows=Array.from({length:1000},(_,i)=>({values:['João '+i,'B'],qty:1}));
+ const {toggle,grid,find,query,gallery,rendered,p}=galleryUI({rows,inspection});
+ const before=JSON.stringify(p);
+ await settled();
+ assert.equal(requests.length,0);assert.equal(rendered.length,4);
+ const pending=toggle(true);
+ await settled();
+ const {progress,resolve}=requests[0];
+ progress(210,1000);assert.equal(find('.recordScan').querySelector('span').textContent,'210 de 1000');
+ assert.equal(grid.children.length,0);assert.ok(gallery.buttons[3].disabled);
+ query('#1000');
+ resolve(new Set([0,8,9,35,999]));await pending;await settled();
+ assert.equal(rendered.length,5);
+ assert.ok(grid.querySelector('#recordEdit999'));
+ assert.equal(find('.recordScan').hidden,true);
+ query('#2');assert.match(grid.children[0].textContent,/avisos corresponde/);
+ query('joao');assert.equal(grid.children.length,4);
+ gallery.buttons[3].onclick();assert.ok(grid.querySelector('#recordEdit999'));
+ gallery.buttons[2].onclick();assert.ok(grid.querySelector('#recordEdit8'));
+ query('#2');toggle(false);assert.ok(grid.querySelector('#recordEdit1'));
+ toggle(true);assert.equal(requests.length,1);assert.match(grid.children[0].textContent,/avisos corresponde/);
+ assert.equal(JSON.stringify(p),before);
+});
+test('Só com avisos inclui e remove o registro após corrigir e desfazer, sem repetir o lote',async()=>{
+ let scans=0;
+ const inspection={warningRows:async()=>{scans++;return new Set([1])},
+  inspect:(project,_l,_im,_base,_ctx,chosen)=>project.batch.rows[[...chosen][0]].values[0]==='João'?
+   [{title:'Texto',message:'Verifique o corte.'}]:[]};
+ const {toggle,grid,find,query,gallery,draft,ctx,batch}=galleryUI({inspection});
+ await toggle(true);query('#2');
+ draft('Ana').querySelector('form').onsubmit({preventDefault(){}});
+ assert.equal(grid.querySelector('#recordEdit1'),undefined);
+ assert.match(grid.children[0].textContent,/Nenhum aviso/);
+ assert.match(find('.recordNotice p').textContent,/Sem avisos/);
+ gallery.buttons[1].onclick();
+ assert.equal(ctx.s.batch,batch);assert.ok(grid.querySelector('#recordEdit1'));
+ assert.equal(scans,1);
+});
+test('Desmarcar, fechar ou substituir a lista cancela a verificação sem exibir resultados atrasados',async()=>{
+ for(const reason of ['uncheck','close','change']){
+  const {inspection,requests}=pendingScan(),{toggle,ctx,gallery,grid,messages}=galleryUI({inspection});
+  const pending=toggle(true);await settled();
+  assert.ok(requests[0].active());
+  if(reason==='uncheck')toggle(false);
+  if(reason==='close')gallery.buttons[0].onclick();
+  if(reason==='change')ctx.s.batch=structuredClone(ctx.s.batch);
+  assert.equal(requests[0].active(),false);
+  requests[0].resolve(new Set([0]));await pending;
+  assert.equal(grid.children.length,reason==='uncheck'?3:0);
+  assert.equal(gallery.open,reason==='uncheck');
+  assert.equal(messages.length,reason==='change'?1:0);
+ }
+});
+test('Erro de leitura de avisos não equivale a uma lista aprovada',async()=>{
+ const {inspection,requests}=pendingScan(),{toggle,grid,find}=galleryUI({inspection});
+ const pending=toggle(true);await settled();
+ requests[0].reject(Error());await pending;
+ assert.match(grid.children[0].textContent,/Não foi possível/);
+ assert.equal(find('.recordScan').hidden,true);
+ toggle(false);assert.equal(grid.children.length,3);
+});
+
+test('A galeria recebe os índices da revisão real em blocos e também inclui avisos comuns',async()=>{
+ const rows=Array.from({length:180},(_,i)=>({values:[i===131?'Grande':'Pequeno','B'],qty:1}));
+ for(const shared of [false,true]){
+  const {ctx,toggle,grid,find,p,rendered}=galleryUI({rows});
+  let pauses=0;
+  ctx.scheduler={yield:async()=>{pauses++}};
+  ctx.artName=art=>art.file;
+  ctx.Preflight=vm.runInContext(fs.readFileSync('dist/preflight.js','utf8')+'\nPreflight',ctx);
+  vm.runInContext('Layers.fitRisk=l=>l.text==="Grande"?1:0',ctx);
+  if(shared)p.arts[0].layers.push({type:'text',text:'Grande'});
+  await toggle(true);await settled();
+  assert.ok(pauses>=2);
+  assert.equal(find('.recordPages strong').textContent,shared?'1–4 de 180':'1 resultado');
+  assert.ok(grid.querySelector(shared?'#recordEdit0':'#recordEdit131'));
+  assert.equal(rendered.length,shared?4:1);
+ }
 });

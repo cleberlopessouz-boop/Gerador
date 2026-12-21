@@ -12,10 +12,12 @@ const Finder=(()=>{
     ['Calcular custos','cut','Calcular custos','costOpen','preço valor gasto tinta custo orçamento pedido quanto custa por etiqueta folha comparar pacotes compra','open'],
     ['Calibrar a impressora','cut','Calibrar impressora','calibration','alinhar folha acertar impressão torta desalinhada ajustar posição corrigir deslocamento margem'],
     ['Reimprimir etiquetas','cut','Reimprimir etiquetas','reprintOpen','imprimir de novo novamente repetir impressão segunda via reposição','open'],
+    ['Testar uma etiqueta','cut','Testar uma etiqueta','samplePrint','prova impressão individual imprimir única arte registro amostra real pdf teste','open'],
     ['Salvar cópia do projeto','menu','Baixar cópia do projeto','save2','salvamento guardar arquivo editável exportar json compartilhar'],
     ['Usar offline','menu','Usar offline','offlineHelp','uso sem internet instalar celular aplicativo tela inicial desconectado baixar atualizar','open'],
     ['Organizar camadas','layers','Como usar as camadas','ly-tips','sobrepor mover ordenar esconder alinhamento alinhar travar copiar logo camadas'],
     ['Adicionar texto','layers','Texto','ly-new','escrever letras frase nome fonte curva curvado arco negrito sombra contorno contraste'],
+    ['Encaixar na lista toda','layers','Encaixar na lista toda','ly-fit-list','corte texto registro planilha ajustar área segura turma nome variável','open'],
     ['Colar várias linhas de texto','layers','Colar várias linhas','ly-paste','endereço destinatário remetente parágrafo múltiplos textos','open'],
     ['Adicionar formas','layers','Formas','ly-shapes','retângulo círculo oval quadrado coração estrela faixa geometria fundo cor contorno','open'],
     ['Adicionar imagem por cima','layers','Imagem','ly-upload','sobrepor logotipo logo marca d água foto'],
@@ -29,7 +31,7 @@ const Finder=(()=>{
     ['Repetir artes por folha','image','Ordem das etiquetas','artOrder','intercalar agrupar misturar distribuir repetir combinação folhas iguais'],
     ['Aproveitar espaços','image','Ordem das etiquetas → Aproveitar espaços','packAuto','folha mista espaço vazio branco livre economizar economia papel encaixe encaixar automático compactar organizar kit festa'],
     ['Cópias extras','image','Cópias extras','fillOpen','folha mista preencher completar sobras aproveitar espaço livre vazio adicionar mais etiquetas quantidades sugerir sugestão sugestões','open'],
-    ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes','open'],
+    ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes só com avisos','open'],
     ['Exportar lista em CSV','image','Exportar CSV','batchExport','baixar dados excel planilha registros','open'],
     ['Alterar tamanho da etiqueta','shape','Formato da etiqueta','shapeSize','formato medida diâmetro largura altura redonda circular retangular oval mm'],
     ['Medir pote ou garrafa','shape','Medir pote ou garrafa','wrapOpen','rótulo embalagem cilíndrica frasco diâmetro circunferência volta emenda sobrepor cm baixar molde teste régua','open'],
@@ -45,7 +47,7 @@ const Finder=(()=>{
     ['Ajustar margens','paper','Margens mínimas','margins','margem laterais topo base espaço bordas folha'],
     ['Espaçar etiquetas','paper','Distribuição','gridHint','espaçamento distância intervalo linhas colunas grade manual automática folha'],
     ['Misturar tamanhos na folha','paper','Folha mista','mixed','artes vários formatos diferentes juntas'],
-    ['Aproveitar melhor a folha','paper','Distribuição → Comparar','compare','quantas cabem encaixe distribuição economizar espaço calcular otimizar','open'],
+    ['Aproveitar melhor a folha','paper','Distribuição → Comparar','compare','quantas cabem encaixes distribuição economizar espaço calcular otimizar alternativas lado a lado','open'],
     ['Verificar impressão','cut','Antes de imprimir','preflight','qualidade nitidez resolução dpi ppp pixelada borrada revisão avisos','open'],
     ['Corrigir pela prova','cut','Calibrar impressora → Corrigir pela prova','adjustByProof','medir teste alinhamento régua','open'],
     ['Guardar perfil de impressora','cut','Perfis de impressão','printerProfiles','exportar importar salvar ajustes calibração'],
@@ -59,10 +61,11 @@ const Finder=(()=>{
     ['Exportar PNG','menu','Exportar PNG','pngMenu','baixar imagem individual fundo transparente zip','open'],
     ['Exportar SVG','menu','Exportar SVG','svgMenu','baixar vetor vetorial corte','open'],
     ['Simular aplicação','menu','Simular aplicação','previewMenu','ver produto mockup prévia','open'],
-    ['Criar kit de festa','menu','Kit de festa','partyMenu','aniversário lembrancinha','open'],
+    ['Criar kit de festa','menu','Kit de festa','partyMenu','aniversário lembrancinha foto','open'],
     ['Personalizar kit de festa','image','Personalizar kit','partyEdit','nome idade mudar trocar meses mesversário aniversariante ocultar anos bebê','open'],
     ['Localizar e substituir','menu','Localizar e substituir','replaceMenu','buscar encontrar trocar palavra nome texto','open'],
     ['Meus projetos e backups','menu','Meus projetos','libraryMenu','biblioteca favoritos recentes duplicar salvar automático backup parcial restaurar recuperar excluídos lixeira','open'],
+    ['Usar favorito como modelo','menu','Meus projetos → Usar como modelo','libraryMenu','estrela pedido medidas','open'],
     ['Abrir projeto salvo','menu','Abrir projeto','open','importar arquivo matriz json carregar'],
     ['Renomear projeto','menu','Renomear projeto','rename','mudar nome título','open'],
     ['Começar em branco','menu','Novo projeto','new','criar zero limpar'],
@@ -104,6 +107,7 @@ const Finder=(()=>{
     target.scrollIntoView({block:'center',inline:'nearest'});
   }
   function visit({area,path,id,action}){
+    if(id==='compare'&&s.mixed)id='packOpen';
     if((id==='packAuto'||id==='fillOpen')&&!s.mixed){
       changeTab('paper');
       if(s.batch){
@@ -122,6 +126,7 @@ const Finder=(()=>{
     if(!target||target.disabled||(area!=='menu'&&target.closest('[hidden]'))){
       if(panel)point(document.querySelector('[data-tab="'+area+'"]'));
       const hint=id==='reviewLabels'||id==='batchExport'?'Primeiro, importe uma planilha ou crie uma série.':
+        id==='ly-fit-list'?'Selecione um texto ligado à lista e deixe a camada visível e destravada.':
         id==='partyEdit'?'Abra um kit de festa com nome e idade do modelo ou crie um em Imagens.':
         id==='rangeOpen'?'Disponível quando o PDF tem mais de uma página.':
         id==='copyStyle'?'Adicione outra imagem para copiar os ajustes.':'Indisponível na configuração atual.';
@@ -153,7 +158,7 @@ const Finder=(()=>{
       results.replaceChildren();
       for(const tool of matches){
         const item=document.createElement('button'),title=document.createElement('strong'),path=document.createElement('small');
-        title.textContent=tool.name;path.textContent=tool.path;
+        title.textContent=tool.name;path.textContent=tool.id==='compare'&&s.mixed?'Folha → Comparar encaixes':tool.path;
         item.append(title,path);
         item.onclick=e=>{
           // Não deixe o clique inicial fechar o menu que acabou de ser aberto.

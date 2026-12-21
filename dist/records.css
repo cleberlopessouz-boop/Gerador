@@ -9,6 +9,14 @@
 #records .exitRecords{color:var(--brand);background:var(--pale);min-height:40px}
 :is(#records,#recordEditor) input{width:100%;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);font-size:16px;background:var(--soft)}
 :is(#records,#recordEditor) p{margin:0;color:var(--muted);font-size:.89rem}
+.recordTools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.recordTools label{display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;min-height:44px;border:1px solid var(--edge);border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:700}
+.recordTools label:has(:checked){background:var(--pale);border-color:var(--brand);color:var(--brand)}
+#records #recordWarnings{width:19px;height:19px;padding:0;margin:0;accent-color:var(--brand)}
+#recordWarnings:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.recordScan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px 8px;font-size:.86rem;font-variant-numeric:tabular-nums}
+.recordScan progress{width:100%;min-width:0;accent-color:var(--brand)}
+.recordScan p{grid-column:1/-1}
 .recordNotice{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #records #recordUndo{color:var(--brand);background:var(--pale);min-height:40px}
 .recordPages{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:.9rem}
@@ -44,6 +52,8 @@
 .recordButtons{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .recordButtons button{min-height:44px}
 @media(max-width:465px){
+ .recordTools{grid-template-columns:minmax(0,1fr);gap:5px}
+ .recordTools label{justify-content:flex-start}
  #recordEditor{padding:15px}
  #recordEditor h2{font-size:1.1rem}
  .recordDraft{display:flex;flex-direction:column;align-items:stretch;gap:10px}
@@ -63,4 +73,7 @@
  #records[open]{gap:5px}
  #records .recordNotice:has(#recordUndo[hidden]){display:none}
  #records input{padding-block:6px}
+ #records{overflow-y:auto}
+ .recordGrid{min-height:105px}
+ .recordGrid:empty{min-height:0}
 }

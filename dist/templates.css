@@ -19,6 +19,18 @@
 #partyAge:disabled{opacity:.5}
 .party-inputs label{min-width:0;font-size:.86rem;color:#545364}
 #partyForm input,#partyForm select{display:block;height:42px;margin:5px 0 0;border:1px solid #dcdce6;background:white;color:var(--ink);border-radius:9px;padding:0 8px;font-size:16px;width:100%;min-width:0}
+.party-photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:12px}
+.party-photo-actions button{min-height:42px;margin:0}
+.party-photo-actions small{flex:1 1 230px;font-size:.85rem;color:var(--muted)}
+.party-photo-actions small:empty{display:none}
+#partyPhotoTools{display:grid;grid-template-columns:clamp(94px,26vw,130px) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,24px);background:var(--soft);border-radius:14px;padding:12px;margin-top:10px}
+#partyPhotoPreview{display:block;width:100%;height:auto;border-radius:50%;box-shadow:var(--shadow);touch-action:none;cursor:grab}
+#partyPhotoPreview:active{cursor:grabbing}
+#partyPhotoReset{display:flex;margin:4px auto 0;min-height:36px}
+#partyPhotoTools label{display:block;font-size:.84rem;color:var(--muted)}
+#partyPhotoScale{font-weight:700;color:var(--ink)}
+#partyForm #partyPhotoTools input{height:35px;border:0;margin:0;padding:0;background:linear-gradient(to right,var(--brand) 0 var(--p),var(--edge) var(--p) 100%) center/100% 5px no-repeat}
+#partyPhotoTools input:disabled{opacity:.4;cursor:default}
 .party-toolbar,.party-actions{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .party-toolbar{margin:16px 0 8px;font-size:.94rem}
 .party-toolbar .link{margin:0;min-height:38px}

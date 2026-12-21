@@ -7,7 +7,7 @@
 .dark :is(.link,.quiet,.version,button.active,button[aria-pressed=true],#offlineBadge.available,.launch button,.quickCreate button,#openPNG,#stickerToggle){color:var(--brand)}
 .dark :is(.segments button.active,.modes button.active,.piece.selected,.quickCreate button,.tiles button.active,.tpl-filters button[aria-pressed=true],.tpl-grid .tpl-kit){background:var(--pale);color:var(--brand);border-color:#665687}
 .dark :is(h1,h2,h3,b,strong,.title,#name,.stepper input,.numberLabel,.position,.toggle,.outline,#percent){color:var(--ink)}
-.dark :is(.outline,.tiles button,.piece,.file,.sizes button,.sheetOption,.compareSummary,#options,.stepper,.tpl-grid button,.tpl-filters button){background-color:var(--panel);border-color:var(--edge)}
+.dark :is(.outline,.tiles button,.piece,.file,.sizes button,.compareSummary,#options,.stepper,.tpl-grid button,.tpl-filters button){background-color:var(--panel);border-color:var(--edge)}
 .dark :is(#printCheck,.fr-list button,dialog button:not(.primary),dialog label,dialog small,dialog span,.tpl-grid small,#body p,#body .input,.presetCard strong,.copyPanel){color:var(--ink)}
 .dark :is(dialog,.group,header) :is(input:not([type=range],[type=color],[type=checkbox],[type=radio]),select,textarea,#slotMap button,.tpl-filters button,.tpl-art,.fr-preview,#seriesSample,#sampleBatch,#costSummary,.presetCard,#rawCSV,#presetList,#fieldMap select,#pngBox select,#partyForm input,#partyForm select){background-color:var(--inset);color:var(--ink);border-color:var(--edge)}
 .dark :is(dialog,.group) :is(input,textarea)::placeholder{color:#9599ac}

@@ -270,6 +270,7 @@ function sync(){
  $('expandWork').disabled=busy||importing||!ready();
  $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
  $('reprintOpen').disabled=busy||importing||!ready();
+ $('samplePrint').disabled=busy||importing||!ready();
  $('fillOpen').hidden=!s.mixed;
  $('editKitBar').hidden=!PartyEdit.items(s).length;
  $('partyEdit').disabled=busy||importing||!ready();
@@ -604,11 +605,12 @@ async function openProject(file){
 $('pdf').onclick=()=>exportPDF();
 $('rangeOpen').onclick=()=>Extras.pickPages(exportPDF);
 $('reprintOpen').onclick=()=>Reprint.open(exportPDF);
+$('samplePrint').onclick=()=>Amostra.open();
 async function exportPDF(indices,job){
  const project=job?.project||s,sheet=job?.sheet||L;
- return printRun(project,sheet,indices,!!job);
+ return printRun(project,sheet,indices,!!job,job?.sample);
 }
-async function printRun(s,L,indices,reprint){
+async function printRun(s,L,indices,reprint,sample=false){
  if(busy||L.error||!ready()||importing)return;
  const ticket=LastExport.session();
  busy=true;$('rangeOpen').disabled=$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
@@ -649,7 +651,7 @@ async function printRun(s,L,indices,reprint){
    if(c.cutPaths)contours.set(id,c.cutPaths);
    artworks.set(id,c);
   });
-  const name=fileName()+'-'+count+(reprint?'-reimpressao':count!==L.total?'-parcial':'')+'.pdf';
+  const name=fileName()+'-'+count+(sample?'-amostra':reprint?'-reimpressao':count!==L.total?'-parcial':'')+'.pdf';
   const marks=s.edgeMarks?pages.map(cells=>Extras.cropLines(s,L,cells)):null;
   const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;

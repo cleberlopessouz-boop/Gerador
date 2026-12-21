@@ -704,6 +704,19 @@ div.lib-open{grid-column:1/-1}
 .lib-actions button:last-child{color:#a6323c}
 .lib-end{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .lib-end button{flex:1;padding:0 10px}
+.lib-card.lib-favorite{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.lib-favorite .lib-actions{grid-column:1/-1;grid-template-columns:auto auto auto;border-top:1px solid var(--edge);gap:3px;padding-top:4px}
+.lib-favorite .lib-actions button{min-height:40px;white-space:normal;line-height:1.2}
+#libraryDialog .lib-use{background:var(--pale);color:var(--brand)}
+#libraryTemplate{max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+#libraryOrder{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#libraryOrder h2,#libraryOrder p{margin:0;overflow-wrap:anywhere}
+#libraryOrder p{font-size:.93rem;line-height:1.45}
+#libraryOrderName{display:block;width:100%;margin-top:6px;border:1px solid var(--edge);border-radius:9px;min-height:44px;padding:6px 10px}
+#libraryQuantity{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#libraryOneEach{width:20px;height:20px;margin:0;flex:none;accent-color:var(--brand)}
+#libraryListNote{background:var(--pale);padding:12px;border-radius:9px}
+#libraryOrder .lib-end button{min-height:44px}
 @media(max-width:540px){
   #libraryDialog{padding:15px;gap:12px}
   #libraryDialog[open]{gap:12px}
@@ -721,7 +734,9 @@ div.lib-open{grid-column:1/-1}
 }
 @media(max-width:440px){
   .lib-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}
-  .lib-actions{grid-column:1/-1;grid-template-columns:1fr 1fr;border-top:1px solid var(--edge)}
+  .lib-card:not(.lib-favorite) .lib-actions{grid-column:1/-1;grid-template-columns:1fr 1fr;border-top:1px solid var(--edge)}
+  .lib-favorite .lib-actions button{padding-inline:4px}
+  #libraryTemplate{padding:16px}
   .lib-actions button{min-height:40px}
 }
 @media(max-width:540px){#libraryDialog .lib-rows{min-height:134px}}
@@ -752,21 +767,30 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .compareSummary{background:var(--pale);color:#5934cc;padding:10px 11px;display:flex;justify-content:space-between;text-align:left;white-space:normal;margin-top:14px;width:100%;gap:5px;font-size:.86rem}
 .compareSummary svg{width:15px}
 #dialog{max-height:90dvh;overscroll-behavior:contain}
-#dialog:has(.comparePanel){width:min(460px,94vw)}
-.gapInput{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.92rem;margin:16px 0}
+#dialog:has(.comparePanel){width:min(640px,96vw);max-height:94dvh;overflow-y:auto}
+.comparePanel{margin-top:15px;font-size:.9rem}
+.gapInput{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .gapInput .input{width:95px;flex:none}
-#compareList{display:grid;gap:8px}
-#body .sheetOption{margin:0;border-radius:12px;text-align:left;justify-content:space-between;height:auto;padding:11px 14px;border:1px solid var(--edge);white-space:normal}
-#body .sheetOption:focus-visible,#body .sheetOption:hover:not(:disabled){border-color:var(--brand);background:#faf9ff}
-.sheetOption strong,.sheetOption small{display:block}
-.sheetOption strong{font-size:.95rem}
-.sheetOption small{font-weight:400;color:#656674;font-size:.82rem;margin-top:2px}
-.sheetOption .savings{color:#05724f;font-weight:700}
-.sheetOption b{color:#5f37de;font-size:.86rem}
-.sheetOption:disabled{opacity:.73;background:#f7f7f9}
-.sheetOption:disabled b{color:#44444d}
-#body .compareNote{font-size:.85rem}
-#body #currentSheet{font-size:.94rem;color:var(--ink)}
+#compareChoice{display:block;width:100%;min-width:0;height:44px;margin:5px 0 12px;padding:0 9px;border:1px solid var(--edge);background:var(--panel,#fff);color:var(--ink);border-radius:10px;font-size:1rem;text-overflow:ellipsis}
+.comparePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+.comparePair section{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:14px;background:var(--soft);border:1px solid var(--edge);overflow-wrap:anywhere}
+.comparePair section+section{border-color:var(--brand);background:var(--pale)}
+.comparePair section+section strong{color:var(--brand)}
+.comparePair b{font-size:1.2rem}
+.comparePair canvas{display:block;width:100%;height:clamp(105px,min(36vw,32dvh),235px);object-fit:contain;margin:6px 0;filter:drop-shadow(0 1px 3px #17143426)}
+.comparePair small{font-size:.82rem;color:var(--muted)}
+#compareDelta{text-align:center;font-weight:700;margin-top:12px}
+#compareDelta.savings{color:#05724f}
+.dark #compareDelta.savings{color:#83e2bf}
+#body #compareApply{margin-top:10px}
+#body .compareNote{font-size:.85rem;line-height:1.4;margin-top:10px}
+@media(max-width:420px){
+ .comparePair{gap:6px}
+ .comparePair section{padding:9px 5px}
+ .comparePair span,.comparePair small{font-size:.8rem}
+ .comparePair b{font-size:1.05rem}
+ #compareChoice{padding:0 4px}
+}
 @media(max-width:1220px){header{gap:7px;padding:0 16px}.version,#library span{display:none}#library{padding:0 7px}#save{padding:0 10px}#autoStatus{font-size:.73rem}}
 @media(max-width:1050px){#offlineBadge span,#offlineBadge.available:before{display:none}#offlineBadge.available svg{display:block}#offlineBadge{left:10px}#name{max-width:22vw}}
 @media(max-width:910px) and (min-width:761px){#autoStatus{display:none}#name{max-width:28vw}.modes button{min-width:100px;padding:0 9px}#paperName{white-space:nowrap}footer{gap:4px;padding:0 10px;font-size:.8rem}}
@@ -780,7 +804,6 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #offlineBadge{left:6px;height:36px;padding:0 7px}
  .arrangement{padding:16px 18px}
  #dialog{padding:17px}
- #body .sheetOption{padding:10px}
  #options{left:-32px}
  #work{height:clamp(200px,43dvh,535px)}
  .project{flex-shrink:1}
@@ -1075,6 +1098,18 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #partyAge:disabled{opacity:.5}
 .party-inputs label{min-width:0;font-size:.86rem;color:#545364}
 #partyForm input,#partyForm select{display:block;height:42px;margin:5px 0 0;border:1px solid #dcdce6;background:white;color:var(--ink);border-radius:9px;padding:0 8px;font-size:16px;width:100%;min-width:0}
+.party-photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:12px}
+.party-photo-actions button{min-height:42px;margin:0}
+.party-photo-actions small{flex:1 1 230px;font-size:.85rem;color:var(--muted)}
+.party-photo-actions small:empty{display:none}
+#partyPhotoTools{display:grid;grid-template-columns:clamp(94px,26vw,130px) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,24px);background:var(--soft);border-radius:14px;padding:12px;margin-top:10px}
+#partyPhotoPreview{display:block;width:100%;height:auto;border-radius:50%;box-shadow:var(--shadow);touch-action:none;cursor:grab}
+#partyPhotoPreview:active{cursor:grabbing}
+#partyPhotoReset{display:flex;margin:4px auto 0;min-height:36px}
+#partyPhotoTools label{display:block;font-size:.84rem;color:var(--muted)}
+#partyPhotoScale{font-weight:700;color:var(--ink)}
+#partyForm #partyPhotoTools input{height:35px;border:0;margin:0;padding:0;background:linear-gradient(to right,var(--brand) 0 var(--p),var(--edge) var(--p) 100%) center/100% 5px no-repeat}
+#partyPhotoTools input:disabled{opacity:.4;cursor:default}
 .party-toolbar,.party-actions{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .party-toolbar{margin:16px 0 8px;font-size:.94rem}
 .party-toolbar .link{margin:0;min-height:38px}
@@ -1176,6 +1211,9 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 }
 </style>
 <style>#preflight button{width:100%;min-height:44px;margin-top:14px}
+#printScan p{margin:12px 0 0;font-variant-numeric:tabular-nums}
+#printScan progress{display:block;width:100%;accent-color:var(--brand);margin:6px 0 16px}
+#printScan button{width:100%;min-height:44px}
 #printCheck[open]{display:flex;flex-direction:column;max-height:90vh;max-height:90dvh;width:min(500px,92vw)}
 #printCheck>p{margin:8px 0 0}
 #printCheck ul{list-style:none;margin:14px 0 0;padding:0;overflow:auto;overscroll-behavior:contain;min-height:65px;border-block:1px solid var(--edge)}
@@ -1336,13 +1374,6 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #edgeToggle{margin-top:16px}
 #edgeInfo{font-size:.87rem}
 #body #packing p{font-size:.88rem}
-#packList{display:grid;gap:7px;margin:14px 0}
-#body #packList button{gap:10px;padding:9px;background:var(--inset,#fff);color:var(--ink)}
-#packList span{flex:1;min-width:0}
-#packList canvas{flex:none;width:auto;max-width:50px;max-height:50px;background:white;box-shadow:0 0 0 1px #c1bbc9}
-#body #packList button:disabled{opacity:1;border-color:var(--brand);background:var(--pale)}
-#packList .sheetOption small{color:var(--muted)}
-#packList .sheetOption b{color:var(--brand)}
 .launch{display:flex;align-items:center;gap:10px;padding:14px 15px 0}
 .launch button{padding:0 10px;min-height:43px;font-size:.85rem;color:var(--brand);border:1px solid var(--edge)}
 .launch #openModels{flex:1;color:#fff;background:#6540e8;border-color:#6540e8}
@@ -1543,7 +1574,7 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .dark :is(.link,.quiet,.version,button.active,button[aria-pressed=true],#offlineBadge.available,.launch button,.quickCreate button,#openPNG,#stickerToggle){color:var(--brand)}
 .dark :is(.segments button.active,.modes button.active,.piece.selected,.quickCreate button,.tiles button.active,.tpl-filters button[aria-pressed=true],.tpl-grid .tpl-kit){background:var(--pale);color:var(--brand);border-color:#665687}
 .dark :is(h1,h2,h3,b,strong,.title,#name,.stepper input,.numberLabel,.position,.toggle,.outline,#percent){color:var(--ink)}
-.dark :is(.outline,.tiles button,.piece,.file,.sizes button,.sheetOption,.compareSummary,#options,.stepper,.tpl-grid button,.tpl-filters button){background-color:var(--panel);border-color:var(--edge)}
+.dark :is(.outline,.tiles button,.piece,.file,.sizes button,.compareSummary,#options,.stepper,.tpl-grid button,.tpl-filters button){background-color:var(--panel);border-color:var(--edge)}
 .dark :is(#printCheck,.fr-list button,dialog button:not(.primary),dialog label,dialog small,dialog span,.tpl-grid small,#body p,#body .input,.presetCard strong,.copyPanel){color:var(--ink)}
 .dark :is(dialog,.group,header) :is(input:not([type=range],[type=color],[type=checkbox],[type=radio]),select,textarea,#slotMap button,.tpl-filters button,.tpl-art,.fr-preview,#seriesSample,#sampleBatch,#costSummary,.presetCard,#rawCSV,#presetList,#fieldMap select,#pngBox select,#partyForm input,#partyForm select){background-color:var(--inset);color:var(--ink);border-color:var(--edge)}
 .dark :is(dialog,.group) :is(input,textarea)::placeholder{color:#9599ac}
@@ -1612,6 +1643,14 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #records .exitRecords{color:var(--brand);background:var(--pale);min-height:40px}
 :is(#records,#recordEditor) input{width:100%;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);font-size:16px;background:var(--soft)}
 :is(#records,#recordEditor) p{margin:0;color:var(--muted);font-size:.89rem}
+.recordTools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.recordTools label{display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;min-height:44px;border:1px solid var(--edge);border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:700}
+.recordTools label:has(:checked){background:var(--pale);border-color:var(--brand);color:var(--brand)}
+#records #recordWarnings{width:19px;height:19px;padding:0;margin:0;accent-color:var(--brand)}
+#recordWarnings:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.recordScan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px 8px;font-size:.86rem;font-variant-numeric:tabular-nums}
+.recordScan progress{width:100%;min-width:0;accent-color:var(--brand)}
+.recordScan p{grid-column:1/-1}
 .recordNotice{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #records #recordUndo{color:var(--brand);background:var(--pale);min-height:40px}
 .recordPages{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:.9rem}
@@ -1647,6 +1686,8 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .recordButtons{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .recordButtons button{min-height:44px}
 @media(max-width:465px){
+ .recordTools{grid-template-columns:minmax(0,1fr);gap:5px}
+ .recordTools label{justify-content:flex-start}
  #recordEditor{padding:15px}
  #recordEditor h2{font-size:1.1rem}
  .recordDraft{display:flex;flex-direction:column;align-items:stretch;gap:10px}
@@ -1666,6 +1707,9 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #records[open]{gap:5px}
  #records .recordNotice:has(#recordUndo[hidden]){display:none}
  #records input{padding-block:6px}
+ #records{overflow-y:auto}
+ .recordGrid{min-height:105px}
+ .recordGrid:empty{min-height:0}
 }
 </style>
 <style>#dialog:has(.reprint){width:min(490px,96vw);max-height:95dvh;overflow-y:auto;overscroll-behavior:contain}
@@ -1805,6 +1849,48 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 @media(max-width:375px){
  #dialog:has(#lastPanel){padding:15px}
  #dialog:has(#lastPanel) h2{font-size:1.08rem}
+}
+</style>
+<style>#dialog:has(#sampleBox){width:min(95vw,450px);max-height:95vh;max-height:95dvh;overflow-y:auto;overscroll-behavior:contain}
+#sampleBox{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;margin-top:14px}
+#sampleBox label{font-size:.92rem;font-weight:700}
+#samplePick{display:block;width:100%;min-width:0;height:44px;margin-top:5px;padding:0 9px;border:1px solid var(--edge);border-radius:10px;background:var(--soft);font-weight:400;font-size:16px;text-overflow:ellipsis}
+#samplePreview{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+#samplePreview figure{min-width:0;margin:0;border-radius:10px;padding:12px 7px;background:var(--soft);text-align:center}
+#samplePreview canvas{width:100%;height:clamp(82px,23vh,170px);object-fit:contain;filter:drop-shadow(0 1px 3px #19192725)}
+#samplePreview.sampleMirror canvas{transform:scaleX(-1)}
+#samplePreview figcaption{margin-top:6px;font-size:.87rem;color:var(--muted)}
+#samplePreview strong{display:block;color:var(--ink);font-size:.84rem}
+#body #sampleBox p{font-size:.91rem;line-height:1.38;margin:0}
+#body #sampleNote{color:var(--ink);font-weight:700}
+#body #sampleDownload{margin:0}
+@media(max-width:390px){
+ #dialog:has(#sampleBox){padding:14px}
+ #dialog:has(#sampleBox) h2{font-size:1.06rem}
+ #samplePreview{grid-template-columns:1fr 1fr;gap:6px}
+ #samplePreview strong{font-size:.8rem}
+ #sampleBox{gap:10px}
+}
+</style>
+<style>#ly-editor #ly-fit-list{width:100%;min-height:44px;margin:0 0 12px;padding:6px 8px;background:var(--pale);color:var(--brand);border-color:var(--brand);white-space:normal}
+#dialog:has(.lfPanel){width:min(95vw,510px);max-height:95vh;max-height:95dvh;overflow-y:auto;overscroll-behavior:contain}
+.lfPanel{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+#lfTitle{color:var(--brand);overflow-wrap:anywhere;max-height:4.1em;overflow:auto}
+#body .lfPanel p{margin:0;font-size:.91rem;line-height:1.42}
+#body .lfPanel button{margin:0}
+.lfPanel label{font-size:.9rem;font-weight:700}
+#lfRecord{display:block;width:100%;font-size:16px;font-weight:400;border:1px solid var(--edge);background:var(--soft);border-radius:10px;height:44px;padding:0 8px;margin-top:4px;text-overflow:ellipsis}
+.lfPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.lfPair figure{margin:0;display:grid;gap:8px;background:var(--soft);border:1px solid var(--edge);border-radius:12px;padding:8px}
+.lfPair figure:last-child{background:var(--pale);border-color:var(--brand)}
+.lfPair figcaption{font-size:.88rem;font-weight:700;text-align:center}
+.lfPair canvas{display:block;width:100%;object-fit:contain;height:clamp(95px,23vh,186px)}
+@media(max-width:400px){
+ #dialog:has(.lfPanel){padding:14px}
+ #dialog:has(.lfPanel) h2{font-size:1.05rem}
+ #body .lfPanel p{font-size:.86rem}
+ .lfPair canvas{height:105px}
+ .lfPanel{gap:8px}
 }
 </style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -2194,6 +2280,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <div class="group">
     <button id="rangeOpen" class="compareSummary" aria-haspopup="dialog" hidden><i data-i="paper"></i>Escolher páginas do PDF<i data-i="next"></i></button>
     <button id="reprintOpen" class="compareSummary" aria-haspopup="dialog"><i data-i="grid"></i>Reimprimir etiquetas<i data-i="next"></i></button>
+    <button id="samplePrint" class="compareSummary" aria-haspopup="dialog"><i data-i="tag"></i>Testar uma etiqueta<i data-i="next"></i></button>
     <label class="toggle"><span>Impressão espelhada</span><input type="checkbox" id="mirror"></label>
     <p>Inverte a folha no PDF para transferência. Confira a prévia antes de imprimir.</p>
     <div class="toolsRow"><button class="outline" id="economy">Só contornos</button><button class="outline" id="costOpen">Calcular custos</button></div>
@@ -4554,7 +4641,7 @@ const Layers = (() => {
   }
   let ruler;
   // Coordenadas locais já giradas. O alerta e o alinhamento usam a mesma tinta.
-  function visitEdges(l,loaded,test,precise=false) {
+  function visitEdges(l,loaded,test,precise=false,measure) {
     if (!l || l.hidden || l.type === 'base') return false;
     const angle = l.angle*Math.PI/180, c = Math.cos(angle), sn = Math.sin(angle);
     const out = (x,y) => test(c*x-sn*y,sn*x+c*y);
@@ -4567,6 +4654,7 @@ const Layers = (() => {
       paintText(ctx,l,(t,layer,value,maxWidth) => {
         if (risk || !value.trim()) return;
         const m = t.getTransform(), metrics = t.measureText(value), half = layer.size*units/2;
+        if (measure && layer.arc==='straight') measure(metrics.width/units);
         const fit = maxWidth ? Math.min(1,maxWidth*units/metrics.width) : 1;
         const pad = layer.outline ? (layer.outlineSize ?? 4)*half/50 : 0;
         const shadow = layer.shadow ? (layer.shadowSize ?? 10)*half/50 : 0;
@@ -4647,18 +4735,21 @@ const Layers = (() => {
   // Para cada Y, a tinta delimita um intervalo de X. A região permitida é
   // convexa, portanto a distância mínima por linha tem um só vale.
   function nearest(l,g,loaded,margin,factor) {
+    const points=[];
+    visitEdges(l,loaded,(x,y)=>{points.push([x,y])},true);
+    return nearestPoints(l,g,margin,factor,points);
+  }
+  function nearestPoints(l,g,margin,factor,points) {
     const span = halfSpan(g,true,margin,factor);
     const width = span(0), height = halfSpan(g,false,margin,factor)(0);
     const ceil = n => Math.ceil(n*100-1e-6), floor = n => Math.floor(n*100+1e-6);
-    const points = [];
     let left = -50000, right = 50000, top = -50000, bottom = 50000;
-    visitEdges(l,loaded,(x,y) => {
-      points.push([x,y]);
+    for (const [x,y] of points) {
       left = Math.max(left,ceil(-width-x)); right = Math.min(right,floor(width-x));
       top = Math.max(top,ceil(-height-y)); bottom = Math.min(bottom,floor(height-y));
-      return left>right || top>bottom;
-    },true);
-    if (!points.length || left>right || top>bottom) return null;
+      if (left>right || top>bottom) return null;
+    }
+    if (!points.length) return null;
     // Em retângulos sem arredondamento, bastam os limites dos dois eixos.
     const x0 = Math.min(right,Math.max(left,Math.round(l.x*100)))/100;
     const y0 = Math.min(bottom,Math.max(top,Math.round(l.y*100)))/100;
@@ -4967,6 +5058,7 @@ const Layers = (() => {
         </div>
         <p id="ly-warning" hidden>Camada oculta na prévia e no PDF. Toque no olho para exibi-la.</p>
         <button id="ly-fit-safe" class="outline" aria-describedby="ly-warning" hidden>Encaixar na área segura</button>
+        <button id="ly-fit-list" class="outline" aria-haspopup="dialog" hidden>Encaixar na lista toda</button>
         <button id="ly-share" class="outline" aria-haspopup="dialog" hidden>${icon('copy')}Copiar para outras artes</button>
         <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
@@ -5041,6 +5133,7 @@ const Layers = (() => {
     };
     $('ly-center').onclick = () => patch({x:0,y:0});
     $('ly-fit-safe').onclick = fitSelected;
+    $('ly-fit-list').onclick = () => ListFit.open();
     $('ly-lock').onclick = () => {
       if (!current()) return;
       hideGuides();
@@ -5299,10 +5392,12 @@ const Layers = (() => {
     const risk = fitRisk(actual,L,images,safeInset(),stickerScale(L,selected().sticker));
     $('ly-boundary').hidden = risk!==2 || mode !== 'one';
     $('ly-warning').hidden = !l.hidden && !risk;
-    $('ly-fit-safe').hidden = !risk || locked || l.hidden;
+    const variableText = isText && s.batch && actual !== l;
+    $('ly-fit-list').hidden = !variableText || locked || l.hidden;
+    $('ly-fit-safe').hidden = !!variableText || !risk || locked || l.hidden;
     txt('ly-warning',l.hidden ? 'Camada oculta na prévia e na impressão. Toque no olho para exibir.' :
       (risk===2 ? 'Parte da camada sai da etiqueta.' : 'A camada está perto do corte.')+
-      (locked ? ' Destrave a posição para corrigir.' :
+      (locked ? ' Destrave a posição para corrigir.' : variableText ? ' Confira todos os registros antes de aplicar.' :
         ' O encaixe só reduz se necessário.'+(s.batch ? ' Usa o registro '+(Batch.index+1)+' e altera a camada em toda a lista.' : '')));
     $('ly-text-tools').hidden = !isText;
     $('ly-style-copy').hidden = !isText || !list.some(other => other!==l && other.type==='text');
@@ -5352,7 +5447,7 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,selectLayer,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines,shapePlan,drawShape};
+  return {init,sync:syncUI,current,selectLayer,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,visitEdges,nearestPoints,copyToArts,textLines,shapePlan,drawShape};
 })();
 </script>
 <script>'use strict';
@@ -6795,6 +6890,61 @@ const Library = (() => {
     rows.scrollTop=0;
     $(select?'libraryFilter':$('libraryChoose').hidden?'libraryActive':'libraryChoose').focus({preventScroll:true});
   }
+  async function currentRecord(item, template = false) {
+    const record = await read(item.id);
+    if (record && !record.meta.trash && record.meta.version === item.version && (!template || record.meta.favorite)) return record;
+    await refresh();
+    report('O projeto mudou em outra aba. Confira a lista atualizada.');
+  }
+  function newOrder(file,name,oneEach) {
+    // readSaved reconstrói inclusive as camadas, sem editar o projeto ou a miniatura do favorito.
+    const project = readSaved(file);
+    Object.assign(project,{name,skip:0,shiftX:0,shiftY:0});
+    delete project.omit;
+    delete project.slotCols;
+    delete project.slotRows;
+    if (project.batch) {
+      const art = project.arts[0];
+      // Conserve as ligações por coluna. A linha fictícia precisa servir também aos códigos.
+      const values = project.batch.fields.map((field,i) =>
+        art.layers.some(l => l.type==='code' && l.field===field && l.kind==='ean13') ? '0000000000000' : 'Exemplo '+(i+1));
+      project.batch.rows = [{values,qty:1}];
+      art.qty = 1;
+      Codes.validateProject(project);
+    } else if (oneEach) {
+      for (const art of project.arts) art.qty = 1;
+    }
+    return project;
+  }
+  function useTemplate(item,button,hasList) {
+    const modal = $('libraryTemplate'), name = $('libraryOrderName'), one = $('libraryOneEach');
+    $('librarySource').textContent = item.name;
+    $('libraryListNote').hidden = !hasList;
+    $('libraryQuantity').hidden = hasList;
+    name.value = LibraryArchive.copyName('Novo pedido',new Set(listing.map(entry => entry.name)));
+    one.checked = true;
+    modal.onclose = () => {
+      if (dialog.open) (button.isConnected ? button : $('libraryFavorites')).focus({preventScroll:true});
+    };
+    $('libraryOrder').onsubmit = e => {
+      e.preventDefault();
+      const title = name.value.trim(), oneEach = one.checked;
+      if (!title) return name.focus();
+      modal.close();
+      return action(async () => {
+        // Outra aba pode ter alterado ou descartado o favorito enquanto o formulário estava aberto.
+        const record = await currentRecord(item,true);
+        if (!record) return;
+        const project = newOrder(record.file,title,oneEach);
+        if (await switchTo(project,null)) {
+          dialog.close();
+          if (!lastFailure) notify(project.batch ? 'Novo projeto aberto. Troque o exemplo em “Editar lista”.' : 'Novo projeto aberto. O favorito foi mantido.');
+        }
+      });
+    };
+    modal.showModal();
+    name.select();
+  }
   function showRows() {
     const query = plain($('libraryFilter').value);
     const favorites = !inTrash && $('libraryFavorites').getAttribute('aria-pressed') === 'true';
@@ -6834,7 +6984,8 @@ const Library = (() => {
         '<label class="lib-open lib-pick"><input type="checkbox">'+meta+'</label>' : inTrash ?
         '<div class="lib-open">'+meta+'</div><div class="lib-actions"><button>Restaurar</button><button>Excluir de vez</button></div>' :
         '<button class="lib-open">'+meta+'</button><button class="lib-star">'+starIcon+'</button>'+
-        '<div class="lib-actions"><button>Duplicar</button><button>Lixeira</button></div>';
+        '<div class="lib-actions">'+(item.favorite ? '<button class="lib-use">Usar como modelo</button>' : '')+
+        '<button>Duplicar</button><button>Lixeira</button></div>';
       const [count,date] = card.querySelectorAll('small');
       card.querySelector('strong').textContent = item.name;
       count.textContent = (here ? 'Aberto · ' : '') + item.count + (item.count === 1 ? ' etiqueta' : ' etiquetas') + (item.paper === 'custom' ? '' : ' · ' + item.paper);
@@ -6866,7 +7017,16 @@ const Library = (() => {
         purge.onclick = () => changeRow(card,item,'erase');
         continue;
       }
-      const [open,star,duplicate,discard] = card.querySelectorAll('button');
+      const [open,star,duplicate,discard] = card.querySelectorAll('button:not(.lib-use)');
+      if (item.favorite) {
+        card.className += ' lib-favorite';
+        const use = card.querySelector('.lib-use');
+        use.setAttribute('aria-label','Usar como modelo · '+item.name);
+        use.onclick = () => action(async () => {
+          const record = await currentRecord(item,true);
+          if (record) useTemplate(item,use,!!record.file.project.batch);
+        });
+      }
       discard.setAttribute('aria-label','Mover para a lixeira '+item.name);
       discard.onclick = () => changeRow(card,item,'discard');
       star.title = item.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos';
@@ -6884,11 +7044,8 @@ const Library = (() => {
       [open,duplicate].forEach((button,i) => {
         button.setAttribute('aria-label', ['Abrir','Duplicar'][i] + ' ' + item.name);
         button.onclick = () => action(async () => {
-          const record = await read(item.id);
-          if (!record || record.meta.trash || record.meta.version !== item.version) {
-            await refresh();
-            return report('O projeto mudou em outra aba. Confira a lista atualizada.');
-          }
+          const record = await currentRecord(item);
+          if (!record) return;
           if (button === open && here) return dialog.close();
           const project = readSaved(record.file);
           if (button === duplicate) project.name = ('Cópia de ' + project.name).slice(0,60);
@@ -6977,6 +7134,18 @@ const Library = (() => {
       '<button class="primary" id="librarySelected" disabled>Baixar seleção</button></div>'+
       '<div id="libraryEnd" class="lib-end"><button id="libraryBackup" class="outline">Baixar só este projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
     document.body.append(dialog);
+    const template = document.createElement('dialog');
+    template.id = 'libraryTemplate';
+    template.setAttribute('aria-labelledby','libraryOrderTitle');
+    template.innerHTML = '<form id="libraryOrder"><h2 id="libraryOrderTitle">Usar como modelo</h2>'+
+      '<p>O favorito <strong id="librarySource"></strong> fica intacto. O novo projeto mantém as medidas, as artes e as camadas, com folha nova e ajustes da impressora zerados.</p>'+
+      '<label>Nome do novo projeto<input id="libraryOrderName" required maxlength="60" pattern=".*\\S.*" title="Digite o nome do novo projeto" autofocus></label>'+
+      '<label id="libraryQuantity"><input type="checkbox" id="libraryOneEach">Começar com uma etiqueta de cada arte</label>'+
+      '<p id="libraryListNote">A lista mantém as colunas e troca todos os registros por uma linha de exemplo. Substitua em <strong>Editar lista</strong> antes de imprimir. Textos, imagens e códigos fixos continuam iguais.</p>'+
+      '<div class="lib-end"><button type="button" class="outline" id="libraryOrderBack">Cancelar</button>'+
+      '<button class="primary" type="submit">Criar projeto</button></div></form>';
+    document.body.append(template);
+    $('libraryOrderBack').onclick = () => template.close();
     rows = dialog.querySelector('.lib-rows');
     message = dialog.querySelector('.lib-message');
     $('libraryClose').onclick = () => dialog.close();
@@ -7078,57 +7247,123 @@ const Studio=(()=>{
    txt('compareHint',label);
   }
  }
- function compare(){
-  modal('Aproveitamento da folha',
-   '<div class="comparePanel"><p id="currentSheet"></p>'+
-   '<label class="gapInput">Espaço para corte nas alternativas <span class="input"><input type="text" id="compareGap" inputmode="decimal" maxlength="6">mm</span></label>'+
-   '<div id="compareList" aria-live="polite"></div>'+
-   '<p class="compareNote">Em folhas pré-cortadas, siga o gabarito do fabricante. Confira as margens da impressora e faça uma prova a 100%.</p></div>');
-  const input=$('compareGap'),list=$('compareList');
-  input.value=fmt(gap);
-  txt('currentSheet',L.error?'Atual · '+L.error:'Atual · '+L.per+' lugares por folha · '+sheetCount(L.pages)+' para '+L.total+' etiquetas.');
-  function sheetCount(n){return n+(n===1?' folha':' folhas')}
-  function results(){
-   list.replaceChildren();
-   const value=parse(input.value);
-   if(!input.value.trim()||!Number.isFinite(value)||value<0||value>200){
-    list.textContent='Use um espaço de 0 a 200 mm.';return;
-   }
-   gap=bounded('gx',value);
-   for(const {patch,grid:g,compact} of compareSheets(s,gap)){
-    const same=!L.error&&g.cols===L.cols&&g.rows===L.rows&&patch.gx===s.gx&&patch.gy===s.gy&&patch.orientation===s.orientation;
-    const row=document.createElement('button');
-    row.className='sheetOption';
-    row.innerHTML='<span><strong></strong><small></small><small></small></span><b></b>';
-    const [label,details,economy]=row.querySelectorAll('strong,small');
-    const orientation=patch.orientation==='portrait'?'Retrato':'Paisagem';
-    label.textContent=orientation+' · '+(g.error?'Indisponível':g.per+' lugares');
-    details.textContent=compact?'Espaço de '+fmt(gap)+' mm nos dois eixos':'Espaços atuais · '+fmt(s.gx)+' × '+fmt(s.gy)+' mm';
-    const saved=L.error?0:L.pages-g.pages;
-    economy.textContent=g.error||g.cols+' × '+g.rows+' · '+sheetCount(g.pages)+(saved>0?' · poupa '+sheetCount(saved):'');
-    if(!g.error&&saved>0)economy.className='savings';
-    row.disabled=same||!!g.error;
-    row.lastChild.textContent=same?'Atual':g.error?'—':'Aplicar';
-    row.onclick=()=>{
-     $('dialog').close();page=0;mode='sheet';zoom=1;
-     update(patch);notify('Grade aplicada. As quantidades foram mantidas.');
-    };
-    list.append(row);
-   }
+ function sheetCount(n){return n+(n===1?' folha':' folhas')}
+ function paperName(patch){return patch.orientation==='portrait'?'Retrato':'Paisagem'}
+ function layoutName(patch,mixed){
+  if(mixed)return {auto:'Automático',rows:'Por altura',columns:'Por largura'}[patch.packing]||'Ordem da lista';
+  return (patch.gx===patch.gy?fmt(patch.gx):fmt(patch.gx)+' × '+fmt(patch.gy))+' mm';
+ }
+ function sheetPreview(side,option,project){
+  const canvas=$(side+'Paper');
+  canvas.hidden=!option||!!option.error;
+  if(canvas.hidden){
+   txt(side+'Pages','');txt(side+'Type','');txt(side+'Detail',option?.error||'Sem prévia');
+   return;
   }
-  input.oninput=results;
-  input.onfocus=()=>input.select();
-  input.onblur=()=>{if(!input.value.trim()||!(parse(input.value)>=0&&parse(input.value)<=200)){input.value=fmt(gap);results()}else input.value=fmt(gap)};
-  input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+  const {patch,width,height,pages}=option,first=option.first||option.cells(0);
+  txt(side+'Pages',sheetCount(pages));
+  txt(side+'Type',paperName(patch)+' · '+layoutName(patch,project.mixed));
+  txt(side+'Detail',(project.mixed?'':option.cols+' × '+option.rows+' · ')+first.length+' na primeira');
+  const k=560/Math.max(width,height);
+  canvas.width=Math.round(width*k);canvas.height=Math.round(height*k);
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.scale(k,k);
+  if(project.mirror){ctx.translate(width,0);ctx.scale(-1,1)}
+  const colors=['#7855de','#2b9789','#ef9861','#879de8'];
+  for(const c of first){
+   ctx.save();ctx.translate(c.x,c.y);
+   outline(ctx,project.mixed?c:{...c,shape:option.shape,radius:option.radius});
+   ctx.fillStyle=colors[(project.batch?0:c.id)%colors.length];ctx.fill();ctx.restore();
+  }
+ }
+ function alternatives(project,grid){
+  if(project.mixed)return Variants.compare(project).filter(o=>!o.current).map(o=>({
+   patch:{packing:o.packing,orientation:o.orientation},pages:o.pages,width:o.w,height:o.h,first:o.first
+  }));
+  return compareSheets(project,gap).filter(({grid:g,patch})=>grid.error||g.cols!==grid.cols||g.rows!==grid.rows||
+   patch.gx!==project.gx||patch.gy!==project.gy||patch.orientation!==project.orientation)
+   .map(({grid,patch,compact})=>({...grid,patch,compact}));
+ }
+ function compare(){
+  const source=s,project={...s},grid=L,mixed=project.mixed;
+  function panel(side,label){
+   return '<section><strong>'+label+'</strong><b id="'+side+'Pages"></b>'+
+    '<canvas aria-hidden="true" id="'+side+'Paper"></canvas><span id="'+side+'Type"></span><small id="'+side+'Detail"></small></section>';
+  }
+  modal(mixed?'Comparar encaixes':'Aproveitamento da folha',
+   '<div class="comparePanel">'+(mixed?'':
+    '<label class="gapInput">Espaço para corte nas alternativas <span class="input"><input type="text" id="compareGap" inputmode="decimal" maxlength="6">mm</span></label>')+
+   '<label for="compareChoice">Escolha uma alternativa</label><select id="compareChoice"></select>'+
+   '<div class="comparePair">'+panel('current','Atual')+panel('other','Alternativa')+'</div>'+
+   '<div id="compareDelta" role="status"></div><button id="compareApply" class="primary">Aplicar alternativa</button>'+
+   '<p class="compareNote">As prévias mostram a primeira folha. '+(mixed?'O automático aproveita os espaços ao lado das peças maiores sem girar as artes.':
+     (grid.skip?'Confira se as posições usadas ainda coincidem com o papel. ':'')+'Em folhas pré-cortadas, siga o gabarito do fabricante. Confira as margens e faça uma prova a 100%.')+'</p></div>');
+  const choice=$('compareChoice'),apply=$('compareApply'),delta=$('compareDelta');
+  let rows=[];
+  function selected(){return rows[choice.selectedIndex]}
+  function preview(error=''){
+   const row=selected();
+   apply.disabled=!row||!!row.error;
+   sheetPreview('other',row,project);
+   const saved=grid.error||apply.disabled?0:grid.pages-row.pages;
+   delta.classList.toggle('savings',saved>0);
+   delta.textContent=error||row?.error||(!row?'Nenhuma alternativa disponível. Confira as medidas e margens.':
+    grid.error?'A alternativa cabe no papel.':saved>0?'Economiza '+sheetCount(saved)+'.':
+    saved<0?'Usa '+sheetCount(-saved)+' a mais.':'Mesmo total de folhas.');
+  }
+  function results(){
+   const previous=selected();
+   rows=[];choice.replaceChildren();
+   if(!mixed){
+    const input=$('compareGap'),value=parse(input.value);
+    if(!input.value.trim()||!Number.isFinite(value)||value<0||value>200){
+     choice.disabled=true;preview('Use um espaço de 0 a 200 mm.');return;
+    }
+    gap=bounded('gx',value);
+   }
+   rows=alternatives(project,grid);
+   for(const row of rows){
+    const option=document.createElement('option');
+    option.textContent=paperName(row.patch)+' · '+layoutName(row.patch,mixed)+' · '+(row.error?'Indisponível':sheetCount(row.pages));
+    option.disabled=!!row.error;
+    choice.append(option);
+   }
+   const keep=previous&&!mixed?rows.findIndex(r=>!r.error&&r.compact===previous.compact&&r.patch.orientation===previous.patch.orientation):-1;
+   choice.selectedIndex=Math.max(0,keep>=0?keep:rows.findIndex(r=>!r.error));
+   choice.disabled=!rows.some(r=>!r.error);
+   preview();
+  }
+  choice.onchange=()=>preview();
+  apply.onclick=()=>{
+   const row=selected();
+   if(apply.disabled||!row||row.error||!apply.isConnected||!$('dialog').open)return;
+   if(s!==source||Object.keys(project).some(k=>s[k]!==project[k])){
+    apply.disabled=true;delta.textContent='O projeto mudou. Feche e abra a comparação novamente.';return;
+   }
+   $('dialog').close();page=0;
+   update(row.patch);changeMode('sheet');
+   notify((mixed?'Encaixe aplicado.':'Grade aplicada.')+' As quantidades foram mantidas.');
+  };
+  if(!mixed){
+   const input=$('compareGap');
+   input.value=fmt(gap);
+   input.oninput=results;
+   input.onfocus=()=>input.select();
+   input.onblur=()=>{if(rows.length)input.value=fmt(gap)};
+   input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+  }
+  sheetPreview('current',{...grid,patch:project},project);
   results();
  }
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
    '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir, ordenar e marcar as linhas que deseja imprimir.</p>'+
-   '<p><strong>Kit de festa.</strong> Em Imagens, use Personalizar kit para trocar nome e idade em várias peças. Aproveitar espaços encaixa peças pequenas ao lado do topo. Cópias extras testa quantas cabem. Em Corte, Reimprimir etiquetas cria um PDF só com as cópias escolhidas.</p>'+
+   '<p><strong>Kit de festa.</strong> Ao criar o kit, use Adicionar foto e ajuste o recorte nas prévias. Em Imagens, use Personalizar kit para trocar nome e idade. Aproveitar espaços encaixa peças pequenas ao lado do topo. Cópias extras testa quantas cabem.</p>'+
+   '<p><strong>Reutilizar um projeto.</strong> Em Meus projetos, marque a estrela e escolha Usar como modelo. A cópia mantém as artes, os textos fixos e as medidas. Se houver uma lista, troque a linha de exemplo em Editar lista.</p>'+
    '<p><strong>Encontrar uma ferramenta.</strong> Toque no nome do projeto e escolha Buscar ferramentas. No computador, use Ctrl+K ou ⌘+K fora dos campos de texto.</p>'+
-   '<p><strong>Conferir a lista.</strong> Em Imagens, use Ver etiquetas para buscar um nome ou ir direto a um registro com #12, por exemplo. Exportar CSV baixa os dados e as quantidades. As imagens e os ajustes ficam no projeto.</p>'+
+   '<p><strong>Conferir a lista.</strong> Em Imagens, abra Ver etiquetas e filtre por Só com avisos ou busque um registro como #12. Em Camadas, selecione o texto ligado à planilha e use Encaixar na lista toda para comparar o antes e o depois. Exportar CSV baixa os dados e as quantidades.</p>'+
    '<p><strong>Conferir a arte.</strong> Abra a prévia em tela cheia pelo rodapé. Use dois dedos ou os botões para ampliar. Arraste para conferir os detalhes sem mover a arte. Se aparecer um aviso de corte, use Encaixar na área segura em Camadas.</p>'+
    '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
    '<p><strong>Revisar textos.</strong> No menu do nome do projeto, use Localizar e substituir para alterar várias artes com prévia. Em Camadas, use Verificar contraste para experimentar texto preto ou branco sobre o fundo atual.</p>'+
@@ -7136,7 +7371,8 @@ const Studio=(()=>{
    '<p><strong>Rótulos.</strong> Em Formato, use Medir pote ou garrafa. Passe uma tira de papel em volta da parte reta e meça a tira aberta. Informe a volta e a altura do rótulo. Use Baixar molde para teste e imprima em papel comum a 100% antes de aplicar.</p>'+
    '<p><strong>Fotos.</strong> Em Imagens, escolha Editar imagem ou Recorte com IA e borracha. Em Formato, ative Figurinha para seguir a silhueta ou use Simular aplicação.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
-   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. Meus gabaritos permite levar as medidas para outro aparelho. Para combinar formatos em papel liso, ative Folha mista e use Comparar encaixes.</p>'+
+   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres. Para combinar formatos em papel liso, ative Folha mista. Use Comparar ou Comparar encaixes para ver as opções e o consumo de papel antes de aplicar.</p>'+
+   '<p><strong>Prova com a arte.</strong> Em Corte, use Testar uma etiqueta para imprimir uma única peça a 100% em papel comum. Para escolher várias cópias, use Reimprimir etiquetas.</p>'+
    '<p><strong>Sequências.</strong> Em Folha, escolha a ordem por linhas ou por colunas. Para listas e números, Cortar e empilhar mantém a sequência ao cortar várias folhas juntas. Deixe a primeira folha em cima e siga a ordem indicada na tela.</p>'+
    '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Imprima a prova em tamanho real (100%). Se saiu deslocada, escolha Corrigir pela prova e informe o desvio medido.</p>'+
    '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Lote (ZIP) gera um PNG por arte ou registro. Em Corte, use Só contornos para testes ou calcule o gasto de material. O menu do projeto oferece o modo escuro.</p>'+
@@ -7237,7 +7473,7 @@ const Studio=(()=>{
    }).catch(()=>notify('O modo offline não carregou. Verifique o armazenamento do navegador.'));
   }
  }
- return {sync,init,help};
+ return {sync,init,help,compare};
 })();
 </script>
 <script>'use strict';
@@ -8640,7 +8876,7 @@ const Templates = (() => {
 
   // O topo e o adesivo reservam a metade inferior ao nome e à idade.
   // Na tag a ilustração fica na coluna sob o furo, à esquerda do texto.
-  function partyArt(c,t,part){
+  function partyArt(c,t,part,photo){
     const tag=part==='tag',small=part!=='top';
     c.save();c.lineJoin='round';c.lineCap='round';
     if(!tag){
@@ -8667,9 +8903,11 @@ const Templates = (() => {
         c.restore();
       }
     }
-    const k=tag ? .4 : t.draw===balloon ? 1.27 : 1.38;
-    c.translate(tag?-16:0,tag?1:-19);c.scale(k,k);
-    t.draw(c,small);
+    if(!photo){
+      const k=tag ? .4 : t.draw===balloon ? 1.27 : 1.38;
+      c.translate(tag?-16:0,tag?1:-19);c.scale(k,k);
+      t.draw(c,small);
+    }
     c.restore();
   }
   function motif(c,x,y,scale,id){
@@ -8698,7 +8936,7 @@ const Templates = (() => {
     if(!Number.isInteger(age)||age<1||age>120)throw Error('Use uma idade inteira de 1 a 120.');
     return age+(months?age===1?' mês':' meses':age===1?' ano':' anos');
   }
-  function partyParts({name,age,theme,qty,unit='years'}){
+  function partyParts({name,age,theme,qty,unit='years',photo=null}){
     const t=themes[theme];
     name=name.trim();
     if(!name||name.length>28)throw Error('Digite um nome de até 28 caracteres.');
@@ -8720,13 +8958,14 @@ const Templates = (() => {
     const round=(label,d,amount)=>{
       const k=d/100;
       return {name:label,theme,qty:amount,w:d,h:d,bg:t.bg,shape:'circle',radius:0,color:t.line,
+        portrait:photo&&{canvas:photo,x:0,y:-20*k,size:38*k},
         layers:[ageLine(8*k,29*k,25*k),title(14*k,73*k,9*k)],
         draw(c){
           c.scale(k,k);
-          if(t.draw)return partyArt(c,t,d===100?'top':'sticker');
+          if(t.draw)return partyArt(c,t,d===100?'top':'sticker',photo);
           oval(c,46.4,46.4,t.line,.75);
           for(let i=0;i<62;i++)circle(c,43.2*Math.cos(2*i*Math.PI/62),43.2*Math.sin(2*i*Math.PI/62),.59,t.line);
-          motif(c,0,-16,1.25,theme);
+          if(!photo)motif(c,0,-16,1.25,theme);
           for(const side of [-1,1]){
             sparkle(c,side*28,-12,3.3,t.accent);
             sparkle(c,side*20,24,1.9,t.accent);
@@ -8736,12 +8975,15 @@ const Templates = (() => {
     return [
       round('Topo de bolo',100,qty[0]),round('Adesivo',38,qty[1]),
       {name:'Tag de lembrança',theme,qty:qty[2],w:55,h:32,shape:'rect',radius:3.5,bg:t.bg,color:t.line,
+       portrait:photo&&{canvas:photo,x:-16,y:.6,size:13.5},
        layers:[text('COM CARINHO',2.6,t.ink,-7,8),ageLine(2.95,29,7,8),title(5.8,30,.1,8)],
        draw(c){
          frame(c,51,28,2.7,t.line,.35);
          circle(c,-16,-9,1.6,t.line);circle(c,-16,-9,1,t.bg);
-         if(t.draw)partyArt(c,t,'tag');
-         else motif(c,-16,1,.45,theme);
+         if(!photo){
+           if(t.draw)partyArt(c,t,'tag');
+           else motif(c,-16,1,.45,theme);
+         }
          sparkle(c,-16,9,1.6,t.accent);
        }}
     ];
@@ -8752,10 +8994,17 @@ const Templates = (() => {
     project.name=('Kit de festa · '+name.trim()).slice(0,60);
     project.mixed=included.length>1;
     if(project.mixed)project.packing='auto';
+    let photoSrc;
     project.arts=included.map(d=>{
       const {w,h,radius,shape,bg}=d;
       const src=encode?illustration(d,20).toDataURL('image/png'):blankImage;
       const art=makeProject(d,src).arts[0];
+      // As peças compartilham o mesmo recorte, mas cada camada é independente.
+      if(encode&&d.portrait){
+        const {canvas,x,y,size}=d.portrait;
+        photoSrc??=canvas.toDataURL('image/png');
+        art.layers.unshift({type:'image',file:'Foto do kit.png',src:photoSrc,x,y,size,angle:0,hidden:false});
+      }
       if(project.mixed)art.format={w,h,radius,shape,bg};
       return {...art,qty:d.qty};
     });
@@ -8763,6 +9012,94 @@ const Templates = (() => {
   }
   function dimensions(d){
     return (d.shape==='circle'?'Ø '+d.w:d.w+' × '+d.h)+' mm';
+  }
+  // X e Y deslocam a foto dentro do círculo. Nos extremos ainda há imagem até a borda.
+  function photoCrop(image,zoom,x,y){
+    const {width,height}=image;
+    const side=Math.min(width,height)*100/Math.max(100,Math.min(300,zoom));
+    const start=(length,offset)=>(length-side)*(100-Math.max(-100,Math.min(100,offset)))/200;
+    return {sx:start(width,x),sy:start(height,y),side};
+  }
+  function drawPhoto(canvas,image,zoom,x,y){
+    const {sx,sy,side}=photoCrop(image,zoom,x,y);
+    // 600 px cobrem 38 mm a 400 dpi. Não amplie fotos menores para preservar o aviso de baixa resolução.
+    const n=Math.max(1,Math.min(600,Math.floor(side)));
+    if(n!==canvas.width)canvas.width=canvas.height=n;
+    const c=canvas.getContext('2d');
+    c.clearRect(0,0,n,n);c.save();
+    circle(c,n/2,n/2,n/2,'#fff');
+    c.beginPath();c.arc(n/2,n/2,n*.484,0,Math.PI*2);c.clip();
+    c.imageSmoothingQuality='high';
+    c.drawImage(image,sx,sy,side,side,0,0,n,n);
+    c.restore();
+    return side;
+  }
+  function partyPhoto(field,refresh,schedule){
+    const add=field('#partyPhotoAdd'),file=field('#partyPhotoFile'),remove=field('#partyPhotoRemove');
+    const tools=field('#partyPhotoTools'),canvas=field('#partyPhotoPreview'),info=field('#partyPhotoStatus');
+    const zoom=field('#partyPhotoZoom'),x=field('#partyPhotoX'),y=field('#partyPhotoY');
+    const state={photo:null,revision:0,loading:false};
+    let image,drag;
+    function adjust(){
+      if(!image)return;
+      const side=drawPhoto(canvas,image,+zoom.value,+x.value,+y.value);
+      x.disabled=image.width===side;y.disabled=image.height===side;
+      for(const input of [zoom,x,y])
+        input.style.setProperty('--p',100*(input.value-input.min)/(input.max-input.min)+'%');
+      field('#partyPhotoScale').textContent=zoom.value+'%';
+      state.revision++;
+    }
+    function reset(){
+      zoom.value=100;x.value=y.value=0;adjust();
+    }
+    function choose(next){
+      image=next;drag=null;
+      state.photo=image?canvas:null;
+      tools.hidden=remove.hidden=!image;
+      add.textContent=image?'Trocar foto':'Adicionar foto';
+      info.textContent=image?'A foto substitui o desenho nas peças. Só o recorte fica no projeto.':'';
+      if(image)reset();
+      else{
+        canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+        state.revision++;
+      }
+    }
+    add.onclick=()=>file.click();
+    remove.onclick=()=>{choose(null);refresh();add.focus()};
+    field('#partyPhotoReset').onclick=()=>{reset();refresh()};
+    file.onchange=async e=>{
+      e.stopPropagation();
+      const selected=file.files[0];file.value='';
+      if(!selected||state.loading)return;
+      state.loading=add.disabled=remove.disabled=true;
+      info.textContent='Abrindo foto…';refresh();
+      try{
+        const {im}=await readPiece(selected);
+        if(file.isConnected)choose(im);
+      }catch(error){
+        info.textContent=(error.message||'Não foi possível abrir a foto.')+(image?' A foto anterior foi mantida.':'');
+      }finally{
+        state.loading=add.disabled=remove.disabled=false;
+        refresh();
+      }
+    };
+    tools.oninput=adjust;
+    canvas.onpointerdown=e=>{
+      if(!image||drag||e.button!==0)return;
+      const {side}=photoCrop(image,+zoom.value,0,0);
+      const scale=200*side/canvas.getBoundingClientRect().width;
+      drag={id:e.pointerId,left:e.clientX,top:e.clientY,x:+x.value,y:+y.value,
+        dx:x.disabled?0:scale/(image.width-side),dy:y.disabled?0:scale/(image.height-side)};
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove=e=>{
+      if(drag?.id!==e.pointerId)return;
+      x.value=drag.x+(e.clientX-drag.left)*drag.dx;
+      y.value=drag.y+(e.clientY-drag.top)*drag.dy;
+      adjust();schedule();
+    };
+    canvas.onlostpointercapture=()=>{drag=null;refresh()};
+    return state;
   }
   function party(dialog){
     const fresh=!dialog;
@@ -8776,6 +9113,15 @@ const Templates = (() => {
       '<label>Idade<input id="partyAge" type="number" inputmode="numeric" value="5" min="1" max="120" required></label>'+
       '<label>Mostrar idade<select id="partyUnit"><option value="years">Em anos</option><option value="months">Em meses</option><option value="hide">Sem idade</option></select></label>'+
       '<label>Tema<select id="partyTheme"></select></label></div>'+
+      '<div class="party-photo-actions"><button type="button" class="outline" id="partyPhotoAdd">Adicionar foto</button>'+
+      '<input id="partyPhotoFile" type="file" hidden accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">'+
+      '<button type="button" class="link" id="partyPhotoRemove" hidden>Remover foto</button>'+
+      '<small id="partyPhotoStatus" aria-live="polite"></small></div>'+
+      '<div id="partyPhotoTools" hidden><div><canvas id="partyPhotoPreview" width="1" height="1" role="img" aria-label="Recorte da foto. Arraste ou use os controles para mover."></canvas>'+
+      '<button type="button" class="link" id="partyPhotoReset">Redefinir</button></div>'+
+      '<div><label>Zoom <span id="partyPhotoScale"></span><input id="partyPhotoZoom" type="range" min="100" max="300" value="100"></label>'+
+      '<label>Horizontal<input id="partyPhotoX" type="range" min="-100" max="100" value="0"></label>'+
+      '<label>Vertical<input id="partyPhotoY" type="range" min="-100" max="100" value="0"></label></div></div>'+
       '<div class="party-toolbar"><strong>Quantidade por peça</strong><button class="link" type="button" id="partySingle">Uma de cada</button></div>'+
       '<div id="partyParts"></div>'+
       '<p id="partyStatus" role="status"></p>'+
@@ -8798,18 +9144,20 @@ const Templates = (() => {
       list.append(card);return input;
     });
     let parts,last='',timer;
+    const photo=partyPhoto(field,refresh,schedule);
     function refresh(){
       if(!form.isConnected)return;
       clearTimeout(timer);
       apply.disabled=true;parts=null;
+      if(photo.loading)return;
       try{
         age.disabled=unit.value==='hide';
         const values={name:name.value,age:age.disabled&&(!Number.isInteger(+age.value)||+age.value<1||+age.value>120)?1:+age.value,
-          unit:unit.value,theme:+theme.value,qty:qty.map(input=>input.value===''?NaN:+input.value)};
+          unit:unit.value,theme:+theme.value,photo:photo.photo,qty:qty.map(input=>input.value===''?NaN:+input.value)};
         const current=partyParts(values);
         const grid=layout(kitProject(current,name.value,false));
         if(grid.error)throw Error(grid.error);
-        const signature=JSON.stringify([values.name,values.age,values.theme,values.unit]);
+        const signature=JSON.stringify([values.name,values.age,values.theme,values.unit,photo.revision]);
         current.forEach((d,i)=>{
           const card=list.children[i];
           if(last!==signature)card.firstChild.replaceChildren(preview(d));
@@ -8823,10 +9171,11 @@ const Templates = (() => {
     }
     field('#partyBack').onclick=()=>catalog(dialog,'Festas');
     field('#partySingle').onclick=()=>{qty.forEach(input=>input.value=1);refresh()};
-    form.oninput=()=>{
+    function schedule(){
       clearTimeout(timer);apply.disabled=true;parts=null;
       timer=setTimeout(refresh,80);
-    };
+    }
+    form.oninput=schedule;
     form.onchange=refresh;
     form.onsubmit=e=>{
       e.preventDefault();refresh();
@@ -8838,12 +9187,16 @@ const Templates = (() => {
   }
 
 
-  function illustration(design,density){
+  function illustration(design,density,withPhoto=false){
     const canvas=surface(design.w*density,design.h*density);
     const ctx=canvas.getContext('2d');
     ctx.translate(canvas.width/2,canvas.height/2);
     ctx.scale(density,density);
-    design.draw(ctx);
+    ctx.save();design.draw(ctx);ctx.restore();
+    if(withPhoto&&design.portrait){
+      const {canvas:crop,x,y,size}=design.portrait;
+      ctx.drawImage(crop,x-size/2,y-size/2,size,size);
+    }
     return canvas;
   }
   function makeProject(d,src){
@@ -8861,7 +9214,7 @@ const Templates = (() => {
     const project=makeProject(d,blankImage),art=project.arts[0];
     // A miniatura oferece prévia rápida da silhueta, sem recalcular o corte de cada desenho.
     const item=d.sticker?{...art,sticker:0,guide:false,bg:'transparent'}:art;
-    paintLabel(label,layout(project),{...project,...item},illustration(d,density));
+    paintLabel(label,layout(project),{...project,...item},illustration(d,density,true));
     label.setAttribute('aria-hidden','true');
     return label;
   }
@@ -8949,7 +9302,7 @@ const Templates = (() => {
     const names=['Geleia caseira','Casa de chá','Sol de bolso'];
     return names.map(name=>designs.find(d=>d.name===name)).filter(Boolean).map(preview);
   }
-  return {open,party:()=>party(),partyThemes,partyParts,ageLabel,kitProject,featured};
+  return {open,party:()=>party(),partyThemes,partyParts,ageLabel,kitProject,photoCrop,featured};
 })();
 </script>
 <script>'use strict';
@@ -9501,64 +9854,9 @@ const Presets=(()=>{
 <script>'use strict';
 const Preflight = (() => {
   const minPpi = 150;
-  const outside=outsideLabel;
-  // Nível 1 indica proximidade, 2 indica que parte da caixa sai da etiqueta.
-  function edgeRisk(grid, margin, m, x0, y0, x1, y1) {
-    let level = 0;
-    for (const x of [x0,x1]) for (const y of [y0,y1]) {
-      const px = m.a*x + m.c*y + m.e - grid.w/2;
-      const py = m.b*x + m.d*y + m.f - grid.h/2;
-      if (outside(grid,px,py,0)) return 2;
-      if (outside(grid,px,py,margin)) level = 1;
-    }
-    return level;
-  }
-
-  // Desconsidera cantos transparentes de logotipos sem ler a imagem em tamanho real.
-  function imageRisk(grid, margin, m, im, x, y, w, h) {
-    const risk = edgeRisk(grid,margin,m,x,y,x+w,y+h);
-    if (!risk) return 0;
-    const side = 96;
-    const ctx = surface(side,side).getContext('2d',{willReadFrequently:true});
-    ctx.drawImage(im,0,0,side,side);
-    const {data} = ctx.getImageData(0,0,side,side);
-    let visible = 0;
-    // A seção de cada linha dentro do contorno é convexa. Bastam os extremos.
-    for (let row=0; row<side; row++) {
-      const alpha = col => data[4*(row*side+col)+3];
-      let left = 0, right = side-1;
-      while (left<side && alpha(left)<24) left++;
-      if (left===side) continue;
-      while (right>left && alpha(right)<24) right--;
-      visible = Math.max(visible,edgeRisk(grid,margin,m,x+w*left/side,y+h*row/side,
-        x+w*(right+1)/side,y+h*(row+1)/side));
-      if (visible===risk) break;
-    }
-    return visible;
-  }
-
-  // Layers.paint posiciona, gira e comprime o texto, inclusive letra por letra
-  // nos arcos. No contexto local medimos os limites em vez de pintar os glifos.
-  function textRisk(ctx, grid, margin, layer, loaded) {
-    let risk = 0;
-    ctx.fillText = (text,x,y,maxWidth) => {
-      if (risk===2 || !text.trim()) return;
-      const t = ctx.measureText(text);
-      const fit = maxWidth && t.width>maxWidth ? maxWidth/t.width : 1;
-      // Fallback para navegadores sem medidas de tinta. Layers.paint usa 32 unidades/mm.
-      const half = layer.size * 16;
-      const left = t.actualBoundingBoxLeft ?? t.width/2;
-      const right = t.actualBoundingBoxRight ?? t.width/2;
-      const edge=layer.outline?(layer.outlineSize??4)/100*layer.size*32:0;
-      risk = Math.max(risk,edgeRisk(grid,margin,ctx.getTransform(),
-        x-fit*left-edge,y-(t.actualBoundingBoxAscent ?? half)-edge,
-        x+fit*right+edge,y+(t.actualBoundingBoxDescent ?? half)+edge));
-    };
-    Layers.paint(ctx,grid,[layer],loaded);
-    return risk;
-  }
-
-  function inspect(state, sheet, loaded, baseImage, ctx=surface(1,1).getContext('2d'),chosen) {
+  // A galeria consulta uma etiqueta de forma síncrona. Para listas completas,
+  // percorremos o mesmo iterador em blocos sem repetir avisos de camadas fixas.
+  function* scan(state,sheet,loaded,baseImage,chosen,affected) {
     const issues = new Map();
     if (state.edgeMarks) {
       const reason=Extras.markStatus(state,sheet);
@@ -9568,22 +9866,24 @@ const Preflight = (() => {
     const firstRow = state.batch ? state.batch.rows.findIndex((_,i)=>!chosen||chosen.has(i)) : undefined;
     const pad=state.bleed?Extras.bleed(state,sheet):0;
     const ppi = density => Math.max(1,Math.floor(density*25.4+1e-6));
-    state.arts.forEach((art,i) => {
-    if (!art.qty || (chosen&&!state.batch&&!chosen.has(i))) return;
-    const grid=state.mixed?tileGrid(state,sheet,i):sheet;
-    const factor=stickerScale(grid,art.sticker);
-    const margin = (state.safe||Math.min(1,Math.min(grid.w,grid.h)*.04)) + (state.guide ? state.line : 0);
-    const largest = Math.max(grid.w,grid.h)+2*pad;
-    // Tetos de pixels usados ao criar as telas do PDF.
-    const output = state.batch ? Math.min(1600/largest,360/25.4) :
-      Math.min(3200/largest,Math.sqrt(14000000/n/(grid.w+2*pad)/(grid.h+2*pad)));
-    if (ppi(output)<minPpi) issues.set('pdf'+(state.mixed?i:''),{
-      title:'Resolução do PDF'+(state.mixed?' · Arte '+(i+1)+' · '+artName(art):''),
-      target:{tab:'shape',art:state.mixed?i:state.active,record:firstRow},
-      message:'Cerca de '+ppi(output)+' ppp. Reduza a etiqueta ou divida as artes em PDFs menores.'
-    });
+    let completed=0;
+    for (const [i,art] of state.arts.entries()) {
+      if (!art.qty || (chosen&&!state.batch&&!chosen.has(i))) continue;
+      const grid=state.mixed?tileGrid(state,sheet,i):sheet;
+      const factor=stickerScale(grid,art.sticker);
+      const margin = (state.safe||Math.min(1,Math.min(grid.w,grid.h)*.04)) + (state.guide ? state.line : 0);
+      const largest = Math.max(grid.w,grid.h)+2*pad;
+      // Tetos de pixels usados ao criar as telas do PDF.
+      const output = state.batch ? Math.min(1600/largest,360/25.4) :
+        Math.min(3200/largest,Math.sqrt(14000000/n/(grid.w+2*pad)/(grid.h+2*pad)));
+      if (ppi(output)<minPpi) issues.set('pdf'+(state.mixed?i:''),{
+        title:'Resolução do PDF'+(state.mixed?' · Arte '+(i+1)+' · '+artName(art):''),
+        target:{tab:'shape',art:state.mixed?i:state.active,record:firstRow},
+        message:'Cerca de '+ppi(output)+' ppp. Reduza a etiqueta ou divida as artes em PDFs menores.'
+      });
       const name = 'Arte '+(i+1)+' · '+artName(art);
       const add = (index,code,item,message,row) => {
+        if(row)affected?.add(row-1);
         const key = i+'-'+index+'-'+code;
         const current = issues.get(key);
         if (current) current.count++;
@@ -9600,37 +9900,41 @@ const Preflight = (() => {
         const ratio = imageRatio(grid,art,im,pad);
         resolution(-1,'Imagem de fundo',1/ratio);
         // O fundo pode preencher a etiqueta de propósito. Só destaque deslocamentos graves.
-        if (outside(grid,art.dx,art.dy,margin))
+        if (outsideLabel(grid,art.dx,art.dy,margin))
           add(-1,'edge','Imagem de fundo','O centro da imagem está na borda ou fora da etiqueta. Confira a posição em Imagens.');
       }
       const rows = state.batch ? state.batch.rows.length : 1;
+      // Dentro de uma camada, só o texto resolvido muda entre registros.
+      const cache = [];
       let first=true;
       for (let r=0; r<rows; r++) {
         if (chosen&&state.batch&&!chosen.has(r)) continue;
         const current = Batch.forRow(art,state.batch,r,grid);
-        current.layers.forEach((layer,j) => {
+        for(const [j,layer] of current.layers.entries()){
           const variable = layer!==art.layers[j];
-          if (layer.hidden || (!first && !variable)) return;
+          if (layer.hidden || (!first && !variable)) continue;
           const row = variable ? r+1 : undefined;
-          let item, risk;
-          if(layer.type==='code'){
-            const warning=Codes.warning(layer,grid,margin,factor);
-            if(warning)add(j,'code',layer.file||'Código',warning,row);
-            return;
+          if(layer.type==='text'&&!layer.text.trim())continue;
+          if(j&&state.batch)yield completed;
+          const saved=variable&&layer.text.length<=256?(cache[j]??=new Map()):null;
+          let warning=saved?.get(layer.text);
+          if(warning===undefined){
+            // O editor e a revisão usam os mesmos contornos de tinta, escala
+            // da figurinha, transparência de imagens e margem branca do QR.
+            warning=layer.type==='code'?Codes.warning(layer,grid,margin,factor):
+              Layers.fitRisk(layer,grid,loaded,margin,factor);
+            if(saved&&saved.size<128)saved.set(layer.text,warning);
           }
-          if (layer.type==='text') {
-            if (!layer.text.trim()) return;
+          if(layer.type==='code'){
+            if(warning)add(j,'code',layer.file||'Código',warning,row);
+            continue;
+          }
+          let item;
+          if(layer.type==='text'){
             item = 'Texto “'+layer.text.slice(0,36)+(layer.text.length>36?'…':'')+'”';
-            risk = textRisk(ctx,grid,margin,layer,loaded);
-          } else {
+          }else{
             const im = loaded.get(layer.src);
             item = layer.qrText ? 'QR Code' : layer.file;
-            ctx.drawImage = (image,x,y,w,h) => {
-              const m = ctx.getTransform();
-              risk = layer.qrText ? edgeRisk(grid,margin,m,x,y,x+w,y+h) :
-                imageRisk(grid,margin,m,image,x,y,w,h);
-            };
-            Layers.paint(ctx,grid,[layer],loaded);
             if (layer.qrText) {
               // QRLabel.draw gera oito pixels por módulo, contando a margem branca.
               const minimum = im.width/8*.35;
@@ -9639,16 +9943,55 @@ const Preflight = (() => {
                   (Math.ceil(minimum*10/factor)/10).toLocaleString('pt-BR')+' mm ou encurte o conteúdo.');
             } else resolution(j,item,Math.max(im.width,im.height)/layer.size);
           }
-          if (risk) {
+          if (warning) {
             const problem = layer.qrText ? 'A margem branca do QR Code' : 'O conteúdo';
-            add(j,'edge',item,problem+(risk===2?' pode sair da etiqueta.':' está perto do corte.')+
+            add(j,'edge',item,problem+(warning===2?' pode sair da etiqueta.':' está perto do corte.')+
               ' Mova para o centro ou reduza o tamanho em Camadas.',row);
           }
-        });
+        }
         first=false;
+        yield ++completed;
       }
-    });
+    }
     return [...issues.values()];
+  }
+
+  function inspect(state,sheet,loaded,baseImage,_ctx,chosen) {
+    const iterator=scan(state,sheet,loaded,baseImage,chosen);
+    let step;
+    do step=iterator.next();while(!step.done);
+    return step.value;
+  }
+
+  async function scanList(state,sheet,loaded,baseImage,chosen,progress,active,affected) {
+    if(!active())return null;
+    const total=chosen?.size??state.batch.rows.length;
+    const iterator=scan(state,sheet,loaded,baseImage,chosen,affected);
+    let start=Date.now(),from=0;
+    while(true){
+      const {value,done}=iterator.next();
+      if(done){
+        progress(total,total);
+        return active()?value:null;
+      }
+      if(value===total||(value-from<64&&Date.now()-start<14))continue;
+      progress(value,total);
+      if(!active())return null;
+      if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+      else await new Promise(resolve=>setTimeout(resolve,0));
+      if(!active())return null;
+      start=Date.now();
+      from=value;
+    }
+  }
+
+  async function warningRows(state,sheet,loaded,baseImage,progress=()=>{},active=()=>true) {
+    const affected=new Set();
+    const issues=await scanList(state,sheet,loaded,baseImage,null,progress,active,affected);
+    if(!issues)return null;
+    // Avisos do papel, da base e das camadas fixas aparecem em cada miniatura.
+    if(issues.some(issue=>!issue.row))return new Set(state.batch.rows.keys());
+    return affected;
   }
 
   // Os índices da revisão pertencem ao projeto que gerou os avisos. Uma
@@ -9726,20 +10069,59 @@ const Preflight = (() => {
     return result;
   }
 
+  function progressDialog() {
+    const dialog=document.createElement('dialog');
+    dialog.id='printScan';
+    dialog.setAttribute('aria-labelledby','printScanTitle');
+    dialog.innerHTML='<h2 id="printScanTitle">Verificando impressão</h2>'+
+      '<p></p><progress aria-label="Registros verificados"></progress>'+
+      '<button class="outline" autofocus>Cancelar revisão</button>';
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    document.body.append(dialog);
+    dialog.showModal();
+    return dialog;
+  }
+
+  const snapshot=(project,sheet)=>({project,arts:project.arts,batch:project.batch,sheet});
+  let reviewing=false;
   async function review(exporting,chosen,state=s,sheet=L) {
-    const source = {project:state,arts:state.arts,batch:state.batch,sheet};
-    await fontsLoaded;
-    if (sheet.error || !ready()) {
-      notify(sheet.error || 'Aguarde o carregamento das imagens.');
-      return false;
-    }
-    let issues;
+    if(reviewing)return false;
+    reviewing=true;
+    const source=snapshot(state,sheet),editor=snapshot(s,L);
+    let progress;
+    const active=()=>canNavigate(editor)&&(!progress||progress.open);
+    const updateProgress=(done,total)=>{
+      if(done===total)return;
+      progress??=progressDialog();
+      const bar=progress.querySelector('progress');
+      bar.max=total;bar.value=done;
+      progress.querySelector('p').textContent=done+' de '+total+' registros';
+    };
     try {
-      issues = inspect(state,sheet,images,getArt,undefined,chosen);
-    } catch {
-      issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
+      await fontsLoaded;
+      if(!active())return false;
+      if (sheet.error || !ready()) {
+        notify(sheet.error || 'Aguarde o carregamento das imagens.');
+        return false;
+      }
+      let issues;
+      try {
+        issues=state.batch?
+          await scanList(state,sheet,images,getArt,chosen,updateProgress,active):
+          inspect(state,sheet,images,getArt,undefined,chosen);
+      } catch {
+        if(!active())return false;
+        issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
+      } finally {
+        if(progress?.open)progress.close();
+        progress?.remove();
+      }
+      if(!issues||!canNavigate(editor))return false;
+      if(exporting&&!issues.length)return true;
+      return await report(issues,exporting,source)&&canNavigate(editor);
+    } finally {
+      reviewing=false;
     }
-    return exporting && !issues.length ? true : report(issues,exporting,source);
   }
   function init() {
     const panel = $('preflight');
@@ -9749,7 +10131,7 @@ const Preflight = (() => {
       '<button class="outline" aria-haspopup="dialog">Verificar impressão</button>';
     panel.querySelector('button').onclick = () => review(false);
   }
-  return {init,inspect,confirm:(chosen,state,sheet)=>review(true,chosen,state,sheet)};
+  return {init,inspect,warningRows,confirm:(chosen,state,sheet)=>review(true,chosen,state,sheet)};
 })();
 </script>
 <script>'use strict';
@@ -11623,38 +12005,7 @@ const Variants=(()=>{
   return options.sort((a,b)=>a.pages-b.pages||a.used/a.h-b.used/b.h||Number(b.current)-Number(a.current));
  }
  function compareDialog(){
-  if(!s.mixed)return;
-  const options=compare(s);
-  modal('Comparar encaixes','<div id="packing"><p id="packNote"></p><div id="packList"></div>'+
-   '<p>As miniaturas mostram a primeira folha. O automático procura espaços livres ao lado das peças maiores. Preserva as medidas, a orientação das artes, as margens e as distâncias de corte.</p></div>');
-  const saved=options.length&&!L.error?L.pages-options[0].pages:0;
-  txt('packNote',!options.length?'Nenhuma opção cabe no papel. Revise o formato e as margens.':
-   saved?'É possível economizar '+saved+' folha'+(saved===1?'':'s')+'. Escolha uma opção para aplicar.':
-   'Escolha uma opção para conferir na prévia. Você pode desfazer a troca.');
-  for(const option of options){
-   const b=document.createElement('button');
-   b.className='sheetOption';b.disabled=option.current;
-   const title=option.packing==='auto'?'Automático':option.packing==='rows'?'Por altura':option.packing==='columns'?'Por largura':'Ordem da lista';
-   const paper=option.orientation==='portrait'?'Retrato':'Paisagem';
-   b.innerHTML='<canvas aria-hidden="true"></canvas><span><strong></strong><small></small></span><b></b>';
-   b.querySelector('strong').textContent=title+' · '+paper;
-   b.querySelector('small').textContent=option.pages+' folha'+(option.pages===1?'':'s')+' · '+option.count+' na primeira';
-   b.querySelector('b').textContent=option.current?'Atual':'Usar';
-   const canvas=b.querySelector('canvas'),ctx=canvas.getContext('2d'),k=112/Math.max(option.w,option.h);
-   canvas.width=Math.round(option.w*k);canvas.height=Math.round(option.h*k);
-   ctx.scale(k,k);
-   if(s.mirror){ctx.translate(option.w,0);ctx.scale(-1,1)}
-   for(const c of option.first){
-    ctx.save();ctx.translate(c.x,c.y);outline(ctx,c);
-    ctx.fillStyle=['#7855de','#2b9789','#ef9861','#879de8'][c.id%4];ctx.fill();ctx.restore();
-   }
-   b.onclick=()=>{
-    $('dialog').close();page=0;
-    update({packing:option.packing,orientation:option.orientation});
-    changeMode('sheet');
-   };
-   $('packList').append(b);
-  }
+  if(s.mixed)Studio.compare();
  }
  function init(){
   $('cloneArt').onclick=()=>open(true);
@@ -12457,10 +12808,10 @@ const Records=(()=>{
   }
   return (pages.length===1?'Folha ':'Folhas ')+parts.join(', ');
  }
- function windowOf(items,query,start,size){
+ function windowOf(items,query,start,size,warningRows){
   const term=fold(query),pick=/^#(\d+)$/.exec(term);
-  const matches=pick?items.filter(a=>a.index+1===Number(pick[1])):
-   term?items.filter(a=>a.search.includes(term)):items;
+  const matches=items.filter(a=>(!warningRows||warningRows.has(a.index))&&
+   (pick?a.index+1===Number(pick[1]):a.search.includes(term)));
   const length=matches.length;
   const from=Math.max(0,Math.floor(Math.min(length-1,start)/size)*size);
   return {length,from,rows:matches.slice(from,from+size)};
@@ -12558,35 +12909,81 @@ const Records=(()=>{
  }
  function open(){
   if(!s.batch||busy||importing||!ready())return;
-  let project=s;
-  const sheet=L,items=indexRows(project.batch,sheet);
+  let project=s,batch=s.batch,sheet=L;
+  const arts=s.arts,items=indexRows(batch,sheet);
+  const current=()=>s===project&&s.arts===arts&&s.batch===batch&&sheet===L&&!busy&&!importing;
   const dialog=document.createElement('dialog');
   dialog.id='records';
   dialog.setAttribute('aria-labelledby','recordsTitle');
   dialog.innerHTML='<div class="title"><h2 id="recordsTitle">Conferir etiquetas</h2><button autofocus class="exitRecords">Fechar</button></div>'+
-   '<input type="search" placeholder="Buscar dados ou nº (#12)" aria-label="Buscar nas etiquetas" maxlength="180" autocomplete="off">'+
+   '<div class="recordTools"><input type="search" placeholder="Buscar dados ou nº (#12)" aria-label="Buscar nas etiquetas" maxlength="180" autocomplete="off">'+
+   '<label><input id="recordWarnings" type="checkbox" aria-controls="recordList">Só com avisos</label></div>'+
    '<div class="recordNotice"><p role="status">Toque na arte para abrir o registro ou em Editar para corrigir os dados.</p>'+
    '<button type="button" hidden id="recordUndo">Desfazer</button></div>'+
    '<div class="recordPages"><button class="outline">Anteriores</button><strong role="status"></strong><button class="outline">Próximas</button></div>'+
-   '<div class="recordGrid" role="list" aria-label="Prévia dos registros"></div>';
+   '<div class="recordScan" hidden><progress aria-label="Verificação de avisos"></progress><span></span>'+
+   '<p>Para cancelar, desmarque Só com avisos.</p></div>'+
+   '<div class="recordGrid" id="recordList" role="list" aria-label="Prévia dos registros"></div>';
   const search=dialog.querySelector('input'),grid=dialog.querySelector('.recordGrid');
+  const filter=dialog.querySelector('#recordWarnings'),scan=dialog.querySelector('.recordScan');
   const [close,undo,previous,next]=dialog.querySelectorAll('button');
   const count=dialog.querySelector('.recordPages strong'),notice=dialog.querySelector('.recordNotice p');
   const size=matchMedia('(max-width:600px)').matches?4:8;
-  let start=Batch.index,version=0,base,frame;
+  let start=Batch.index,version=0,base,frame,warningRows,checking=false;
   function el(tag,parent,text){
    const child=document.createElement(tag);
    if(text!==undefined)child.textContent=text;
    parent.append(child);return child;
   }
   const image=()=>base??=getArt(project.arts[0]);
+  function stale(){
+   dialog.close();notify('A lista mudou. Abra a galeria novamente.');
+  }
+  // Só a verificação solicitada percorre a lista inteira. A busca e as
+  // páginas reutilizam os índices, sem gerar as miniaturas das outras linhas.
+  async function checkWarnings(request){
+   const progress=scan.querySelector('progress'),value=scan.querySelector('span');
+   const pending=()=>dialog.open&&request===version&&filter.checked;
+   const active=()=>pending()&&current();
+   function report(done,total){
+    if(!active())return;
+    progress.max=total;progress.value=done;
+    value.textContent=done+' de '+total;
+   }
+   checking=undo.disabled=previous.disabled=next.disabled=true;
+   count.textContent='Verificando…';scan.hidden=false;
+   report(0,items.length);
+   let matches;
+   try{
+    await fontsLoaded;
+    if(active())matches=await Preflight.warningRows(project,sheet,images,image,report,active);
+   }catch{} // A lista não deve parecer livre de avisos quando a análise falhar.
+   if(!pending())return;
+   if(!current())return stale();
+   checking=undo.disabled=false;scan.hidden=true;
+   if(!matches){
+    count.textContent='Verificação incompleta';
+    el('p',grid,'Não foi possível conferir a lista. Desmarque Só com avisos para continuar.');
+    return;
+   }
+   warningRows=matches;show();
+  }
   function refreshRow(index,message){
    // As quantidades e posições permanecem iguais. Reaplique a busca com os dados atuais.
-   items[index]=entry(project.batch.rows[index],index,items[index].pages);
+   batch=project.batch;sheet=L;
+   items[index]=entry(batch.rows[index],index,items[index].pages);
+   if(warningRows){
+    try{
+     const found=Preflight.inspect(project,sheet,images,image,undefined,new Set([index]));
+     if(found.length)warningRows.add(index);
+     else warningRows.delete(index);
+    }catch{warningRows=undefined}
+   }
    const scroll=grid.scrollTop;
    show();grid.scrollTop=scroll;
    const edit=grid.querySelector('#recordEdit'+index);
-   notice.textContent=message+(!edit?' Fora desta página ou busca.':'');
+   notice.textContent=message+(filter.checked&&warningRows&&!warningRows.has(index)?
+    ' Sem avisos neste registro.':!edit?' Fora desta página ou busca.':'');
    (edit||(!undo.hidden?undo:search)).focus({preventScroll:true});
    if(edit)edit.scrollIntoView({block:'nearest'});
   }
@@ -12594,7 +12991,7 @@ const Records=(()=>{
    undo.hidden=false;
    undo.onclick=()=>{
     undo.hidden=true;
-    if(s!==project||s.batch!==after||back.at(-1)?.batch!==before){
+    if(!current()||s.batch!==after||back.at(-1)?.batch!==before){
      notice.textContent='A lista mudou. Abra a galeria novamente.';return;
     }
     travel(back,forward);project=s;
@@ -12603,15 +13000,19 @@ const Records=(()=>{
    refreshRow(index,'Registro #'+(index+1)+' salvo.');
   }
   function show(){
+   if(!current())return stale();
    const request=++version;
    cancelAnimationFrame(frame);
-   const {length,from,rows}=windowOf(items,search.value,start,size);
-   start=from;
-   count.textContent=length===1?'1 resultado':length?(start+1)+'–'+(start+rows.length)+' de '+length:'0 de '+items.length;
-   previous.disabled=!start;next.disabled=start+rows.length>=length;
+   checking=undo.disabled=false;scan.hidden=true;
    grid.replaceChildren();grid.scrollTop=0;
+   if(filter.checked&&!warningRows)return checkWarnings(request);
+   const {length,from,rows}=windowOf(items,search.value,start,size,filter.checked?warningRows:null);
+   start=from;
+   count.textContent=length===1?'1 resultado':length?(start+1)+'–'+(start+rows.length)+' de '+length:'0 resultados';
+   previous.disabled=!start;next.disabled=start+rows.length>=length;
    if(!length){
-    el('p',grid,'Nenhum registro encontrado. Tente outro texto ou use # seguido do número do registro.');
+    el('p',grid,!filter.checked?'Nenhum registro encontrado. Tente outro texto ou use # seguido do número do registro.':
+     warningRows.size?'Nenhum registro com avisos corresponde à busca.':'Nenhum aviso de impressão nesta lista.');
     return;
    }
    const jobs=rows.map(row=>{
@@ -12621,7 +13022,7 @@ const Records=(()=>{
     if(row.index===Batch.index)button.setAttribute('aria-current','true');
     button.onclick=()=>{
      dialog.close();
-     if(project===s)Batch.selectRecord(row.index);
+     if(current())Batch.selectRecord(row.index);
     };
     const heading=el('span',button);
     el('b',heading,'#'+(row.index+1));
@@ -12639,7 +13040,7 @@ const Records=(()=>{
     const edit=el('button',card,'Editar');
     edit.className='recordEdit';edit.id='recordEdit'+row.index;
     edit.setAttribute('aria-label','Editar registro '+(row.index+1));
-    edit.onclick=()=>editor(project,sheet,row,image,saved);
+    edit.onclick=()=>current()?editor(project,sheet,row,image,saved):stale();
     return ()=>{
      try{
       const warnings=draw(canvas,project,sheet,row.index,image());
@@ -12669,7 +13070,8 @@ const Records=(()=>{
   }
   previous.onclick=()=>{start-=size;show();if(previous.disabled)next.focus()};
   next.onclick=()=>{start+=size;show();if(next.disabled)previous.focus()};
-  search.oninput=()=>{start=0;show()};
+  search.oninput=()=>{start=0;if(!checking)show()};
+  filter.onchange=()=>{start=0;return show()};
   close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
    version++;cancelAnimationFrame(frame);dialog.remove();
@@ -12809,10 +13211,12 @@ const Finder=(()=>{
     ['Calcular custos','cut','Calcular custos','costOpen','preço valor gasto tinta custo orçamento pedido quanto custa por etiqueta folha comparar pacotes compra','open'],
     ['Calibrar a impressora','cut','Calibrar impressora','calibration','alinhar folha acertar impressão torta desalinhada ajustar posição corrigir deslocamento margem'],
     ['Reimprimir etiquetas','cut','Reimprimir etiquetas','reprintOpen','imprimir de novo novamente repetir impressão segunda via reposição','open'],
+    ['Testar uma etiqueta','cut','Testar uma etiqueta','samplePrint','prova impressão individual imprimir única arte registro amostra real pdf teste','open'],
     ['Salvar cópia do projeto','menu','Baixar cópia do projeto','save2','salvamento guardar arquivo editável exportar json compartilhar'],
     ['Usar offline','menu','Usar offline','offlineHelp','uso sem internet instalar celular aplicativo tela inicial desconectado baixar atualizar','open'],
     ['Organizar camadas','layers','Como usar as camadas','ly-tips','sobrepor mover ordenar esconder alinhamento alinhar travar copiar logo camadas'],
     ['Adicionar texto','layers','Texto','ly-new','escrever letras frase nome fonte curva curvado arco negrito sombra contorno contraste'],
+    ['Encaixar na lista toda','layers','Encaixar na lista toda','ly-fit-list','corte texto registro planilha ajustar área segura turma nome variável','open'],
     ['Colar várias linhas de texto','layers','Colar várias linhas','ly-paste','endereço destinatário remetente parágrafo múltiplos textos','open'],
     ['Adicionar formas','layers','Formas','ly-shapes','retângulo círculo oval quadrado coração estrela faixa geometria fundo cor contorno','open'],
     ['Adicionar imagem por cima','layers','Imagem','ly-upload','sobrepor logotipo logo marca d água foto'],
@@ -12826,7 +13230,7 @@ const Finder=(()=>{
     ['Repetir artes por folha','image','Ordem das etiquetas','artOrder','intercalar agrupar misturar distribuir repetir combinação folhas iguais'],
     ['Aproveitar espaços','image','Ordem das etiquetas → Aproveitar espaços','packAuto','folha mista espaço vazio branco livre economizar economia papel encaixe encaixar automático compactar organizar kit festa'],
     ['Cópias extras','image','Cópias extras','fillOpen','folha mista preencher completar sobras aproveitar espaço livre vazio adicionar mais etiquetas quantidades sugerir sugestão sugestões','open'],
-    ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes','open'],
+    ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes só com avisos','open'],
     ['Exportar lista em CSV','image','Exportar CSV','batchExport','baixar dados excel planilha registros','open'],
     ['Alterar tamanho da etiqueta','shape','Formato da etiqueta','shapeSize','formato medida diâmetro largura altura redonda circular retangular oval mm'],
     ['Medir pote ou garrafa','shape','Medir pote ou garrafa','wrapOpen','rótulo embalagem cilíndrica frasco diâmetro circunferência volta emenda sobrepor cm baixar molde teste régua','open'],
@@ -12842,7 +13246,7 @@ const Finder=(()=>{
     ['Ajustar margens','paper','Margens mínimas','margins','margem laterais topo base espaço bordas folha'],
     ['Espaçar etiquetas','paper','Distribuição','gridHint','espaçamento distância intervalo linhas colunas grade manual automática folha'],
     ['Misturar tamanhos na folha','paper','Folha mista','mixed','artes vários formatos diferentes juntas'],
-    ['Aproveitar melhor a folha','paper','Distribuição → Comparar','compare','quantas cabem encaixe distribuição economizar espaço calcular otimizar','open'],
+    ['Aproveitar melhor a folha','paper','Distribuição → Comparar','compare','quantas cabem encaixes distribuição economizar espaço calcular otimizar alternativas lado a lado','open'],
     ['Verificar impressão','cut','Antes de imprimir','preflight','qualidade nitidez resolução dpi ppp pixelada borrada revisão avisos','open'],
     ['Corrigir pela prova','cut','Calibrar impressora → Corrigir pela prova','adjustByProof','medir teste alinhamento régua','open'],
     ['Guardar perfil de impressora','cut','Perfis de impressão','printerProfiles','exportar importar salvar ajustes calibração'],
@@ -12856,10 +13260,11 @@ const Finder=(()=>{
     ['Exportar PNG','menu','Exportar PNG','pngMenu','baixar imagem individual fundo transparente zip','open'],
     ['Exportar SVG','menu','Exportar SVG','svgMenu','baixar vetor vetorial corte','open'],
     ['Simular aplicação','menu','Simular aplicação','previewMenu','ver produto mockup prévia','open'],
-    ['Criar kit de festa','menu','Kit de festa','partyMenu','aniversário lembrancinha','open'],
+    ['Criar kit de festa','menu','Kit de festa','partyMenu','aniversário lembrancinha foto','open'],
     ['Personalizar kit de festa','image','Personalizar kit','partyEdit','nome idade mudar trocar meses mesversário aniversariante ocultar anos bebê','open'],
     ['Localizar e substituir','menu','Localizar e substituir','replaceMenu','buscar encontrar trocar palavra nome texto','open'],
     ['Meus projetos e backups','menu','Meus projetos','libraryMenu','biblioteca favoritos recentes duplicar salvar automático backup parcial restaurar recuperar excluídos lixeira','open'],
+    ['Usar favorito como modelo','menu','Meus projetos → Usar como modelo','libraryMenu','estrela pedido medidas','open'],
     ['Abrir projeto salvo','menu','Abrir projeto','open','importar arquivo matriz json carregar'],
     ['Renomear projeto','menu','Renomear projeto','rename','mudar nome título','open'],
     ['Começar em branco','menu','Novo projeto','new','criar zero limpar'],
@@ -12901,6 +13306,7 @@ const Finder=(()=>{
     target.scrollIntoView({block:'center',inline:'nearest'});
   }
   function visit({area,path,id,action}){
+    if(id==='compare'&&s.mixed)id='packOpen';
     if((id==='packAuto'||id==='fillOpen')&&!s.mixed){
       changeTab('paper');
       if(s.batch){
@@ -12919,6 +13325,7 @@ const Finder=(()=>{
     if(!target||target.disabled||(area!=='menu'&&target.closest('[hidden]'))){
       if(panel)point(document.querySelector('[data-tab="'+area+'"]'));
       const hint=id==='reviewLabels'||id==='batchExport'?'Primeiro, importe uma planilha ou crie uma série.':
+        id==='ly-fit-list'?'Selecione um texto ligado à lista e deixe a camada visível e destravada.':
         id==='partyEdit'?'Abra um kit de festa com nome e idade do modelo ou crie um em Imagens.':
         id==='rangeOpen'?'Disponível quando o PDF tem mais de uma página.':
         id==='copyStyle'?'Adicione outra imagem para copiar os ajustes.':'Indisponível na configuração atual.';
@@ -12950,7 +13357,7 @@ const Finder=(()=>{
       results.replaceChildren();
       for(const tool of matches){
         const item=document.createElement('button'),title=document.createElement('strong'),path=document.createElement('small');
-        title.textContent=tool.name;path.textContent=tool.path;
+        title.textContent=tool.name;path.textContent=tool.id==='compare'&&s.mixed?'Folha → Comparar encaixes':tool.path;
         item.append(title,path);
         item.onclick=e=>{
           // Não deixe o clique inicial fechar o menu que acabou de ser aberto.
@@ -13567,6 +13974,254 @@ const LastExport=(()=>{
 })();
 </script>
 <script>'use strict';
+const Amostra=(()=>{
+ // Isolar a tiragem mantém os IDs que a revisão e a exportação usam.
+ function plan(source,index){
+  const items=source.batch?.rows||source.arts;
+  if(!Number.isInteger(index)||!items[index])throw Error('Escolha uma etiqueta para o teste.');
+  const active=source.batch?0:index;
+  const one={...source,...formatOf(source,source.arts[active]),active,mixed:false,
+   grid:'manual',cols:1,rows:1,shiftX:0,shiftY:0};
+  const job=Reprint.plan(one,items.map((_,i)=>Number(i===index)),false);
+  return {...job,sample:true};
+ }
+ function preview({project,sheet},label,paper){
+  const cell=sheet.cells(0)[0],art=project.arts[project.active];
+  const state={...project,...Batch.forRow(art,project.batch,cell.id,sheet)};
+  const pad=Extras.bleed(project,sheet),width=cell.w+2*pad,height=cell.h+2*pad;
+  const scale=560/Math.max(width,height);
+  label.width=Math.max(1,Math.round(width*scale));
+  label.height=Math.max(1,Math.round(height*scale));
+  paintLabel(label,sheet,state,getArt(art),false,pad);
+  const ratio=480/Math.max(sheet.width,sheet.height);
+  paper.width=Math.round(sheet.width*ratio);paper.height=Math.round(sheet.height*ratio);
+  const ctx=paper.getContext('2d');
+  ctx.fillStyle='white';ctx.fillRect(0,0,paper.width,paper.height);
+  ctx.scale(paper.width/sheet.width,paper.height/sheet.height);
+  ctx.drawImage(label,cell.x-pad,cell.y-pad,width,height);
+  Extras.markPreview(ctx,Extras.cropLines(project,sheet,[cell]),ratio);
+  const size=(w,h)=>fmt(w)+' × '+fmt(h)+' mm';
+  txt('sampleLabelSize',size(cell.w,cell.h));
+  txt('samplePaperSize',size(sheet.width,sheet.height));
+  txt('sampleNote','Uma etiqueta no centro de uma folha nova'+(project.mirror?', com impressão espelhada':'')+
+   (pad?'. Sangria de '+fmt(pad)+' mm':'')+'.');
+ }
+ function open(){
+  if(busy||importing||!ready())return;
+  const source=s,arts=s.arts,batch=s.batch,grid=L;
+  modal('Testar uma etiqueta','<div id="sampleBox">'+
+   '<label>'+(batch?'Registro':'Arte')+' para teste<select id="samplePick"></select></label>'+
+   '<div id="samplePreview"><figure><canvas id="sampleLabel" role="img" aria-label="Prévia da etiqueta"></canvas>'+
+   '<figcaption>Etiqueta<strong id="sampleLabelSize"></strong></figcaption></figure>'+
+   '<figure><canvas id="samplePaper" role="img" aria-label="Posição na folha"></canvas>'+
+   '<figcaption>Folha<strong id="samplePaperSize"></strong></figcaption></figure></div>'+
+   '<p id="sampleNote" role="status"></p>'+
+   '<p>Imprima em papel comum a <strong>100%</strong>. A prova ignora posições usadas e deslocamentos da impressora. O projeto continua igual.</p>'+
+   '<button class="primary" id="sampleDownload" disabled>Baixar PDF de teste</button></div>');
+  const pick=$('samplePick'),go=$('sampleDownload'),box=$('samplePreview');
+  const label=$('sampleLabel'),paper=$('samplePaper'),dialog=$('dialog');
+  box.classList.toggle('sampleMirror',!!source.mirror);
+  const list=batch?.rows||arts;
+  list.forEach((item,i)=>{
+   const name=batch?item.values.filter(Boolean).join(' · '):artName(item);
+   pick.add(new Option((i+1)+' · '+name.slice(0,96),String(i)));
+  });
+  pick.value=String(batch?Batch.index:source.active);
+  const current=()=>source===s&&s.arts===arts&&s.batch===batch&&grid===L&&
+   !busy&&!importing&&ready()&&dialog.open&&go.isConnected;
+  let job;
+  function refresh(){
+   job=null;go.disabled=true;box.hidden=true;
+   if(!current())return;
+   try{
+    const next=plan(source,+pick.value);
+    preview(next,label,paper);
+    job=next;go.disabled=false;box.hidden=false;
+   }catch(err){txt('sampleNote',err.message||'Não foi possível preparar o teste.')}
+  }
+  pick.onchange=refresh;
+  go.onclick=()=>{
+   if(!job||!current()||go.disabled)return;
+   go.disabled=true;
+   dialog.close();
+   exportPDF(null,job);
+  };
+  dialog.addEventListener('close',()=>{label.width=paper.width=1},{once:true});
+  fontsLoaded.then(refresh);
+ }
+ return {open,plan};
+})();
+</script>
+<script>'use strict';
+// Uma camada com {campos} compartilha as mesmas coordenadas em todos os registros.
+// Os cantos da tinta são os mesmos da revisão, incluindo arcos, sombras e contorno.
+const ListFit=(()=>{
+ // A área de corte é convexa. Para encaixar o conjunto inteiro bastam os
+ // pontos da borda externa. Comprima desenhos longos em partes durante a leitura.
+ function hull(points){
+  if(points.length<3)return points;
+  points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  function side(start,step){
+   const out=[];
+   for(let i=start;i>=0&&i<points.length;i+=step){
+    const p=points[i];
+    while(out.length>1&&cross(out[out.length-2],out[out.length-1],p)<=0)out.pop();
+    out.push(p);
+   }
+   out.pop();return out;
+  }
+  return side(0,1).concat(side(points.length-1,-1));
+ }
+ const rest=()=>globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0));
+ async function solve(layer,batch,grid,margin,factor=1,{active=()=>true,progress=()=>{}}={}){
+  if(!layer||layer.type!=='text'||layer.hidden||layer.locked||!batch?.rows.length)return null;
+  const at=(item,i)=>Batch.forRow({layers:[item]},batch,i,grid).layers[0];
+  if(at(layer,0)===layer)return null;
+  const unique=new Map();
+  for(let i=0;i<batch.rows.length;i++){
+   const text=at(layer,i).text;
+   if(!text.trim())continue;
+   if(!unique.has(text))unique.set(text,[]);
+   unique.get(text).push(i);
+  }
+  let stamp=Date.now(),passes=0;
+  function check(){
+   if(!active())throw Error('Revisão cancelada.');
+  }
+  async function scan(item){
+   check();
+   const resolved=at(item,0),bad=[];
+   let points=[],seen=0,widest=0;
+   const measure=width=>{widest=Math.max(width,widest)};
+   passes++;
+   for(const [text,indices] of unique){
+    let risk=false;
+    Layers.visitEdges({...resolved,text},null,(x,y)=>{
+     points.push([x,y]);
+     const px=x+item.x,py=y+item.y;
+     if(!risk)risk=outsideLabel(grid,px,py)||outsideLabel(grid,px*factor,py*factor,margin);
+    },true,measure);
+    if(risk)bad.push(...indices);
+    if(points.length>=4096)points=hull(points);
+    seen+=indices.length;
+    if(Date.now()-stamp>=12){
+     progress(passes,seen,batch.rows.length);
+     await rest();check();stamp=Date.now();
+    }
+   }
+   return {points:hull(points),bad:bad.sort((a,b)=>a-b),widest};
+  }
+  const initial=await scan(layer);
+  if(!initial.bad.length)return {bad:[],patch:null};
+  const curved=layer.arc!=='straight';
+  async function trial(size){
+   const change={size};
+   if(curved)change.radius=Math.max(.1,+(layer.radius*size/layer.size).toFixed(2));
+   const base={...layer,...change};
+   let measured=size===layer.size?initial:await scan(base);
+   if(!measured.bad.length)return change;
+   // O limite de largura da planilha varia com x e y. Recalcule a posição
+   // com a largura disponível e aceite somente depois de medir todas as linhas.
+   const tried=new Set();
+   for(let pass=0;pass<6;pass++){
+    if(pass===5&&!curved)measured=await scan({...base,x:0,y:0});
+    const pos=Layers.nearestPoints(base,grid,margin,factor,measured.points);
+    if(!pos)break;
+    // A planilha adapta a largura ao espaço lateral. Evite aprovar letras
+    // espremidas contra a borda se um pequeno deslocamento já libera a largura.
+    if(!curved){
+     const full=at({...base,x:0,y:pos.y},0).maxWidth;
+     const maxX=Math.max(0,Math.floor((full-measured.widest)*50+1e-6)/100);
+     pos.x=Math.max(-maxX,Math.min(pos.x,maxX));
+    }
+    const key=pos.x+':'+pos.y;
+    if(tried.has(key)){
+     if(pass<5&&!curved){pass=4;continue}
+     break;
+    }
+    tried.add(key);
+    const next=await scan({...base,...pos});
+    if(!next.bad.length)return {...change,...pos};
+    if(curved)break;
+    measured=next;
+   }
+   return null;
+  }
+  let patch=await trial(layer.size);
+  if(!patch){
+   let low=curved?Math.ceil(Math.max(.1,.1*layer.size/layer.radius)*100-1e-6):10;
+   let high=Math.round(layer.size*100)-1;
+   while(low<=high){
+    const mid=Math.floor((low+high)/2),candidate=await trial(mid/100);
+    if(candidate){patch=candidate;low=mid+1}
+    else high=mid-1;
+   }
+  }
+  check();
+  return {bad:initial.bad,patch};
+ }
+ async function open(){
+  const original=s,art=selected(),layer=Layers.current(),batch=s.batch,grid=L;
+  if(!batch||layer?.type!=='text'||layer.locked||layer.hidden||busy||importing||!ready())return;
+  const index=art.layers.indexOf(layer),total=batch.rows.length;
+  if(index<0)return;
+  modal('Encaixar na lista toda','<div class="lfPanel">'+
+   '<strong id="lfTitle"></strong><p id="lfResult" role="status">Conferindo os textos da lista…</p>'+
+   '<div id="lfPreview" hidden><label>Conferir registro<select id="lfRecord"></select></label>'+
+   '<div class="lfPair"><figure><canvas id="lfBefore" aria-label="Etiqueta antes do ajuste"></canvas><figcaption>Antes</figcaption></figure>'+
+   '<figure><canvas id="lfAfter" aria-label="Etiqueta depois do ajuste"></canvas><figcaption>Depois</figcaption></figure></div>'+
+   '<p id="lfChange"></p></div><button class="primary" id="lfApply" hidden>Aplicar à lista</button>'+
+   '<button class="outline" id="lfCancel">Cancelar</button></div>');
+  const result=$('lfResult'),apply=$('lfApply'),select=$('lfRecord'),cancel=$('lfCancel'),dialog=$('dialog');
+  txt('lfTitle',layer.text);
+  cancel.onclick=()=>dialog.close();
+  const live=()=>dialog.open&&result.isConnected;
+  const valid=()=>live()&&s===original&&s.batch===batch&&selected()===art&&layer===Layers.current()&&L===grid&&!importing&&!busy;
+  const stale='O projeto mudou. Abra o encaixe de novo.';
+  function finish(message){
+   if(!live())return;
+   result.textContent=message;cancel.textContent='Fechar';apply.hidden=true;$('lfPreview').hidden=true;
+  }
+  try{
+   await fontsLoaded;
+   const plan=await solve(layer,batch,grid,(s.safe||Math.min(1,Math.min(grid.w,grid.h)*.04))+(s.guide?s.line:0),stickerScale(grid,art.sticker),{
+    active:valid,progress:(pass,i,n)=>{result.textContent=(pass===1?'Conferindo ':'Testando encaixe · ')+i+' de '+n+' registros…'}
+   });
+   if(!valid())return finish(stale);
+   if(!plan||!plan.bad.length)return finish('Texto dentro da área segura em todos os registros. Nenhuma mudança necessária.');
+   if(!plan.patch)return finish('Sem espaço para todos os textos. Amplie a etiqueta ou diminua a área segura em Corte.');
+   const updated={...layer,...plan.patch},layers=art.layers.slice();
+   layers[index]=updated;
+   const flagged=new Set(plan.bad);
+   result.textContent=total===1?'O novo encaixe afasta o texto do corte.':
+    flagged.size+' de '+total+' registros '+(flagged.size===1?'estava':'estavam')+' perto do corte. Todos cabem com o novo encaixe.';
+   const choices=document.createDocumentFragment();
+   batch.rows.forEach((row,i)=>choices.append(new Option((i+1)+'. '+row.values.filter(Boolean).join(' · ').slice(0,64)+(flagged.has(i)?' · Ajustado':''),String(i))));
+   select.append(choices);select.value=String(plan.bad[0]);
+   const base=getArt(art),scale=380/Math.max(grid.w,grid.h);
+   function show(){
+    if(!valid())return finish(stale);
+    for(const [id,piece] of [['lfBefore',art],['lfAfter',{...art,layers}]]){
+     const tile=$(id);tile.width=Math.max(1,Math.round(grid.w*scale));tile.height=Math.max(1,Math.round(grid.h*scale));
+     paintLabel(tile,grid,{...s,...formatOf(s),...Batch.forRow(piece,batch,+select.value,grid)},base);
+    }
+   }
+   select.onchange=show;show();
+   txt('lfChange',(updated.size===layer.size?'Tamanho mantido em '+fmt(layer.size)+' mm.':
+    'Tamanho de '+fmt(layer.size)+' para '+fmt(updated.size)+' mm.')+
+    ' A mesma posição vale para todos. Confira a leitura e a distância dos outros elementos.');
+   $('lfPreview').hidden=false;apply.hidden=false;
+   apply.onclick=()=>{
+    if(!valid())return finish(stale);
+    dialog.close();update({layers});notify('Texto ajustado na lista. Use Desfazer para voltar.');
+   };
+  }catch(e){finish(valid()?'Não foi possível medir a lista. Confira os textos.':stale)}
+ }
+ return {open,solve};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
@@ -13838,6 +14493,7 @@ function sync(){
  $('expandWork').disabled=busy||importing||!ready();
  $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
  $('reprintOpen').disabled=busy||importing||!ready();
+ $('samplePrint').disabled=busy||importing||!ready();
  $('fillOpen').hidden=!s.mixed;
  $('editKitBar').hidden=!PartyEdit.items(s).length;
  $('partyEdit').disabled=busy||importing||!ready();
@@ -14172,11 +14828,12 @@ async function openProject(file){
 $('pdf').onclick=()=>exportPDF();
 $('rangeOpen').onclick=()=>Extras.pickPages(exportPDF);
 $('reprintOpen').onclick=()=>Reprint.open(exportPDF);
+$('samplePrint').onclick=()=>Amostra.open();
 async function exportPDF(indices,job){
  const project=job?.project||s,sheet=job?.sheet||L;
- return printRun(project,sheet,indices,!!job);
+ return printRun(project,sheet,indices,!!job,job?.sample);
 }
-async function printRun(s,L,indices,reprint){
+async function printRun(s,L,indices,reprint,sample=false){
  if(busy||L.error||!ready()||importing)return;
  const ticket=LastExport.session();
  busy=true;$('rangeOpen').disabled=$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
@@ -14217,7 +14874,7 @@ async function printRun(s,L,indices,reprint){
    if(c.cutPaths)contours.set(id,c.cutPaths);
    artworks.set(id,c);
   });
-  const name=fileName()+'-'+count+(reprint?'-reimpressao':count!==L.total?'-parcial':'')+'.pdf';
+  const name=fileName()+'-'+count+(sample?'-amostra':reprint?'-reimpressao':count!==L.total?'-parcial':'')+'.pdf';
   const marks=s.edgeMarks?pages.map(cells=>Extras.cropLines(s,L,cells)):null;
   const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;

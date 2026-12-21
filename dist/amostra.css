@@ -1,0 +1,20 @@
+#dialog:has(#sampleBox){width:min(95vw,450px);max-height:95vh;max-height:95dvh;overflow-y:auto;overscroll-behavior:contain}
+#sampleBox{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;margin-top:14px}
+#sampleBox label{font-size:.92rem;font-weight:700}
+#samplePick{display:block;width:100%;min-width:0;height:44px;margin-top:5px;padding:0 9px;border:1px solid var(--edge);border-radius:10px;background:var(--soft);font-weight:400;font-size:16px;text-overflow:ellipsis}
+#samplePreview{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+#samplePreview figure{min-width:0;margin:0;border-radius:10px;padding:12px 7px;background:var(--soft);text-align:center}
+#samplePreview canvas{width:100%;height:clamp(82px,23vh,170px);object-fit:contain;filter:drop-shadow(0 1px 3px #19192725)}
+#samplePreview.sampleMirror canvas{transform:scaleX(-1)}
+#samplePreview figcaption{margin-top:6px;font-size:.87rem;color:var(--muted)}
+#samplePreview strong{display:block;color:var(--ink);font-size:.84rem}
+#body #sampleBox p{font-size:.91rem;line-height:1.38;margin:0}
+#body #sampleNote{color:var(--ink);font-weight:700}
+#body #sampleDownload{margin:0}
+@media(max-width:390px){
+ #dialog:has(#sampleBox){padding:14px}
+ #dialog:has(#sampleBox) h2{font-size:1.06rem}
+ #samplePreview{grid-template-columns:1fr 1fr;gap:6px}
+ #samplePreview strong{font-size:.8rem}
+ #sampleBox{gap:10px}
+}

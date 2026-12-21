@@ -21,21 +21,30 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .compareSummary{background:var(--pale);color:#5934cc;padding:10px 11px;display:flex;justify-content:space-between;text-align:left;white-space:normal;margin-top:14px;width:100%;gap:5px;font-size:.86rem}
 .compareSummary svg{width:15px}
 #dialog{max-height:90dvh;overscroll-behavior:contain}
-#dialog:has(.comparePanel){width:min(460px,94vw)}
-.gapInput{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.92rem;margin:16px 0}
+#dialog:has(.comparePanel){width:min(640px,96vw);max-height:94dvh;overflow-y:auto}
+.comparePanel{margin-top:15px;font-size:.9rem}
+.gapInput{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .gapInput .input{width:95px;flex:none}
-#compareList{display:grid;gap:8px}
-#body .sheetOption{margin:0;border-radius:12px;text-align:left;justify-content:space-between;height:auto;padding:11px 14px;border:1px solid var(--edge);white-space:normal}
-#body .sheetOption:focus-visible,#body .sheetOption:hover:not(:disabled){border-color:var(--brand);background:#faf9ff}
-.sheetOption strong,.sheetOption small{display:block}
-.sheetOption strong{font-size:.95rem}
-.sheetOption small{font-weight:400;color:#656674;font-size:.82rem;margin-top:2px}
-.sheetOption .savings{color:#05724f;font-weight:700}
-.sheetOption b{color:#5f37de;font-size:.86rem}
-.sheetOption:disabled{opacity:.73;background:#f7f7f9}
-.sheetOption:disabled b{color:#44444d}
-#body .compareNote{font-size:.85rem}
-#body #currentSheet{font-size:.94rem;color:var(--ink)}
+#compareChoice{display:block;width:100%;min-width:0;height:44px;margin:5px 0 12px;padding:0 9px;border:1px solid var(--edge);background:var(--panel,#fff);color:var(--ink);border-radius:10px;font-size:1rem;text-overflow:ellipsis}
+.comparePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+.comparePair section{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:14px;background:var(--soft);border:1px solid var(--edge);overflow-wrap:anywhere}
+.comparePair section+section{border-color:var(--brand);background:var(--pale)}
+.comparePair section+section strong{color:var(--brand)}
+.comparePair b{font-size:1.2rem}
+.comparePair canvas{display:block;width:100%;height:clamp(105px,min(36vw,32dvh),235px);object-fit:contain;margin:6px 0;filter:drop-shadow(0 1px 3px #17143426)}
+.comparePair small{font-size:.82rem;color:var(--muted)}
+#compareDelta{text-align:center;font-weight:700;margin-top:12px}
+#compareDelta.savings{color:#05724f}
+.dark #compareDelta.savings{color:#83e2bf}
+#body #compareApply{margin-top:10px}
+#body .compareNote{font-size:.85rem;line-height:1.4;margin-top:10px}
+@media(max-width:420px){
+ .comparePair{gap:6px}
+ .comparePair section{padding:9px 5px}
+ .comparePair span,.comparePair small{font-size:.8rem}
+ .comparePair b{font-size:1.05rem}
+ #compareChoice{padding:0 4px}
+}
 @media(max-width:1220px){header{gap:7px;padding:0 16px}.version,#library span{display:none}#library{padding:0 7px}#save{padding:0 10px}#autoStatus{font-size:.73rem}}
 @media(max-width:1050px){#offlineBadge span,#offlineBadge.available:before{display:none}#offlineBadge.available svg{display:block}#offlineBadge{left:10px}#name{max-width:22vw}}
 @media(max-width:910px) and (min-width:761px){#autoStatus{display:none}#name{max-width:28vw}.modes button{min-width:100px;padding:0 9px}#paperName{white-space:nowrap}footer{gap:4px;padding:0 10px;font-size:.8rem}}
@@ -49,7 +58,6 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #offlineBadge{left:6px;height:36px;padding:0 7px}
  .arrangement{padding:16px 18px}
  #dialog{padding:17px}
- #body .sheetOption{padding:10px}
  #options{left:-32px}
  #work{height:clamp(200px,43dvh,535px)}
  .project{flex-shrink:1}

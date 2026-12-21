@@ -1,4 +1,7 @@
 #preflight button{width:100%;min-height:44px;margin-top:14px}
+#printScan p{margin:12px 0 0;font-variant-numeric:tabular-nums}
+#printScan progress{display:block;width:100%;accent-color:var(--brand);margin:6px 0 16px}
+#printScan button{width:100%;min-height:44px}
 #printCheck[open]{display:flex;flex-direction:column;max-height:90vh;max-height:90dvh;width:min(500px,92vw)}
 #printCheck>p{margin:8px 0 0}
 #printCheck ul{list-style:none;margin:14px 0 0;padding:0;overflow:auto;overscroll-behavior:contain;min-height:65px;border-block:1px solid var(--edge)}

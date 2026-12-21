@@ -88,6 +88,9 @@ test('Busca local por finalidade e sinônimos, sem acentos, sem executar nada ao
     ['codigo de barras','Criar código de barras'],['mudar cor de fundo','Escolher cor de fundo'],
     ['colar linhas','Colar várias linhas de texto'],['comparar pacotes','Calcular custos'],
     ['estrela','Adicionar formas'],['mudar idade','Personalizar kit de festa'],
+    ['encaixar lista','Encaixar na lista toda'],['amostra real','Testar uma etiqueta'],
+    ['só com avisos','Conferir lista em galeria'],['kit com foto','Criar kit de festa'],
+    ['usar como modelo','Usar favorito como modelo'],['comparar encaixes','Aproveitar melhor a folha'],
     ['preços','Calcular custos'],['salvar pdf','Baixar PDF para imprimir'],
     ['compartilhar png','Último PDF ou PNG'],['baixar molde','Medir pote ou garrafa']
   ])assert.equal(h.query(term)[0],title,term);
@@ -157,10 +160,22 @@ test('Todas as rotas têm destino no editor e só janelas seguras são acionadas
   }
   const allowed=new Set(['menu','modelsMenu','openData','seriesMenu','eraseImage','costOpen','reprintOpen','partyEdit','ly-shapes',
     'offlineHelp','ly-qr','ly-barcode','ly-paste','editImage','copyStyle','reviewLabels','batchExport','paletteOpen',
-    'framesOpen','wrapOpen','lastExport','presetOpen','firstCell','compare','checkQuality','adjustByProof','rangeOpen','pngMenu',
+    'framesOpen','wrapOpen','lastExport','presetOpen','firstCell','packOpen','checkQuality','adjustByProof','rangeOpen','pngMenu',
+    'samplePrint','ly-fit-list',
     'svgMenu','previewMenu','partyMenu','replaceMenu','libraryMenu','rename','licenseInfo','help','fillOpen']);
   for(const id of h.calls)assert.ok(allowed.has(id),'Ação inesperada: '+id);
   for(const id of allowed)assert.ok(h.calls.includes(id),'Janela não alcançada: '+id);
+});
+
+test('O comparador respeita o tipo de folha e avisa sobre o texto vinculado oculto',()=>{
+  for(const mixed of [true,false]){
+    const h=harness();h.env.s.mixed=mixed;h.open();h.query('comparar lado a lado');
+    assert.equal(h.list.firstElementChild.lastElementChild.textContent,mixed?'Folha → Comparar encaixes':'Folha → Distribuição → Comparar');
+    h.key('Enter');
+    h.$('ly-fit-list').hidden=true;h.open();h.query('encaixar lista');h.key('Enter');
+    assert.match(h.messages[0],/texto ligado à lista/);
+    assert.deepEqual(h.calls,[mixed?'packOpen':'compare']);
+  }
 });
 
 test('Na folha mista, a busca destaca o encaixe sem alterar a escolha e abre a sugestão de cópias',()=>{
