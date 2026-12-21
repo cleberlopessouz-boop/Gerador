@@ -1,0 +1,145 @@
+'use strict';
+const Studio=(()=>{
+ const orderHelp={
+  group:'Termina uma arte antes de começar a próxima, na ordem da lista.',
+  mix:'Alterna uma etiqueta de cada arte até completar todas as quantidades.',
+  repeat:'Repete a proporção das artes nas folhas cheias. Ajusta as sobras sem mudar os totais.'
+ };
+ const portable=location.protocol==='file:';
+ const webApp=!!document.querySelector('link[rel="manifest"]');
+ let gap=.8,installEvent,offlineReady=portable;
+ function sync(){
+  txt('orderHelp',orderHelp[s.order]);
+  $('startHere').hidden=!(Samples.public&&s.name===Samples.title&&s.arts.length===2&&
+   s.arts.every((a,i)=>a.src===samples[i]&&!a.layers.length));
+  $('repeatGroup').hidden=!!L.error||s.order!=='repeat'||L.total!==L.per;
+  const detail=$('breakdown');
+  detail.hidden=!!L.error||L.pages<=1;
+  if(!detail.hidden&&tab==='image'){
+   const counts=s.arts.map(()=>0);
+   for(const cell of L.cells(page))counts[cell.id]++;
+   detail.textContent='Folha '+(page+1)+' de '+L.pages+' · '+counts.map((n,i)=>n?n+' '+artName(s.arts[i]):'').filter(Boolean).join(' · ');
+  }
+  if(tab==='paper'){
+   const best=compareSheets(s,gap).find(c=>!c.grid.error);
+   let label='Comparar grades e posições do papel';
+   if(best){
+    label=L.error?'Opção disponível com '+best.grid.per+' lugares':
+      best.grid.per>L.per?'De '+L.per+' para '+best.grid.per+' lugares por folha':
+      'Até '+best.grid.per+' lugares nas opções comparadas';
+   }
+   txt('compareHint',label);
+  }
+ }
+ function compare(){
+  modal('Aproveitamento da folha',
+   '<div class="comparePanel"><p id="currentSheet"></p>'+
+   '<label class="gapInput">Espaço para corte nas alternativas <span class="input"><input type="text" id="compareGap" inputmode="decimal" maxlength="6">mm</span></label>'+
+   '<div id="compareList" aria-live="polite"></div>'+
+   '<p class="compareNote">Em folhas pré-cortadas, siga o gabarito do fabricante. Confira as margens da impressora e faça uma prova a 100%.</p></div>');
+  const input=$('compareGap'),list=$('compareList');
+  input.value=fmt(gap);
+  txt('currentSheet',L.error?'Atual · '+L.error:'Atual · '+L.per+' lugares por folha · '+sheetCount(L.pages)+' para '+L.total+' etiquetas.');
+  function sheetCount(n){return n+(n===1?' folha':' folhas')}
+  function results(){
+   list.replaceChildren();
+   const value=parse(input.value);
+   if(!input.value.trim()||!Number.isFinite(value)||value<0||value>200){
+    list.textContent='Use um espaço de 0 a 200 mm.';return;
+   }
+   gap=bounded('gx',value);
+   for(const {patch,grid:g,compact} of compareSheets(s,gap)){
+    const same=!L.error&&g.cols===L.cols&&g.rows===L.rows&&patch.gx===s.gx&&patch.gy===s.gy&&patch.orientation===s.orientation;
+    const row=document.createElement('button');
+    row.className='sheetOption';
+    row.innerHTML='<span><strong></strong><small></small><small></small></span><b></b>';
+    const [label,details,economy]=row.querySelectorAll('strong,small');
+    const orientation=patch.orientation==='portrait'?'Retrato':'Paisagem';
+    label.textContent=orientation+' · '+(g.error?'Indisponível':g.per+' lugares');
+    details.textContent=compact?'Espaço de '+fmt(gap)+' mm nos dois eixos':'Espaços atuais · '+fmt(s.gx)+' × '+fmt(s.gy)+' mm';
+    const saved=L.error?0:L.pages-g.pages;
+    economy.textContent=g.error||g.cols+' × '+g.rows+' · '+sheetCount(g.pages)+(saved>0?' · poupa '+sheetCount(saved):'');
+    if(!g.error&&saved>0)economy.className='savings';
+    row.disabled=same||!!g.error;
+    row.lastChild.textContent=same?'Atual':g.error?'—':'Aplicar';
+    row.onclick=()=>{
+     $('dialog').close();page=0;mode='sheet';zoom=1;
+     update(patch);notify('Grade aplicada. As quantidades foram mantidas.');
+    };
+    list.append(row);
+   }
+  }
+  input.oninput=results;
+  input.onfocus=()=>input.select();
+  input.onblur=()=>{if(!input.value.trim()||!(parse(input.value)>=0&&parse(input.value)<=200)){input.value=fmt(gap);results()}else input.value=fmt(gap)};
+  input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+  results();
+ }
+ function help(){
+  modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
+   '<p><strong>Camadas.</strong> Selecione uma arte, adicione textos ou fotos e arraste a camada na prévia. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
+   '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
+   '<p><strong>Impressão.</strong> Ajuste o formato e compare grades em Folha. Em Corte, baixe uma prova e salve a correção da sua impressora. Use o tamanho real (100%).</p>'+
+   '<p><strong>Privacidade.</strong> A edição, as imagens e a geração do PDF ficam no aparelho. Meus projetos pertence a este navegador. Limpar seus dados pode apagar a biblioteca. Use Salvar projeto para manter uma cópia em arquivo.</p>'+
+   '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
+  $('showTerms').onclick=licenseInfo;
+ }
+ function licenseInfo(){
+  modal('Uso não comercial',
+   '<p>O Matriz é gratuito para fins não comerciais. Você pode estudar e adaptar o programa para esses fins. Ao compartilhar uma cópia, inclua os termos ou o endereço oficial da licença e preserve os avisos exigidos.</p>'+
+   '<p>O uso comercial do editor requer autorização separada. Um exemplo é usá-lo para produzir etiquetas para venda.</p>'+
+   '<p>A fonte DM Sans tem licença própria, a SIL Open Font License 1.1.</p>'+
+   '<details class="terms"><summary>PolyForm Noncommercial 1.0.0</summary><pre></pre></details>');
+  $('body').querySelector('.terms pre').textContent=$('software-license').textContent;
+ }
+ function badge(){
+  const button=$('offlineBadge');
+  button.classList.toggle('available',offlineReady);
+  button.querySelector('span').textContent=offlineReady?'Offline pronto':'Usar offline';
+  button.title=offlineReady?'Pronto para usar sem internet':'Como usar sem internet';
+  button.setAttribute('aria-label',button.title);
+  if($('offlineState'))txt('offlineState',offlineReady?'Pronto para usar sem internet neste navegador.':'Aguarde a preparação online. Se necessário, recarregue com internet e verifique se o navegador permite guardar dados.');
+ }
+ function offline(){
+  modal('Usar sem internet',portable?
+   '<p>Esta cópia portátil já inclui o editor, as fontes e as artes de exemplo. Abra o mesmo arquivo no navegador para continuar.</p>':
+   webApp?'<p id="offlineState"></p><p>No Android ou computador, abra o menu do navegador e escolha instalar ou adicionar à tela inicial. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Abra o aplicativo uma vez com internet e confira o aviso “Offline pronto”.</p>':
+   '<p>Esta é a prévia local de desenvolvimento. Para trabalhar offline, abra Matriz.html ou use a versão instalável do site.</p>');
+  $('body').insertAdjacentHTML('beforeend','<p>A biblioteca é local. Para mudar de navegador ou de aparelho, use Salvar projeto e depois Abrir projeto. Guarde uma cópia antes de limpar os dados.</p>');
+  badge();
+  if(installEvent){
+   const button=document.createElement('button');
+   button.className='primary';button.textContent='Instalar Matriz';
+   button.onclick=async()=>{
+    $('dialog').close();
+    const event=installEvent;installEvent=null;
+    await event?.prompt();
+   };
+   $('body').append(button);
+  }
+ }
+ function init(){
+  $('licenseInfo').onclick=licenseInfo;
+  $('startBlank').onclick=()=>$('new').click();
+  $('repeatApply').onclick=()=>{
+   const n=Number($('repeatCount').value);
+   if(!Number.isInteger(n)||n<2||n>250)return notify('Escolha de 2 a 250 folhas.');
+   if(s.arts.some(a=>a.qty*n>10000))return notify('Reduza a quantidade para até 10.000 por imagem.');
+   page=0;mode='sheet';zoom=1;
+   update({arts:s.arts.map(a=>({...a,qty:a.qty*n}))});
+   notify('Composição repetida em '+n+' folhas. Os campos mostram os totais.');
+  };
+  $('repeatCount').onfocus=e=>e.target.select();
+  $('repeatCount').onkeydown=e=>{if(e.key==='Enter')$('repeatApply').click()};
+  $('optimize').onclick=$('compare').onclick=compare;
+  $('offlineBadge').onclick=$('offlineHelp').onclick=offline;
+  badge();
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+  if(webApp&&'serviceWorker' in navigator){
+   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+    offlineReady=true;badge();
+   }).catch(()=>notify('O modo offline não carregou. Verifique o armazenamento do navegador.'));
+  }
+ }
+ return {sync,init,help};
+})();

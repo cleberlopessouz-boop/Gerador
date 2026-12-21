@@ -1,0 +1,14 @@
+node_modules/
+.vercel/
+.env
+.env.*
+*.matriz.json
+*.pdf
+*.zip
+Matriz*.html
+!Matriz-publico.html
+.DS_Store
+Thumbs.db
+site/
+!dist/
+!dist/**

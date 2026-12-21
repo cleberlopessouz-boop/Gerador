@@ -1,0 +1,21 @@
+#calibration p{margin-top:9px}
+#calibration .pair{margin-top:14px}
+#calibration .pair input{font-variant-numeric:tabular-nums}
+#proofPDF{width:100%;margin-top:14px;color:var(--brand);padding:0 9px}
+#proofPDF svg{width:17px}
+#printerProfiles{margin-top:15px;border-top:1px solid var(--edge);padding-top:11px}
+#printerProfiles summary{font-size:.91rem;color:var(--brand);font-weight:700;cursor:pointer;padding:4px 0}
+#printerProfiles summary:focus-visible{outline:3px solid #9d8aff;outline-offset:2px;border-radius:4px}
+#printerProfiles .select{margin-top:9px}
+#printerProfiles .title{margin:4px -8px}
+#printerProfiles .numberLabel{margin-top:12px}
+#printerApply{color:var(--brand)}
+#printerDelete{color:#af3737}
+#printerSelect{text-overflow:ellipsis}
+#printerProfiles .printer-entry{display:flex;align-items:stretch;gap:8px}
+#printerProfiles .input{flex:1}
+#printerSave{padding:0 12px}
+@media(max-width:760px){
+ #printerProfiles summary{padding:9px 0}
+ #printerProfiles button,#proofPDF{min-height:44px}
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Matriz 3.0 · Estúdio de etiquetas</title>
+<meta name="description" content="Crie etiquetas com suas imagens e textos, distribua em folhas e baixe o PDF. Gratuito para uso não comercial, sem cadastro e com edição local.">
+<meta name="license" content="https://polyformproject.org/licenses/noncommercial/1.0.0">
+<!-- app-license -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- app-manifest -->
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./layers.css">
+<link rel="stylesheet" href="./printer.css">
+<link rel="stylesheet" href="./library.css">
+<link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+<header>
+ <div class="logo"><img src="mark.svg" alt=""><b>Matriz</b><span class="version">3.0</span></div><span class="divider"></span>
+ <div class="project"><button id="menu" aria-haspopup="true" aria-expanded="false"><span id="name">Projeto</span><i data-i="down"></i></button>
+ <div id="options" hidden>
+  <button id="new"><i data-i="plus"></i>Novo projeto</button>
+  <button id="libraryMenu"><i data-i="collection"></i>Meus projetos</button>
+  <button id="rename"><i data-i="pen"></i>Renomear projeto</button>
+  <button id="open"><i data-i="folder"></i>Abrir projeto</button>
+  <button id="save2"><i data-i="save"></i>Salvar projeto</button>
+  <button id="restore"><i data-i="refresh"></i>Restaurar exemplo</button>
+  <button id="offlineHelp"><i data-i="download"></i>Usar offline</button>
+  <button id="help"><i data-i="help"></i>Como usar</button>
+  <button id="licenseInfo"><i data-i="paper"></i>Uso não comercial</button>
+ </div></div>
+ <span id="autoStatus" role="status"></span>
+ <div class="spacer"></div>
+ <button id="library" title="Meus projetos" aria-label="Meus projetos"><i data-i="collection"></i><span>Meus projetos</span></button>
+ <div class="history"><button id="undo" title="Desfazer" aria-label="Desfazer" disabled><i data-i="undo"></i></button><button id="redo" title="Refazer" aria-label="Refazer" disabled><i data-i="redo"></i></button></div>
+ <span class="divider right"></span>
+ <button id="save" class="outline"><i data-i="save"></i>Salvar projeto</button>
+ <button id="pdf" class="primary" disabled><i data-i="download"></i><span>Baixar PDF</span></button>
+</header>
+<main>
+ <aside>
+  <nav id="tabs" aria-label="Controles">
+   <button data-tab="image" class="active"><i data-i="image"></i>Imagens</button>
+   <button data-tab="layers"><i data-i="layers"></i>Camadas</button>
+   <button data-tab="shape"><i data-i="shape"></i>Formato</button>
+   <button data-tab="paper"><i data-i="paper"></i>Folha</button>
+   <button data-tab="cut"><i data-i="cut"></i>Corte</button>
+  </nav>
+  <div id="scroll">
+  <section id="image">
+    <div id="startHere" hidden><span>Este é um exemplo</span><button id="startBlank" class="link">Criar em branco<i data-i="next"></i></button></div>
+    <div class="group collection">
+     <div class="title"><h2>Imagens da folha</h2><button id="add" class="link"><i data-i="plus"></i>Adicionar</button></div>
+     <div id="items"></div>
+     <div class="summary"><span id="sum"></span><button id="divide" class="link">Dividir igualmente</button></div>
+     <div id="meter" aria-hidden="true"></div>
+     <div class="title actions"><button id="swap"><i data-i="swap"></i>Trocar</button><button id="moveUp" title="Mover para o início"><i data-i="first"></i>Primeira</button><button id="remove"><i data-i="bin"></i>Remover</button></div>
+    </div>
+    <div class="group arrangement">
+     <h2>Ordem das etiquetas</h2>
+     <div class="segments" data-options="order"><button data-val="group">Agrupar</button><button data-val="mix">Intercalar</button><button data-val="repeat">Por folha</button></div>
+     <p id="orderHelp"></p>
+     <div id="breakdown" hidden></div>
+     <div id="repeatGroup" hidden>
+      <label for="repeatCount">Folhas iguais</label>
+      <label class="input"><input id="repeatCount" type="text" inputmode="numeric" maxlength="3" value="2" aria-label="Número de folhas iguais"></label>
+      <button id="repeatApply" class="outline">Repetir</button>
+     </div>
+    </div>
+    <div class="group" id="cropping">
+     <div class="title"><h2 id="editing">Enquadramento</h2><button class="quiet" id="reset" title="Redefinir enquadramento" aria-label="Redefinir enquadramento"><i data-i="refresh"></i></button></div>
+     <small id="pixels"></small>
+     <div data-options="fit" class="segments"><button data-val="contain"><i data-i="fit"></i>Ajustar</button><button data-val="cover"><i data-i="expand"></i>Preencher</button></div>
+     <div data-slider="scale" data-label="Escala" data-unit="%"></div>
+     <div data-slider="angle" data-label="Rotação" data-unit="°"></div>
+     <div class="position"><span>Posição</span><button class="link" id="center"><i data-i="center"></i>Centralizar</button></div>
+     <div class="pair"><div data-num="dx" data-label="X"></div><div data-num="dy" data-label="Y"></div></div>
+    </div>
+    <div class="group">
+     <label class="toggle"><span><i data-i="magic"></i>Remover fundo</span><input type="checkbox" data-key="remove"></label>
+     <div id="tolerance"><div data-slider="tolerance" data-label="Tolerância" data-unit="%"></div><p>Remove tons parecidos com a cor dos cantos, sem apagar áreas fechadas.</p></div>
+    </div>
+  </section>
+  <section id="layers" hidden></section>
+  <section id="shape" hidden>
+   <div class="group">
+    <h2>Formato da etiqueta</h2>
+    <div class="tiles" data-options="shape"><button data-val="circle"><i data-i="round"></i>Redonda</button><button data-val="rect"><i data-i="rect"></i>Retangular</button><button data-val="oval"><i data-i="oval"></i>Oval</button></div>
+    <div class="pair"><div data-num="w" data-label="Diâmetro"></div><div data-num="h" data-label="Altura"></div></div>
+    <div class="sizes" id="sizes"><button>20</button><button>25</button><button>28,28</button><button>30</button><button>40</button><button>50</button></div>
+    <div data-slider="radius" data-label="Raio dos cantos" data-unit="mm"></div>
+    <p id="fits"></p>
+   </div>
+   <div class="group">
+    <h2>Fundo da etiqueta</h2>
+    <div data-swatch="bg"></div>
+   </div>
+   <div class="group">
+    <div class="title"><h2>Quantidades</h2><button class="link" id="counts">Editar por imagem</button></div>
+    <p id="countShape"></p>
+   </div>
+  </section>
+  <section id="paper" hidden>
+   <div class="group">
+    <h2>Papel</h2>
+    <div class="select"><select id="size" aria-label="Tamanho do papel"><option value="A4">A4 · 210 × 297 mm</option><option value="A3">A3 · 297 × 420 mm</option><option value="A5">A5 · 148 × 210 mm</option><option value="Carta">Carta · 215,9 × 279,4 mm</option><option value="custom">Personalizado</option></select><i data-i="down"></i></div>
+    <div class="pair" id="custom"><div data-num="pw" data-label="Largura"></div><div data-num="ph" data-label="Altura"></div></div>
+    <div class="segments" data-options="orientation"><button data-val="portrait"><i data-i="paper"></i>Retrato</button><button data-val="landscape"><i data-i="land"></i>Paisagem</button></div>
+   </div>
+   <div class="group">
+    <div class="title"><h2>Distribuição</h2><button id="optimize" class="link"><i data-i="grid"></i>Comparar</button></div>
+    <button id="compare" class="compareSummary"><span id="compareHint"></span><i data-i="next"></i></button>
+    <div class="segments" data-options="grid"><button data-val="auto">Automática</button><button data-val="manual">Manual</button></div>
+    <div class="pair"><div data-num="cols" data-label="Colunas"></div><div data-num="rows" data-label="Linhas"></div></div>
+    <div class="pair"><div data-num="gx" data-label="Entre colunas"></div><div data-num="gy" data-label="Entre linhas"></div></div>
+    <p>A grade parte do centro da folha. Para corrigir a impressão, use Corte.</p>
+   </div>
+   <div class="group">
+    <h2>Margens mínimas</h2>
+    <div class="pair"><div data-num="mx" data-label="Laterais"></div><div data-num="my" data-label="Topo e base"></div></div>
+    <p id="margins"></p>
+   </div>
+  </section>
+  <section id="cut" hidden>
+   <div id="calibration"></div>
+   <div class="group">
+    <label class="toggle"><span><i data-i="cut"></i>Linha de corte</span><input data-key="guide" type="checkbox"></label>
+    <p>O contorno acompanha o formato e sai no PDF quando ativado.</p>
+   </div>
+   <div id="guides">
+    <div class="group">
+     <h2>Estilo da linha</h2>
+     <div class="segments" data-options="stroke"><button data-val="solid"><i data-i="solid"></i>Contínua</button><button data-val="dash"><i data-i="dash"></i>Tracejada</button></div>
+     <div data-slider="line" data-label="Espessura" data-unit="mm"></div>
+    </div>
+    <div class="group">
+     <h2>Cor da linha</h2>
+     <div data-swatch="color"></div>
+    </div>
+   </div>
+   <div class="group tip"><h2>Impressão em tamanho real</h2><p>Escolha o papel da prévia e imprima em 100%, sem ajustar à página. Faça um teste em papel comum e confira as medidas com uma régua.</p></div>
+  </section>
+  </div>
+ </aside>
+ <div id="work">
+  <div id="top">
+   <div class="modes"><button data-mode="one" class="active"><i data-i="tag"></i>Etiqueta</button><button data-mode="sheet"><i data-i="grid"></i>Folha <b id="n">50</b></button></div>
+   <button id="offlineBadge" title="Usar offline"><i data-i="download"></i><span>Offline</span></button>
+   <button id="info" title="Como usar" aria-label="Como usar"><i data-i="help"></i></button>
+  </div>
+  <div id="view">
+   <div id="subject">
+    <canvas id="preview" aria-label="Prévia da etiqueta" tabindex="0"></canvas>
+    <div id="selection"><b></b><b></b><b></b><b></b></div>
+    <div id="measure"><span></span><strong id="dimensions"></strong><span></span></div>
+   </div>
+  </div>
+  <div id="warning" hidden role="alert"></div>
+  <div id="lower">
+   <div class="hint"><i data-i="move"></i><span id="moveHint">Arraste a arte para mover</span></div>
+   <div class="zoombar"><button id="less" title="Diminuir prévia" aria-label="Diminuir prévia"><i data-i="minus"></i></button><button id="percent" title="Restaurar visualização">100%</button><button id="more" title="Ampliar prévia" aria-label="Ampliar prévia"><i data-i="plus"></i></button><span class="divider"></span><button id="fit" title="Encaixar na tela" aria-label="Encaixar na tela"><i data-i="fit"></i></button></div>
+   <div class="pager" hidden><button id="prev" aria-label="Folha anterior"><i data-i="prev"></i></button><span id="page"></span><button id="next" aria-label="Próxima folha"><i data-i="next"></i></button></div>
+  </div>
+  <footer><i data-i="grid"></i><b id="quantity"></b><span class="sep"></span><span id="matrix"></span><span class="sep"></span><span id="paperName"></span><div class="spacer"></div><span id="status"></span></footer>
+ </div>
+</main>
+<input type="file" hidden id="upload" multiple accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">
+<input type="file" hidden id="load" accept=".json,application/json">
+<dialog id="dialog"><div class="title"><h2 id="dialogTitle"></h2><button id="close" aria-label="Fechar"><i data-i="close"></i></button></div><div id="body"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<script src="./samples.js"></script>
+<script src="./pdf.js"></script>
+<script src="./layers.js"></script>
+<script src="./engine.js"></script>
+<script src="./printer.js"></script>
+<script src="./library.js"></script>
+<script src="./studio.js"></script>
+<script src="./app.js"></script>
+</body></html>
