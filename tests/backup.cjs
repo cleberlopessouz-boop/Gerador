@@ -121,9 +121,9 @@ async function libraryTab(db){
   dialog.querySelector=$;dialog.querySelectorAll=()=>[];
   const document={body:node(),addEventListener:ignore,createElement(type){
     if(type==='dialog')return dialog;
-    const buttons=[node(),node(),node(),node()],small=[node(),node()],title=node();
-    return {...node(),buttons,title,querySelectorAll:q=>q==='button'?buttons:small,
-      querySelector:q=>q==='.lib-star'?buttons[1]:q==='strong'?title:node()};
+    const buttons=[node(),node(),node(),node()],small=[node(),node()],title=node(),check=node();
+    return {...node(),buttons,title,check,querySelectorAll:q=>q==='button'?buttons:small,
+      querySelector:q=>q==='.lib-star'?buttons[1]:q==='strong'?title:q==='input'?check:node()};
   }};
   const state=vm.createContext({
     $,Blob,URL,setTimeout,clearTimeout,location:new URL('https://example.org/'),document,
@@ -132,7 +132,7 @@ async function libraryTab(db){
     IDBKeyRange:{bound:()=>true},decode:async()=>({}),ready:()=>false,
     confirm:text=>{confirmations.push(text);return state.approve===true},
     activateProject:async p=>{state.s=p;return true},
-    notify:m=>warnings.push(m),download:file=>{state.backup=file}
+    notify:m=>warnings.push(m),download:(file,name)=>{state.backup=file;state.filename=name}
   });
   for(const f of ['samples','layers','engine','library'])
     vm.runInContext(fs.readFileSync('dist/'+f+'.js','utf8'),state);
@@ -144,7 +144,9 @@ async function libraryTab(db){
   const card = name => rows.children.find(c=>c.title.textContent===name);
   const trash = () => $('libraryTrash').onclick();
   const active = () => $('libraryActive').onclick();
-  return {lib,state,$,rows,open,save,warnings,star:i=>rows.children[i].buttons[1],card,trash,active,confirmations};
+  const mark=(name,value=true)=>{const {check}=card(name);check.checked=value;check.onchange()};
+  const search=text=>{$('libraryFilter').value=text;$('libraryFilter').oninput()};
+  return {lib,state,$,rows,open,save,warnings,star:i=>rows.children[i].buttons[1],card,trash,active,confirmations,mark,search};
 }
 
 test('Atualização espera o salvamento, recusa alterações concorrentes e erros de armazenamento',async()=>{
@@ -393,4 +395,138 @@ test('Excluir de vez remove o rascunho idêntico sem apagar o trabalho mais novo
     assert.equal(db.list.size,Number(newer));
     assert.equal(db.data.has(id),false);
   }
+});
+
+test('Backup parcial mantém a seleção entre filtros e exporta somente os escolhidos, com favoritos',async()=>{
+  const db=memoryDB(),t=await libraryTab(db),{$,state,card,mark,search}=t;
+  for(const name of ['Chá 1','Chá 2','Café','Privado'])await t.lib.start({...env.blankProject(),name});
+  const active=db.settings.get('recent');
+  await t.open();
+  await card('Café').buttons[1].onclick();
+  $('libraryChoose').onclick();
+  assert.equal($('libraryTitle').textContent,'Backup parcial');
+  assert.equal($('libraryScopes').hidden,true);
+  assert.equal($('libraryTools').hidden,true);
+  assert.equal($('librarySelected').disabled,true);
+  assert.equal($('libraryClear').disabled,true);
+  assert.equal(card('Café').check.getAttribute('aria-label'),'Incluir Café no backup');
+  await $('librarySelected').onclick();
+  assert.equal(state.backup,undefined); // Uma seleção vazia nunca vira um backup de todos.
+  mark('Café');
+  search('cha');
+  assert.equal($('libraryPickCount').textContent,'1 de 4 para o backup · 1 fora do filtro');
+  $('libraryVisible').onclick();
+  assert.equal($('librarySelected').textContent,'Baixar seleção (3)');
+  assert.equal($('libraryVisible').textContent,'Desmarcar visíveis');
+  assert.equal(card('Chá 2').check.checked,true);
+  $('libraryVisible').onclick();
+  assert.equal($('librarySelected').textContent,'Baixar seleção (1)');
+  mark('Chá 1');search('');
+  $('librarySort').value='name';$('librarySort').onchange();
+  assert.equal(card('Chá 1').check.checked,true);assert.equal(card('Privado').check.checked,false);
+  $('libraryFavorites').onclick();
+  assert.equal($('libraryPickCount').textContent,'2 de 4 para o backup · 1 fora do filtro');
+  assert.equal(card('Café').check.checked,true);
+  search('não encontrado');assert.equal($('libraryVisible').disabled,true);
+  assert.equal($('librarySelected').disabled,false);
+  const get=db.data.get.bind(db.data),read=[];
+  db.data.get=id=>{read.push(id);return get(id)};
+  await $('librarySelected').onclick();
+  assert.equal(read.length,2);assert.ok(!read.includes(active));
+  assert.match(state.filename,/^Gerador-selecao-2-\d{4}-\d{2}-\d{2}\.matriz-backup\.json$/);
+  const entries=await archive.read(state.backup,ignore);
+  assert.deepEqual(Array.from(entries,e=>[e.project.name,!!e.favorite]),[['Chá 1',false],['Café',true]]);
+  assert.doesNotMatch(await state.backup.text(),/Privado|Chá 2/);
+  assert.equal(db.settings.get('recent'),active);
+  const target=await libraryTab(memoryDB());
+  await target.lib.restoreBackup(state.backup);
+  assert.equal(target.rows.children.length,2);
+  assert.equal(target.card('Café').buttons[1].getAttribute('aria-pressed'),'true');
+  $('libraryClear').onclick();
+  assert.equal($('librarySelected').disabled,true);
+  assert.equal($('libraryPickCount').textContent,'0 de 4 para o backup');
+});
+
+test('Voltar ou reabrir cancela a seleção. O backup normal inclui todos os ativos, mesmo com filtro',async()=>{
+  const db=memoryDB(),t=await libraryTab(db),{$,state}=t;
+  for(const name of ['Azul','Amarelo','Rascunho'])await t.lib.start({...env.blankProject(),name});
+  await t.open();state.approve=true;
+  await t.card('Rascunho').buttons[3].onclick();
+  $('libraryChoose').onclick();
+  assert.equal(t.card('Rascunho'),undefined);
+  $('libraryVisible').onclick();
+  assert.equal($('librarySelected').textContent,'Baixar seleção (2)');
+  t.search('azul');
+  $('libraryBack').onclick();
+  assert.equal($('libraryTools').hidden,false);assert.equal($('libraryPickEnd').hidden,true);
+  await $('libraryExport').onclick();
+  assert.equal($('libraryTitle').textContent,'Meus projetos');
+  assert.deepEqual(JSON.parse(await state.backup.text()).projetos.map(r=>r.project.name),['Azul','Amarelo']);
+  $('libraryChoose').onclick();t.mark('Azul');
+  await t.open();
+  assert.equal($('libraryTools').hidden,false);
+  $('libraryChoose').onclick();
+  assert.equal($('librarySelected').disabled,true);
+  assert.equal(t.card('Azul').check.checked,false);
+});
+
+test('Se outra aba alterar, descartar ou apagar um marcado, a seleção exige revisão antes de baixar',async()=>{
+  for(const change of ['editar','descartar','apagar']){
+    const db=memoryDB(),t=await libraryTab(db),{$,state}=t;
+    for(const name of ['Conservar','Alterado'])await t.lib.start({...env.blankProject(),name});
+    const other=await libraryTab(db);
+    await t.open();$('libraryChoose').onclick();$('libraryVisible').onclick();
+    if(change==='editar')await other.save('Novo conteúdo');
+    else{
+      await other.open();other.state.approve=true;
+      await other.card('Alterado').buttons[3].onclick();
+      if(change==='apagar'){await other.trash();await other.card('Alterado').buttons[1].onclick()}
+    }
+    await $('librarySelected').onclick();
+    assert.equal(state.backup,undefined);assert.match($('.lib-message').textContent,/Nada foi baixado/);
+    assert.equal($('librarySelected').textContent,'Baixar seleção (1)');
+    assert.equal(t.card('Conservar').check.checked,true);
+    await $('librarySelected').onclick();
+    assert.deepEqual(JSON.parse(await state.backup.text()).projetos.map(r=>r.project.name),['Conservar']);
+  }
+});
+
+test('Quando o armazenamento falha, a edição pendente só entra se seu projeto estiver marcado e sai uma única vez',async()=>{
+  const db=memoryDB(),t=await libraryTab(db),{$,state}=t;
+  for(const name of ['Esse sim','Antigo'])await t.lib.start({...env.blankProject(),name});
+  const write=db.transaction;
+  db.transaction=(names,mode)=>{
+    if(mode==='readwrite'&&names.includes('data'))throw Object.assign(Error(),{name:'QuotaExceededError'});
+    return write(names,mode);
+  };
+  await t.save('Alteração privada');
+  $('libraryChoose').onclick();
+  t.mark('Esse sim');
+  assert.doesNotMatch($('libraryPickCount').textContent,/Alteração privada/);
+  await $('librarySelected').onclick();
+  assert.deepEqual(JSON.parse(await state.backup.text()).projetos.map(r=>r.project.name),['Esse sim']);
+  t.mark('Antigo');
+  assert.match($('libraryPickCount').textContent,/Alteração privada/);
+  await $('librarySelected').onclick();
+  assert.deepEqual(JSON.parse(await state.backup.text()).projetos.map(r=>r.project.name),['Esse sim','Alteração privada']);
+  assert.match($('.lib-message').textContent,/incluindo a edição pendente/);
+  db.transaction=write;
+  await $('librarySelected').onclick();
+  assert.equal(t.card('Alteração privada').check.checked,true);
+  assert.deepEqual(JSON.parse(await state.backup.text()).projetos.map(r=>r.project.name),['Esse sim','Alteração privada']);
+});
+
+test('Salvar uma edição feita em paralelo não autoriza baixar o projeto de outra aba',async()=>{
+  const db=memoryDB(),t=await libraryTab(db),{$,state}=t;
+  await t.lib.start({...env.example(),name:'A'});
+  const other=await libraryTab(db);
+  await t.open();$('libraryChoose').onclick();t.mark('A');
+  await other.save('B');
+  state.s={...state.s,name:'C'};t.lib.mark();
+  await $('librarySelected').onclick();
+  assert.equal(state.backup,undefined);
+  assert.match($('.lib-message').textContent,/Nada foi baixado/);
+  assert.equal(t.card('B').check.checked,false);
+  assert.equal(t.card('C').check.checked,false);
+  assert.equal(db.data.size,2);
 });

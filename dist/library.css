@@ -14,6 +14,13 @@
 .lib-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lib-tools button{padding:5px 8px;color:var(--brand);background:var(--pale);min-height:42px;white-space:normal;line-height:1.25}
 .lib-tools svg{width:17px;height:17px}
+#libraryTools #libraryChoose{grid-column:1/-1;background:transparent;margin:0;min-height:38px}
+#libraryPickTools{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+#libraryPickTools .link{margin:0;min-height:40px;border:1px solid var(--edge);padding:4px 6px;font-size:.85rem;color:var(--brand);white-space:normal}
+#libraryPickCount{grid-column:1/-1;font-weight:600;font-size:.86rem;color:var(--ink);padding-top:4px;overflow-wrap:anywhere}
+#libraryPickEnd{flex-wrap:nowrap}
+#libraryPickEnd #libraryBack{flex:none;padding:0 16px}
+#libraryPickEnd #librarySelected{white-space:normal;line-height:1.25;padding:7px}
 #librarySearch{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;flex:none}
 #librarySearch>*{min-width:0;min-height:42px;border-radius:9px;border:1px solid var(--edge);padding:0 10px;color:var(--ink);font-size:.9rem}
 #librarySearch #libraryFilter{font-size:1rem;width:100%}
@@ -37,6 +44,11 @@
 .lib-card.lib-current{background:#faf9ff;border-color:#bcb1ef}
 .lib-open{display:flex;align-items:center;flex:1;min-width:0;padding:6px;justify-content:start;gap:12px;text-align:left;color:var(--ink)}
 div.lib-open{grid-column:1/-1}
+.lib-pick{grid-column:1/-1;cursor:pointer;min-height:54px}
+.lib-pick input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:var(--brand);cursor:pointer}
+#libraryDialog .lib-card:has(.lib-pick){background:transparent;border-color:var(--edge)}
+#libraryDialog .lib-card:has(.lib-pick input:checked){background:var(--pale);border-color:var(--brand)}
+.lib-pick:focus-within{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
 .lib-thumb{width:62px;height:62px;border-radius:8px;display:grid;place-items:center;background:white;flex:none;overflow:hidden}
 .lib-thumb img{width:100%;height:100%;object-fit:contain}
 .lib-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -61,6 +73,8 @@ div.lib-open{grid-column:1/-1}
   #librarySearch{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #librarySearch #libraryFilter{grid-column:1/-1}
   #librarySearch #librarySort{font-size:1rem}
+  #libraryPickTools .link{font-size:.8rem;padding-inline:3px}
+  #libraryDialog:has(.lib-pick) .lib-rows{min-height:90px}
 }
 @media(max-width:440px){
   .lib-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}

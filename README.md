@@ -26,6 +26,8 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 | Imagens → Recorte com IA e borracha | O recorte aprende as cores da própria imagem no aparelho. Marque exemplos do fundo e do objeto se as cores forem parecidas. Use a borracha ou restaure trechos à mão. Aplicar substitui a imagem pela versão recortada. Baixe uma cópia antes de alterar o original. |
 | Imagens → Planilha | Abra uma aba do Excel, um CSV ou cole células com os cabeçalhos. Em **Revisar registros**, corrija as células e marque as linhas desejadas. A busca apenas filtra a tela. Para imprimir só os resultados encontrados, use **Marcar só os resultados**. |
 | Planilha → Revisar registros → Ordenar por | Escolha uma coluna e o sentido da ordenação. A prévia e a impressão seguem a ordem escolhida. Para voltar à sequência do arquivo antes de criar o projeto, selecione **Ordem original**. |
+| Imagens → Ver etiquetas | Confira uma miniatura por registro, com total de cópias, folhas e avisos de impressão. Busque por um dado ou use `#12` para achar o registro 12. Toque na prévia para abrir a etiqueta. A busca mantém a lista inteira no PDF. |
+| Imagens → Exportar CSV | Baixe a lista aplicada ao projeto, com as cópias e a ordem atuais. Para preservar zeros à esquerda no Excel, importe essas colunas como texto. O CSV usa ponto e vírgula e [UTF-8 com BOM](https://support.microsoft.com/pt-br/excel/opening-csv-utf-8-files-correctly-in-excel). As células que parecem fórmulas recebem uma tabulação no arquivo. O Gerador a remove ao reabrir a lista. |
 | Camadas → Encaixar na área segura | Se a camada corre risco de corte, reposicione o conteúdo e reduza o tamanho apenas se necessário. Confira os textos variáveis da lista e teste a leitura dos códigos na prova. |
 | Camadas → Texto | Use cinco famílias de fontes locais, texto reto ou curvado, contorno, sombra e degradê. Ao arrastar, as guias ajudam a alinhar com outros elementos. Confira os avisos de sobreposição e corte. |
 | Camadas → Travar posição | Alinhe a camada à esquerda, ao centro ou à direita, no topo, no meio ou na base. A trava mantém posição, rotação e tamanho enquanto você edita o conteúdo. |
@@ -43,6 +45,7 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 | Folha → Posições da primeira folha | Use **Começar em** para pular o início da folha ou **Escolher posições** para marcar os espaços disponíveis. **Reiniciar** libera todos os lugares. |
 | Corte → Verificar impressão | Confira os avisos de baixa resolução, proximidade do corte e tamanho dos QR Codes. O Gerador também verifica o projeto antes de gerar o PDF. |
 | Corte → Corrigir pela prova | Informe para que lado a grade saiu e quantos milímetros mediu no papel. Confira as margens, aplique e faça outra prova a 100%. A correção leva em conta o espelhamento. Salve o perfil da impressora se quiser reutilizá-la. |
+| Corte → Perfis de impressão | Transfira nomes e correções em um arquivo `.matriz-impressoras.json`. Confira os perfis antes de confirmar. Os já existentes e a calibração atual ficam como estavam. Faça uma nova prova ao mudar de impressora. |
 | Corte → Marcas nas margens | Em grades uniformes de retângulos, alinhe a régua ou guilhotina às marcas externas. Reserve 2,5 mm além da sangria em cada margem. Se quiser manter também o contorno de cada etiqueta, reative **Linha de corte**. |
 | Corte → Escolher páginas do PDF | Em projetos de várias folhas, escolha a folha atual ou digite, por exemplo, `1, 3-5`. Os números e as posições são preservados. **Baixar PDF** continua gerando todas as páginas. |
 | Corte → Acabamento | Deixe os textos dentro da área segura indicada na prévia. A sangria estende o fundo para evitar bordas brancas. A aplicação depende das margens e dos espaços livres. Para 3 mm por lado reserve 6 mm entre etiquetas. |
@@ -56,6 +59,7 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 | Nome do projeto → Modo escuro | Alterne o tema da interface. As cores de impressão permanecem iguais. |
 | Meus projetos → Favoritos | Toque na estrela para destacar um projeto. Filtre pelos favoritos, pesquise sem digitar acentos ou ordene por nome e data. O backup da biblioteca conserva as estrelas. |
 | Meus projetos → Lixeira | Recupere projetos que você descartou. Eles continuam ocupando espaço local até a exclusão definitiva. Restaure os projetos que quiser incluir no próximo backup. |
+| Meus projetos → Escolher projetos para backup | Marque os projetos para transferir e toque em **Baixar seleção**. A seleção se mantém na busca. Confira a contagem de itens fora do filtro antes de baixar. |
 | Meus projetos → Baixar backup | Guarde os projetos ativos em um arquivo `.matriz-backup.json`. Em outro aparelho, use **Restaurar backup**. O editor cria cópias sem substituir projetos existentes. Em telas pequenas, abra **Meus projetos** pelo nome do projeto. |
 
 ### Numerar e reaproveitar uma cartela

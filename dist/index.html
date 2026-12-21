@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="./palette.css">
 <link rel="stylesheet" href="./dark.css">
 <link rel="stylesheet" href="./inspect.css">
+<link rel="stylesheet" href="./records.css">
 </head>
 <body>
 <header>
@@ -90,6 +91,7 @@
      <div class="title"><h2>Lista de etiquetas</h2><button class="link" id="editBatch">Editar lista</button></div>
      <p id="batchStats"></p>
      <div class="recordPicker"><button id="prevRow" aria-label="Registro anterior"><i data-i="prev"></i></button><select id="rowPick" aria-label="Registro da etiqueta"></select><button id="nextRow" aria-label="Próximo registro"><i data-i="next"></i></button></div>
+     <div class="recordActions"><button id="reviewLabels" class="outline" aria-haspopup="dialog"><i data-i="grid"></i>Ver etiquetas</button><button id="batchExport" class="outline" aria-haspopup="dialog">Exportar CSV</button></div>
      <p id="batchHelp"></p>
     </div>
     <div id="startHere" hidden><span>Este é um exemplo</span><button id="startBlank" class="link">Criar em branco<i data-i="next"></i></button></div>
@@ -298,5 +300,6 @@
 <script src="./replace.js"></script>
 <script src="./contrast.js"></script>
 <script src="./inspect.js"></script>
+<script src="./records.js"></script>
 <script src="./app.js"></script>
 </body></html>

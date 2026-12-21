@@ -47,6 +47,38 @@ test('Listas CSV e TSV preservam zeros, vírgulas, aspas, células vazias e acen
  const saved=Batch.serialize(list);
  assert.deepEqual(copy(Batch.mapData(Batch.parseCSV(saved),[0,1],2)),copy(list));
 });
+test('O CSV baixado tem BOM, ponto e vírgula, acentos, CRLF, quantidades e uma linha por registro',async()=>{
+ const original=copy(list),{file,title,numericIds,protectedCount}=Batch.exportCSV(list);
+ assert.equal(title,'Cópias');assert.equal(numericIds,false);assert.equal(protectedCount,0);
+ assert.equal(file.type,'text/csv;charset=utf-8');
+ const text=Buffer.from(await file.arrayBuffer()).toString('utf8');
+ assert.equal(text,'\uFEFF"Nome";"Turma";"Cópias"\r\n"Ana; Lima";"3º ""B""";"2"\r\n"João";"4º A";"1"\r\n"Cecília";"4º C";"3"\r\n');
+ assert.deepEqual(copy(Batch.mapData(Batch.parseCSV(text),[0,1],2)),original);
+ assert.deepEqual(copy(list),original);
+});
+test('O CSV protege fórmulas nos títulos e nos valores sem inserir tabulações no projeto',async()=>{
+ const values=['=1+2','+55','-12,05','@Ana','＝1','＋2','－3','＠Nome','\u200B=2','='+'a'.repeat(179)];
+ const batch={fields:['=A','Mensagem'],rows:values.map((v,i)=>({values:[v,i?'':'texto";"+1; 🍓'],qty:1}))};
+ const original=copy(batch);
+ const {file,protectedCount}=Batch.exportCSV(batch),text=await file.text();
+ assert.equal(protectedCount,values.length+1);
+ assert.ok(text.startsWith('"\t=A";'));assert.ok(text.includes('"texto"";""+1; 🍓"'));
+ for(const v of values)assert.ok(text.includes('"\t'+v+'";'));
+ assert.deepEqual(copy(Batch.mapData(Batch.parseCSV(text),[0,1],2)),original);
+ assert.deepEqual(batch,original);assert.ok(!Batch.serialize(batch).includes('\t'));
+ const spaced=Batch.exportCSV({fields:['A'],rows:[{values:['  =3'],qty:1},{values:['\r\nX'],qty:1}]});
+ assert.equal(spaced.protectedCount,2);assert.ok((await spaced.file.text()).includes('"\t  =3";'));
+});
+test('O CSV mantém zeros e números longos em texto literal e recusa dados que perderiam informação',async()=>{
+ for(const value of ['0000123','1234567890123456']){
+  const {file,numericIds,protectedCount}=Batch.exportCSV({fields:['Nº'],rows:[{values:[value],qty:10000}]});
+  assert.equal(numericIds,true);assert.equal(protectedCount,0);
+  assert.equal(await file.text(),'"Nº";"Cópias"\r\n"'+value+'";"10000"\r\n');
+ }
+ assert.throws(()=>Batch.exportCSV({...list,fields:['Item',' Item ']}),/diferente/);
+ for(const v of ['X\0','Y\uD800'])assert.throws(()=>Batch.exportCSV({fields:['A'],rows:[{values:[v],qty:1}]}),/inválido/);
+ assert.throws(()=>Batch.exportCSV({...list,rows:[]}),/registros/);
+});
 test('Rejeita linhas inválidas, quantidades não inteiras e listas acima dos limites',()=>{
  for(const csv of ['A,A\n1,2','A;B\n2','A;B\n1;"dois','A','A\n'+'1\n'.repeat(1001)])assert.throws(()=>Batch.parseCSV(csv));
  for(const v of ['-1','3,2','1e2','0','10001','']){
@@ -104,6 +136,40 @@ function importDialog(p,{editing=false,raw}={}){
  }
  return {ids,projects,previews,review};
 }
+test('A reimportação distingue a coluna de cópias de campos com nomes de quantidade, mesmo sem acentos',async()=>{
+ for(const [fields,title] of [[['Quantidade','Copias','Cópias 2'],'Cópias 3'],[['Quantidade','Qtd','Qty'],'Cópias']]){
+  const batch={fields,rows:[{values:['Código A','Nome','Extra'],qty:7}]};
+  const csv=Batch.exportCSV(batch);assert.equal(csv.title,title);
+  const {ids,projects}=importDialog(blankProject(),{raw:await csv.file.text()});
+  assert.equal(ids.fieldMap.children[3].children[0].value,'3');
+  await ids.makeBatch.onclick();
+  assert.deepEqual(copy(projects[0].batch),batch);
+ }
+});
+test('Exportar CSV usa apenas a lista aplicada com dados editados, ordem e seleção atuais',async()=>{
+ const {ids,projects,review}=importDialog(example());
+ const {filter,set,check}=review();
+ set(0,0,'001');set(0,1,'=2+1');set(0,2,'5');check(1,false);
+ filter('batchSort','2');
+ await ids.makeBatch.onclick();
+ const p=projects[0],before=copy(p),nodes={},downloads=[];
+ const $=id=>nodes[id]??={close(){this.closed=true}};
+ const ctx=vm.createContext({s:p,$,busy:false,importing:false,Blob,
+  modal(){},txt:(id,text)=>{$(id).textContent=text},fileName:()=>'Minha-lista',
+  download:(file,name)=>downloads.push({file,name})});
+ vm.runInContext(fs.readFileSync('dist/batch.js','utf8')+'\nBatch.init()',ctx);
+ $('rawCSV').value='Rascunho\nNão exportar';
+ $('batchExport').onclick();
+ assert.equal($('csvSummary').textContent,'2 registros · 8 etiquetas');
+ assert.equal($('csvFields').textContent,'Nome · Turma · Cópias');
+ assert.equal($('csvNumbers').hidden,false);assert.match($('csvProtected').textContent,/1 célula/);
+ assert.equal(downloads.length,0);$('csvDownload').onclick();
+ assert.equal(downloads.length,1);assert.equal(downloads[0].name,'Minha-lista-lista.csv');
+ assert.equal(await downloads[0].file.text(),'"Nome";"Turma";"Cópias"\r\n"Lia Silva";"2º C";"3"\r\n"001";"\t=2+1";"5"\r\n');
+ assert.equal($('dialog').closed,true);assert.deepEqual(copy(p),before);
+ $('batchExport').onclick();ctx.s=project();$('csvDownload').onclick();
+ assert.equal(downloads.length,1);assert.equal($('csvError').hidden,false);
+});
 test('Ordem crescente e decrescente por quantidade aparece na prévia e na impressão sem mexer no CSV',async()=>{
  const {ids,projects,previews,review}=importDialog(example());
  const {filter,cell}=review(),raw=ids.rawCSV.value;

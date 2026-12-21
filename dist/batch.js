@@ -148,13 +148,69 @@ const Batch=(()=>{
   return art;
  }
  const csvLine=row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(';');
+ const byName=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+ function copyTitle(fields){
+  let name='Cópias',i=2;
+  while(fields.some(field=>byName.compare(field.trim(),name)===0))name='Cópias '+i++;
+  return name;
+ }
  function serialize(batch){
-  const head=[...batch.fields];
-  let title='Cópias';while(head.includes(title))title+=' 2';
-  const matrix=[[...head,title],...batch.rows.map(row=>[...row.values,row.qty])];
+  const matrix=[[...batch.fields,copyTitle(batch.fields)],...batch.rows.map(row=>[...row.values,row.qty])];
   return matrix.map(csvLine).join('\n');
  }
- const byName=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+ function exportCSV(batch){
+  const {fields,rows}=validate(batch),title=copyTitle(fields);
+  if(new Set(fields.map(h=>h.trim())).size!==fields.length)throw Error('Dê um nome diferente a cada coluna antes de exportar.');
+  let protectedCount=0,numericIds=false;
+  function asText(value){
+   if(/[\0\uD800-\uDFFF]/u.test(value))throw Error('A lista contém um caractere inválido. Revise os dados antes de exportar.');
+   const check=value.normalize('NFKC');
+   if(/^\s*[+-]?(?:0\d|\d{16})/.test(check))numericIds=true;
+   // Apenas no arquivo. A tabulação dentro das aspas evita fórmulas no Excel
+   // e é descartada por parseCSV ao reabrir a lista no Gerador.
+   if(/^[\t\r\n]|^[\s\p{Cf}\p{Cc}]*[=+@-]/u.test(check)){
+    protectedCount++;return '\t'+value;
+   }
+   return value;
+  }
+  const lines=[csvLine([...fields.map(asText),title])];
+  for(const {values,qty} of rows)lines.push(csvLine([...values.map(asText),qty]));
+  const file=new Blob(['\uFEFF',lines.join('\r\n'),'\r\n'],{type:'text/csv;charset=utf-8'});
+  if(file.size>MAX_SIZE)throw Error('A lista ultrapassa 2 MB. Divida os dados antes de exportar.');
+  return {file,title,protectedCount,numericIds};
+ }
+ function exportList(){
+  const batch=s.batch;
+  if(!batch)return;
+  if(busy||importing)return notify('Aguarde a operação atual e tente de novo.');
+  let csv;
+  try{csv=exportCSV(batch)}catch(e){notify(e.message);return}
+  const count=batch.rows.length,copies=total(batch);
+  modal('Exportar lista em CSV',
+   '<div class="batchBox csvExport"><strong id="csvSummary"></strong>'+
+   '<p>O arquivo inclui apenas os dados aplicados ao projeto, na ordem atual. Cada registro ocupa uma linha.</p>'+
+   '<p class="csvFields">Colunas do arquivo<br><strong id="csvFields"></strong></p>'+
+   '<p id="csvProtected" hidden></p>'+
+   '<p id="csvNumbers" hidden>Para manter zeros à esquerda e números longos no Excel, use <b>Dados → De Texto/CSV → Transformar Dados</b> e defina essas colunas como <b>Texto</b>.</p>'+
+   '<p>CSV em UTF-8 com BOM, separado por ponto e vírgula. As artes ficam no projeto.</p>'+
+   '<p id="csvError" role="alert" hidden></p><button id="csvDownload" class="primary">Baixar CSV</button></div>');
+  txt('csvSummary',count+(count===1?' registro':' registros')+' · '+copies+(copies===1?' etiqueta':' etiquetas'));
+  txt('csvFields',[...batch.fields,csv.title].join(' · '));
+  $('csvNumbers').hidden=!csv.numericIds;
+  if(csv.protectedCount){
+   $('csvProtected').hidden=false;
+   txt('csvProtected',csv.protectedCount+(csv.protectedCount===1?' célula parece uma fórmula e receberá':' células parecem fórmulas e receberão')+
+    ' uma tabulação no início para o Excel ler como texto. Outros programas podem mostrar esse espaço.');
+  }
+  $('csvDownload').onclick=()=>{
+   if(s.batch!==batch||busy||importing){
+    txt('csvError','Aguarde e abra a exportação novamente para conferir a lista atual.');
+    $('csvError').hidden=false;return;
+   }
+   try{download(csv.file,fileName()+'-lista.csv');$('dialog').close()}
+   catch{txt('csvError','Não foi possível baixar o CSV. Confira os downloads do navegador e tente de novo.');$('csvError').hidden=false}
+  };
+ }
  function dayKey(value){
   const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
   if(!m||!+m[3])return null;
@@ -411,7 +467,8 @@ const Batch=(()=>{
      parsed=data;$('mapBatch').hidden=false;configure();return;
     }
     parsed=data;
-    const qty=previous&&area.value===serialize(previous)?parsed.headers.length-1:
+    // A lista exportada pode já ter um campo de texto chamado “Quantidade” ou “Cópias”.
+    const qty=parsed.headers.length>1&&parsed.headers.at(-1)===copyTitle(parsed.headers.slice(0,-1))?parsed.headers.length-1:
       parsed.headers.findIndex(h=>/^(quantidade|quant|qtde|qtd|c[oó]pias|qty)$/i.test(h));
     const textCols=parsed.headers.map((_,i)=>i).filter(i=>i!==qty);
     controls.replaceChildren();
@@ -645,6 +702,7 @@ const Batch=(()=>{
   $('openModels').onclick=$('modelsMenu').onclick=()=>Templates.open();
   $('openData').onclick=$('dataMenu').onclick=()=>open();
   $('editBatch').onclick=()=>open(true);
+  $('batchExport').onclick=exportList;
   $('nextRow').onclick=()=>selectRecord(recordIndex+1);
   $('prevRow').onclick=()=>selectRecord(recordIndex-1);
   $('rowPick').onchange=e=>selectRecord(+e.target.value);
@@ -654,5 +712,5 @@ const Batch=(()=>{
   };
   $('firstReset').onclick=()=>setSlots(0);
  }
- return {validate,total,parseCSV,mapData,serialize,makeArt,codeArt,forRow,open,init,selectRecord,sync:syncUI,get index(){return recordIndex}};
+ return {validate,total,parseCSV,mapData,serialize,exportCSV,makeArt,codeArt,forRow,open,init,selectRecord,sync:syncUI,get index(){return recordIndex}};
 })();

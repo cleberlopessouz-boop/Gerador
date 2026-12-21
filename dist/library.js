@@ -60,6 +60,8 @@ const Library = (() => {
   let db, connection, timer, dialog, rows, message, opening = false;
   let current = blank(), edits = 0, saved = 0, generation = 0, queue = Promise.resolve(true);
   let listing = [], lastFailure = '', inTrash = false;
+  // null significa backup de todos. Uma seleção vazia nunca inclui o projeto aberto.
+  let picked = null, visible = [];
 
   function status(label, state = '') {
     const el = $('autoStatus');
@@ -273,9 +275,23 @@ const Library = (() => {
     message.textContent = text;
   }
   const quantity = n => n === 1 ? '1 projeto' : n + ' projetos';
+  async function changedSelection() {
+    await refresh();
+    report('A lista mudou. Confira os projetos marcados e tente novamente. Nada foi baixado.');
+  }
   async function exportBackup() {
+    const requested = picked && new Map(picked);
+    if (requested && !requested.size) return report('Marque pelo menos um projeto.');
     report('Preparando o backup…','progress');
-    const savedHere = await flush();
+    const id = current.id, token = generation;
+    const includeCurrent = !requested || (requested.has(id) && requested.get(id) === current.version);
+    const savedHere = !includeCurrent || await flush();
+    if (requested && includeCurrent && (id !== current.id || token !== generation)) return changedSelection();
+    const updated = requested && includeCurrent && savedHere && requested.get(id) !== current.version;
+    if (updated) {
+      requested.set(id,current.version);
+      picked.set(id,current.version);
+    }
     const archive = LibraryArchive.builder();
     let count = 0, activeFavorite = false, excluded = 0;
     try {
@@ -291,6 +307,18 @@ const Library = (() => {
             cursor.continue();
             return;
           }
+          // A seleção guarda a versão vista pela pessoa, inclusive após filtragem.
+          // Se outra aba mudou algo, não escreva um arquivo parcial ou inesperado.
+          if (requested && (!requested.has(cursor.key) || requested.get(cursor.key) !== item.version)) {
+            cursor.continue();
+            return;
+          }
+          if (requested && !savedHere && cursor.key === id) {
+            // A edição marcada em memória substitui a antiga em vez de sair duas vezes.
+            count = archive.add({matriz:3,project:s},preview(),item.favorite);
+            cursor.continue();
+            return;
+          }
           const file = store('data').get(cursor.key);
           file.onsuccess = () => {
             if (cursor.key === current.id) activeFavorite = item.favorite;
@@ -300,17 +328,24 @@ const Library = (() => {
           };
         };
       });
+      const date = new Date().toISOString().slice(0,10);
+      if (requested) {
+        if (count !== requested.size || (includeCurrent && token !== generation)) return changedSelection();
+        if (updated) await refresh();
+        download(archive.finish(),'Gerador-selecao-'+count+'-'+date+'.matriz-backup.json');
+        return report('Backup da seleção com '+quantity(count)+(savedHere?'.':', incluindo a edição pendente.'),'ok');
+      }
       // Em caso de cota cheia, preserve também a edição que ficou só na memória.
       const onlyCurrent = !count;
       if (onlyCurrent && savedHere && (excluded || current.version))
         return report('Nenhum projeto ativo. Guarde um projeto ou restaure um item da lixeira antes de baixar o backup.');
       if (onlyCurrent || !savedHere) count = archive.add({matriz:3,project:s},preview(),activeFavorite);
-      const date = new Date().toISOString().slice(0,10);
       download(archive.finish(),'Gerador-' + date + '.matriz-backup.json');
       report(onlyCurrent ? 'Backup do projeto aberto. Nenhum outro projeto disponível neste navegador.' :
         'Backup gerado com ' + quantity(count) + (savedHere ? '.' : ', incluindo a edição pendente.'),'ok');
     } catch {
-      report('Não foi possível gerar o backup completo. Use “Baixar cópia” para guardar o projeto aberto.');
+      report(requested ? 'Não foi possível baixar a seleção. Confira os projetos e tente novamente.' :
+        'Não foi possível gerar o backup completo. Use “Baixar cópia” para guardar o projeto aberto.');
     }
   }
 
@@ -437,6 +472,26 @@ const Library = (() => {
     const next = rows.children[Math.min(pos,rows.children.length-1)];
     (next?.querySelector('button') || $('libraryActive')).focus({preventScroll:true});
   }
+  function selectionStatus() {
+    if (!picked) return;
+    const n=picked.size, shown=visible.filter(item => picked.has(item.id)).length;
+    const total=listing.filter(item => !item.trash).length;
+    const pending=saved!==edits && picked.has(current.id) && picked.get(current.id)===current.version;
+    $('libraryPickCount').textContent=n+' de '+total+' para o backup'+(n>shown?' · '+(n-shown)+' fora do filtro':'')+
+      (pending?' · Inclui a edição aberta de “'+s.name+'”.':'');
+    $('librarySelected').textContent='Baixar seleção ('+n+')';
+    $('libraryVisible').textContent=shown && shown===visible.length ? 'Desmarcar visíveis' : 'Marcar visíveis';
+    const busy=dialog.getAttribute('aria-busy')==='true';
+    $('librarySelected').disabled=$('libraryClear').disabled=busy||!n;
+    $('libraryVisible').disabled=busy||!visible.length;
+  }
+  function chooseBackup(select) {
+    picked=select ? new Map() : null;
+    report(lastFailure);
+    showRows();
+    rows.scrollTop=0;
+    $(select?'libraryFilter':$('libraryChoose').hidden?'libraryActive':'libraryChoose').focus({preventScroll:true});
+  }
   function showRows() {
     const query = plain($('libraryFilter').value);
     const favorites = !inTrash && $('libraryFavorites').getAttribute('aria-pressed') === 'true';
@@ -450,14 +505,21 @@ const Library = (() => {
     $('librarySearch').hidden = !items.length;
     if (!items.length) $('libraryFilter').value = '';
     $('libraryFavorites').hidden = inTrash;
-    $('libraryTools').hidden = $('libraryEnd').hidden = inTrash;
-    $('libraryIntro').textContent = inTrash ?
+    $('libraryScopes').hidden = !!picked;
+    $('libraryTitle').textContent = picked ? 'Backup parcial' : 'Meus projetos';
+    $('libraryPickTools').hidden = $('libraryPickEnd').hidden = !picked;
+    $('libraryChoose').hidden = !active;
+    $('libraryTools').hidden = $('libraryEnd').hidden = inTrash || !!picked;
+    $('libraryIntro').textContent = picked ?
+      'Marque os projetos para baixar juntos. A seleção continua ao mudar os filtros.' : inTrash ?
       'Os projetos na lixeira ocupam espaço neste navegador e ficam fora do backup. Restaure o que quiser guardar antes de limpar os dados.' :
       'Os projetos ficam neste navegador. Baixe o backup dos ativos antes de limpar os dados ou trocar de aparelho.';
     const shown = items.filter(item => (!favorites || item.favorite) && plain(item.name).includes(query));
     const sortDate = item => item.trash?.at ?? item.updated;
     shown.sort((a,b) => (alphabetical && byName.compare(a.name,b.name)) ||
       sortDate(b)-sortDate(a) || Number(isCurrent(b))-Number(isCurrent(a)));
+    visible=shown;
+    selectionStatus();
     rows.replaceChildren();
     for (const item of shown) {
       const card = document.createElement('article');
@@ -465,7 +527,8 @@ const Library = (() => {
       card.dataset.id = item.id;
       card.className = 'lib-card' + (here ? ' lib-current' : '');
       const meta = '<span class="lib-thumb"></span><span class="lib-meta"><strong></strong><small></small><small></small></span>';
-      card.innerHTML = inTrash ?
+      card.innerHTML = picked ?
+        '<label class="lib-open lib-pick"><input type="checkbox">'+meta+'</label>' : inTrash ?
         '<div class="lib-open">'+meta+'</div><div class="lib-actions"><button>Restaurar</button><button>Excluir de vez</button></div>' :
         '<button class="lib-open">'+meta+'</button><button class="lib-star">'+starIcon+'</button>'+
         '<div class="lib-actions"><button>Duplicar</button><button>Lixeira</button></div>';
@@ -480,6 +543,18 @@ const Library = (() => {
         card.querySelector('.lib-thumb').append(img);
       }
       rows.append(card);
+      if (picked) {
+        const check=card.querySelector('input');
+        check.setAttribute('aria-label','Incluir '+item.name+' no backup');
+        check.checked=picked.has(item.id);
+        check.onchange=()=>{
+          if(check.checked)picked.set(item.id,item.version);
+          else picked.delete(item.id);
+          report(lastFailure);
+          selectionStatus();
+        };
+        continue;
+      }
       if (inTrash) {
         const [recover,purge] = card.querySelectorAll('button');
         recover.setAttribute('aria-label','Restaurar '+item.name);
@@ -532,6 +607,10 @@ const Library = (() => {
       const request = store('list').getAll();
       request.onsuccess = () => done(request.result);
     });
+    if (picked) {
+      const available=new Map(listing.filter(item=>!item.trash).map(item=>[item.id,item.version]));
+      for(const [id,version] of picked)if(available.get(id)!==version)picked.delete(id);
+    }
     $('libraryKeep').hidden = listing.some(isCurrent) && !lastFailure;
     $('libraryKeep').textContent = lastFailure ? 'Tentar salvar novamente' : 'Guardar projeto atual';
     report(lastFailure || '');
@@ -541,7 +620,7 @@ const Library = (() => {
     if (dialog.getAttribute('aria-busy') === 'true') return;
     dialog.setAttribute('aria-busy','true');
     rows.inert = true;
-    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#librarySearch > *,#libraryScopes button');
+    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#librarySearch > *,#libraryScopes button,#libraryPickTools button');
     for (const button of buttons) button.disabled = true;
     try { await fn() }
     catch {
@@ -552,13 +631,17 @@ const Library = (() => {
       dialog.removeAttribute('aria-busy');
       rows.inert = false;
       for (const button of buttons) button.disabled = false;
+      selectionStatus();
     }
   }
   function openLibrary(backup) {
     if (dialog.open) return;
     ++generation;
     inTrash = false;
+    picked = null;
     resetFilters();
+    listing = [];
+    showRows();
     rows.textContent = 'Carregando projetos…';
     report('');
     $('libraryKeep').hidden = true;
@@ -579,11 +662,16 @@ const Library = (() => {
       '<p id="libraryIntro"></p><div id="libraryTools" class="lib-tools">' +
       '<button id="libraryExport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.download+'"/></svg>Baixar backup</button>' +
       '<button id="libraryImport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.upload+'"/></svg>Restaurar backup</button>' +
+      '<button id="libraryChoose" class="link" hidden>Escolher projetos para backup</button>'+
       '<input id="libraryFile" type="file" accept=".json,application/json" hidden></div>' +
       '<div id="librarySearch" hidden><input id="libraryFilter" type="search" aria-label="Pesquisar pelo nome do projeto" placeholder="Pesquisar por nome">' +
       '<button id="libraryFavorites" aria-pressed="false" aria-label="Mostrar apenas favoritos">'+starIcon+'Favoritos</button>'+
       '<select id="librarySort" aria-label="Ordenar projetos"><option value="recent">Recentes</option><option value="name">Nome A–Z</option></select></div>' +
+      '<div id="libraryPickTools" hidden><button class="link" id="libraryVisible">Marcar visíveis</button>'+
+      '<button class="link" id="libraryClear">Limpar seleção</button><strong id="libraryPickCount" role="status"></strong></div>'+
       '<p class="lib-message" role="status"></p><div class="lib-rows"></div>' +
+      '<div id="libraryPickEnd" class="lib-end" hidden><button class="outline" id="libraryBack">Voltar</button>'+
+      '<button class="primary" id="librarySelected" disabled>Baixar seleção</button></div>'+
       '<div id="libraryEnd" class="lib-end"><button id="libraryBackup" class="outline">Baixar só este projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
     document.body.append(dialog);
     rows = dialog.querySelector('.lib-rows');
@@ -610,6 +698,24 @@ const Library = (() => {
     $('libraryKeep').onclick = () => action(async () => { mark(); await flush(); await refresh() });
     $('libraryBackup').onclick = () => { dialog.close(); $('save').click() };
     $('libraryExport').onclick = () => action(exportBackup);
+    $('libraryChoose').onclick = () => chooseBackup(true);
+    $('libraryBack').onclick = () => chooseBackup(false);
+    $('librarySelected').onclick = () => picked && action(exportBackup);
+    $('libraryVisible').onclick = () => {
+      const clear=visible.every(item=>picked.has(item.id));
+      for(const item of visible){
+        if(clear)picked.delete(item.id);
+        else picked.set(item.id,item.version);
+      }
+      report(lastFailure);
+      showRows();
+    };
+    $('libraryClear').onclick = () => {
+      picked.clear();
+      report(lastFailure);
+      showRows();
+      $('libraryFilter').focus({preventScroll:true});
+    };
     $('libraryImport').onclick = () => $('libraryFile').click();
     $('libraryFile').onchange = e => {
       const file = e.target.files[0];

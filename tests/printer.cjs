@@ -145,3 +145,133 @@ test('A prévia não altera os perfis. Aplicar os dois eixos é uma só entrada 
   state.travel(state.back,state.forward);
   assert.deepEqual([state.s.shiftX,state.s.shiftY],[-1.5,.1]);
 });
+
+const {profileFile,readFile,mergePlan}=vm.runInContext('Printer',ctx);
+const plain=x=>JSON.parse(JSON.stringify(x));
+const item=(name,shiftX=-.5,shiftY=1.2)=>({name,shiftX,shiftY});
+const portable=(perfis,version=1)=>new Blob([JSON.stringify({matrizImpressoras:version,perfis})]);
+
+test('Backup de impressoras guarda só ajustes, versão e nomes. O leitor aceita o arquivo local com BOM',async()=>{
+  const list=[item('Mesa A4 · Papel fosco',-20,20),item('Café',0,0)];
+  const file=profileFile(list.map(p=>({...p,projeto:ctx.example(),dados:'privados'})));
+  assert.equal(file.type,'application/json');
+  assert.deepEqual(JSON.parse(await file.text()),{matrizImpressoras:1,perfis:list});
+  assert.deepEqual(plain(await readFile(file)),list);
+  assert.deepEqual(plain(await readFile(new Blob(['\ufeff',file]))),list);
+  assert.throws(()=>profileFile([]));
+});
+
+test('Formato, tamanho, nomes e números de calibração são validados antes da prévia',async()=>{
+  const p=item('A');
+  for(const file of [new Blob(),new Blob(['{']),new Blob(['null']),new Blob(['{"matriz":3}']),
+    new Blob(['{"matrizImpressoras":1,"perfis":[],"extra":true}']),portable([p],2),portable([]),
+    portable('oi'),portable({nome:'lista'}),portable([null])])await assert.rejects(readFile(file));
+  for(const name of [null,77,'','  ','A\nB','C\u007fD','X\u202e','z'.repeat(51),'\ud800'])
+    await assert.rejects(readFile(portable([p,item(name)])),/Perfil 2/);
+  for(const bad of [{shiftX:'1.2'},{shiftY:null},{shiftY:20.1},{shiftX:-20.1},{shiftX:.04},{shiftX:false},
+    {shiftY:undefined},{id:1},{shiftX:NaN}]){
+    await assert.rejects(readFile(portable([p,{...p,...bad}])),/Perfil 2/);
+  }
+  let touched=false;
+  await assert.rejects(readFile({size:262145,text(){touched=true}}),/256 KB/);
+  assert.equal(touched,false);
+});
+
+test('A mescla reconhece espaços, caixa e acentos equivalentes. O primeiro valor prevalece',()=>{
+  const existing=[item('Café de casa',.4,0)],incoming=[
+    item('CAFE\u0301 DE  CASA'),item('Mesa',-1,-2),item('mesa',1,2),item('Mesa B')
+  ];
+  const before=plain({existing,incoming}),plan=mergePlan(incoming,existing);
+  assert.deepEqual(plain(plan.add),[incoming[1],incoming[3]]);
+  assert.deepEqual(Array.from(plan.rows,r=>r.reason),['Já salvo','','Repetido no arquivo','']);
+  assert.deepEqual({existing,incoming},before);
+});
+
+function profileUI(initial=[]) {
+  const db={raw:JSON.stringify(initial),writes:0,notices:[],updates:[],fail:false};
+  function element(){
+    return {value:'',children:[],hidden:false,isConnected:true,classList:{add(){}},
+      replaceChildren(...c){this.children=c},append(...c){this.children.push(...c)},add(c){this.children.push(c)},
+      focus(){this.focused=true},addEventListener(event,callback){this.onclose=callback},
+      close(){this.open=false;this.onclose?.()},remove(){this.isConnected=false},querySelector(){return element()}};
+  }
+  const fields={},$=id=>fields[id]??=element();
+  const browser=vm.createContext({$,Blob,Option:function(text,value){return {text,value}},
+    document:{createElement:element},fmt:String,notify:msg=>db.notices.push(msg),
+    txt:(id,v)=>$(id).textContent=v,confirm:()=>true,mode:'sheet',update:patch=>db.updates.push(plain(patch)),
+    modal(){fields.printerReview=element();$('dialog').open=true},
+    download:(file,name)=>db.download={file,name},
+    s:{...ctx.example(),shiftX:-1.4,shiftY:.6},L:ctx.layout(ctx.example()),
+    localStorage:{getItem:()=>db.raw,setItem(key,value){
+      if(db.fail)throw Error('sem espaço');
+      db.raw=value;db.writes++;
+    }}});
+  const source=fs.readFileSync('dist/printer.js','utf8');
+  const api=vm.runInContext(source+'\nPrinter.init();Printer',browser);
+  const chooseFile=async file=>{
+    $('printerFile').files=[file];$('printerFile').value='caminho fictício';
+    await $('printerFile').onchange();
+    assert.equal($('printerFile').value,'');
+  };
+  return {$,db,browser,api,chooseFile};
+}
+
+test('Exportar, cancelar e confirmar mantêm o projeto. Só o clique em Aplicar perfil calibra a folha',async()=>{
+  const saved=item('Já existe'),fresh=item('<b>Outra</b>',-2,1),{$,db,chooseFile}=profileUI([saved]);
+  $('printerExport').onclick();
+  assert.match(db.download.name,/^Gerador-\d{4}-\d{2}-\d{2}\.matriz-impressoras\.json$/);
+  assert.deepEqual(plain(await readFile(db.download.file)),[saved]);
+  const source=portable([item('já existe',1,2),fresh]);
+  await chooseFile(source);
+  assert.equal(db.writes,0);assert.equal($('dialog').open,true);
+  assert.match($('printerImportSummary').textContent,/1 de 2/);
+  assert.equal($('printerIncoming').children[1].children[0].textContent,fresh.name);
+  $('printerCancel').onclick();assert.equal(db.writes,0);
+  await chooseFile(source);
+  $('printerName').value='Nome ainda sendo digitado';
+  $('printerConfirm').onclick();$('printerConfirm').onclick();
+  assert.equal(db.writes,1);assert.deepEqual(JSON.parse(db.raw),[saved,fresh]);
+  assert.equal($('printerName').value,'Nome ainda sendo digitado');
+  assert.equal($('printerSelect').value,'');assert.deepEqual(db.updates,[]);
+  await chooseFile(source);assert.equal($('printerConfirm').disabled,true);
+  $('printerConfirm').onclick();assert.equal(db.writes,1);
+  $('printerCancel').onclick();
+  $('printerSelect').value=fresh.name;$('printerSelect').onchange();
+  assert.deepEqual(db.updates,[]);
+  $('printerApply').onclick();
+  assert.deepEqual(db.updates,[{shiftX:-2,shiftY:1}]);
+});
+
+test('Duas abas exigem reconferência e falha ao salvar mantém os perfis anteriores',async()=>{
+  const {$,db,api}=profileUI(),newer=item('A',2,2);
+  assert.equal($('printerExport').disabled,true);
+  await api.importFile(portable([item('A'),item('B')]));
+  db.raw=JSON.stringify([newer]);
+  $('printerConfirm').onclick();assert.equal(db.writes,0);
+  assert.match($('printerImportWarning').textContent,/outra aba/);
+  assert.match($('printerImportSummary').textContent,/1 de 2/);
+  db.fail=true;
+  $('printerConfirm').onclick();
+  assert.equal(db.writes,0);assert.deepEqual(JSON.parse(db.raw),[newer]);
+  assert.match($('printerImportWarning').textContent,/armazenamento/);
+  db.fail=false;$('printerConfirm').onclick();
+  assert.equal(db.writes,1);assert.deepEqual(JSON.parse(db.raw),[newer,item('B')]);
+  assert.equal($('printerExport').disabled,false);assert.deepEqual(db.updates,[]);
+  db.raw=JSON.stringify([newer,item('B'),item('Outra aba')]);
+  $('printerName').value='Novo perfil';$('printerSave').onclick();
+  assert.equal(db.writes,1);assert.match(db.notices.at(-1),/outra aba/);
+});
+
+test('A prévia pagina o arquivo e nenhum dado é gravado quando a lista local está corrompida',async()=>{
+  const {$,db,api}=profileUI(),source=portable(Array.from({length:13},(_,i)=>item('P'+i)));
+  await api.importFile(source);
+  assert.equal($('printerIncoming').children.length,8);
+  $('printerNext').onclick();assert.equal($('printerIncoming').children.length,5);
+  assert.equal($('printerNext').disabled,true);
+  $('printerPrevious').onclick();assert.equal($('printerPrevious').disabled,true);
+  $('printerCancel').onclick();
+  db.raw='[{"name":"X","shiftX":true}]';
+  await api.importFile(source);assert.equal($('dialog').open,false);
+  assert.equal(db.writes,0);
+  assert.match(db.notices.at(-1),/Nenhum dado/);
+});

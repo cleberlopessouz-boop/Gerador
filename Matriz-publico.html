@@ -552,6 +552,24 @@ dialog h2{font-size:1.25rem}
 #printerProfiles .printer-entry{display:flex;align-items:stretch;gap:8px}
 #printerProfiles .input{flex:1}
 #printerSave{padding:0 12px}
+.printerTransfer{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:13px}
+#printerProfiles .printerTransfer button,#body #printerReview button{margin:0;min-width:0;height:auto;min-height:44px;padding:6px 9px;line-height:1.25;white-space:normal}
+#body #printerReview p{font-size:.87rem;line-height:1.42;color:var(--muted);margin:10px 0}
+#body #printerReview #printerImportSummary{font-weight:700;color:var(--ink)}
+#body #printerReview #printerImportWarning{color:#96312a}
+.dark #body #printerReview #printerImportWarning{color:#ffbeba}
+#printerImportWarning:empty{display:none}
+#printerIncoming{max-height:min(36vh,272px);overscroll-behavior:contain;overflow:auto;border:1px solid var(--edge);padding:0;list-style:none;margin:11px 0;border-radius:11px}
+#printerIncoming:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#printerIncoming li{padding:9px 12px;font-size:.92rem;overflow-wrap:anywhere}
+#printerIncoming li+li{border-top:1px solid var(--edge)}
+#printerIncoming span{display:block;font-size:.83rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+#printerPages{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center;font-size:.83rem;font-variant-numeric:tabular-nums}
+#body #printerPages button{color:var(--brand);font-size:.84rem}
+@media(max-width:370px){
+ #body #printerReview .printerTransfer{grid-template-columns:1fr 1.45fr}
+ #body #printerReview button,#printerProfiles .printerTransfer button{font-size:.83rem;padding:5px}
+}
 #adjustByProof{margin-top:12px;width:100%;min-height:44px;background:var(--pale);color:var(--brand);border-color:transparent}
 #dialog:has(#adjustForm){width:min(458px,94vw)}
 #body #adjustForm p{margin:8px 0;color:var(--muted);font-size:.86rem;line-height:1.38}
@@ -602,6 +620,13 @@ dialog h2{font-size:1.25rem}
 .lib-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lib-tools button{padding:5px 8px;color:var(--brand);background:var(--pale);min-height:42px;white-space:normal;line-height:1.25}
 .lib-tools svg{width:17px;height:17px}
+#libraryTools #libraryChoose{grid-column:1/-1;background:transparent;margin:0;min-height:38px}
+#libraryPickTools{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+#libraryPickTools .link{margin:0;min-height:40px;border:1px solid var(--edge);padding:4px 6px;font-size:.85rem;color:var(--brand);white-space:normal}
+#libraryPickCount{grid-column:1/-1;font-weight:600;font-size:.86rem;color:var(--ink);padding-top:4px;overflow-wrap:anywhere}
+#libraryPickEnd{flex-wrap:nowrap}
+#libraryPickEnd #libraryBack{flex:none;padding:0 16px}
+#libraryPickEnd #librarySelected{white-space:normal;line-height:1.25;padding:7px}
 #librarySearch{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;flex:none}
 #librarySearch>*{min-width:0;min-height:42px;border-radius:9px;border:1px solid var(--edge);padding:0 10px;color:var(--ink);font-size:.9rem}
 #librarySearch #libraryFilter{font-size:1rem;width:100%}
@@ -625,6 +650,11 @@ dialog h2{font-size:1.25rem}
 .lib-card.lib-current{background:#faf9ff;border-color:#bcb1ef}
 .lib-open{display:flex;align-items:center;flex:1;min-width:0;padding:6px;justify-content:start;gap:12px;text-align:left;color:var(--ink)}
 div.lib-open{grid-column:1/-1}
+.lib-pick{grid-column:1/-1;cursor:pointer;min-height:54px}
+.lib-pick input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:var(--brand);cursor:pointer}
+#libraryDialog .lib-card:has(.lib-pick){background:transparent;border-color:var(--edge)}
+#libraryDialog .lib-card:has(.lib-pick input:checked){background:var(--pale);border-color:var(--brand)}
+.lib-pick:focus-within{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
 .lib-thumb{width:62px;height:62px;border-radius:8px;display:grid;place-items:center;background:white;flex:none;overflow:hidden}
 .lib-thumb img{width:100%;height:100%;object-fit:contain}
 .lib-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -649,6 +679,8 @@ div.lib-open{grid-column:1/-1}
   #librarySearch{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #librarySearch #libraryFilter{grid-column:1/-1}
   #librarySearch #librarySort{font-size:1rem}
+  #libraryPickTools .link{font-size:.8rem;padding-inline:3px}
+  #libraryDialog:has(.lib-pick) .lib-rows{min-height:90px}
 }
 @media(max-width:440px){
   .lib-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}
@@ -763,6 +795,9 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .recordPicker select,#fieldMap select,.slotPicker input{display:block;flex:1;min-width:0;width:100%;border:1px solid #dcdce6;background:white;border-radius:9px;padding:9px 10px;font-size:.9rem;min-height:42px}
 #dialog:has(.batchBox){width:min(525px,96vw)}
 #body .batchBox p,#body .slotPicker p{font-size:.9rem;margin:10px 0;line-height:1.46;overflow-wrap:anywhere}
+.csvExport .csvFields{background:var(--soft);border-radius:10px;padding:12px;color:var(--ink)}
+.csvExport :is(#csvNumbers,#csvProtected,#csvError){border-left:3px solid var(--brand);padding-left:10px;color:var(--ink)}
+#body #csvDownload{margin-top:6px}
 .batchTools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0 12px}
 #body .batchTools button{width:auto;height:39px;margin:0}
 #rawCSV{display:block;border:1px solid #d9d8e5;border-radius:10px;width:100%;height:98px;resize:vertical;color:var(--ink);background:#fcfcff;padding:12px;line-height:1.5;font: .89rem/1.5 monospace;white-space:pre;overflow:auto}
@@ -1466,6 +1501,50 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #expandedPreview #previewHelp{display:none}
 }
 </style>
+<style>.recordActions{display:grid;grid-template-columns:1.1fr 1fr;gap:6px;margin-top:10px}
+.recordActions button{padding:0 4px;gap:5px;font-size:.86rem;min-height:42px;white-space:normal}
+.recordActions svg{width:16px}
+#reviewLabels{color:var(--brand);border-color:var(--brand)}
+#records{width:min(860px,96vw);height:min(735px,95vh);height:min(735px,95dvh);max-width:96vw;max-height:96dvh;padding:18px 20px;overflow:hidden}
+#records[open]{display:flex;flex-direction:column;gap:10px}
+#records .title{justify-content:space-between;gap:6px}
+#records h2{margin:0}
+#records .exitRecords{color:var(--brand);background:var(--pale);min-height:40px}
+#records input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);font-size:16px;background:var(--soft)}
+#records p{margin:0;color:var(--muted);font-size:.89rem}
+.recordPages{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:.9rem}
+.recordPages button{font-size:.86rem;padding:0 10px}
+.recordPages strong{text-align:center;font-variant-numeric:tabular-nums}
+.recordGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;align-content:start;overflow:auto;overscroll-behavior:contain;padding:5px;min-height:0;scrollbar-gutter:stable}
+.recordGrid>p{grid-column:1/-1;padding:24px 2px;text-align:center}
+.recordGrid button{display:flex;flex-direction:column;gap:6px;width:100%;height:100%;padding:8px 10px;border:1px solid var(--edge);border-radius:13px;white-space:normal;background:var(--soft)}
+.recordGrid button[aria-current]{border-color:var(--brand);background:var(--pale)}
+.recordGrid button>span{display:flex;justify-content:space-between;width:100%;color:var(--muted);font-weight:400}
+.recordGrid canvas{width:100%;height:clamp(75px,18vh,144px);object-fit:contain;filter:drop-shadow(0 1px 3px #25223222)}
+.recordGrid strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+.recordGrid small{font-size:.8rem;color:var(--muted);font-weight:400}
+.recordGrid details{overflow-wrap:anywhere;margin-top:5px}
+.recordGrid summary{cursor:pointer;background:#fff0cf;color:#7c4907;padding:8px;border-radius:10px;font-size:.86rem;font-weight:700}
+.recordGrid summary:focus-visible{outline:3px solid #9d8aff;outline-offset:1px}
+#records .recordGrid details p{font-size:.81rem;margin:6px 2px}
+.recordGrid details b{display:block;color:var(--ink)}
+.dark .recordGrid summary{background:#483923;color:#ffdf9a}
+@media(max-width:735px){
+ #records{padding:12px 10px;gap:8px}
+ .recordGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;scrollbar-gutter:auto}
+ .recordGrid canvas{height:clamp(74px,16vh,135px)}
+ .recordGrid button{padding:7px}
+ .recordPages button{padding:0 7px;font-size:.8rem}
+ .recordPages strong{font-size:.81rem}
+ #records h2{font-size:1.1rem}
+}
+@media(max-height:485px){
+ #records{padding:7px 12px}
+ #records[open]{gap:5px}
+ #records>p{display:none}
+ #records input{padding-block:6px}
+}
+</style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1732,6 +1811,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      <div class="title"><h2>Lista de etiquetas</h2><button class="link" id="editBatch">Editar lista</button></div>
      <p id="batchStats"></p>
      <div class="recordPicker"><button id="prevRow" aria-label="Registro anterior"><i data-i="prev"></i></button><select id="rowPick" aria-label="Registro da etiqueta"></select><button id="nextRow" aria-label="Próximo registro"><i data-i="next"></i></button></div>
+     <div class="recordActions"><button id="reviewLabels" class="outline" aria-haspopup="dialog"><i data-i="grid"></i>Ver etiquetas</button><button id="batchExport" class="outline" aria-haspopup="dialog">Exportar CSV</button></div>
      <p id="batchHelp"></p>
     </div>
     <div id="startHere" hidden><span>Este é um exemplo</span><button id="startBlank" class="link">Criar em branco<i data-i="next"></i></button></div>
@@ -5008,13 +5088,58 @@ const Printer = (() => {
   const signed = n => (n > 0 ? '+' : '') + fmt(n);
   const valid = n => Number.isFinite(n) && Math.abs(n) <= 20 && Number.isInteger(n * 10);
   const normalize = n => Math.min(20, Math.max(-20, Math.round(n * 10) / 10));
-  let profiles = [], initialized = false;
+  const maxFileBytes=256*1024;
+  let profiles = [], initialized = false, knownRaw, reading = false;
+  const nameKey=name=>name.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
+  const safeName=name=>typeof name==='string'&&name.trim()&&name.length<=50&&
+    !/[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u.test(name);
+  const validProfile=p=>p&&safeName(p.name)&&valid(p.shiftX)&&valid(p.shiftY);
 
-  function readProfiles() {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    if (!Array.isArray(saved)) throw Error();
-    return saved.filter(p => p && typeof p.name === 'string' && p.name.trim() &&
-      p.name.length <= 50 && valid(p.shiftX) && valid(p.shiftY));
+  function snapshot() {
+    try {
+      const raw=localStorage.getItem(storageKey)??'[]',items=JSON.parse(raw);
+      if(!Array.isArray(items)||!items.every(validProfile))throw Error();
+      return {raw,items};
+    } catch {
+      throw Error('Não foi possível conferir os perfis salvos no navegador. Nenhum dado foi alterado.');
+    }
+  }
+
+  // Só os três campos que pertencem à calibração saem do navegador.
+  function profileFile(items) {
+    if(!Array.isArray(items)||!items.length||!items.every(validProfile))throw Error('Confira os perfis salvos.');
+    const perfis=items.map(({name,shiftX,shiftY})=>({name,shiftX,shiftY}));
+    const file=new Blob([JSON.stringify({matrizImpressoras:1,perfis})],{type:'application/json'});
+    if(file.size>maxFileBytes)throw Error('O arquivo de perfis ultrapassa 256 KB.');
+    return file;
+  }
+
+  async function readFile(file) {
+    if(!Number.isInteger(file.size)||file.size<1||file.size>maxFileBytes)throw Error('Escolha um arquivo de perfis de até 256 KB.');
+    let data;
+    try {
+      data=JSON.parse((await file.text()).replace(/^\ufeff/,''));
+      if(data?.matrizImpressoras!==1||Object.keys(data).length!==2||
+        !Array.isArray(data.perfis)||!data.perfis.length)throw Error();
+    } catch {
+      throw Error('Escolha um arquivo .matriz-impressoras.json exportado em Perfis de impressão.');
+    }
+    return data.perfis.map((p,i)=>{
+      if(!validProfile(p)||Object.keys(p).length!==3)
+        throw Error('Perfil '+(i+1)+' inválido. Confira o nome e os valores de X e Y em décimos de milímetro, de −20 a +20.');
+      return {name:p.name.trim(),shiftX:p.shiftX,shiftY:p.shiftY};
+    });
+  }
+
+  function mergePlan(incoming,existing) {
+    const saved=new Set(existing.map(p=>nameKey(p.name))),seen=new Set(),add=[];
+    const rows=incoming.map(item=>{
+      const key=nameKey(item.name);
+      const reason=saved.has(key)?'Já salvo':seen.has(key)?'Repetido no arquivo':'';
+      if(!reason){seen.add(key);add.push(item)}
+      return {item,reason};
+    });
+    return {rows,add};
   }
 
   function list(selected = '') {
@@ -5025,13 +5150,32 @@ const Printer = (() => {
     }
     select.value = selected;
     $('printerSaved').hidden = !profiles.length;
+    $('printerExport').disabled = !profiles.length;
     select.onchange();
+  }
+
+  function refresh(data) {
+    const selection=$('printerSelect').value,draft=$('printerName').value;
+    profiles=data.items;knownRaw=data.raw;
+    list(profiles.some(p=>p.name===selection)?selection:'');
+    $('printerName').value=draft;
+  }
+
+  function store(next) {
+    const raw=JSON.stringify(next);
+    localStorage.setItem(storageKey,raw);
+    knownRaw=raw;
+    profiles=next;
   }
 
   function writeProfiles(next, name, message) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-      profiles = next;
+      const latest=snapshot();
+      if(latest.raw!==knownRaw) {
+        refresh(latest);
+        return notify('A lista de perfis mudou em outra aba. Confira e tente novamente.');
+      }
+      store(next);
       list(name);
       notify(message);
     } catch {
@@ -5041,15 +5185,98 @@ const Printer = (() => {
 
   function save() {
     const name = $('printerName').value.trim();
-    if (!name) {
+    if (!safeName(name)) {
       $('printerName').focus();
-      return notify('Dê um nome ao perfil de impressão.');
+      return notify('Use um nome de até 50 caracteres em uma linha.');
     }
-    const old = profiles.find(p => p.name.toLowerCase() === name.toLowerCase());
+    const old = profiles.find(p => nameKey(p.name) === nameKey(name));
     if (old && !confirm('Atualizar os ajustes do perfil “' + old.name + '”?')) return;
     const entry = {name, shiftX:normalize(s.shiftX), shiftY:normalize(s.shiftY)};
     const next = old ? profiles.map(p => p === old ? entry : p) : [...profiles, entry];
     writeProfiles(next, name, 'Perfil salvo neste navegador.');
+  }
+
+  function exportProfiles() {
+    try {
+      const latest=snapshot();
+      if(knownRaw!==latest.raw)refresh(latest);
+      const file=profileFile(latest.items);
+      download(file,'Gerador-'+new Date().toISOString().slice(0,10)+'.matriz-impressoras.json');
+      notify('Perfis exportados. No outro aparelho, toque em Importar perfis.');
+    } catch(e) { notify(e.message||'Não foi possível exportar os perfis.') }
+  }
+
+  function reviewProfiles(incoming,previous) {
+    modal('Conferir perfis','<div id="printerReview">'+
+      '<p id="printerImportSummary" role="status"></p>'+
+      '<p>As correções dependem da impressora, do papel e da orientação. Teste uma prova a 100% na impressora certa antes de usar.</p>'+
+      '<ul id="printerIncoming" aria-label="Perfis do arquivo" tabindex="0"></ul>'+
+      '<div id="printerPages"><button id="printerPrevious">Anterior</button><span id="printerPage" role="status"></span><button id="printerNext">Próxima</button></div>'+
+      '<p>Nomes repetidos serão ignorados. Para usar um perfil, escolha-o em Corte e toque em Aplicar perfil.</p>'+
+      '<p role="alert" id="printerImportWarning"></p>'+
+      '<div class="printerTransfer"><button class="outline" id="printerCancel">Cancelar</button><button class="primary" id="printerConfirm">Confirmar importação</button></div></div>');
+    const review=$('printerReview'),dialog=$('dialog'),ul=$('printerIncoming');
+    const confirmButton=$('printerConfirm'),step=8;
+    let plan,page=0;
+    function showPage() {
+      const start=page*step,end=Math.min(incoming.length,start+step);
+      ul.replaceChildren();
+      for(const {item,reason} of plan.rows.slice(start,end)) {
+        const li=document.createElement('li'),title=document.createElement('strong'),detail=document.createElement('span');
+        title.textContent=item.name;
+        detail.textContent='X '+signed(item.shiftX)+' mm · Y '+signed(item.shiftY)+' mm · '+(reason||'Novo');
+        li.append(title,detail);ul.append(li);
+      }
+      ul.scrollTop=0;
+      $('printerPages').hidden=incoming.length<=step;
+      $('printerPrevious').disabled=page===0;
+      $('printerNext').disabled=end>=incoming.length;
+      txt('printerPage',(start+1)+'–'+end+' de '+incoming.length);
+    }
+    function redraw() {
+      plan=mergePlan(incoming,previous.items);
+      confirmButton.disabled=!plan.add.length;
+      const skipped=incoming.length-plan.add.length;
+      txt('printerImportSummary',plan.add.length+' de '+incoming.length+' para importar · '+skipped+(skipped===1?' ignorado':' ignorados'));
+      page=0;showPage();
+    }
+    for(const [id,n] of [['printerPrevious',-1],['printerNext',1]])$(id).onclick=()=>{
+      page+=n;showPage();ul.focus();
+    };
+    $('printerCancel').onclick=()=>dialog.close();
+    confirmButton.onclick=()=>{
+      if(!dialog.open||!review.isConnected||!plan.add.length||confirmButton.disabled)return;
+      try{
+        const latest=snapshot();
+        if(latest.raw!==previous.raw){
+          previous=latest;redraw();
+          txt('printerImportWarning','Os perfis mudaram em outra aba. Confira a prévia atualizada antes de confirmar.');
+          return;
+        }
+        store([...latest.items,...plan.add]);
+      }catch{
+        txt('printerImportWarning','Não foi possível guardar os perfis. Confira o armazenamento do navegador e tente novamente.');
+        return;
+      }
+      confirmButton.disabled=true;
+      refresh({raw:knownRaw,items:profiles});
+      dialog.close();
+      notify(plan.add.length+(plan.add.length===1?' perfil importado.':' perfis importados.')+' Calibração atual mantida.');
+    };
+    dialog.addEventListener('close',()=>review.remove(),{once:true});
+    redraw();
+  }
+
+  async function importFile(file) {
+    if(!file||reading)return;
+    if($('dialog').open)return notify('Feche a janela atual antes de importar os perfis.');
+    reading=true;
+    try {
+      const incoming=await readFile(file);
+      if($('dialog').open)return notify('Feche a janela atual e selecione o arquivo novamente.');
+      reviewProfiles(incoming,snapshot());
+    } catch(e) { notify(e.message) }
+    finally { reading=false }
   }
 
   function apply(patch, key) {
@@ -5271,12 +5498,25 @@ const Printer = (() => {
         <label class="numberLabel" for="printerName">Salvar os ajustes atuais</label>
         <div class="printer-entry"><label class="input"><input type="text" id="printerName" maxlength="50" autocomplete="off" placeholder="Nome da impressora"></label><button id="printerSave" class="primary">Salvar</button></div>
         <p>Os perfis ficam neste navegador. O projeto guarda os valores de X e Y.</p>
+        <div class="printerTransfer">
+          <button id="printerExport" class="outline">Exportar perfis</button>
+          <button id="printerImport" class="outline" aria-haspopup="dialog">Importar perfis</button>
+        </div>
+        <input id="printerFile" type="file" hidden accept=".json,application/json">
+        <p>O arquivo contém apenas nomes de perfis e correções em milímetros.</p>
       </details>`;
     for (const key of axes) bindAxis(key);
     $('zeroShift').onclick = () => apply({shiftX:0, shiftY:0});
     $('proofPDF').onclick = proof;
     $('adjustByProof').onclick = assistant;
     $('printerSave').onclick = save;
+    $('printerExport').onclick = exportProfiles;
+    $('printerImport').onclick = ()=>$('printerFile').click();
+    $('printerFile').onchange = ()=>{
+      const file=$('printerFile').files[0];
+      $('printerFile').value='';
+      return importFile(file);
+    };
     $('printerName').onkeydown = e => { if (e.key === 'Enter') save(); };
     const selected = () => profiles.find(p => p.name === $('printerSelect').value);
     $('printerSelect').onchange = () => {
@@ -5295,14 +5535,17 @@ const Printer = (() => {
       if (!p || !confirm('Excluir o perfil “' + p.name + '” deste navegador?')) return;
       writeProfiles(profiles.filter(item => item !== p), '', 'Perfil excluído. Ajustes da folha mantidos.');
     };
-    try { profiles = readProfiles(); }
+    try {
+      const data=snapshot();
+      profiles=data.items;knownRaw=data.raw;
+    }
     catch { $('printerProfiles').querySelector('p').textContent = 'Perfis indisponíveis. Salve o projeto para manter os ajustes.'; }
     list();
     initialized = true;
     sync();
   }
 
-  return {init, sync, distance, correction, proofCells};
+  return {init, sync, distance, correction, proofCells, profileFile, readFile, mergePlan, importFile};
 })();
 </script>
 <script>'use strict';
@@ -5367,6 +5610,8 @@ const Library = (() => {
   let db, connection, timer, dialog, rows, message, opening = false;
   let current = blank(), edits = 0, saved = 0, generation = 0, queue = Promise.resolve(true);
   let listing = [], lastFailure = '', inTrash = false;
+  // null significa backup de todos. Uma seleção vazia nunca inclui o projeto aberto.
+  let picked = null, visible = [];
 
   function status(label, state = '') {
     const el = $('autoStatus');
@@ -5580,9 +5825,23 @@ const Library = (() => {
     message.textContent = text;
   }
   const quantity = n => n === 1 ? '1 projeto' : n + ' projetos';
+  async function changedSelection() {
+    await refresh();
+    report('A lista mudou. Confira os projetos marcados e tente novamente. Nada foi baixado.');
+  }
   async function exportBackup() {
+    const requested = picked && new Map(picked);
+    if (requested && !requested.size) return report('Marque pelo menos um projeto.');
     report('Preparando o backup…','progress');
-    const savedHere = await flush();
+    const id = current.id, token = generation;
+    const includeCurrent = !requested || (requested.has(id) && requested.get(id) === current.version);
+    const savedHere = !includeCurrent || await flush();
+    if (requested && includeCurrent && (id !== current.id || token !== generation)) return changedSelection();
+    const updated = requested && includeCurrent && savedHere && requested.get(id) !== current.version;
+    if (updated) {
+      requested.set(id,current.version);
+      picked.set(id,current.version);
+    }
     const archive = LibraryArchive.builder();
     let count = 0, activeFavorite = false, excluded = 0;
     try {
@@ -5598,6 +5857,18 @@ const Library = (() => {
             cursor.continue();
             return;
           }
+          // A seleção guarda a versão vista pela pessoa, inclusive após filtragem.
+          // Se outra aba mudou algo, não escreva um arquivo parcial ou inesperado.
+          if (requested && (!requested.has(cursor.key) || requested.get(cursor.key) !== item.version)) {
+            cursor.continue();
+            return;
+          }
+          if (requested && !savedHere && cursor.key === id) {
+            // A edição marcada em memória substitui a antiga em vez de sair duas vezes.
+            count = archive.add({matriz:3,project:s},preview(),item.favorite);
+            cursor.continue();
+            return;
+          }
           const file = store('data').get(cursor.key);
           file.onsuccess = () => {
             if (cursor.key === current.id) activeFavorite = item.favorite;
@@ -5607,17 +5878,24 @@ const Library = (() => {
           };
         };
       });
+      const date = new Date().toISOString().slice(0,10);
+      if (requested) {
+        if (count !== requested.size || (includeCurrent && token !== generation)) return changedSelection();
+        if (updated) await refresh();
+        download(archive.finish(),'Gerador-selecao-'+count+'-'+date+'.matriz-backup.json');
+        return report('Backup da seleção com '+quantity(count)+(savedHere?'.':', incluindo a edição pendente.'),'ok');
+      }
       // Em caso de cota cheia, preserve também a edição que ficou só na memória.
       const onlyCurrent = !count;
       if (onlyCurrent && savedHere && (excluded || current.version))
         return report('Nenhum projeto ativo. Guarde um projeto ou restaure um item da lixeira antes de baixar o backup.');
       if (onlyCurrent || !savedHere) count = archive.add({matriz:3,project:s},preview(),activeFavorite);
-      const date = new Date().toISOString().slice(0,10);
       download(archive.finish(),'Gerador-' + date + '.matriz-backup.json');
       report(onlyCurrent ? 'Backup do projeto aberto. Nenhum outro projeto disponível neste navegador.' :
         'Backup gerado com ' + quantity(count) + (savedHere ? '.' : ', incluindo a edição pendente.'),'ok');
     } catch {
-      report('Não foi possível gerar o backup completo. Use “Baixar cópia” para guardar o projeto aberto.');
+      report(requested ? 'Não foi possível baixar a seleção. Confira os projetos e tente novamente.' :
+        'Não foi possível gerar o backup completo. Use “Baixar cópia” para guardar o projeto aberto.');
     }
   }
 
@@ -5744,6 +6022,26 @@ const Library = (() => {
     const next = rows.children[Math.min(pos,rows.children.length-1)];
     (next?.querySelector('button') || $('libraryActive')).focus({preventScroll:true});
   }
+  function selectionStatus() {
+    if (!picked) return;
+    const n=picked.size, shown=visible.filter(item => picked.has(item.id)).length;
+    const total=listing.filter(item => !item.trash).length;
+    const pending=saved!==edits && picked.has(current.id) && picked.get(current.id)===current.version;
+    $('libraryPickCount').textContent=n+' de '+total+' para o backup'+(n>shown?' · '+(n-shown)+' fora do filtro':'')+
+      (pending?' · Inclui a edição aberta de “'+s.name+'”.':'');
+    $('librarySelected').textContent='Baixar seleção ('+n+')';
+    $('libraryVisible').textContent=shown && shown===visible.length ? 'Desmarcar visíveis' : 'Marcar visíveis';
+    const busy=dialog.getAttribute('aria-busy')==='true';
+    $('librarySelected').disabled=$('libraryClear').disabled=busy||!n;
+    $('libraryVisible').disabled=busy||!visible.length;
+  }
+  function chooseBackup(select) {
+    picked=select ? new Map() : null;
+    report(lastFailure);
+    showRows();
+    rows.scrollTop=0;
+    $(select?'libraryFilter':$('libraryChoose').hidden?'libraryActive':'libraryChoose').focus({preventScroll:true});
+  }
   function showRows() {
     const query = plain($('libraryFilter').value);
     const favorites = !inTrash && $('libraryFavorites').getAttribute('aria-pressed') === 'true';
@@ -5757,14 +6055,21 @@ const Library = (() => {
     $('librarySearch').hidden = !items.length;
     if (!items.length) $('libraryFilter').value = '';
     $('libraryFavorites').hidden = inTrash;
-    $('libraryTools').hidden = $('libraryEnd').hidden = inTrash;
-    $('libraryIntro').textContent = inTrash ?
+    $('libraryScopes').hidden = !!picked;
+    $('libraryTitle').textContent = picked ? 'Backup parcial' : 'Meus projetos';
+    $('libraryPickTools').hidden = $('libraryPickEnd').hidden = !picked;
+    $('libraryChoose').hidden = !active;
+    $('libraryTools').hidden = $('libraryEnd').hidden = inTrash || !!picked;
+    $('libraryIntro').textContent = picked ?
+      'Marque os projetos para baixar juntos. A seleção continua ao mudar os filtros.' : inTrash ?
       'Os projetos na lixeira ocupam espaço neste navegador e ficam fora do backup. Restaure o que quiser guardar antes de limpar os dados.' :
       'Os projetos ficam neste navegador. Baixe o backup dos ativos antes de limpar os dados ou trocar de aparelho.';
     const shown = items.filter(item => (!favorites || item.favorite) && plain(item.name).includes(query));
     const sortDate = item => item.trash?.at ?? item.updated;
     shown.sort((a,b) => (alphabetical && byName.compare(a.name,b.name)) ||
       sortDate(b)-sortDate(a) || Number(isCurrent(b))-Number(isCurrent(a)));
+    visible=shown;
+    selectionStatus();
     rows.replaceChildren();
     for (const item of shown) {
       const card = document.createElement('article');
@@ -5772,7 +6077,8 @@ const Library = (() => {
       card.dataset.id = item.id;
       card.className = 'lib-card' + (here ? ' lib-current' : '');
       const meta = '<span class="lib-thumb"></span><span class="lib-meta"><strong></strong><small></small><small></small></span>';
-      card.innerHTML = inTrash ?
+      card.innerHTML = picked ?
+        '<label class="lib-open lib-pick"><input type="checkbox">'+meta+'</label>' : inTrash ?
         '<div class="lib-open">'+meta+'</div><div class="lib-actions"><button>Restaurar</button><button>Excluir de vez</button></div>' :
         '<button class="lib-open">'+meta+'</button><button class="lib-star">'+starIcon+'</button>'+
         '<div class="lib-actions"><button>Duplicar</button><button>Lixeira</button></div>';
@@ -5787,6 +6093,18 @@ const Library = (() => {
         card.querySelector('.lib-thumb').append(img);
       }
       rows.append(card);
+      if (picked) {
+        const check=card.querySelector('input');
+        check.setAttribute('aria-label','Incluir '+item.name+' no backup');
+        check.checked=picked.has(item.id);
+        check.onchange=()=>{
+          if(check.checked)picked.set(item.id,item.version);
+          else picked.delete(item.id);
+          report(lastFailure);
+          selectionStatus();
+        };
+        continue;
+      }
       if (inTrash) {
         const [recover,purge] = card.querySelectorAll('button');
         recover.setAttribute('aria-label','Restaurar '+item.name);
@@ -5839,6 +6157,10 @@ const Library = (() => {
       const request = store('list').getAll();
       request.onsuccess = () => done(request.result);
     });
+    if (picked) {
+      const available=new Map(listing.filter(item=>!item.trash).map(item=>[item.id,item.version]));
+      for(const [id,version] of picked)if(available.get(id)!==version)picked.delete(id);
+    }
     $('libraryKeep').hidden = listing.some(isCurrent) && !lastFailure;
     $('libraryKeep').textContent = lastFailure ? 'Tentar salvar novamente' : 'Guardar projeto atual';
     report(lastFailure || '');
@@ -5848,7 +6170,7 @@ const Library = (() => {
     if (dialog.getAttribute('aria-busy') === 'true') return;
     dialog.setAttribute('aria-busy','true');
     rows.inert = true;
-    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#librarySearch > *,#libraryScopes button');
+    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#librarySearch > *,#libraryScopes button,#libraryPickTools button');
     for (const button of buttons) button.disabled = true;
     try { await fn() }
     catch {
@@ -5859,13 +6181,17 @@ const Library = (() => {
       dialog.removeAttribute('aria-busy');
       rows.inert = false;
       for (const button of buttons) button.disabled = false;
+      selectionStatus();
     }
   }
   function openLibrary(backup) {
     if (dialog.open) return;
     ++generation;
     inTrash = false;
+    picked = null;
     resetFilters();
+    listing = [];
+    showRows();
     rows.textContent = 'Carregando projetos…';
     report('');
     $('libraryKeep').hidden = true;
@@ -5886,11 +6212,16 @@ const Library = (() => {
       '<p id="libraryIntro"></p><div id="libraryTools" class="lib-tools">' +
       '<button id="libraryExport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.download+'"/></svg>Baixar backup</button>' +
       '<button id="libraryImport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.upload+'"/></svg>Restaurar backup</button>' +
+      '<button id="libraryChoose" class="link" hidden>Escolher projetos para backup</button>'+
       '<input id="libraryFile" type="file" accept=".json,application/json" hidden></div>' +
       '<div id="librarySearch" hidden><input id="libraryFilter" type="search" aria-label="Pesquisar pelo nome do projeto" placeholder="Pesquisar por nome">' +
       '<button id="libraryFavorites" aria-pressed="false" aria-label="Mostrar apenas favoritos">'+starIcon+'Favoritos</button>'+
       '<select id="librarySort" aria-label="Ordenar projetos"><option value="recent">Recentes</option><option value="name">Nome A–Z</option></select></div>' +
+      '<div id="libraryPickTools" hidden><button class="link" id="libraryVisible">Marcar visíveis</button>'+
+      '<button class="link" id="libraryClear">Limpar seleção</button><strong id="libraryPickCount" role="status"></strong></div>'+
       '<p class="lib-message" role="status"></p><div class="lib-rows"></div>' +
+      '<div id="libraryPickEnd" class="lib-end" hidden><button class="outline" id="libraryBack">Voltar</button>'+
+      '<button class="primary" id="librarySelected" disabled>Baixar seleção</button></div>'+
       '<div id="libraryEnd" class="lib-end"><button id="libraryBackup" class="outline">Baixar só este projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
     document.body.append(dialog);
     rows = dialog.querySelector('.lib-rows');
@@ -5917,6 +6248,24 @@ const Library = (() => {
     $('libraryKeep').onclick = () => action(async () => { mark(); await flush(); await refresh() });
     $('libraryBackup').onclick = () => { dialog.close(); $('save').click() };
     $('libraryExport').onclick = () => action(exportBackup);
+    $('libraryChoose').onclick = () => chooseBackup(true);
+    $('libraryBack').onclick = () => chooseBackup(false);
+    $('librarySelected').onclick = () => picked && action(exportBackup);
+    $('libraryVisible').onclick = () => {
+      const clear=visible.every(item=>picked.has(item.id));
+      for(const item of visible){
+        if(clear)picked.delete(item.id);
+        else picked.set(item.id,item.version);
+      }
+      report(lastFailure);
+      showRows();
+    };
+    $('libraryClear').onclick = () => {
+      picked.clear();
+      report(lastFailure);
+      showRows();
+      $('libraryFilter').focus({preventScroll:true});
+    };
     $('libraryImport').onclick = () => $('libraryFile').click();
     $('libraryFile').onchange = e => {
       const file = e.target.files[0];
@@ -6022,6 +6371,7 @@ const Studio=(()=>{
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
    '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir, ordenar e marcar as linhas que deseja imprimir.</p>'+
+   '<p><strong>Conferir a lista.</strong> Em Imagens, use Ver etiquetas para buscar um nome ou ir direto a um registro com #12, por exemplo. Exportar CSV baixa os dados e as quantidades. As imagens e os ajustes ficam no projeto.</p>'+
    '<p><strong>Conferir a arte.</strong> Abra a prévia em tela cheia pelo rodapé. Use dois dedos ou os botões para ampliar. Arraste para conferir os detalhes sem mover a arte. Se aparecer um aviso de corte, use Encaixar na área segura em Camadas.</p>'+
    '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
    '<p><strong>Revisar textos.</strong> No menu do nome do projeto, use Localizar e substituir para alterar várias artes com prévia. Em Camadas, use Verificar contraste para experimentar texto preto ou branco sobre o fundo atual.</p>'+
@@ -6033,7 +6383,7 @@ const Studio=(()=>{
    '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Imprima a prova em tamanho real (100%). Se saiu deslocada, escolha Corrigir pela prova e informe o desvio medido.</p>'+
    '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Lote (ZIP) gera um PNG por arte ou registro. Em Corte, use Só contornos para testes ou calcule o gasto de material. O menu do projeto oferece o modo escuro.</p>'+
    '<p><strong>Cores e códigos.</strong> Em Formato, use Escolher cor para tirar uma cor da imagem. Em Camadas, crie um QR de contato, telefone, site ou e-mail. Use Copiar para outras artes para repetir uma camada.</p>'+
-   '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, Baixar backup guarda os projetos ativos. Para incluir um da Lixeira, restaure-o primeiro.</p>'+
+   '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, baixe todos os ativos ou escolha projetos para o backup. Para incluir um da Lixeira, restaure-o primeiro. Em Corte, exporte os perfis de impressão separadamente.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;
  }
@@ -6281,13 +6631,69 @@ const Batch=(()=>{
   return art;
  }
  const csvLine=row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(';');
+ const byName=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+ function copyTitle(fields){
+  let name='Cópias',i=2;
+  while(fields.some(field=>byName.compare(field.trim(),name)===0))name='Cópias '+i++;
+  return name;
+ }
  function serialize(batch){
-  const head=[...batch.fields];
-  let title='Cópias';while(head.includes(title))title+=' 2';
-  const matrix=[[...head,title],...batch.rows.map(row=>[...row.values,row.qty])];
+  const matrix=[[...batch.fields,copyTitle(batch.fields)],...batch.rows.map(row=>[...row.values,row.qty])];
   return matrix.map(csvLine).join('\n');
  }
- const byName=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+ function exportCSV(batch){
+  const {fields,rows}=validate(batch),title=copyTitle(fields);
+  if(new Set(fields.map(h=>h.trim())).size!==fields.length)throw Error('Dê um nome diferente a cada coluna antes de exportar.');
+  let protectedCount=0,numericIds=false;
+  function asText(value){
+   if(/[\0\uD800-\uDFFF]/u.test(value))throw Error('A lista contém um caractere inválido. Revise os dados antes de exportar.');
+   const check=value.normalize('NFKC');
+   if(/^\s*[+-]?(?:0\d|\d{16})/.test(check))numericIds=true;
+   // Apenas no arquivo. A tabulação dentro das aspas evita fórmulas no Excel
+   // e é descartada por parseCSV ao reabrir a lista no Gerador.
+   if(/^[\t\r\n]|^[\s\p{Cf}\p{Cc}]*[=+@-]/u.test(check)){
+    protectedCount++;return '\t'+value;
+   }
+   return value;
+  }
+  const lines=[csvLine([...fields.map(asText),title])];
+  for(const {values,qty} of rows)lines.push(csvLine([...values.map(asText),qty]));
+  const file=new Blob(['\uFEFF',lines.join('\r\n'),'\r\n'],{type:'text/csv;charset=utf-8'});
+  if(file.size>MAX_SIZE)throw Error('A lista ultrapassa 2 MB. Divida os dados antes de exportar.');
+  return {file,title,protectedCount,numericIds};
+ }
+ function exportList(){
+  const batch=s.batch;
+  if(!batch)return;
+  if(busy||importing)return notify('Aguarde a operação atual e tente de novo.');
+  let csv;
+  try{csv=exportCSV(batch)}catch(e){notify(e.message);return}
+  const count=batch.rows.length,copies=total(batch);
+  modal('Exportar lista em CSV',
+   '<div class="batchBox csvExport"><strong id="csvSummary"></strong>'+
+   '<p>O arquivo inclui apenas os dados aplicados ao projeto, na ordem atual. Cada registro ocupa uma linha.</p>'+
+   '<p class="csvFields">Colunas do arquivo<br><strong id="csvFields"></strong></p>'+
+   '<p id="csvProtected" hidden></p>'+
+   '<p id="csvNumbers" hidden>Para manter zeros à esquerda e números longos no Excel, use <b>Dados → De Texto/CSV → Transformar Dados</b> e defina essas colunas como <b>Texto</b>.</p>'+
+   '<p>CSV em UTF-8 com BOM, separado por ponto e vírgula. As artes ficam no projeto.</p>'+
+   '<p id="csvError" role="alert" hidden></p><button id="csvDownload" class="primary">Baixar CSV</button></div>');
+  txt('csvSummary',count+(count===1?' registro':' registros')+' · '+copies+(copies===1?' etiqueta':' etiquetas'));
+  txt('csvFields',[...batch.fields,csv.title].join(' · '));
+  $('csvNumbers').hidden=!csv.numericIds;
+  if(csv.protectedCount){
+   $('csvProtected').hidden=false;
+   txt('csvProtected',csv.protectedCount+(csv.protectedCount===1?' célula parece uma fórmula e receberá':' células parecem fórmulas e receberão')+
+    ' uma tabulação no início para o Excel ler como texto. Outros programas podem mostrar esse espaço.');
+  }
+  $('csvDownload').onclick=()=>{
+   if(s.batch!==batch||busy||importing){
+    txt('csvError','Aguarde e abra a exportação novamente para conferir a lista atual.');
+    $('csvError').hidden=false;return;
+   }
+   try{download(csv.file,fileName()+'-lista.csv');$('dialog').close()}
+   catch{txt('csvError','Não foi possível baixar o CSV. Confira os downloads do navegador e tente de novo.');$('csvError').hidden=false}
+  };
+ }
  function dayKey(value){
   const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
   if(!m||!+m[3])return null;
@@ -6544,7 +6950,8 @@ const Batch=(()=>{
      parsed=data;$('mapBatch').hidden=false;configure();return;
     }
     parsed=data;
-    const qty=previous&&area.value===serialize(previous)?parsed.headers.length-1:
+    // A lista exportada pode já ter um campo de texto chamado “Quantidade” ou “Cópias”.
+    const qty=parsed.headers.length>1&&parsed.headers.at(-1)===copyTitle(parsed.headers.slice(0,-1))?parsed.headers.length-1:
       parsed.headers.findIndex(h=>/^(quantidade|quant|qtde|qtd|c[oó]pias|qty)$/i.test(h));
     const textCols=parsed.headers.map((_,i)=>i).filter(i=>i!==qty);
     controls.replaceChildren();
@@ -6778,6 +7185,7 @@ const Batch=(()=>{
   $('openModels').onclick=$('modelsMenu').onclick=()=>Templates.open();
   $('openData').onclick=$('dataMenu').onclick=()=>open();
   $('editBatch').onclick=()=>open(true);
+  $('batchExport').onclick=exportList;
   $('nextRow').onclick=()=>selectRecord(recordIndex+1);
   $('prevRow').onclick=()=>selectRecord(recordIndex-1);
   $('rowPick').onchange=e=>selectRecord(+e.target.value);
@@ -6787,7 +7195,7 @@ const Batch=(()=>{
   };
   $('firstReset').onclick=()=>setSlots(0);
  }
- return {validate,total,parseCSV,mapData,serialize,makeArt,codeArt,forRow,open,init,selectRecord,sync:syncUI,get index(){return recordIndex}};
+ return {validate,total,parseCSV,mapData,serialize,exportCSV,makeArt,codeArt,forRow,open,init,selectRecord,sync:syncUI,get index(){return recordIndex}};
 })();
 </script>
 <script>'use strict';
@@ -10894,6 +11302,146 @@ const Inspect=(()=>{
 })();
 </script>
 <script>'use strict';
+// Conferência local da lista. Cada registro tem uma prévia, mesmo quando se repete na folha.
+const Records=(()=>{
+ const fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ function indexRows(batch,sheet){
+  const rows=batch.rows.map(({values,qty},index)=>({
+   index,qty,name:values.filter(Boolean).join(' · '),search:fold(values.join(' ')),pages:[]
+  }));
+  // Cortar e empilhar pode distribuir um único nome em folhas não consecutivas.
+  if(!sheet.error)for(let p=0;p<sheet.pages;p++){
+   for(const {id} of sheet.cells(p)){
+    const pages=rows[id].pages;
+    if(pages[pages.length-1]!==p+1)pages.push(p+1);
+   }
+  }
+  return rows;
+ }
+ function pageText(pages){
+  const parts=[];
+  for(let i=0;i<pages.length;i++){
+   const first=pages[i];
+   while(pages[i+1]===pages[i]+1)i++;
+   parts.push(first===pages[i]?String(first):first+'–'+pages[i]);
+  }
+  return (pages.length===1?'Folha ':'Folhas ')+parts.join(', ');
+ }
+ function windowOf(items,query,start,size){
+  const term=fold(query),pick=/^#(\d+)$/.exec(term);
+  const matches=pick?items.filter(a=>a.index+1===Number(pick[1])):
+   term?items.filter(a=>a.search.includes(term)):items;
+  const length=matches.length;
+  const from=Math.max(0,Math.floor(Math.min(length-1,start)/size)*size);
+  return {length,from,rows:matches.slice(from,from+size)};
+ }
+ function draw(canvas,state,sheet,index,base){
+  const art=Batch.forRow(state.arts[0],state.batch,index,sheet);
+  const scale=352/Math.max(sheet.w,sheet.h);
+  canvas.width=Math.max(1,Math.round(sheet.w*scale));
+  canvas.height=Math.max(1,Math.round(sheet.h*scale));
+  paintLabel(canvas,sheet,{...state,...formatOf(state),...art},base);
+  canvas.cutPaths=null;
+  // Mesmos limites e medidas da revisão do PDF, só para o registro visível.
+  return Preflight.inspect(state,sheet,images,()=>base,undefined,new Set([index]));
+ }
+ function open(){
+  if(!s.batch||busy||importing||!ready())return;
+  const project=s,sheet=L,items=indexRows(project.batch,sheet);
+  const dialog=document.createElement('dialog');
+  dialog.id='records';
+  dialog.setAttribute('aria-labelledby','recordsTitle');
+  dialog.innerHTML='<div class="title"><h2 id="recordsTitle">Conferir etiquetas</h2><button autofocus class="exitRecords">Fechar</button></div>'+
+   '<input type="search" placeholder="Buscar dados ou nº (#12)" aria-label="Buscar nas etiquetas" maxlength="180" autocomplete="off">'+
+   '<p>Toque na arte para abrir o registro. A busca mantém a lista de impressão intacta.</p>'+
+   '<div class="recordPages"><button class="outline">Anteriores</button><strong role="status"></strong><button class="outline">Próximas</button></div>'+
+   '<div class="recordGrid" role="list" aria-label="Prévia dos registros"></div>';
+  const search=dialog.querySelector('input'),grid=dialog.querySelector('.recordGrid');
+  const [close,back,next]=dialog.querySelectorAll('button');
+  const count=dialog.querySelector('[role=status]');
+  const size=matchMedia('(max-width:600px)').matches?4:8;
+  let start=Batch.index,version=0,base,frame;
+  function el(tag,parent,text){
+   const child=document.createElement(tag);
+   if(text!==undefined)child.textContent=text;
+   parent.append(child);return child;
+  }
+  function show(){
+   const request=++version;
+   cancelAnimationFrame(frame);
+   const {length,from,rows}=windowOf(items,search.value,start,size);
+   start=from;
+   count.textContent=length===1?'1 resultado':length?(start+1)+'–'+(start+rows.length)+' de '+length:'0 de '+items.length;
+   back.disabled=!start;next.disabled=start+rows.length>=length;
+   grid.replaceChildren();grid.scrollTop=0;
+   if(!length){
+    el('p',grid,'Nenhum registro encontrado. Tente outro texto ou use # seguido do número do registro.');
+    return;
+   }
+   const jobs=rows.map(row=>{
+    const card=el('div',grid);
+    card.setAttribute('role','listitem');
+    const button=el('button',card);
+    if(row.index===Batch.index)button.setAttribute('aria-current','true');
+    button.onclick=()=>{
+     dialog.close();
+     if(project===s)Batch.selectRecord(row.index);
+    };
+    const heading=el('span',button);
+    el('b',heading,'#'+(row.index+1));
+    el('span',heading,'× '+row.qty);
+    const canvas=el('canvas',button);
+    canvas.setAttribute('aria-hidden','true');
+    const name=el('strong',button,row.name);
+    name.title=row.name;
+    if(row.pages.length){
+     const label=el('small',button,pageText(row.pages));
+     label.id='recordPages'+row.index;
+     button.setAttribute('aria-describedby',label.id);
+    }
+    button.setAttribute('aria-label','Abrir registro '+(row.index+1)+' · '+row.name+' × '+row.qty);
+    return ()=>{
+     try{
+      base??=getArt(project.arts[0]);
+      const warnings=draw(canvas,project,sheet,row.index,base);
+      if(warnings.length){
+       const details=el('details',card);
+       el('summary',details,warnings.length+(warnings.length===1?' aviso':' avisos'));
+       for(const {title,message} of warnings){
+        const note=el('p',details);
+        el('b',note,title);el('span',note,message);
+       }
+      }
+     }catch{
+      canvas.hidden=true;
+      el('small',button,'Abra o registro para conferir.');
+     }
+    };
+   });
+   // Não bloqueie o teclado ao montar listas grandes. Descarte a busca anterior.
+   function paint(){
+    if(!dialog.open||request!==version)return;
+    jobs.shift()();
+    if(jobs.length)frame=requestAnimationFrame(paint);
+   }
+   Promise.resolve(fontsLoaded).then(()=>{
+    if(dialog.open&&request===version)frame=requestAnimationFrame(paint);
+   });
+  }
+  back.onclick=()=>{start-=size;show();if(back.disabled)next.focus()};
+  next.onclick=()=>{start+=size;show();if(next.disabled)back.focus()};
+  search.oninput=()=>{start=0;show()};
+  close.onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+   version++;cancelAnimationFrame(frame);dialog.remove();
+  },{once:true});
+  document.body.append(dialog);
+  dialog.showModal();show();
+ }
+ return {open,indexRows,windowOf,pageText,draw};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
@@ -11141,6 +11689,7 @@ function sync(){
  txt('page',(page+1)+' / '+L.pages);$('prev').disabled=page===0;$('next').disabled=page>=L.pages-1;
  txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=Inspect.zoomLimit();
  $('expandWork').disabled=busy||importing||!ready();
+ $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
@@ -11453,6 +12002,7 @@ async function activateProject(next,canApply=()=>true){
 async function openProject(file){
  if(!file||importing)return;
  if(/\.matriz-gabaritos(?: \(\d+\))?\.json$/i.test(file.name))return Presets.importFile(file);
+ if(/\.matriz-impressoras(?: \(\d+\))?\.json$/i.test(file.name))return Printer.importFile(file);
  if(/\.matriz-backup(?: \(\d+\))?\.json$/i.test(file.name))return Library.restoreBackup(file);
  importing=true;sync();
  try{
@@ -11531,6 +12081,7 @@ Palette.init();
 TextReplace.init();
 Contrast.init();
 Inspect.init();
+$('reviewLabels').onclick=Records.open;
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

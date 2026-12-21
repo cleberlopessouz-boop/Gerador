@@ -246,6 +246,7 @@ function sync(){
  txt('page',(page+1)+' / '+L.pages);$('prev').disabled=page===0;$('next').disabled=page>=L.pages-1;
  txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=Inspect.zoomLimit();
  $('expandWork').disabled=busy||importing||!ready();
+ $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
@@ -558,6 +559,7 @@ async function activateProject(next,canApply=()=>true){
 async function openProject(file){
  if(!file||importing)return;
  if(/\.matriz-gabaritos(?: \(\d+\))?\.json$/i.test(file.name))return Presets.importFile(file);
+ if(/\.matriz-impressoras(?: \(\d+\))?\.json$/i.test(file.name))return Printer.importFile(file);
  if(/\.matriz-backup(?: \(\d+\))?\.json$/i.test(file.name))return Library.restoreBackup(file);
  importing=true;sync();
  try{
@@ -636,6 +638,7 @@ Palette.init();
 TextReplace.init();
 Contrast.init();
 Inspect.init();
+$('reviewLabels').onclick=Records.open;
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();
