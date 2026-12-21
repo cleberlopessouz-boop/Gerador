@@ -22,6 +22,7 @@ No menu do nome do projeto, abra **Buscar ferramentas** ou use **Ctrl+K** (⌘+K
 | --- | --- |
 | Imagens → Criar por categoria | Escolha entre 20 modelos para etiquetas, adesivos, escola, festas, cartões e organização. Edite os textos em Camadas. Em **Kit de festa**, personalize o tema, o nome e as quantidades das peças. |
 | Imagens → Ordem das etiquetas → Aproveitar espaços | Os novos kits com peças diferentes já usam o encaixe automático. Ative essa opção em um kit anterior para preencher os espaços ao lado do topo. O Gerador compara alternativas para a orientação escolhida sem girar ou redimensionar as peças. Desative para voltar à ordem da lista. |
+| Imagens → Cópias extras | Em folhas mistas, selecione uma peça para conferir uma sugestão de quantidade adicional. Todas as cópias dessa peça aparecem em roxo no desenho. Confira o total antes de adicionar. O novo encaixe pode mover as peças e só permite confirmar se couber nas folhas atuais. |
 | Camadas → Colar várias linhas | Cole um endereço, convite ou mensagem. Confira a prévia e adicione uma camada editável por linha. **Desfazer** retira o conjunto. |
 | Imagens → Editar imagem | Ajuste brilho, contraste, saturação, nitidez e sombra. **Copiar ajustes** aplica as configurações às artes escolhidas. **Trocar** mantém o tamanho e a posição. |
 | Imagens → Duplicar arte | Crie uma variação com camadas, efeitos e formato independentes. Edite a quantidade. Use **Nome e posição** para renomear ou reordenar. Cada projeto aceita até 12 artes. |

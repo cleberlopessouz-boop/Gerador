@@ -26,6 +26,8 @@ const Finder=(()=>{
     ['Editar imagem','image','Editar imagem','editImage','brilho contraste saturação nitidez efeitos foto sombra','open'],
     ['Copiar ajustes de imagem','image','Copiar ajustes','copyStyle','replicar configurações estilo foto','open'],
     ['Repetir artes por folha','image','Ordem das etiquetas','artOrder','intercalar agrupar misturar distribuir repetir combinação folhas iguais'],
+    ['Aproveitar espaços','image','Ordem das etiquetas → Aproveitar espaços','packAuto','folha mista espaço vazio branco livre economizar economia papel encaixe encaixar automático compactar organizar kit festa'],
+    ['Cópias extras','image','Cópias extras','fillOpen','folha mista preencher completar sobras aproveitar espaço livre vazio adicionar mais etiquetas quantidades sugerir sugestão sugestões','open'],
     ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes','open'],
     ['Exportar lista em CSV','image','Exportar CSV','batchExport','baixar dados excel planilha registros','open'],
     ['Alterar tamanho da etiqueta','shape','Formato da etiqueta','shapeSize','formato medida diâmetro largura altura redonda circular retangular oval mm'],
@@ -98,6 +100,17 @@ const Finder=(()=>{
     target.scrollIntoView({block:'center',inline:'nearest'});
   }
   function visit({area,path,id,action}){
+    if((id==='packAuto'||id==='fillOpen')&&!s.mixed){
+      changeTab('paper');
+      if(s.batch){
+        point($('mixedGroup'));
+        notify('Folha mista exige um projeto sem lista de etiquetas.');
+      }else{
+        point($('mixed'));
+        notify('Ative Folha mista. Depois, vá a '+path+'.');
+      }
+      return;
+    }
     const panel=area!=='menu'&&area!=='top';
     if(panel)changeTab(area);
     const target=id.startsWith('[')?document.querySelector(id):$(id);
@@ -180,7 +193,9 @@ const Finder=(()=>{
     document.addEventListener('keydown',e=>{
       if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='k'||
         e.defaultPrevented||e.repeat||e.isComposing||e.target.isContentEditable||
-        /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+        /^(SELECT|TEXTAREA)$/.test(e.target.tagName)||
+        (e.target.tagName==='INPUT'&&!['checkbox','radio','range','button'].includes(e.target.type))||
+        document.querySelector('dialog[open]'))return;
       e.preventDefault();
       open();
     });

@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="./records.css">
 <link rel="stylesheet" href="./reprint.css">
 <link rel="stylesheet" href="./finder.css">
+<link rel="stylesheet" href="./fill.css">
 </head>
 <body>
 <header>
@@ -111,6 +112,7 @@
      <label id="packAutoBox" class="toggle" hidden><span>Aproveitar espaços</span><input type="checkbox" id="packAuto"></label>
      <div class="segments" data-options="order"><button data-val="group">Agrupar</button><button data-val="mix">Intercalar</button><button data-val="repeat">Por folha</button></div>
      <p id="orderHelp"></p>
+     <button class="outline" id="fillOpen" aria-haspopup="dialog" hidden><i data-i="plus"></i>Cópias extras</button>
      <div id="breakdown" hidden></div>
      <div id="repeatGroup" hidden>
       <label for="repeatCount">Folhas iguais</label>
@@ -308,5 +310,6 @@
 <script src="./records.js"></script>
 <script src="./reprint.js"></script>
 <script src="./finder.js"></script>
+<script src="./fill.js"></script>
 <script src="./app.js"></script>
 </body></html>

@@ -166,7 +166,30 @@ function mixedLayout(s,width,height){
   x+=w+s.gx;rowH=Math.max(h,rowH);
  }
  if(current.length)pages.push(current);
- return {...boxes[s.active],pages:pages.length,per:pages[0]?.length||0,error,cells:i=>error?[]:pages[i]||[]};
+ if(error)pages.length=0;
+ return {...boxes[s.active],pages:pages.length,per:pages[0]?.length||0,error,cells:i=>pages[i]||[]};
+}
+// Só a tela principal reutiliza a geometria. Simulações e PDFs avulsos usam layout().
+// O cache guarda as posições de uma única folha mista, nunca as imagens ou os textos.
+function editorLayout(){
+ let previous,grid;
+ return project=>{
+  if(!project.mixed||project.packing!=='auto'){
+   previous=grid=undefined;
+   return layout(project);
+  }
+  const p=project;
+  const signature=JSON.stringify([p.size,p.pw,p.ph,p.orientation,p.mx,p.my,p.gx,p.gy,p.shiftX,p.shiftY,p.order,
+   !!(p.batch||p.skip||p.omit?.length),p.arts.map(a=>{
+    const f=formatOf(p,a);
+    return [a.qty,f.w,f.h,f.shape,f.radius];
+   })]);
+  if(signature!==previous){
+   grid=layout(project);
+   previous=signature;
+  }
+  return tileGrid(project,grid,project.active);
+ };
 }
 // Todas as posições usam milímetros. A prévia e o PDF compartilham a mesma grade.
 function layout(s){

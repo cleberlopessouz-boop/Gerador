@@ -1,0 +1,14 @@
+#fillOpen{width:100%;margin-top:12px;color:var(--brand);border-color:var(--edge)}
+#dialog:has(.fillCopies){max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+#body .fillCopies p{font-size:.9rem;margin:10px 0}
+.fillCopies label{display:flex;flex-direction:column;min-width:0;gap:5px;font-size:.87rem;font-weight:700}
+.fillCopies input,.fillCopies select{background:var(--soft);padding:7px 10px;border:1px solid var(--edge);border-radius:9px;height:45px;width:100%;font-size:16px;font-weight:400;text-overflow:ellipsis}
+.fillInputs{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:8px;align-items:end;margin-top:12px}
+#body #fillSuggest{margin:0;color:var(--brand)}
+#fillMessage{overflow-wrap:anywhere;margin:12px 0;font-weight:700;font-size:.93rem}
+#fillDiagram{padding:12px;background:var(--soft);border-radius:10px;text-align:center}
+#fillDiagram canvas{display:block;margin:auto;max-width:100%;max-height:clamp(115px,26vh,235px);background:white;box-shadow:var(--shadow);border:1px solid #d5d3df}
+#body #fillDiagram p{font-size:.85rem;margin:10px 0 0}
+#fillPager{display:flex;align-items:center;justify-content:space-around;gap:6px;margin-top:7px}
+#body #fillPager button{margin:0;text-align:center;background:var(--pale);color:var(--brand);font-size:1.3rem;width:42px;height:42px}
+@media(max-width:420px){#dialog:has(.fillCopies){padding:15px}.fillInputs{grid-template-columns:minmax(0,1fr) 89px}}

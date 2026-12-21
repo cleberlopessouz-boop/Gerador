@@ -1627,6 +1627,21 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #finderQuery{padding:0 8px}
 }
 </style>
+<style>#fillOpen{width:100%;margin-top:12px;color:var(--brand);border-color:var(--edge)}
+#dialog:has(.fillCopies){max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+#body .fillCopies p{font-size:.9rem;margin:10px 0}
+.fillCopies label{display:flex;flex-direction:column;min-width:0;gap:5px;font-size:.87rem;font-weight:700}
+.fillCopies input,.fillCopies select{background:var(--soft);padding:7px 10px;border:1px solid var(--edge);border-radius:9px;height:45px;width:100%;font-size:16px;font-weight:400;text-overflow:ellipsis}
+.fillInputs{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:8px;align-items:end;margin-top:12px}
+#body #fillSuggest{margin:0;color:var(--brand)}
+#fillMessage{overflow-wrap:anywhere;margin:12px 0;font-weight:700;font-size:.93rem}
+#fillDiagram{padding:12px;background:var(--soft);border-radius:10px;text-align:center}
+#fillDiagram canvas{display:block;margin:auto;max-width:100%;max-height:clamp(115px,26vh,235px);background:white;box-shadow:var(--shadow);border:1px solid #d5d3df}
+#body #fillDiagram p{font-size:.85rem;margin:10px 0 0}
+#fillPager{display:flex;align-items:center;justify-content:space-around;gap:6px;margin-top:7px}
+#body #fillPager button{margin:0;text-align:center;background:var(--pale);color:var(--brand);font-size:1.3rem;width:42px;height:42px}
+@media(max-width:420px){#dialog:has(.fillCopies){padding:15px}.fillInputs{grid-template-columns:minmax(0,1fr) 89px}}
+</style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1911,6 +1926,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      <label id="packAutoBox" class="toggle" hidden><span>Aproveitar espaços</span><input type="checkbox" id="packAuto"></label>
      <div class="segments" data-options="order"><button data-val="group">Agrupar</button><button data-val="mix">Intercalar</button><button data-val="repeat">Por folha</button></div>
      <p id="orderHelp"></p>
+     <button class="outline" id="fillOpen" aria-haspopup="dialog" hidden><i data-i="plus"></i>Cópias extras</button>
      <div id="breakdown" hidden></div>
      <div id="repeatGroup" hidden>
       <label for="repeatCount">Folhas iguais</label>
@@ -5045,7 +5061,30 @@ function mixedLayout(s,width,height){
   x+=w+s.gx;rowH=Math.max(h,rowH);
  }
  if(current.length)pages.push(current);
- return {...boxes[s.active],pages:pages.length,per:pages[0]?.length||0,error,cells:i=>error?[]:pages[i]||[]};
+ if(error)pages.length=0;
+ return {...boxes[s.active],pages:pages.length,per:pages[0]?.length||0,error,cells:i=>pages[i]||[]};
+}
+// Só a tela principal reutiliza a geometria. Simulações e PDFs avulsos usam layout().
+// O cache guarda as posições de uma única folha mista, nunca as imagens ou os textos.
+function editorLayout(){
+ let previous,grid;
+ return project=>{
+  if(!project.mixed||project.packing!=='auto'){
+   previous=grid=undefined;
+   return layout(project);
+  }
+  const p=project;
+  const signature=JSON.stringify([p.size,p.pw,p.ph,p.orientation,p.mx,p.my,p.gx,p.gy,p.shiftX,p.shiftY,p.order,
+   !!(p.batch||p.skip||p.omit?.length),p.arts.map(a=>{
+    const f=formatOf(p,a);
+    return [a.qty,f.w,f.h,f.shape,f.radius];
+   })]);
+  if(signature!==previous){
+   grid=layout(project);
+   previous=signature;
+  }
+  return tileGrid(project,grid,project.active);
+ };
 }
 // Todas as posições usam milímetros. A prévia e o PDF compartilham a mesma grade.
 function layout(s){
@@ -6625,7 +6664,7 @@ const Studio=(()=>{
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
    '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir, ordenar e marcar as linhas que deseja imprimir.</p>'+
-   '<p><strong>Kit de festa.</strong> Use Aproveitar espaços em Imagens para encaixar peças pequenas ao lado do topo. Em Corte, Reimprimir etiquetas cria um PDF só com as cópias escolhidas.</p>'+
+   '<p><strong>Kit de festa.</strong> Use Aproveitar espaços em Imagens para encaixar peças pequenas ao lado do topo. Escolha Cópias extras para testar se cabem mais peças na mesma folha. Em Corte, Reimprimir etiquetas cria um PDF só com as cópias escolhidas.</p>'+
    '<p><strong>Encontrar uma ferramenta.</strong> Toque no nome do projeto e escolha Buscar ferramentas. No computador, use Ctrl+K ou ⌘+K fora dos campos de texto.</p>'+
    '<p><strong>Conferir a lista.</strong> Em Imagens, use Ver etiquetas para buscar um nome ou ir direto a um registro com #12, por exemplo. Exportar CSV baixa os dados e as quantidades. As imagens e os ajustes ficam no projeto.</p>'+
    '<p><strong>Conferir a arte.</strong> Abra a prévia em tela cheia pelo rodapé. Use dois dedos ou os botões para ampliar. Arraste para conferir os detalhes sem mover a arte. Se aparecer um aviso de corte, use Encaixar na área segura em Camadas.</p>'+
@@ -11895,6 +11934,8 @@ const Finder=(()=>{
     ['Editar imagem','image','Editar imagem','editImage','brilho contraste saturação nitidez efeitos foto sombra','open'],
     ['Copiar ajustes de imagem','image','Copiar ajustes','copyStyle','replicar configurações estilo foto','open'],
     ['Repetir artes por folha','image','Ordem das etiquetas','artOrder','intercalar agrupar misturar distribuir repetir combinação folhas iguais'],
+    ['Aproveitar espaços','image','Ordem das etiquetas → Aproveitar espaços','packAuto','folha mista espaço vazio branco livre economizar economia papel encaixe encaixar automático compactar organizar kit festa'],
+    ['Cópias extras','image','Cópias extras','fillOpen','folha mista preencher completar sobras aproveitar espaço livre vazio adicionar mais etiquetas quantidades sugerir sugestão sugestões','open'],
     ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes','open'],
     ['Exportar lista em CSV','image','Exportar CSV','batchExport','baixar dados excel planilha registros','open'],
     ['Alterar tamanho da etiqueta','shape','Formato da etiqueta','shapeSize','formato medida diâmetro largura altura redonda circular retangular oval mm'],
@@ -11967,6 +12008,17 @@ const Finder=(()=>{
     target.scrollIntoView({block:'center',inline:'nearest'});
   }
   function visit({area,path,id,action}){
+    if((id==='packAuto'||id==='fillOpen')&&!s.mixed){
+      changeTab('paper');
+      if(s.batch){
+        point($('mixedGroup'));
+        notify('Folha mista exige um projeto sem lista de etiquetas.');
+      }else{
+        point($('mixed'));
+        notify('Ative Folha mista. Depois, vá a '+path+'.');
+      }
+      return;
+    }
     const panel=area!=='menu'&&area!=='top';
     if(panel)changeTab(area);
     const target=id.startsWith('[')?document.querySelector(id):$(id);
@@ -12049,12 +12101,145 @@ const Finder=(()=>{
     document.addEventListener('keydown',e=>{
       if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='k'||
         e.defaultPrevented||e.repeat||e.isComposing||e.target.isContentEditable||
-        /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+        /^(SELECT|TEXTAREA)$/.test(e.target.tagName)||
+        (e.target.tagName==='INPUT'&&!['checkbox','radio','range','button'].includes(e.target.type))||
+        document.querySelector('dialog[open]'))return;
       e.preventDefault();
       open();
     });
   }
   return {init};
+})();
+</script>
+<script>'use strict';
+// Mede com o mesmo encaixe do PDF. Uma estimativa de área sozinha não garante que a peça cabe.
+const Fill=(()=>{
+ function eligible(source,index){
+  return !!source?.mixed&&!source.batch&&Array.isArray(source.arts)&&Number.isInteger(index)&&!!source.arts[index];
+ }
+ function attempt(source,index,extra,before){
+  const art=source.arts[index];
+  if(before.error||!Number.isInteger(extra)||extra<1||art.qty+extra>10000)return null;
+  const arts=source.arts.slice();
+  arts[index]={...art,qty:art.qty+extra};
+  const project={...source,packing:'auto',arts},sheet=layout(project);
+  return sheet.error||sheet.pages>before.pages?null:{project,sheet,index,extra};
+ }
+ function plan(source,index,extra){
+  return eligible(source,index)?attempt(source,index,extra,layout(source)):null;
+ }
+ function suggest(source,index,before){
+  if(!eligible(source,index))return null;
+  before??=layout(source);
+  if(before.error)return null;
+  const area=source.arts.map((_,i)=>{
+   const {w,h}=tileGrid(source,before,i);
+   return (w+source.gx)*(h+source.gy);
+  });
+  const occupied=source.arts.reduce((sum,a,i)=>sum+a.qty*area[i],0);
+  const available=(before.width-2*source.mx+source.gx)*(before.height-2*source.my+source.gy)*before.pages;
+  let high=Math.min(10000-source.arts[index].qty,Math.floor((available-occupied+1e-5)/area[index]));
+  const probe=n=>attempt(source,index,n,before);
+  if(high<1)return null;
+  // O arranjo pode mudar com a quantidade. Em kits pequenos tente cada valor, do maior ao menor.
+  if(high<=32&&before.total<500){
+   for(let n=high;n;n--){const option=probe(n);if(option)return option}
+   return null;
+  }
+  // Em projetos extensos, limite o trabalho e só ofereça uma sugestão efetivamente testada.
+  let best=probe(1),low=2;
+  if(before.total>=10000)return best;
+  while(low<=high){
+   const mid=Math.floor((low+high)/2),option=probe(mid);
+   if(option){best=option;low=mid+1}else high=mid-1;
+  }
+  return best;
+ }
+ function preview(canvas,job,p){
+  const {sheet,project,index}=job;
+  const k=420/Math.max(sheet.width,sheet.height);
+  canvas.width=Math.round(sheet.width*k);canvas.height=Math.round(sheet.height*k);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(k,k);
+  if(project.mirror){ctx.translate(sheet.width,0);ctx.scale(-1,1)}
+  for(const c of sheet.cells(p)){
+   ctx.save();ctx.translate(c.x,c.y);outline(ctx,c,0);
+   ctx.fillStyle=c.id===index?'#dcd3ff':'#eff0f5';
+   ctx.strokeStyle=c.id===index?'#6443dc':'#818598';
+   ctx.lineWidth=.9/k;ctx.fill();ctx.stroke();ctx.restore();
+  }
+ }
+ function open(){
+  if(busy||importing||!s.mixed||s.batch)return;
+  if(L.error)return notify(L.error);
+  const source=s,before=L,cache=new Map();
+  modal('Cópias extras',
+   '<div class="fillCopies"><p>Escolha uma peça para usar as sobras do papel. O encaixe automático pode mudar a posição das artes.</p>'+
+   '<label>Peça<select id="fillPiece"></select></label>'+
+   '<div class="fillInputs"><label>Quantas a mais?<input id="fillNumber" inputmode="numeric" maxlength="5" autocomplete="off"></label>'+
+   '<button id="fillSuggest" class="outline">Sugerir</button></div>'+
+   '<div id="fillMessage" role="status"></div>'+
+   '<div id="fillDiagram"><canvas aria-hidden="true"></canvas><p>Em roxo, todas as cópias da peça escolhida.</p>'+
+   '<div id="fillPager"><button aria-label="Folha anterior" id="fillPrev">‹</button><span id="fillPage"></span><button aria-label="Próxima folha" id="fillNext">›</button></div></div>'+
+   '<button id="fillConfirm" class="primary">Adicionar cópias</button></div>');
+  const choice=$('fillPiece'),input=$('fillNumber'),confirm=$('fillConfirm'),suggestion=$('fillSuggest');
+  const diagram=$('fillDiagram'),canvas=diagram.querySelector('canvas');
+  let job,previewPage=0;
+  source.arts.forEach((art,i)=>{
+   const {w,h}=tileGrid(source,before,i);
+   choice.add(new Option((i+1)+'. '+artName(art)+' · '+fmt(w)+' × '+fmt(h)+' mm',String(i)));
+  });
+  function draw(){
+   preview(canvas,job,previewPage);
+   $('fillPager').hidden=job.sheet.pages===1;
+   $('fillPrev').disabled=!previewPage;
+   $('fillNext').disabled=previewPage+1>=job.sheet.pages;
+   txt('fillPage','Folha '+(previewPage+1)+' de '+job.sheet.pages);
+  }
+  function show(option,reason){
+   job=option;confirm.disabled=!job;diagram.hidden=!job;
+   if(!job){
+    txt('fillMessage',reason);
+    confirm.textContent='Adicionar cópias';
+    return;
+   }
+   const {index,extra,project,sheet}=job;
+   previewPage=sheet.pages-1;
+   txt('fillMessage',artName(project.arts[index])+' · '+source.arts[index].qty+' → '+project.arts[index].qty+
+    ' · Total de '+sheet.total+' peças em '+sheet.pages+(sheet.pages===1?' folha.':' folhas.'));
+   confirm.textContent='Adicionar '+extra+(extra===1?' cópia':' cópias');
+   draw();
+  }
+  function propose(){
+   const i=+choice.value;
+   const answer=cache.has(i)?attempt(source,i,cache.get(i),before):suggest(source,i,before);
+   cache.set(i,answer?.extra||0);
+   input.value=answer?.extra||'';
+   show(answer,'Não encontramos espaço para esta peça. Experimente outra ou ajuste a quantidade.');
+  }
+  input.oninput=()=>{
+   const n=/^\d+$/.test(input.value)?Number(input.value):0;
+   show(attempt(source,+choice.value,n,before),!n?'Informe uma quantidade inteira maior que zero.':
+    source.arts[+choice.value].qty+n>10000?'Limite de 10.000 cópias por arte.':'Essa quantidade exigiria mais papel. Tente um valor menor.');
+  };
+  input.onfocus=()=>input.select();
+  choice.onchange=suggestion.onclick=propose;
+  $('fillPrev').onclick=()=>{if(job&&previewPage){previewPage--;draw()}};
+  $('fillNext').onclick=()=>{if(job&&previewPage+1<job.sheet.pages){previewPage++;draw()}};
+  confirm.onclick=()=>{
+   if(!job||source!==s||busy||importing)return;
+   $('dialog').close();
+   page=previewPage;
+   update({arts:job.project.arts,packing:'auto'});
+   changeMode('sheet');
+   notify('Quantidade atualizada. Use Desfazer para voltar.');
+  };
+  // Comece pela peça de menor área para encontrar sobras também em kits com topo grande.
+  const area=i=>{const box=tileGrid(source,before,i);return box.w*box.h};
+  choice.value=String(source.arts.reduce((id,_,i)=>area(i)<area(id)?i:id,source.active));
+  propose();
+ }
+ return {plan,suggest,open};
 })();
 </script>
 <script>'use strict';
@@ -12111,7 +12296,8 @@ for(const el of all('[data-swatch]')){
  }
  el.insertAdjacentHTML('beforeend','<input type="color" aria-label="Cor personalizada">');
 }
-let s=example(), L=layout(s), tab='image',mode='sheet',zoom=1,page=0,offset={x:0,y:0};
+const viewLayout=editorLayout();
+let s=example(), L=viewLayout(s), tab='image',mode='sheet',zoom=1,page=0,offset={x:0,y:0};
 let frame=0,msgTimer,historyKey='',lastChange=0,busy=false,importing=false;
 const selected=()=>s.arts[s.active];
 const setting=k=>s.mixed&&formatKeys.includes(k)?formatOf(s)[k]:k==='sticker'?selected().sticker||0:
@@ -12248,7 +12434,7 @@ function travel(from,to){
 $('undo').onclick=()=>travel(back,forward);
 $('redo').onclick=()=>travel(forward,back);
 function sync(){
- L=layout(s);page=clamp(page,0,Math.max(0,L.pages-1));
+ L=viewLayout(s);page=clamp(page,0,Math.max(0,L.pages-1));
  const sheet=mode==='sheet';
  txt('name',s.name);listPieces();
  Layers.sync();Printer.sync();Studio.sync();Batch.sync();Presets.sync();Extras.sync();
@@ -12308,6 +12494,8 @@ function sync(){
  $('expandWork').disabled=busy||importing||!ready();
  $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
  $('reprintOpen').disabled=busy||importing||!ready();
+ $('fillOpen').hidden=!s.mixed;
+ $('fillOpen').disabled=busy||importing||!!L.error;
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
@@ -12706,6 +12894,7 @@ Contrast.init();
 Inspect.init();
 $('reviewLabels').onclick=Records.open;
 Finder.init();
+$('fillOpen').onclick=Fill.open;
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

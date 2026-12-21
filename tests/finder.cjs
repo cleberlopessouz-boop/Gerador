@@ -59,7 +59,7 @@ function harness(){
     }
   };
   const env=vm.createContext({$,document,changeTab:id=>tabs.push(id),closeMenu:()=>{$('options').hidden=true},
-    notify:text=>messages.push(text),busy:false,importing:false});
+    notify:text=>messages.push(text),s:{mixed:false},busy:false,importing:false});
   vm.runInContext(source+'\nFinder.init()',env);
   const dialog=body.firstElementChild,input=$('finderQuery'),list=$('finderResults');
   const key=(key,props={},handler=dialog.onkeydown)=>{
@@ -105,7 +105,7 @@ test('Ctrl+K e Cmd+K respeitam campos de edição, diálogo ativo e teclas do si
     assert.ok(!h.dialog.open);
   }
   h.block(true);assert.equal(h.shortcut({ctrlKey:true}),false);h.open();assert.ok(!h.dialog.open);h.block(false);
-  for(const props of [{ctrlKey:true},{metaKey:true}]){
+  for(const props of [{ctrlKey:true},{metaKey:true},{ctrlKey:true,target:{tagName:'INPUT',type:'checkbox'}}]){
     assert.equal(h.shortcut(props),true);assert.equal(h.dialog.open,true);
     h.query('nome');
     assert.equal(h.shortcut(props),false);
@@ -144,7 +144,7 @@ test('Download, tema e alterações de projeto ficam em destaque e aguardam uma 
 });
 
 test('Todas as rotas têm destino no editor e só janelas seguras são acionadas',()=>{
-  const h=harness();h.open();
+  const h=harness();h.env.s.mixed=true;h.open();
   const routes=h.list.children.map(button=>button.firstElementChild.textContent);
   assert.ok(routes.length>30);
   for(const i of routes.keys()){
@@ -156,9 +156,46 @@ test('Todas as rotas têm destino no editor e só janelas seguras são acionadas
   const allowed=new Set(['menu','modelsMenu','openData','seriesMenu','eraseImage','costOpen','reprintOpen',
     'offlineHelp','ly-qr','ly-barcode','ly-paste','editImage','copyStyle','reviewLabels','batchExport','paletteOpen',
     'framesOpen','presetOpen','firstCell','compare','checkQuality','adjustByProof','rangeOpen','pngMenu',
-    'svgMenu','previewMenu','partyMenu','replaceMenu','libraryMenu','rename','licenseInfo','help']);
+    'svgMenu','previewMenu','partyMenu','replaceMenu','libraryMenu','rename','licenseInfo','help','fillOpen']);
   for(const id of h.calls)assert.ok(allowed.has(id),'Ação inesperada: '+id);
   for(const id of allowed)assert.ok(h.calls.includes(id),'Janela não alcançada: '+id);
+});
+
+test('Na folha mista, a busca destaca o encaixe sem alterar a escolha e abre a sugestão de cópias',()=>{
+  const h=harness(),toggle=h.$('packAuto');
+  h.env.s=Object.freeze({mixed:true});
+  for(const term of ['espaço vazio','espaços vazios','economizar papel','economia de papel','aproveitar espaços','encaixar automático']){
+    for(const checked of [false,true]){
+      toggle.checked=checked;
+      h.open();
+      assert.equal(h.query(term)[0],'Aproveitar espaços',term);
+      assert.equal(h.list.firstElementChild.lastElementChild.textContent,'Imagens → Ordem das etiquetas → Aproveitar espaços');
+      h.key('Enter');
+      assert.equal(h.focus,toggle);
+      assert.equal(toggle.checked,checked);
+      assert.deepEqual(h.calls,[]);
+    }
+  }
+  for(const term of ['preencher sobras','cópia extra','cópias extras','completar folha','preencher os espaços vazios','sugestão de quantidades']){
+    h.open();assert.equal(h.query(term)[0],'Cópias extras',term);h.key('Enter');
+    assert.deepEqual(h.calls.splice(0),['fillOpen']);
+  }
+  assert.ok(h.tabs.every(tab=>tab==='image'));
+  assert.deepEqual(h.messages,[]);
+});
+
+test('Fora de uma folha mista, orienta sem mudar o projeto nem tentar habilitar uma lista',()=>{
+  for(const batch of [false,true]){
+    const h=harness();
+    h.env.s=Object.freeze({mixed:false,batch});
+    h.$('mixed').disabled=batch;
+    for(const term of ['economizar papel','preencher sobras']){
+      h.open();h.query(term);h.key('Enter');
+      assert.equal(h.focus.id,batch?'mixedGroup':'mixed');
+      assert.match(h.messages.at(-1),batch?/sem lista/:/Ative Folha mista.*Imagens/);
+    }
+    assert.deepEqual(h.calls,[]);assert.deepEqual(h.tabs,['paper','paper']);
+  }
 });
 
 test('Resultados indisponíveis orientam como prosseguir sem acionar botões ocultos ou desabilitados',()=>{

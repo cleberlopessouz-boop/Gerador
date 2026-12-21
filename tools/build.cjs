@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..');
 const website=path.join(root,'site');
 const shared=['400Regular.ttf','700Bold.ttf','mark.svg','OFL.txt','style.css',
- 'reprint.js','reprint.css','finder.js','finder.css',
+ 'reprint.js','reprint.css','finder.js','finder.css','fill.js','fill.css',
  'layers.css','library.css','printer.css','studio.css','pdf.js','layers.js','library.js',
  'printer.js','engine.js','studio.js','qr.js','templates.js','templates.css','batch.js','batch.css',
  'series.js','dates.css','replace.js','replace.css','contrast.js','contrast.css','inspect.js','inspect.css','records.js','records.css','presets.js','presets.css','preflight.js','preflight.css','png.js','png.css','app.js',

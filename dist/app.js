@@ -52,7 +52,8 @@ for(const el of all('[data-swatch]')){
  }
  el.insertAdjacentHTML('beforeend','<input type="color" aria-label="Cor personalizada">');
 }
-let s=example(), L=layout(s), tab='image',mode='sheet',zoom=1,page=0,offset={x:0,y:0};
+const viewLayout=editorLayout();
+let s=example(), L=viewLayout(s), tab='image',mode='sheet',zoom=1,page=0,offset={x:0,y:0};
 let frame=0,msgTimer,historyKey='',lastChange=0,busy=false,importing=false;
 const selected=()=>s.arts[s.active];
 const setting=k=>s.mixed&&formatKeys.includes(k)?formatOf(s)[k]:k==='sticker'?selected().sticker||0:
@@ -189,7 +190,7 @@ function travel(from,to){
 $('undo').onclick=()=>travel(back,forward);
 $('redo').onclick=()=>travel(forward,back);
 function sync(){
- L=layout(s);page=clamp(page,0,Math.max(0,L.pages-1));
+ L=viewLayout(s);page=clamp(page,0,Math.max(0,L.pages-1));
  const sheet=mode==='sheet';
  txt('name',s.name);listPieces();
  Layers.sync();Printer.sync();Studio.sync();Batch.sync();Presets.sync();Extras.sync();
@@ -249,6 +250,8 @@ function sync(){
  $('expandWork').disabled=busy||importing||!ready();
  $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
  $('reprintOpen').disabled=busy||importing||!ready();
+ $('fillOpen').hidden=!s.mixed;
+ $('fillOpen').disabled=busy||importing||!!L.error;
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
@@ -647,6 +650,7 @@ Contrast.init();
 Inspect.init();
 $('reviewLabels').onclick=Records.open;
 Finder.init();
+$('fillOpen').onclick=Fill.open;
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();
