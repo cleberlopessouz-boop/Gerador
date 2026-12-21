@@ -421,6 +421,24 @@ dialog h2{font-size:1.25rem}
 .ly-add button:first-child:hover{background:#e8e3ff}
 .ly-add svg{width:17px}
 #ly-qr-change{width:100%;color:var(--brand)}
+#ly-share{width:100%;margin-bottom:10px;padding:0 5px;color:var(--brand)}
+#body #ly-share-box p{font-size:.88rem;line-height:1.4;color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
+#body #ly-share-box #ly-source{color:var(--ink);font-weight:700}
+#ly-share-box .segments{margin-top:12px}
+#body #ly-share-box .segments button{min-width:0;margin:0;height:auto;min-height:41px;white-space:normal}
+#ly-share-box .ly-check{min-height:42px;color:var(--ink);font-weight:700}
+#ly-targets{display:grid;gap:6px;max-height:min(34vh,318px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#ly-targets label{display:flex;gap:10px;align-items:center;min-width:0;cursor:pointer;border:1px solid var(--edge);border-radius:11px;padding:9px}
+#ly-targets label:has(:checked){background:var(--pale);border-color:var(--brand)}
+#ly-targets label:has(:disabled){cursor:default}
+#ly-targets input{accent-color:var(--brand);width:18px;height:18px;margin:0;flex:none;cursor:inherit}
+#ly-targets canvas{width:48px;height:48px;object-fit:contain;flex:none;border-radius:6px;background:var(--soft)}
+#ly-targets span{min-width:0;font-size:.9rem;overflow-wrap:anywhere}
+#ly-targets small{display:block;color:var(--muted);font-size:.82rem}
+#ly-targets .ly-target-warning{color:#985200}
+.dark #ly-targets .ly-target-warning{color:#ffce8a}
+#body #ly-share-box #ly-apply{margin:0}
+@media(max-width:370px){#ly-targets label{padding:7px;gap:6px}#ly-targets canvas{width:39px;height:39px}}
 #ly-guide-x,#ly-guide-y{position:absolute;z-index:1;pointer-events:none;background:#8e2ae3;box-shadow:0 0 0 1px #fffd}
 #ly-guide-x{width:1px;top:-5px;bottom:-5px}
 #ly-guide-y{height:1px;left:-5px;right:-5px}
@@ -547,6 +565,10 @@ dialog h2{font-size:1.25rem}
 #libraryDialog>.title{flex:none}
 #libraryClose{width:36px;min-height:36px;padding:0;font-size:1.6rem;font-weight:400;color:var(--muted)}
 #libraryDialog p{margin:0}
+#libraryScopes{flex:none;margin:0}
+#libraryScopes button{min-height:40px}
+#libraryScopes button[aria-pressed=true]{background:var(--panel,#fff);color:var(--brand);box-shadow:0 1px 4px #1719281c;border-radius:8px}
+.dark #libraryScopes button[aria-pressed=true]{background:var(--pale)}
 .lib-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lib-tools button{padding:5px 8px;color:var(--brand);background:var(--pale);min-height:42px;white-space:normal;line-height:1.25}
 .lib-tools svg{width:17px;height:17px}
@@ -571,7 +593,8 @@ dialog h2{font-size:1.25rem}
 .lib-rows{display:flex;flex-direction:column;gap:10px;min-height:94px;overflow:auto;padding:4px;margin:-4px;color:var(--muted);font-size:.92rem;scrollbar-width:thin}
 .lib-card{display:flex;flex:none;align-items:center;justify-content:space-between;border:1px solid var(--edge);border-radius:13px;gap:6px;padding:5px}
 .lib-card.lib-current{background:#faf9ff;border-color:#bcb1ef}
-.lib-open{flex:1;min-width:0;padding:6px;justify-content:start;gap:12px;text-align:left;color:var(--ink)}
+.lib-open{display:flex;align-items:center;flex:1;min-width:0;padding:6px;justify-content:start;gap:12px;text-align:left;color:var(--ink)}
+div.lib-open{grid-column:1/-1}
 .lib-thumb{width:62px;height:62px;border-radius:8px;display:grid;place-items:center;background:white;flex:none;overflow:hidden}
 .lib-thumb img{width:100%;height:100%;object-fit:contain}
 .lib-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -600,8 +623,9 @@ dialog h2{font-size:1.25rem}
 @media(max-width:440px){
   .lib-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}
   .lib-actions{grid-column:1/-1;grid-template-columns:1fr 1fr;border-top:1px solid var(--edge)}
-  .lib-actions button{min-height:37px}
+  .lib-actions button{min-height:40px}
 }
+@media(max-width:540px){#libraryDialog .lib-rows{min-height:134px}}
 @media(max-width:380px){.lib-tools svg{display:none}}
 @media(max-width:350px){.lib-thumb{width:34px;height:34px}.lib-meta small{font-size:.75rem}}
 @media(max-height:520px){#libraryDialog[open]{display:block}#libraryDialog[open]>*+*{margin-top:10px}.lib-rows{margin:0}}
@@ -964,6 +988,11 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #codeForm label,#codeInks legend{display:block;font-size:.88rem;color:#504f60;font-weight:700}
 #codeForm textarea,#codeForm select{display:block;margin:5px 0 12px;color:var(--ink);width:100%;font-size:1rem;line-height:1.45;font-weight:400;border:1px solid #dddde6;border-radius:10px;background:#fff;padding:9px 11px;text-overflow:ellipsis;resize:vertical}
 #codeForm textarea:focus-visible{outline:3px solid #9d8aff;outline-offset:2px}
+#qrFields input{display:block;width:100%;margin:4px 0 10px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--edge);border-radius:10px;font:400 1rem/1.4 DM,Arial,sans-serif;padding:9px 11px}
+#body #qrNotice{font-size:.86rem;line-height:1.45;margin:4px 0 14px}
+#body #codePNG{width:100%;margin-top:12px}
+#body #codeLabel{white-space:pre-line}
+@media(min-width:440px){#qrFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}#qrFields label:first-child{grid-column:1/-1}}
 #codeInks{padding:5px 0 0;border:0;display:flex;gap:12px;margin:0 0 12px}
 #codeInks legend{padding:0}
 #body #codeInks button{border-radius:50%;margin:4px 2px;width:34px;height:34px;min-height:34px;padding:0}
@@ -1202,6 +1231,44 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #welcomeDialog .wc-choices{margin:10px 0;gap:8px}
  #welcomeDialog .wc-choices button{padding-top:9px;padding-bottom:9px}
  #welcomeIntro{margin:5px 0 10px}
+}
+</style>
+<style>#paletteOpen{width:100%;margin-top:16px;color:var(--brand)}
+#paletteOpen:before{content:"";border-radius:50%;height:16px;width:16px;background:conic-gradient(#f09373,#fade9b,#74ccb2,#917dff,#f09373);box-shadow:inset 0 0 0 1px #0001}
+#paletteForm{margin-top:13px}
+#paletteBoard{position:relative;max-width:100%;width:fit-content;margin:auto;background-color:var(--soft);background-image:repeating-conic-gradient(var(--edge) 0 25%,transparent 0 50%);background-size:16px 16px;border-radius:10px}
+#paletteSource{display:block;cursor:crosshair;max-width:100%;max-height:180px;max-height:clamp(105px,22dvh,190px);border-radius:10px;touch-action:manipulation}
+#paletteSource:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+#palettePoint{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid #fff;box-shadow:inset 0 0 0 1px #191921,0 0 0 1px #191921;border-radius:50%;pointer-events:none}
+#body #paletteForm p{font-size:.85rem;line-height:1.4;margin:8px 0 0;color:var(--muted);overflow-wrap:anywhere}
+#body #paletteForm #paletteStatus:not(:empty){padding:8px 10px;border-radius:8px;background:var(--pale);color:var(--ink)}
+#paletteForm .paletteRow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:7px}
+#paletteForm .paletteRow:empty,#paletteStatus:empty{display:none}
+#body .paletteRow button{position:relative;margin:0;background:transparent;padding:4px;height:43px;min-width:0;border-radius:12px}
+#body .paletteRow button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--brand)}
+#body .paletteRow button:hover{background:var(--soft)}
+.paletteRow span{width:100%;height:100%;border-radius:8px;box-shadow:inset 0 0 0 1px #80808055}
+.paletteChoice{display:grid;align-items:end;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;border-block-start:1px solid var(--edge);padding-top:14px;margin-top:14px}
+#paletteChip{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;box-shadow:inset 0 0 0 1px #80808055;overflow:hidden}
+#palettePreview{display:block;width:auto;height:auto;max-width:84%;max-height:84%}
+#paletteForm label,.paletteLabel{display:block;color:var(--ink);font-size:.87rem;font-weight:700}
+#paletteForm input{display:block;width:100%;height:42px;border:1px solid var(--edge);border-radius:9px;background:var(--soft);font-size:1rem;padding:0 10px;margin-top:5px;font-weight:400}
+#paletteForm input[aria-invalid=true]{border-color:#d2514a}
+#body #paletteStar{height:42px;margin:0;width:auto;color:var(--brand);padding:0 12px}
+#body #paletteStar[aria-pressed=true]{background:var(--pale);border-color:var(--brand)}
+.paletteLabel{margin-top:18px}
+#body #paletteApply{height:auto;min-height:44px;white-space:normal;padding:7px}
+@media(max-width:410px){
+ .paletteChoice{grid-template-columns:48px minmax(0,1fr) auto;gap:7px}
+ #body #paletteStar{padding:0 8px;font-size:.85rem}
+ #paletteForm .paletteRow{gap:3px}
+ #paletteForm input{padding:0 7px}
+}
+@media(max-width:320px){
+ .paletteChoice{grid-template-columns:40px minmax(0,1fr) auto}
+ #paletteForm label{font-size:.78rem}
+ #body #paletteStar{padding:0 5px;font-size:.8rem}
+ #body .paletteRow button{padding:3px}
 }
 </style>
 <style>:root.dark{color-scheme:dark;--ink:#f1f0fb;--muted:#b9bbd1;--sub:#a4a6c1;--edge:#383b4b;--brand:#b8a4ff;--pale:#352e55;--soft:#272938;--shadow:0 2px 18px #06081450;--panel:#1b1d29;--inset:#121521}
@@ -1550,6 +1617,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <div class="group">
     <div class="title"><h2>Fundo da etiqueta</h2><button class="link" id="openPNG">Exportar PNG</button></div>
     <div data-swatch="bg"></div>
+    <button class="outline" id="paletteOpen" aria-haspopup="dialog">Escolher cor</button>
     <div class="toolsRow"><button class="outline" id="svgOpen">Exportar SVG</button><button class="outline" id="previewOpen">Simular aplicação</button></div>
    </div>
    <div class="group">
@@ -2530,6 +2598,128 @@ return encode;
 })();
 </script>
 <script>'use strict';
+// Formulários locais. O projeto continua guardando só o conteúdo padrão do QR.
+const QRForms=(()=>{
+ function single(value){
+  const text=String(value??'').trim();
+  if(/[\u0000-\u001f\u007f]/.test(text))throw Error('Cada campo deve ocupar uma linha.');
+  return text;
+ }
+ function number(value){
+  const text=single(value).replace(/[\s().-]/g,'');
+  if(!/^\+[1-9]\d{6,14}$/.test(text))throw Error('Informe o telefone com + e código do país. Exemplo no Brasil: +55, DDD e número.');
+  return text;
+ }
+ function email(value){
+  const text=single(value);
+  if(!/^[a-z0-9_+.-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(text)||text.includes('..')||/^\.|\.@|[@.]-|-(?:\.|$)/.test(text))
+   throw Error('Confira o e-mail, incluindo o nome e o domínio.');
+  return text;
+ }
+ function link(value){
+  const text=single(value);
+  if(!text||/\s|\\/.test(text))throw Error('Digite o endereço do site sem espaços.');
+  let parsed;
+  try{parsed=new URL(/^[a-z][a-z0-9+.-]*:/i.test(text)?text:'https://'+text)}catch{}
+  if(!parsed||!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password||!parsed.hostname)
+   throw Error('Use um endereço http ou https sem dados de acesso.');
+  return parsed.href;
+ }
+ const escape=text=>text.replace(/[\\;,]/g,c=>'\\'+c);
+ // vCard 3.0. Limite cada linha dobrada a 75 octetos, sem partir um caractere.
+ function fold(line){
+  let width=0,result='';
+  for(const c of line){
+   const size=encodeURIComponent(c).replace(/%../g,'x').length;
+   if(width+size>75){result+='\r\n ';width=1}
+   result+=c;width+=size;
+  }
+  return result;
+ }
+ function format(kind,fields){
+  const {phone,mail,subject,first,last,site}=fields;
+  if(kind==='site')return link(site);
+  if(kind==='phone')return 'tel:'+number(phone);
+  if(kind==='email'){
+   const title=single(subject);
+   return 'mailto:'+email(mail).replaceAll('+','%2B')+(title?'?subject='+encodeURIComponent(title):'');
+  }
+  if(kind!=='contact')throw Error('Escolha um tipo de QR Code.');
+  const given=escape(single(first)),family=escape(single(last));
+  if(!given)throw Error('Informe o nome do contato.');
+  if(!single(phone)&&!single(mail))throw Error('Inclua um telefone ou e-mail para o contato.');
+  const lines=['BEGIN:VCARD','VERSION:3.0','N:'+family+';'+given+';;;','FN:'+given+(family?' '+family:'')];
+  if(single(phone))lines.push('TEL;TYPE=CELL:'+number(phone));
+  if(single(mail))lines.push('EMAIL;TYPE=INTERNET:'+email(mail));
+  return [...lines,'END:VCARD'].map(fold).join('\r\n');
+ }
+ // Só reconstrói campos se produzir exatamente o mesmo conteúdo. Outros padrões ficam no texto livre.
+ function read(text){
+  let kind,fields;
+  try{
+   if(text.startsWith('BEGIN:VCARD\r\n')){
+    const lines=text.replace(/\r\n /g,'').split('\r\n');
+    const match=/^N:((?:\\.|[^;\\])*);((?:\\.|[^;\\])*);;;$/.exec(lines[2]);
+    if(!match)throw Error();
+    const unescape=s=>s.replace(/\\([\\;,])/g,'$1');
+    const field=prefix=>lines.find(x=>x.startsWith(prefix))?.slice(prefix.length)||'';
+    kind='contact';fields={first:unescape(match[2]),last:unescape(match[1]),phone:field('TEL;TYPE=CELL:'),mail:field('EMAIL;TYPE=INTERNET:')};
+   }else if(text.startsWith('mailto:')){
+    const [mail,subject='']=text.slice(7).split('?subject=');
+    kind='email';fields={mail:decodeURIComponent(mail),subject:decodeURIComponent(subject)};
+   }else if(text.startsWith('tel:')){kind='phone';fields={phone:text.slice(4)}}
+   else if(/^https?:\/\//.test(text)){kind='site';fields={site:text}}
+   if(kind&&format(kind,fields)===text)return {kind,fields};
+  }catch{}
+  return {kind:'text',fields:{}};
+ }
+ const fields={
+  site:['Endereço do site','url','exemplo.com',500],
+  first:['Nome do contato','text','Nome',60],
+  last:['Sobrenome','text','Opcional',60],
+  phone:['Telefone com código do país','tel','+55 (DDD) número',28],
+  mail:['E-mail','email','nome@exemplo.com',120],
+  subject:['Assunto do e-mail','text','Opcional',120]
+ };
+ const groups={text:[],site:['site'],contact:['first','last','phone','mail'],phone:['phone'],email:['mail','subject']};
+ function mount(text,refresh){
+  const view=read(text),root=$('qrFields'),select=$('qrFormat'),inputs={};
+  select.value=view.kind;
+  for(const [key,[title,mode,example,max]] of Object.entries(fields)){
+   const label=document.createElement('label'),input=document.createElement('input');
+   label.textContent=title;input.type='text';input.inputMode=mode;input.maxLength=max;
+   input.autocomplete='off';input.spellcheck=false;input.placeholder=example;
+   input.value=view.fields[key]||'';input.oninput=refresh;
+   label.append(input);root.append(label);inputs[key]=input;
+  }
+  select.onchange=refresh;
+  function sync(variable){
+   $('qrTools').hidden=variable;
+   const kind=select.value;
+   for(const [key,input] of Object.entries(inputs))input.parentElement.hidden=!groups[kind].includes(key);
+   const personal=['contact','phone','email'].includes(kind);
+   $('qrNotice').hidden=!personal&&kind!=='site';
+   txt('qrNotice',kind==='site'?'O endereço é gravado no QR sem abrir o site. O acesso ao link pode exigir internet.':
+    (kind==='contact'?'Inclua telefone, e-mail ou ambos. ':'')+'Quem ler o QR terá acesso a esses dados. Confira antes de compartilhar.');
+   return !variable&&kind!=='text';
+  }
+  function payload(){
+   const data=Object.fromEntries(groups[select.value].map(key=>[key,inputs[key].value]));
+   return format(select.value,data);
+  }
+  function focus(){(inputs[groups[select.value][0]]||$('codeValue')).focus()}
+  function summary(){
+   const content=groups[select.value].map(key=>inputs[key].value.trim()).filter(Boolean);
+   if(select.value==='contact')return [inputs.first.value.trim(),inputs.last.value.trim()].filter(Boolean).join(' ')+
+    ' · '+[inputs.phone.value,inputs.mail.value].filter(Boolean).join(' · ');
+   return select.value==='site'?payload():content.join(' · ');
+  }
+  return {sync,payload,focus,summary};
+ }
+ return {format,read,mount};
+})();
+</script>
+<script>'use strict';
 // A camada guarda apenas os dados. O desenho em módulos serve à tela, ao PDF, ao PNG e ao SVG.
 const Codes=(()=>{
  const names={qr:'QR Code',code128:'Code 128',ean13:'EAN-13'};
@@ -2745,10 +2935,15 @@ const Codes=(()=>{
    '<form id="codeForm"><label id="codeTypeRow">Formato<select id="codeType">'+
     '<option value="code128">Code 128</option><option value="ean13">EAN-13</option></select></label>'+
    '<label id="codeSource">Conteúdo<select id="codeField"><option value="">Mesmo valor em todas as cópias</option></select></label>'+
+   (qr?'<div id="qrTools"><label>Tipo de QR Code<select id="qrFormat">'+
+    '<option value="text">Texto ou link</option><option value="site">Site</option><option value="contact">Contato (vCard)</option>'+
+    '<option value="phone">Telefone</option><option value="email">E-mail</option></select></label>'+
+    '<div id="qrFields"></div><p id="qrNotice" hidden></p></div>':'')+
    '<label id="codeTextRow"><span id="codePrompt"></span><textarea id="codeValue" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></label>'+
    '<fieldset id="codeInks"><legend>Cor do QR Code</legend></fieldset>'+
    '<div id="codeSample" hidden><canvas id="codePreview" role="img" aria-label="Prévia do código"></canvas><small id="codeLabel"></small></div>'+
-   '<p id="codeStatus" role="status"></p><button type="submit" class="primary" id="codeSave" disabled>'+
+   '<p id="codeStatus" role="status"></p><button type="button" class="outline" id="codePNG" hidden>Baixar só o código em PNG</button>'+
+   '<button type="submit" class="primary" id="codeSave" disabled>'+
    (layer?'Salvar':'Inserir')+(qr?' QR Code':' código de barras')+'</button></form>');
   const type=$('codeType'),field=$('codeField'),input=$('codeValue'),status=$('codeStatus'),submit=$('codeSave');
   const canvas=$('codePreview'),box=$('codeSample');
@@ -2758,7 +2953,10 @@ const Codes=(()=>{
   $('codeSource').hidden=!s.batch;
   s.batch?.fields.forEach(f=>field.add(new Option('Coluna · '+f,f)));
   field.value=layer?.field||'';
-  input.value=layer?.qrText||layer?.text||'';
+  const source=layer?.qrText||layer?.text||'';
+  input.value=source;
+  const original=input.value,forms=qr?QRForms.mount(source,refresh):null;
+  const png=$('codePNG');
   let ink=layer?.ink||'#000000',prepared;
   const palette=[];
   for(const [color,name] of Object.entries(inks)){
@@ -2769,21 +2967,23 @@ const Codes=(()=>{
    palette.push([b,color]);$('codeInks').append(b);
   }
   function refresh(){
-   prepared=null;submit.disabled=true;box.hidden=true;
+   prepared=null;submit.disabled=true;box.hidden=png.hidden=true;
    const kind=qr?'qr':type.value,ean=kind==='ean13';
    const prompt=qr?'Texto ou link':ean?'12 dígitos ou 13 com verificador':'Até 48 caracteres sem acentos';
    txt('codePrompt',prompt);
-   $('codeTextRow').hidden=!!field.value;
+   const structured=forms?.sync(!!field.value);
+   $('codeTextRow').hidden=!!field.value||!!structured;
    input.placeholder=qr?'https://exemplo.com':ean?'789123456789':'ETIQUETA-001';
    input.inputMode=ean?'numeric':'text';
    for(const [b,color] of palette)b.setAttribute('aria-pressed',String(color===ink));
-   if(!field.value&&!input.value.trim()){
+   if(!field.value&&!structured&&!input.value.trim()){
     status.textContent=qr?'Digite até 500 caracteres. O código é gerado neste aparelho.':
      ean?'Com 12 dígitos, o Gerador calcula o último. Com 13, ele confere o verificador.':'Use letras, números e sinais ASCII. As maiúsculas e minúsculas são preservadas.';
     return;
    }
    try{
-    const code=create(kind,L,input.value.trim(),field.value,ink);
+    const raw=input.value===original?source:input.value;
+    const code=create(kind,L,structured?forms.payload():raw.trim(),field.value,ink);
     if(layer)for(const k of ['x','y','size','angle','hidden'])code[k]=layer[k];
     checkRows(code,s.batch);
     const example=code.field?forRow(code,s.batch,s.batch.rows[Batch.index]||s.batch.rows[0]):code;
@@ -2793,15 +2993,32 @@ const Codes=(()=>{
     ctx.translate(canvas.width/2,canvas.height/2);
     ctx.scale(canvas.width/example.size,canvas.width/example.size);
     paint(ctx,example);
-    const codeLabel=value(kind,example.text);
+    const codeLabel=structured?forms.summary():value(kind,example.text);
     txt('codeLabel',(code.field?'Registro '+(Batch.index+1)+' · ':'')+codeLabel.slice(0,90)+(codeLabel.length>90?'…':''));
     status.textContent=(code.field?'Valor próprio em cada registro. ':'')+(warning(example,L,s.safe,stickerScale(L,target.sticker))||'Teste a leitura na etiqueta impressa.');
-    submit.disabled=box.hidden=false;prepared=code;
+    submit.disabled=box.hidden=png.hidden=false;prepared=code;
    }catch(e){status.textContent=e.message}
   }
   type.onchange=field.onchange=input.oninput=refresh;
   refresh();
-  if(!field.value&&matchMedia('(pointer:fine)').matches)input.focus();
+  if(!field.value&&matchMedia('(pointer:fine)').matches){if(forms)forms.focus();else input.focus()}
+  png.onclick=()=>{
+   if(!prepared||png.disabled)return;
+   const example=prepared.field?forRow(prepared,s.batch,s.batch.rows[Batch.index]||s.batch.rows[0]):prepared;
+   const d=drawing(example),scale=Math.ceil(1024/d.w),w=d.w*scale,h=Math.ceil(d.h*scale);
+   const image=surface(w,h),ctx=image.getContext('2d');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+   ctx.translate(w/2,d.h*scale/2);
+   paint(ctx,{...example,size:w});
+   png.disabled=true;
+   image.toBlob(blob=>{
+    image.width=image.height=1;png.disabled=false;
+    if(!png.isConnected||!$('dialog').open)return;
+    if(!blob){status.textContent='Não foi possível gerar o PNG. Tente novamente.';return}
+    download(blob,'Gerador-'+example.kind+(example.field?'-'+(Batch.index+1):'')+'.png');
+    status.textContent='PNG baixado com margem branca. Teste a leitura antes de imprimir.';
+   },'image/png');
+  };
   $('codeForm').onsubmit=e=>{
    e.preventDefault();
    if(!prepared||submit.disabled)return;
@@ -3209,6 +3426,140 @@ const Layers = (() => {
     list[index] = {...layer,...values};
     commit(list,key);
   }
+  // A borda da figurinha reduz todo o desenho em torno do centro. Compense
+  // essa redução para que as medidas da cópia sejam as efetivamente impressas.
+  function copyPlan(project,layer,mode,grid) {
+    const {arts,active} = project, source = arts[active];
+    if (project.batch || !layer || layer.type === 'base' || !source?.layers.includes(layer) ||
+      !['mm','fit'].includes(mode)) throw Error('Selecione uma camada da arte atual.');
+    const [original] = validate([layer]);
+    if (original.type === 'code') Codes.validateProject({arts:[{layers:[original]}]});
+    const before = tileGrid(project,grid,active);
+    const factor = stickerScale(before,source.sticker);
+    const destinations = [];
+    arts.forEach((art,id) => {
+      if (id === active) return;
+      const g = tileGrid(project,grid,id), target = {id,g,art};
+      destinations.push(target);
+      if (art.layers.filter(l => l.type !== 'base').length >= maxLayers) {
+        target.error = 'Limite de '+maxLayers+' camadas.';
+        return;
+      }
+      const ratio = mode === 'fit' ? Math.min(g.w/before.w,g.h/before.h) : 1;
+      const scale = ratio * factor / stickerScale(g,art.sticker);
+      const copy = {...original};
+      const keys = ['size','x','y'];
+      if (copy.type === 'text' && copy.arc !== 'straight') keys.push('radius');
+      for (const k of keys) {
+        const n = +(original[k]*scale).toFixed(2);
+        if (!Number.isFinite(n) || n !== limit(k,n)) {
+          target.error = 'Medida fora do limite. Mude o modo de cópia ou ajuste a camada.';
+          return;
+        }
+        copy[k] = n;
+      }
+      target.copy = copy;
+      target.art = {...art,layers:[...art.layers,copy]};
+    });
+    return destinations;
+  }
+  function copyToArts(project,layer,ids,mode,grid = layout(project)) {
+    const targets = copyPlan(project,layer,mode,grid);
+    if (!Array.isArray(ids) || !ids.length) throw Error('Escolha pelo menos uma arte.');
+    const arts = project.arts.slice(), seen = new Set();
+    for (const id of ids) {
+      const target = targets.find(t => t.id === id);
+      if (!target || seen.has(id)) throw Error('Escolha destinos diferentes da arte atual.');
+      if (target.error) throw Error(target.error);
+      seen.add(id);
+      arts[id] = target.art;
+    }
+    if (projectWeight(arts) > 60000000) throw Error('Projeto muito grande. Escolha menos artes ou use uma imagem menor.');
+    return arts;
+  }
+  function shareLayer() {
+    const layer = current(), project = {...s}, grid = L;
+    if (!layer || project.batch || project.arts.length < 2) return;
+    if (busy || loading || importing || !ready()) return notify('Aguarde o carregamento e tente de novo.');
+    modal('Copiar para outras artes',
+      '<div id="ly-share-box"><p id="ly-source"></p>'+
+      '<div class="segments" role="group" aria-label="Tamanho e posição">'+
+      '<button id="ly-mm">Manter em mm</button><button id="ly-fit">Proporcional</button></div>'+
+      '<p id="ly-scale-note"></p>'+
+      '<label class="ly-check"><input id="ly-all" type="checkbox">Todas as disponíveis</label>'+
+      '<div id="ly-targets" role="group" aria-label="Artes de destino"></div>'+
+      '<p role="status" id="ly-summary"></p><button id="ly-apply" class="primary">Copiar camada</button></div>');
+    const source = layer.type === 'text' ? layer.text.trim() || 'Texto vazio' : layer.file;
+    txt('ly-source',artName(selected())+' · '+source+(layer.hidden ? ' · Oculta' : '')+
+      (layer.locked ? ' · Posição travada' : ''));
+    const box = $('ly-share-box'), list = $('ly-targets'), all = $('ly-all'), apply = $('ly-apply');
+    const fields = [], weight = projectWeight(project.arts);
+    let mode;
+    const selections = () => fields.filter(f => !f.input.disabled && f.input.checked).map(f => f.id);
+    function summarize() {
+      const n = selections().length, available = fields.filter(f => !f.input.disabled).length;
+      all.disabled = !available;
+      all.indeterminate = n > 0 && n < available;
+      all.checked = n > 0 && n === available;
+      const large = layer.type === 'image' && weight + n*layer.src.length > 60000000;
+      apply.disabled = !n || large;
+      txt('ly-summary',large ? 'Projeto muito grande. Escolha menos artes ou use uma imagem menor.' :
+        !available ? 'Nenhuma arte disponível. Confira os avisos acima.' :
+        !n ? 'Marque onde copiar. A prévia mostra o resultado em cada arte.' :
+        n+(n === 1 ? ' arte selecionada.' : ' artes selecionadas.')+' A cópia fica na frente e pode ser editada separadamente.');
+    }
+    function preview(value) {
+      mode = value;
+      setPressed($('ly-mm'),mode === 'mm');
+      setPressed($('ly-fit'),mode === 'fit');
+      txt('ly-scale-note',mode === 'mm' ?
+        'Mantém o tamanho e a distância até o centro da etiqueta em milímetros.' :
+        'Ajusta o tamanho e a distância até o centro pela menor proporção entre as medidas, sem esticar.');
+      const plan = copyPlan(project,layer,mode,grid);
+      plan.forEach(({id,g,art,copy,error},i) => {
+        if (!fields[i]) {
+          const row = document.createElement('label');
+          row.innerHTML = '<input type="checkbox"><canvas width="1" height="1" class="artThumb" aria-hidden="true"></canvas>'+
+            '<span><strong></strong><small></small><small class="ly-target-warning"></small></span>';
+          const input = row.querySelector('input');
+          input.onchange = summarize;
+          row.querySelector('strong').textContent = artName(art);
+          row.querySelector('small').textContent = fmt(g.w)+' × '+fmt(g.h)+' mm';
+          list.append(row);
+          fields.push({id,input,warning:row.querySelector('.ly-target-warning')});
+        }
+        const {input,warning} = fields[i];
+        input.disabled = !!error;
+        if (error) input.checked = false;
+        warning.textContent = error || (copy.hidden ? '' :
+          clipped(copy,g,images) ? 'Parte da camada sai da etiqueta.' :
+          copy.type === 'code' ? Codes.warning(copy,g,project.safe,stickerScale(g,art.sticker)) : '');
+      });
+      // A mesma fila de miniaturas do painel Imagens trabalha uma arte por vez.
+      ArtThumbs.sync(list,{...project,active:0,arts:plan.map(t => t.art)},grid,fontsLoaded);
+      summarize();
+    }
+    $('ly-mm').onclick = () => preview('mm');
+    $('ly-fit').onclick = () => preview('fit');
+    all.onchange = () => {
+      for (const {input} of fields) if (!input.disabled) input.checked = all.checked;
+      summarize();
+    };
+    apply.onclick = () => {
+      const ids = selections();
+      let arts;
+      try {
+        if (project.arts !== s.arts || project.active !== s.active || layer !== current() || busy || importing)
+          throw Error('A arte mudou. Abra a opção de copiar novamente.');
+        arts = copyToArts(project,layer,ids,mode,grid);
+      } catch (error) { txt('ly-summary',error.message); return; }
+      $('dialog').close();
+      update({arts});
+      notify('Camada copiada para '+ids.length+(ids.length === 1 ? ' arte.' : ' artes.')+' Use Desfazer para voltar.');
+    };
+    $('dialog').addEventListener('close',() => box.remove(),{once:true});
+    preview('mm');
+  }
   // As guias são elementos da interface. Nunca são pintadas na arte, no PNG ou no PDF.
   let pointer = null;
   const guides = {};
@@ -3583,6 +3934,7 @@ const Layers = (() => {
           <button class="link" id="ly-delete">Excluir</button>
         </div>
         <p id="ly-warning" hidden>Camada oculta na prévia e no PDF. Toque no olho para exibi-la.</p>
+        <button id="ly-share" class="outline" aria-haspopup="dialog" hidden>${icon('copy')}Copiar para outras artes</button>
         <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
           <label class="input"><input type="text" id="ly-text" aria-label="Texto da camada" maxlength="180" placeholder="Escreva aqui"></label>
@@ -3634,6 +3986,7 @@ const Layers = (() => {
     $('ly-qr-change').onclick = () => Codes.open(current().kind || 'qr',current(),codeTools);
     $('ly-frames').onclick = () => Frames.open();
     initGuides();
+    $('ly-share').onclick = shareLayer;
     $('ly-copy').onclick = () => {
       const l = current();
       if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false,locked:false},false);
@@ -3876,6 +4229,7 @@ const Layers = (() => {
     syncRows(list);
     const l = list[index];
     $('ly-editor').hidden = !l;
+    $('ly-share').hidden = !l || !!s.batch || s.arts.length < 2;
     if (!l) { $('ly-boundary').hidden = true; return; }
     const isText = l.type === 'text', curved = isText && l.arc !== 'straight';
     txt('ly-heading',isText ? 'Texto' : l.type === 'code' ? l.file : l.qrText ? 'QR Code' : 'Imagem');
@@ -3946,7 +4300,7 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment};
+  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,copyToArts};
 })();
 </script>
 <script>'use strict';
@@ -4561,7 +4915,7 @@ const Library = (() => {
   const failed = 'Não foi possível salvar neste navegador. Use “Baixar cópia” para guardar um arquivo.';
   let db, connection, timer, dialog, rows, message, opening = false;
   let current = blank(), edits = 0, saved = 0, generation = 0, queue = Promise.resolve(true);
-  let listing = [], lastFailure = '';
+  let listing = [], lastFailure = '', inTrash = false;
 
   function status(label, state = '') {
     const el = $('autoStatus');
@@ -4640,9 +4994,9 @@ const Library = (() => {
     const list = store('list'), previous = list.get(slot.id);
     previous.onsuccess = () => {
       const old = previous.result;
-      if (old?.version === version) return done({id:slot.id});
+      if (old?.version === version || old?.trash?.revision === version) return done({id:slot.id});
       // Se outra aba atualizou ou apagou este projeto, preserve o trabalho das duas.
-      const fork = (old?.version || null) !== slot.version && old?.writer !== writer;
+      const fork = !!old?.trash || ((old?.version || null) !== slot.version && old?.writer !== writer);
       const id = fork ? key() : slot.id;
       // Leia a estrela no momento do salvamento. Outra aba pode tê-la alterado
       // depois que esta edição entrou na fila ou virou um rascunho.
@@ -4761,7 +5115,7 @@ const Library = (() => {
       if (token !== generation) return;
       if (!id) { if (token === 0) Welcome.firstVisit(); return }
       const record = await read(id);
-      if (!record || token !== generation) return;
+      if (!record || record.meta.trash || token !== generation) return;
       await switchTo(readSaved(record.file), record.meta, true);
     } catch (error) {
       if (!db) warn(error);
@@ -4779,18 +5133,24 @@ const Library = (() => {
     report('Preparando o backup…','progress');
     const savedHere = await flush();
     const archive = LibraryArchive.builder();
-    let count = 0, activeFavorite = false;
+    let count = 0, activeFavorite = false, excluded = 0;
     try {
       // A leitura usa uma única transação, mesmo se outra aba editar a biblioteca.
       if (db) await transaction(['list','data'],false,store => {
-        const request = store('data').openCursor();
+        const request = store('list').openCursor();
         request.onsuccess = () => {
           const cursor = request.result;
           if (!cursor) return;
-          const item = store('list').get(cursor.key);
-          item.onsuccess = () => {
-            if (cursor.key === current.id) activeFavorite = item.result?.favorite;
-            count = archive.add(cursor.value,item.result?.thumb,item.result?.favorite);
+          const item = cursor.value;
+          if (item.trash) {
+            ++excluded;
+            cursor.continue();
+            return;
+          }
+          const file = store('data').get(cursor.key);
+          file.onsuccess = () => {
+            if (cursor.key === current.id) activeFavorite = item.favorite;
+            count = archive.add(file.result,item.thumb,item.favorite);
             report('Preparando o backup · ' + quantity(count),'progress');
             cursor.continue();
           };
@@ -4798,6 +5158,8 @@ const Library = (() => {
       });
       // Em caso de cota cheia, preserve também a edição que ficou só na memória.
       const onlyCurrent = !count;
+      if (onlyCurrent && savedHere && (excluded || current.version))
+        return report('Nenhum projeto ativo. Guarde um projeto ou restaure um item da lixeira antes de baixar o backup.');
       if (onlyCurrent || !savedHere) count = archive.add({matriz:3,project:s},preview(),activeFavorite);
       const date = new Date().toISOString().slice(0,10);
       download(archive.finish(),'Gerador-' + date + '.matriz-backup.json');
@@ -4846,29 +5208,55 @@ const Library = (() => {
     return dialog.open ? action(() => importBackup(file)) : openLibrary(file);
   }
 
-  async function remove(item) {
-    const here = isCurrent(item);
-    const warning = here ? ' O editor voltará ao exemplo inicial.' : '';
-    if (!confirm('Excluir “' + item.name + '” deste navegador?' + warning + ' Esta ação não pode ser desfeita.')) return;
-    const deleted = await transaction(['list','data','settings'], true, (store,done) => {
+  // A lixeira marca apenas a miniatura e conserva os dados completos no mesmo
+  // lugar. Uma nova versão invalida botões antigos e protege edições em outras abas.
+  async function move(item, operation) {
+    const discard = operation === 'discard', erase = operation === 'erase';
+    const here = discard && isCurrent(item);
+    if (here && (lastFailure || saved !== edits))
+      return report('Guarde as alterações pendentes antes de mover este projeto para a lixeira.');
+    if (discard && !confirm('Mover “' + item.name + '” para a lixeira?' + (here ? ' O editor voltará ao exemplo inicial.' : '') +
+        ' Você poderá restaurar o projeto em Meus projetos.')) return;
+    if (erase && !confirm('Excluir definitivamente “' + item.name + '” deste navegador? Este projeto sairá da lixeira e não poderá ser recuperado por aqui.')) return;
+    const changed = await transaction(['list','data','settings'], true, (store,done) => {
       const list = store('list'), prefs = store('settings');
       const previous = list.get(item.id), recent = prefs.get('recent');
       recent.onsuccess = () => {
-        if (previous.result?.version !== item.version) return done(false);
-        list.delete(item.id);
-        store('data').delete(item.id);
+        const latest = previous.result;
+        if (!latest || latest.version !== item.version || !!latest.trash !== !!item.trash) return done(false);
+        if (latest.trash?.writer) {
+          // Um rascunho idêntico pode ter sido salvo ao fechar a aba de origem.
+          // Nunca retire a edição mais nova ou o rascunho de outro projeto.
+          const draftId = 'draft:'+latest.trash.writer, draft = prefs.get(draftId);
+          const revision = latest.trash.revision;
+          draft.onsuccess = () => {
+            if (draft.result?.slot?.id === item.id && draft.result.version === revision) prefs.delete(draftId);
+          };
+        }
+        if (erase) {
+          list.delete(item.id);
+          store('data').delete(item.id);
+        } else {
+          if (discard) latest.trash = {at:Date.now(),revision:latest.version,writer:latest.writer};
+          else delete latest.trash;
+          latest.version = key();
+          latest.writer = '';
+          list.put(latest,item.id);
+        }
         if (recent.result === item.id) prefs.delete('recent');
         done(true);
       };
     });
-    if (deleted && here) {
+    if (changed && here) {
       current = blank();
       saved = edits;
       status('Salva no navegador ao editar');
       await activateProject(example());
     }
     await refresh();
-    report(deleted ? 'Projeto excluído.' : 'O projeto mudou em outra aba. A lista foi atualizada.');
+    if (!changed) return report('O projeto mudou em outra aba. A lista foi atualizada.');
+    report(discard ? 'Projeto movido para a lixeira.' : erase ? 'Projeto excluído definitivamente.' :
+      'Projeto restaurado. Abra a lista de ativos para editar.', 'ok');
   }
 
   const stamp = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -4886,7 +5274,7 @@ const Library = (() => {
       const list = store('list'), request = list.get(item.id);
       request.onsuccess = () => {
         const latest = request.result;
-        if (!latest || latest.version !== item.version) return done(false);
+        if (!latest || latest.trash || latest.version !== item.version) return done(false);
         // Aplique a ação exibida no botão, mesmo se outra aba já a executou.
         if (item.favorite) delete latest.favorite;
         else latest.favorite = true;
@@ -4897,22 +5285,68 @@ const Library = (() => {
     await refresh();
     if (!ok) report('O projeto mudou em outra aba. A lista foi atualizada. Confira antes de marcar.');
   }
+  async function changeRow(card, item, operation) {
+    const pos = [...rows.children].indexOf(card), scroll = rows.scrollTop;
+    await action(() => move(item,operation));
+    if (!dialog.open || rows.children[pos] === card) return;
+    rows.scrollTop = scroll;
+    const next = rows.children[Math.min(pos,rows.children.length-1)];
+    (next?.querySelector('button') || $('libraryActive')).focus({preventScroll:true});
+  }
   function showRows() {
     const query = plain($('libraryFilter').value);
-    const favorites = $('libraryFavorites').getAttribute('aria-pressed') === 'true';
+    const favorites = !inTrash && $('libraryFavorites').getAttribute('aria-pressed') === 'true';
     const alphabetical = $('librarySort').value === 'name';
-    const shown = listing.filter(item => (!favorites || item.favorite) && plain(item.name).includes(query));
+    const items = listing.filter(item => !!item.trash === inTrash);
+    const active = inTrash ? listing.length-items.length : items.length;
+    $('libraryActive').textContent = 'Ativos ('+active+')';
+    $('libraryTrash').textContent = 'Lixeira ('+(listing.length-active)+')';
+    $('libraryActive').setAttribute('aria-pressed',String(!inTrash));
+    $('libraryTrash').setAttribute('aria-pressed',String(inTrash));
+    $('librarySearch').hidden = !items.length;
+    if (!items.length) $('libraryFilter').value = '';
+    $('libraryFavorites').hidden = inTrash;
+    $('libraryTools').hidden = $('libraryEnd').hidden = inTrash;
+    $('libraryIntro').textContent = inTrash ?
+      'Os projetos na lixeira ocupam espaço neste navegador e ficam fora do backup. Restaure o que quiser guardar antes de limpar os dados.' :
+      'Os projetos ficam neste navegador. Baixe o backup dos ativos antes de limpar os dados ou trocar de aparelho.';
+    const shown = items.filter(item => (!favorites || item.favorite) && plain(item.name).includes(query));
+    const sortDate = item => item.trash?.at ?? item.updated;
     shown.sort((a,b) => (alphabetical && byName.compare(a.name,b.name)) ||
-      b.updated-a.updated || Number(isCurrent(b))-Number(isCurrent(a)));
+      sortDate(b)-sortDate(a) || Number(isCurrent(b))-Number(isCurrent(a)));
     rows.replaceChildren();
     for (const item of shown) {
       const card = document.createElement('article');
       const here = isCurrent(item);
       card.dataset.id = item.id;
       card.className = 'lib-card' + (here ? ' lib-current' : '');
-      card.innerHTML = '<button class="lib-open"><span class="lib-thumb"></span><span class="lib-meta"><strong></strong><small></small><small></small></span></button>'+
-        '<button class="lib-star">'+starIcon+'</button><div class="lib-actions"><button>Duplicar</button><button>Excluir</button></div>';
-      const [open,star,duplicate,erase] = card.querySelectorAll('button');
+      const meta = '<span class="lib-thumb"></span><span class="lib-meta"><strong></strong><small></small><small></small></span>';
+      card.innerHTML = inTrash ?
+        '<div class="lib-open">'+meta+'</div><div class="lib-actions"><button>Restaurar</button><button>Excluir de vez</button></div>' :
+        '<button class="lib-open">'+meta+'</button><button class="lib-star">'+starIcon+'</button>'+
+        '<div class="lib-actions"><button>Duplicar</button><button>Lixeira</button></div>';
+      const [count,date] = card.querySelectorAll('small');
+      card.querySelector('strong').textContent = item.name;
+      count.textContent = (here ? 'Aberto · ' : '') + item.count + (item.count === 1 ? ' etiqueta' : ' etiquetas') + (item.paper === 'custom' ? '' : ' · ' + item.paper);
+      date.textContent = (inTrash ? 'Movido em ' : '') + stamp.format(sortDate(item));
+      if (item.thumb) {
+        const img = document.createElement('img');
+        img.src = item.thumb;
+        img.alt = '';
+        card.querySelector('.lib-thumb').append(img);
+      }
+      rows.append(card);
+      if (inTrash) {
+        const [recover,purge] = card.querySelectorAll('button');
+        recover.setAttribute('aria-label','Restaurar '+item.name);
+        purge.setAttribute('aria-label','Excluir de vez '+item.name);
+        recover.onclick = () => changeRow(card,item,'restore');
+        purge.onclick = () => changeRow(card,item,'erase');
+        continue;
+      }
+      const [open,star,duplicate,discard] = card.querySelectorAll('button');
+      discard.setAttribute('aria-label','Mover para a lixeira '+item.name);
+      discard.onclick = () => changeRow(card,item,'discard');
       star.title = item.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos';
       star.setAttribute('aria-label','Favorito · '+item.name);
       star.setAttribute('aria-pressed',String(!!item.favorite));
@@ -4925,23 +5359,15 @@ const Library = (() => {
           rows.children[Math.min(pos,rows.children.length-1)];
         (replacement?.querySelector('.lib-star') || $('libraryFavorites')).focus({preventScroll:true});
       };
-      const [count,date] = card.querySelectorAll('small');
-      card.querySelector('strong').textContent = item.name;
-      count.textContent = (here ? 'Aberto · ' : '') + item.count + (item.count === 1 ? ' etiqueta' : ' etiquetas') + (item.paper === 'custom' ? '' : ' · ' + item.paper);
-      date.textContent = stamp.format(item.updated);
-      if (item.thumb) {
-        const img = document.createElement('img');
-        img.src = item.thumb;
-        img.alt = '';
-        card.querySelector('.lib-thumb').append(img);
-      }
-      [open,duplicate,erase].forEach((button,i) => {
-        button.setAttribute('aria-label', ['Abrir','Duplicar','Excluir'][i] + ' ' + item.name);
+      [open,duplicate].forEach((button,i) => {
+        button.setAttribute('aria-label', ['Abrir','Duplicar'][i] + ' ' + item.name);
         button.onclick = () => action(async () => {
-          if (button === erase) return remove(item);
-          if (button === open && here) return dialog.close();
           const record = await read(item.id);
-          if (!record) return refresh();
+          if (!record || record.meta.trash || record.meta.version !== item.version) {
+            await refresh();
+            return report('O projeto mudou em outra aba. Confira a lista atualizada.');
+          }
+          if (button === open && here) return dialog.close();
           const project = readSaved(record.file);
           if (button === duplicate) project.name = ('Cópia de ' + project.name).slice(0,60);
           if (await switchTo(project,button === open ? record.meta : null)) {
@@ -4950,9 +5376,9 @@ const Library = (() => {
           }
         });
       });
-      rows.append(card);
     }
-    if (!shown.length) rows.textContent = query ? 'Nenhum projeto encontrado com esse nome.' :
+    if (!shown.length) rows.textContent = items.length && query ? 'Nenhum projeto encontrado com esse nome.' :
+      inTrash ? 'A lixeira está vazia.' :
       favorites ? 'Marque a estrela de um projeto para vê-lo nos favoritos.' :
       'Seus projetos aparecerão aqui assim que começar a editar.';
   }
@@ -4962,7 +5388,6 @@ const Library = (() => {
       const request = store('list').getAll();
       request.onsuccess = () => done(request.result);
     });
-    $('librarySearch').hidden = !listing.length;
     $('libraryKeep').hidden = listing.some(isCurrent) && !lastFailure;
     $('libraryKeep').textContent = lastFailure ? 'Tentar salvar novamente' : 'Guardar projeto atual';
     report(lastFailure || '');
@@ -4972,7 +5397,7 @@ const Library = (() => {
     if (dialog.getAttribute('aria-busy') === 'true') return;
     dialog.setAttribute('aria-busy','true');
     rows.inert = true;
-    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#librarySearch > *');
+    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#librarySearch > *,#libraryScopes button');
     for (const button of buttons) button.disabled = true;
     try { await fn() }
     catch {
@@ -4988,6 +5413,7 @@ const Library = (() => {
   function openLibrary(backup) {
     if (dialog.open) return;
     ++generation;
+    inTrash = false;
     resetFilters();
     rows.textContent = 'Carregando projetos…';
     report('');
@@ -5004,8 +5430,9 @@ const Library = (() => {
     dialog.id = 'libraryDialog';
     dialog.setAttribute('aria-labelledby','libraryTitle');
     dialog.innerHTML = '<div class="title"><h2 id="libraryTitle">Meus projetos</h2><button id="libraryClose" aria-label="Fechar biblioteca">×</button></div>' +
-      '<p>Seus projetos ficam apenas neste navegador. Baixe o backup de todos antes de limpar os dados ou trocar de aparelho.</p>' +
-      '<div class="lib-tools">' +
+      '<div class="segments" id="libraryScopes" role="group" aria-label="Projetos deste navegador">'+
+      '<button id="libraryActive" aria-pressed="true">Ativos</button><button id="libraryTrash" aria-pressed="false">Lixeira</button></div>'+
+      '<p id="libraryIntro"></p><div id="libraryTools" class="lib-tools">' +
       '<button id="libraryExport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.download+'"/></svg>Baixar backup</button>' +
       '<button id="libraryImport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.upload+'"/></svg>Restaurar backup</button>' +
       '<input id="libraryFile" type="file" accept=".json,application/json" hidden></div>' +
@@ -5013,11 +5440,22 @@ const Library = (() => {
       '<button id="libraryFavorites" aria-pressed="false" aria-label="Mostrar apenas favoritos">'+starIcon+'Favoritos</button>'+
       '<select id="librarySort" aria-label="Ordenar projetos"><option value="recent">Recentes</option><option value="name">Nome A–Z</option></select></div>' +
       '<p class="lib-message" role="status"></p><div class="lib-rows"></div>' +
-      '<div class="lib-end"><button id="libraryBackup" class="outline">Baixar só este projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
+      '<div id="libraryEnd" class="lib-end"><button id="libraryBackup" class="outline">Baixar só este projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
     document.body.append(dialog);
     rows = dialog.querySelector('.lib-rows');
     message = dialog.querySelector('.lib-message');
     $('libraryClose').onclick = () => dialog.close();
+    for (const [button,trash] of [[$('libraryActive'),false],[$('libraryTrash'),true]]) {
+      button.onclick = async () => {
+        await action(async () => {
+          inTrash = trash;
+          resetFilters();
+          await refresh();
+          rows.scrollTop = 0;
+        });
+        button.focus({preventScroll:true});
+      };
+    }
     const filter = () => { showRows(); rows.scrollTop = 0 };
     $('libraryFilter').oninput = $('librarySort').onchange = filter;
     $('libraryFavorites').onclick = () => {
@@ -5141,7 +5579,8 @@ const Studio=(()=>{
    '<p><strong>Sequências.</strong> Em Folha, escolha a ordem por linhas ou por colunas. Para listas e números, Cortar e empilhar mantém a sequência ao cortar várias folhas juntas. Deixe a primeira folha em cima e siga a ordem indicada na tela.</p>'+
    '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Baixe uma prova e salve a correção da impressora. Imprima em tamanho real (100%).</p>'+
    '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Lote (ZIP) gera um PNG por arte ou registro. Em Corte, use Só contornos para testes ou calcule o gasto de material. O menu do projeto oferece o modo escuro.</p>'+
-   '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, use Baixar backup para guardar todos os projetos em um único arquivo.</p>'+
+   '<p><strong>Cores e códigos.</strong> Em Formato, use Escolher cor para tirar uma cor da imagem. Em Camadas, crie um QR de contato, telefone, site ou e-mail. Use Copiar para outras artes para repetir uma camada.</p>'+
+   '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, Baixar backup guarda os projetos ativos. Para incluir um da Lixeira, restaure-o primeiro.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;
  }
@@ -9162,6 +9601,201 @@ const ArtThumbs=(()=>{
 })();
 </script>
 <script>'use strict';
+const Palette=(()=>{
+ const key='matriz.cores.v1',limit=12;
+ function parseHex(input){
+  if(typeof input!=='string')return null;
+  const hex=input.trim().replace(/^#/,'').toLowerCase();
+  if(!/^(?:[a-f0-9]{3}|[a-f0-9]{6})$/.test(hex))return null;
+  return '#'+(hex.length===3?hex.replace(/./g,'$&$&'):hex);
+ }
+ const hexOf=(r,g,b)=>'#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
+ // Agrupe tons próximos por frequência, usando uma cor real de cada grupo.
+ function extract(pixels){
+  const bins=new Map();
+  for(let i=0;i+3<pixels.length;i+=4){
+   const alpha=pixels[i+3];
+   if(alpha<32)continue;
+   const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+   const bin=(r>>4)*256+(g>>4)*16+(b>>4);
+   if(!bins.has(bin))bins.set(bin,{r,g,b,count:0});
+   bins.get(bin).count+=alpha;
+  }
+  const result=[];
+  for(const c of [...bins.values()].sort((a,b)=>b.count-a.count)){
+   if(result.some(p=>(p.r-c.r)**2+(p.g-c.g)**2+(p.b-c.b)**2<42**2))continue;
+   result.push(c);
+   if(result.length===6)break;
+  }
+  return result.map(c=>hexOf(c.r,c.g,c.b));
+ }
+ function colorsOf(source){
+  const scale=Math.min(1,112/Math.max(source.width,source.height));
+  const c=surface(source.width*scale,source.height*scale);
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(source,0,0,c.width,c.height);
+  return extract(ctx.getImageData(0,0,c.width,c.height).data);
+ }
+ // Um único pixel da origem, mesmo quando a miniatura é reduzida no celular.
+ function sample(ctx,source,u,v){
+  const ix=(ratio,n)=>Math.min(n-1,Math.max(0,Math.floor(ratio*n)));
+  ctx.clearRect(0,0,1,1);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(source,ix(u,source.width),ix(v,source.height),1,1,0,0,1,1);
+  const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;
+  return a?hexOf(r,g,b):null;
+ }
+ function favorites(){
+  const raw=JSON.parse(localStorage.getItem(key)||'[]');
+  if(!Array.isArray(raw))throw Error();
+  return [...new Set(raw.map(parseHex).filter(Boolean))].slice(0,limit);
+ }
+ function toggle(color){
+  const list=favorites();
+  if(list.includes(color))list.splice(list.indexOf(color),1);
+  else{
+   if(list.length===limit)return null;
+   list.unshift(color);
+  }
+  localStorage.setItem(key,JSON.stringify(list));
+  return list;
+ }
+ function init(){$('paletteOpen').onclick=open}
+ function open(){
+  const art=selected(),project=s,grid=L;
+  modal('Cor de fundo',
+   '<form id="paletteForm">'+
+    '<div id="paletteBoard" hidden><canvas id="paletteSource" role="button" tabindex="0" aria-label="Conta-gotas" aria-describedby="paletteHelp"></canvas><span id="palettePoint" hidden></span></div>'+
+    '<p id="paletteHelp"></p><div class="paletteRow" id="paletteColors"></div>'+
+    '<div class="paletteChoice"><div id="paletteChip"><canvas id="palettePreview" width="1" height="1" aria-label="Prévia do fundo" hidden></canvas></div>'+
+    '<label>Hexadecimal<input id="paletteHex" type="text" autocomplete="off" spellcheck="false" maxlength="12" aria-describedby="paletteStatus"></label>'+
+    '<button class="outline" id="paletteStar" type="button"></button></div>'+
+    '<div class="paletteLabel">Favoritas neste navegador</div><div id="paletteSaved" class="paletteRow"></div>'+
+    '<p id="paletteHint">Toque em Favoritar para guardar uma cor.</p>'+
+    '<p role="status" id="paletteStatus"></p>'+
+    '<button class="primary" id="paletteApply"></button></form>');
+  const field=$('paletteHex'),apply=$('paletteApply'),star=$('paletteStar'),status=$('paletteStatus');
+  const preview=$('palettePreview'),chip=$('paletteChip'),canvas=$('paletteSource'),point=$('palettePoint');
+  const board=$('paletteBoard'),help=$('paletteHelp'),dialog=$('dialog'),form=$('paletteForm');
+  apply.textContent=s.mixed?'Aplicar nesta arte':s.arts.length>1?'Aplicar em todas as artes':'Aplicar no fundo';
+  let list=[];
+  const unavailable='Não foi possível acessar as cores favoritas neste navegador.';
+  function refresh(){
+   const color=parseHex(field.value);
+   const saved=list.includes(color);
+   field.setAttribute('aria-invalid',String(!color));
+   star.setAttribute('aria-pressed',String(saved));
+   star.textContent=saved?'Remover':'Favoritar';
+   star.title=saved?'Remover das favoritas':'Adicionar às favoritas';
+   star.disabled=apply.disabled=!color;
+   if(color)chip.style.backgroundColor=color;
+   for(const b of form.querySelectorAll('.paletteRow button'))b.setAttribute('aria-pressed',String(color===b.dataset.hex));
+   status.textContent=color?'':'Use 3 ou 6 dígitos hexadecimais, como #6743ED.';
+  }
+  function choose(color){
+   field.value=color.toUpperCase();
+   point.hidden=true;
+   refresh();
+  }
+  function swatches(id,colors){
+   const row=$(id);
+   row.replaceChildren();
+   for(const color of colors){
+    const button=document.createElement('button'),dot=document.createElement('span');
+    button.type='button';button.dataset.hex=color;button.title=color.toUpperCase();
+    button.setAttribute('aria-label',(id==='paletteSaved'?'Favorita ':'Amostra ')+button.title);
+    dot.style.backgroundColor=color;
+    button.append(dot);button.onclick=()=>choose(color);row.append(button);
+   }
+   if(id==='paletteSaved')$('paletteHint').hidden=!!colors.length;
+  }
+  function picker(source,original){
+   const colors=colorsOf(source);
+   if(!colors.length&&source.width===1&&source.height===1)return;
+   const scale=512/Math.max(source.width,source.height);
+   canvas.width=Math.max(1,Math.round(source.width*scale));
+   canvas.height=Math.max(1,Math.round(source.height*scale));
+   const ctx=canvas.getContext('2d');
+   ctx.imageSmoothingEnabled=scale<1;
+   ctx.drawImage(source,0,0,canvas.width,canvas.height);
+   const pixel=surface(1,1).getContext('2d',{willReadFrequently:true});
+   let x=.5,y=.5;
+   function pick(u,v){
+    const box=canvas.getBoundingClientRect(),frame=board.getBoundingClientRect();
+    x=Math.max(0,Math.min(1,u));y=Math.max(0,Math.min(1,v));
+    let color;
+    try{color=sample(pixel,source,x,y)}
+    catch{status.textContent='Não foi possível ler a cor. Escolha uma amostra ou digite o código.';return}
+    if(color)choose(color);
+    status.textContent=color?'Cor capturada · '+color.toUpperCase():'Área transparente. Toque em um ponto colorido.';
+    point.style.left=(box.left-frame.left+box.width*x)+'px';
+    point.style.top=(box.top-frame.top+box.height*y)+'px';
+    point.hidden=false;
+   }
+   canvas.onclick=e=>{
+    const r=canvas.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    pick((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+   };
+   canvas.onkeydown=e=>{
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter'].includes(e.key))return;
+    e.preventDefault();
+    const step=e.shiftKey?10:1;
+    pick(x+(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*step/source.width,
+     y+(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*step/source.height);
+   };
+   swatches('paletteColors',colors);
+   help.textContent='Toque '+(original?'na imagem':'na arte')+' para capturar uma cor ou use as setas do teclado.';
+   board.hidden=false;
+  }
+  help.textContent='Escolha uma cor pelo código ou use uma favorita.';
+  if(ready()){
+   try{
+    const im=getArt(art),usesBase=art.src!==blankImage&&Layers.baseVisible(art.layers);
+    const scale=512/Math.max(grid.w,grid.h);
+    const source=surface(grid.w*scale,grid.h*scale);
+    const settings={...s,...formatOf(s),...Batch.forRow(art,s.batch,Batch.index,grid),bg:'transparent',guide:false,sticker:0};
+    paintLabel(source,grid,settings,im);
+    const ratio=64/Math.max(source.width,source.height);
+    preview.width=Math.max(1,Math.round(source.width*ratio));
+    preview.height=Math.max(1,Math.round(source.height*ratio));
+    preview.getContext('2d').drawImage(source,0,0,preview.width,preview.height);
+    preview.hidden=false;
+    if(usesBase)picker(im,true);
+    else if(art.layers.some(l=>!l.hidden))picker(source,false);
+   }catch{help.textContent='A imagem está indisponível. Digite a cor ou use uma favorita.'}
+  }
+  if(art.sticker)help.textContent+=' O fundo só aparece ao desativar Figurinha.';
+  field.oninput=()=>{point.hidden=true;refresh()};
+  star.onclick=()=>{
+   const color=parseHex(field.value);
+   if(!color)return;
+   try{
+    const next=toggle(color);
+    if(!next){status.textContent='Você já tem 12 favoritas. Selecione uma cor e toque em Remover para liberar espaço.';return}
+    list=next;swatches('paletteSaved',list);refresh();
+    status.textContent=list.includes(color)?'Cor adicionada às favoritas.':'Cor removida das favoritas.';
+   }catch{status.textContent=unavailable}
+  };
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const color=parseHex(field.value);
+   if(!color){refresh();return}
+   if(s!==project||selected()!==art||busy||importing){
+    status.textContent='Aguarde o carregamento e abra a ferramenta novamente.';return;
+   }
+   dialog.close();
+   update({bg:color});
+  };
+  try{list=favorites()}catch{$('paletteHint').textContent=unavailable}
+  swatches('paletteSaved',list);choose(setting('bg'));
+  dialog.addEventListener('close',()=>{form.remove()},{once:true});
+ }
+ return {init,parseHex,extract,sample,favorites,toggle};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
@@ -9788,6 +10422,7 @@ Presets.init();
 Preflight.init();
 Extras.init();
 Photo.init();
+Palette.init();
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

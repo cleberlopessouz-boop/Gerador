@@ -89,7 +89,8 @@ const Studio=(()=>{
    '<p><strong>Sequências.</strong> Em Folha, escolha a ordem por linhas ou por colunas. Para listas e números, Cortar e empilhar mantém a sequência ao cortar várias folhas juntas. Deixe a primeira folha em cima e siga a ordem indicada na tela.</p>'+
    '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Baixe uma prova e salve a correção da impressora. Imprima em tamanho real (100%).</p>'+
    '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Lote (ZIP) gera um PNG por arte ou registro. Em Corte, use Só contornos para testes ou calcule o gasto de material. O menu do projeto oferece o modo escuro.</p>'+
-   '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, use Baixar backup para guardar todos os projetos em um único arquivo.</p>'+
+   '<p><strong>Cores e códigos.</strong> Em Formato, use Escolher cor para tirar uma cor da imagem. Em Camadas, crie um QR de contato, telefone, site ou e-mail. Use Copiar para outras artes para repetir uma camada.</p>'+
+   '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, Baixar backup guarda os projetos ativos. Para incluir um da Lixeira, restaure-o primeiro.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;
  }

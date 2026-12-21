@@ -7,6 +7,10 @@
 #libraryDialog>.title{flex:none}
 #libraryClose{width:36px;min-height:36px;padding:0;font-size:1.6rem;font-weight:400;color:var(--muted)}
 #libraryDialog p{margin:0}
+#libraryScopes{flex:none;margin:0}
+#libraryScopes button{min-height:40px}
+#libraryScopes button[aria-pressed=true]{background:var(--panel,#fff);color:var(--brand);box-shadow:0 1px 4px #1719281c;border-radius:8px}
+.dark #libraryScopes button[aria-pressed=true]{background:var(--pale)}
 .lib-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lib-tools button{padding:5px 8px;color:var(--brand);background:var(--pale);min-height:42px;white-space:normal;line-height:1.25}
 .lib-tools svg{width:17px;height:17px}
@@ -31,7 +35,8 @@
 .lib-rows{display:flex;flex-direction:column;gap:10px;min-height:94px;overflow:auto;padding:4px;margin:-4px;color:var(--muted);font-size:.92rem;scrollbar-width:thin}
 .lib-card{display:flex;flex:none;align-items:center;justify-content:space-between;border:1px solid var(--edge);border-radius:13px;gap:6px;padding:5px}
 .lib-card.lib-current{background:#faf9ff;border-color:#bcb1ef}
-.lib-open{flex:1;min-width:0;padding:6px;justify-content:start;gap:12px;text-align:left;color:var(--ink)}
+.lib-open{display:flex;align-items:center;flex:1;min-width:0;padding:6px;justify-content:start;gap:12px;text-align:left;color:var(--ink)}
+div.lib-open{grid-column:1/-1}
 .lib-thumb{width:62px;height:62px;border-radius:8px;display:grid;place-items:center;background:white;flex:none;overflow:hidden}
 .lib-thumb img{width:100%;height:100%;object-fit:contain}
 .lib-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -60,8 +65,9 @@
 @media(max-width:440px){
   .lib-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}
   .lib-actions{grid-column:1/-1;grid-template-columns:1fr 1fr;border-top:1px solid var(--edge)}
-  .lib-actions button{min-height:37px}
+  .lib-actions button{min-height:40px}
 }
+@media(max-width:540px){#libraryDialog .lib-rows{min-height:134px}}
 @media(max-width:380px){.lib-tools svg{display:none}}
 @media(max-width:350px){.lib-thumb{width:34px;height:34px}.lib-meta small{font-size:.75rem}}
 @media(max-height:520px){#libraryDialog[open]{display:block}#libraryDialog[open]>*+*{margin-top:10px}.lib-rows{margin:0}}

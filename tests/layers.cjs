@@ -38,6 +38,129 @@ test('Dados incompletos, medidas inválidas, excesso de camadas e imagens extern
   assert.equal(Layers.validate([base,...Array(16).fill(text)]).length,17);
 });
 
+test('Cópias em outras artes preservam pilha, cor, formato e trava, sem vincular as edições',()=>{
+  const p=example(), source={...text,locked:true,font:'Fredoka',shadow:'#004411'};
+  p.arts[0].layers=[source];
+  p.arts[1].layers=[base,image];
+  p.arts.push({...p.arts[1],label:'Variação',layers:[],qty:0},{...p.arts[0],label:'Fora da seleção'});
+  const before=copy(p);
+  const arts=Layers.copyToArts(p,source,[1,2],'mm');
+  assert.deepEqual(copy(p),before);
+  assert.equal(arts[0],p.arts[0]);
+  assert.equal(arts[3],p.arts[3]);
+  assert.equal(arts[2].qty,0);
+  assert.deepEqual(copy(arts[1].layers),[base,image,source]);
+  assert.deepEqual(copy(arts[2].layers),[source]);
+  const project={...p,arts};
+  assert.deepEqual(copy(readSaved(copy({matriz:3,project}))),copy(project));
+  arts[1].layers.at(-1).text='Novo';
+  assert.equal(arts[2].layers.at(-1).text,source.text);
+  assert.deepEqual(copy(p),before);
+});
+
+test('A cópia proporcional usa a menor razão entre os formatos e compensa a borda da figurinha',()=>{
+  const p={...example(),mixed:true};
+  const original={...text,arc:'top',size:4,x:-6,y:2,radius:8};
+  p.arts[0].layers=[original];
+  p.arts[0].format={shape:'rect',w:40,h:20,radius:1};
+  p.arts[1].format={shape:'oval',w:30,h:10,radius:0};
+  p.arts.push({...p.arts[1],format:{shape:'circle',w:80,h:20,radius:2}});
+  const arts=Layers.copyToArts(p,original,[1,2],'fit');
+  assert.deepEqual(copy(arts[1].layers[0]),{...original,size:2,x:-3,y:1,radius:4});
+  assert.deepEqual(copy(arts[2].layers[0]),{...original,size:8,x:-12,y:4,radius:16});
+  p.arts[1].sticker=1;
+  const actual=Layers.copyToArts(p,original,[1],'mm')[1].layers[0];
+  assert.deepEqual(copy(actual),{...original,size:5,x:-7.5,y:2.5,radius:10});
+  p.arts[0].sticker=2;
+  assert.deepEqual(copy(Layers.copyToArts(p,original,[1],'mm')[1].layers[0]),original);
+});
+
+test('Copia logos e códigos sem perder os valores no arquivo local. Recusa campos de planilha sem vínculo',()=>{
+  const {Layers,Codes,readSaved}=placementFixture();
+  const p=example(), grid=layout(p);
+  for (const l of [{...image,hidden:true},{...image,qrText:'Legado'},
+    Codes.create('qr',grid,'Chá'),Codes.create('code128',grid,'A-07'),Codes.create('ean13',grid,'123456789012')]) {
+    p.arts[0].layers=[l];
+    const arts=Layers.copyToArts(p,l,[1],'mm');
+    const project=readSaved(copy({matriz:3,project:{...p,arts}}));
+    assert.deepEqual(copy(project.arts[1].layers[0]),copy(l));
+    assert.notEqual(arts[1].layers[0],l);
+  }
+  const linked=Codes.create('qr',grid,'','Nome');
+  p.arts[0].layers=[linked];
+  assert.throws(()=>Layers.copyToArts(p,linked,[1],'mm'),/coluna/);
+});
+
+test('A cópia é atômica diante de limites de memória, medidas e camadas e de destinos inválidos',()=>{
+  const p=example();
+  p.arts[0].layers=[base,text];
+  p.arts[1].layers=[base,...Array(15).fill(text)];
+  p.arts.push({...p.arts[1],layers:[base,...Array(16).fill(text)]});
+  const original=copy(p);
+  assert.equal(Layers.copyToArts(p,text,[1],'mm')[1].layers.length,17);
+  for (const ids of [[],[0],[-1],[1,3],[1,1],['1'],[1,2]]) assert.throws(()=>Layers.copyToArts(p,text,ids,'mm'));
+  assert.throws(()=>Layers.copyToArts({...p,batch:{}},text,[1],'mm'));
+  assert.throws(()=>Layers.copyToArts(p,base,[1],'mm'));
+  assert.throws(()=>Layers.copyToArts(p,{...text},[1],'mm'));
+  assert.throws(()=>Layers.copyToArts(p,text,[1],'other'));
+  assert.deepEqual(copy(p),original);
+  // A mesma imagem já ocupa a lista 11 vezes, a nova cópia ultrapassaria o orçamento do projeto.
+  const logo={...image,src:'data:image/png;base64,'+'A'.repeat(5000000)};
+  p.arts[0].layers=Array(11).fill(logo);
+  assert.throws(()=>Layers.copyToArts(p,logo,[1],'mm'),/muito grande/);
+  assert.equal(p.arts[1].layers.length,16);
+  const full={...text,size:500};
+  p.arts[0].layers=[full];
+  p.mixed=true;
+  p.arts.forEach((a,i)=>a.format={shape:'rect',w:20+i*10,h:20+i*10,radius:0});
+  assert.throws(()=>Layers.copyToArts(p,full,[1],'fit'),/limite/);
+});
+
+test('Todas as disponíveis mostra as prévias e grava uma operação única para Desfazer',()=>{
+  const nodes=new Map(), actions=[], previews=[];
+  const element=()=>({
+    children:[],style:{},dataset:{},classList:{toggle(){}},queries:{},
+    querySelector(key){return this.queries[key]??=element()},
+    setAttribute(){},querySelectorAll(){return []},addEventListener(){},add(){},
+    append(...children){this.children.push(...children)},close(){this.open=false},
+    getBoundingClientRect(){return {top:0,bottom:600,height:500,width:200}}
+  });
+  const $=key=>{if(!nodes.has(key))nodes.set(key,element());return nodes.get(key)};
+  const s=example();
+  s.arts.push({...s.arts[1],layers:[],label:'Outra'},{...s.arts[1],layers:Array(16).fill(image)});
+  const app=vm.createContext({
+    $,document:{createElement:element},window:element(),Option:function(){this.style={}},mode:'one',tab:'layers',
+    selected:()=>s.arts[0],s,L:layout(s),changeMode(){},images:new Map(),matchMedia:()=>({matches:false}),
+    busy:false,importing:false,ready:()=>true,modal(){ $('dialog').open=true },notify(){},
+    txt:(id,v)=>$(id).textContent=v,artName:a=>a.label||a.file,fmt:String,fontsLoaded:Promise.resolve(),
+    ArtThumbs:{sync:(list,p)=>previews.push(p)},update:patch=>{
+      if (patch.layers) s.arts[0].layers=patch.layers;
+      else {actions.push(s.arts);s.arts=patch.arts}
+    }
+  });
+  for (const f of ['samples','layers','engine']) vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/'+f+'.js'),'utf8'),app);
+  const api=vm.runInContext('Layers',app);
+  api.init();api.add(image,false);
+  const initial=s.arts;
+  $('ly-share').onclick();
+  assert.equal(previews.length,1);
+  assert.equal(previews[0].arts.length,3);
+  assert.equal($('ly-apply').disabled,true);
+  $('ly-all').checked=true;$('ly-all').onchange();
+  assert.equal($('ly-targets').children[2].querySelector('input').disabled,true);
+  assert.match($('ly-summary').textContent,/2 artes/);
+  $('ly-fit').onclick();
+  assert.equal(previews.length,2);
+  assert.equal($('ly-apply').disabled,false);
+  assert.equal(s.arts,initial);
+  $('ly-apply').onclick();
+  assert.deepEqual(Array.from(s.arts,a=>a.layers.length),[1,1,1,16]);
+  assert.equal(actions.length,1);
+  s.arts=actions.pop();
+  assert.equal(s.arts,initial);
+  assert.deepEqual(Array.from(s.arts,a=>a.layers.length),[1,0,0,16]);
+});
+
 function drawing() {
   const events = [];
   let depth = 0;

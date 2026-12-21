@@ -95,7 +95,7 @@ function memoryDB(){
           function next(){
             operations.push(()=>{
               const row=entries.shift();
-              req.result=row&&{key:row[0],value:structuredClone(row[1]),continue:next};
+              req.result=row&&{key:row[0],value:structuredClone(row[1]),delete:()=>items.delete(row[0]),continue:next};
               req.onsuccess();
             });
           }
@@ -109,7 +109,7 @@ function memoryDB(){
 }
 
 async function libraryTab(db){
-  const nodes=new Map(), warnings=[];
+  const nodes=new Map(), warnings=[], confirmations=[];
   const node=()=>({
     attrs:{},dataset:{},children:[],value:'',
     setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},
@@ -130,6 +130,7 @@ async function libraryTab(db){
     icons:{download:'',upload:''},window:{addEventListener:ignore},Welcome:{firstVisit:ignore},
     indexedDB:{open(){const req={result:db};queueMicrotask(()=>req.onsuccess());return req}},
     IDBKeyRange:{bound:()=>true},decode:async()=>({}),ready:()=>false,
+    confirm:text=>{confirmations.push(text);return state.approve===true},
     activateProject:async p=>{state.s=p;return true},
     notify:m=>warnings.push(m),download:file=>{state.backup=file}
   });
@@ -140,7 +141,10 @@ async function libraryTab(db){
   await new Promise(resolve=>setImmediate(resolve));
   const open=async()=>{dialog.close();await $('library').onclick()};
   const save=async name=>{state.s={...state.s,name};lib.mark();await open()};
-  return {lib,state,$,rows,open,save,warnings,star:i=>rows.children[i].buttons[1]};
+  const card = name => rows.children.find(c=>c.title.textContent===name);
+  const trash = () => $('libraryTrash').onclick();
+  const active = () => $('libraryActive').onclick();
+  return {lib,state,$,rows,open,save,warnings,star:i=>rows.children[i].buttons[1],card,trash,active,confirmations};
 }
 
 test('Atualização espera o salvamento, recusa alterações concorrentes e erros de armazenamento',async()=>{
@@ -222,4 +226,171 @@ test('Backup completo e restauração como cópia preservam favoritos sem expor 
   assert.equal(db.settings.get('recent'),recent);
   assert.deepEqual([...db.list.values()].map(x=>[x.name,x.favorite]),[['Festa',true],['Festa (2)',true]]);
   assert.ok([...db.data.values()].every(x=>!('favorite' in x.project)));
+});
+
+test('A lixeira conserva dados, data de edição e estrela, sem reabrir o excluído nem expor seu conteúdo no backup',async()=>{
+  const db=memoryDB(), t=await libraryTab(db), {lib,state,card,star,$}=t;
+  await lib.start({...env.blankProject(),name:'Visível'});
+  await lib.start({...env.example(),name:'Café da manhã'});
+  const id=db.settings.get('recent'), initial=structuredClone(db.data.get(id)), updated=db.list.get(id).updated;
+  await t.open();
+  const row=card('Café da manhã');
+  await star(t.rows.children.indexOf(row)).onclick();
+  assert.equal($('libraryActive').textContent,'Ativos (2)');
+  assert.equal($('libraryTrash').textContent,'Lixeira (0)');
+  const discard=card('Café da manhã').buttons[3];
+  assert.equal(discard.getAttribute('aria-label'),'Mover para a lixeira Café da manhã');
+  await discard.onclick();
+  assert.equal(db.list.get(id).trash,undefined);
+  assert.equal(db.settings.get('recent'),id);
+  state.approve=true;
+  await discard.onclick();
+  assert.match(t.confirmations.at(-1),/Café da manhã/);
+  assert.equal(db.settings.has('recent'),false);
+  assert.ok(db.list.get(id).trash);
+  assert.deepEqual(structuredClone(db.data.get(id)),initial);
+  assert.equal(state.s.name,env.example().name);
+  assert.equal(card('Café da manhã'),undefined);
+  assert.equal($('libraryTrash').textContent,'Lixeira (1)');
+  await $('libraryExport').onclick();
+  assert.deepEqual(JSON.parse(await state.backup.text()).projetos.map(item=>item.project.name),['Visível']);
+  db.settings.set('recent',id); // Referência antiga registrada por outra aba.
+  const other=await libraryTab(db);
+  assert.equal(other.state.s,undefined);
+  await t.trash();
+  assert.equal($('libraryTools').hidden,true);
+  assert.equal($('libraryFavorites').hidden,true);
+  assert.equal($('libraryTrash').getAttribute('aria-pressed'),'true');
+  $('libraryFilter').value='inexistente';$('libraryFilter').oninput();
+  assert.equal(t.rows.children.length,0);
+  $('libraryFilter').value='cafe';$('libraryFilter').oninput();
+  assert.equal(t.rows.children.length,1);
+  const recover=card('Café da manhã').buttons[0];
+  assert.equal(recover.getAttribute('aria-label'),'Restaurar Café da manhã');
+  await recover.onclick();
+  assert.equal(db.settings.has('recent'),false);
+  assert.equal(db.list.get(id).favorite,true);
+  assert.equal(db.list.get(id).updated,updated);
+  assert.equal(db.list.get(id).trash,undefined);
+  assert.deepEqual(structuredClone(db.data.get(id)),initial);
+  assert.equal($('libraryTrash').textContent,'Lixeira (0)');
+  await t.active();
+  $('libraryFavorites').onclick();
+  assert.deepEqual(t.rows.children.map(c=>c.title.textContent),['Café da manhã']);
+  await card('Café da manhã').buttons[0].onclick();
+  assert.equal(state.s.name,'Café da manhã');
+  assert.equal(db.settings.get('recent'),id);
+});
+
+test('Excluir de vez requer confirmação do item atual e recusa uma versão obsoleta da lixeira',async()=>{
+  const db=memoryDB(), first=await libraryTab(db);
+  await first.lib.start({...env.blankProject(),name:'Teste'});
+  first.state.approve=true;
+  await first.open();
+  await first.card('Teste').buttons[3].onclick();
+  assert.equal(db.data.size,1);
+  await first.$('libraryExport').onclick();
+  assert.equal(first.state.backup,undefined);
+  assert.match(first.$('.lib-message').textContent,/Nenhum projeto ativo/);
+  await first.trash();
+  const other=await libraryTab(db);
+  await other.open();await other.trash();
+  const purge=other.card('Teste').buttons[1];
+  assert.equal(purge.getAttribute('aria-label'),'Excluir de vez Teste');
+  await purge.onclick();
+  assert.match(other.confirmations[0],/Excluir definitivamente “Teste”/);
+  assert.equal(db.data.size,1);
+  await first.card('Teste').buttons[0].onclick();
+  await first.active();
+  await first.card('Teste').buttons[3].onclick();
+  other.state.approve=true;
+  await purge.onclick();
+  assert.match(other.$('.lib-message').textContent,/outra aba/);
+  assert.equal(db.data.size,1);
+  await other.card('Teste').buttons[1].onclick();
+  assert.equal(db.list.size,0);assert.equal(db.data.size,0);
+  assert.equal(other.$('libraryTrash').textContent,'Lixeira (0)');
+});
+
+test('Uma aba com projeto descartado salva novas alterações em outra cópia e ignora ações obsoletas',async()=>{
+  const db=memoryDB(), first=await libraryTab(db);
+  await first.lib.start({...env.example(),name:'Festa'});
+  const id=db.settings.get('recent'), second=await libraryTab(db);
+  await first.open();await second.open();
+  const active=second.card('Festa').buttons;
+  first.state.approve=true;
+  await first.card('Festa').buttons[3].onclick();
+  for(const action of active.slice(0,3)){
+    await action.onclick();
+    assert.match(second.$('.lib-message').textContent,/outra aba/);
+    assert.equal(db.list.size,1);
+  }
+  await second.save('Festa 2');
+  const copy=db.settings.get('recent');
+  assert.notEqual(copy,id);
+  assert.ok(db.list.get(id).trash);
+  assert.equal(db.data.get(id).project.name,'Festa');
+  assert.equal(db.data.get(copy).project.name,'Festa 2');
+  assert.equal(db.list.get(copy).trash,undefined);
+  assert.ok(second.warnings.some(x=>x.includes('cópia')));
+  await first.trash();
+  await first.card('Festa').buttons[0].onclick();
+  assert.equal(db.settings.get('recent'),copy);
+  const third=await libraryTab(db);
+  assert.equal(third.state.s.name,'Festa 2');
+});
+
+test('Uma cópia de emergência já salva e movida para a lixeira não ressuscita ao reabrir',async()=>{
+  const db=memoryDB(), first=await libraryTab(db);
+  await first.lib.start({...env.blankProject(),name:'Escola'});
+  const id=db.settings.get('recent'), {version,writer,updated}=db.list.get(id);
+  await first.open();
+  first.state.approve=true;
+  await first.card('Escola').buttons[3].onclick();
+  db.settings.set('draft:old',{slot:{id,version},version,writer,updated,data:db.data.get(id).project,thumb:''});
+  const next=await libraryTab(db);
+  assert.equal(db.list.size,1);
+  assert.equal(db.settings.has('draft:old'),false);
+  assert.equal(db.settings.has('recent'),false);
+  assert.equal(next.state.s,undefined);
+});
+
+test('Falha ao salvar o projeto aberto impede o descarte de suas alterações pendentes',async()=>{
+  const db=memoryDB(), t=await libraryTab(db);
+  await t.lib.start({...env.example(),name:'Festa'});
+  await t.open();
+  const id=db.settings.get('recent'), write=db.transaction;
+  db.transaction=(names,mode)=>{
+    if(mode==='readwrite'&&names.includes('data'))throw Object.assign(Error(),{name:'QuotaExceededError'});
+    return write(names,mode);
+  };
+  t.state.approve=true;
+  await t.save('Festa nova');
+  db.transaction=write;
+  await t.card('Festa').buttons[3].onclick();
+  assert.match(t.$('.lib-message').textContent,/pendentes/);
+  assert.equal(t.state.s.name,'Festa nova');
+  assert.equal(db.list.get(id).trash,undefined);
+  assert.equal(await t.lib.prepareReload(),true);
+  assert.equal(db.data.get(id).project.name,'Festa nova');
+});
+
+test('Excluir de vez remove o rascunho idêntico sem apagar o trabalho mais novo de outra aba',async()=>{
+  for (const newer of [false,true]) {
+    const db=memoryDB(), t=await libraryTab(db);
+    await t.lib.start({...env.example(),name:'Escola'});
+    t.state.approve=true;
+    const id=db.settings.get('recent'), {version,writer,updated}=db.list.get(id);
+    await t.open();
+    await t.card('Escola').buttons[3].onclick();
+    await t.trash();
+    const draft='draft:'+writer, data={...db.data.get(id).project,name:newer?'Escola 2':'Escola'};
+    db.settings.set(draft,{slot:{id,version},version:newer?version+'-2':version,writer,updated,data,thumb:''});
+    await t.card('Escola').buttons[1].onclick();
+    assert.equal(db.settings.has(draft),newer);
+    const next=await libraryTab(db);
+    assert.equal(next.state.s?.name,newer?'Escola 2':undefined);
+    assert.equal(db.list.size,Number(newer));
+    assert.equal(db.data.has(id),false);
+  }
 });

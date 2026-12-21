@@ -213,6 +213,140 @@ const Layers = (() => {
     list[index] = {...layer,...values};
     commit(list,key);
   }
+  // A borda da figurinha reduz todo o desenho em torno do centro. Compense
+  // essa redução para que as medidas da cópia sejam as efetivamente impressas.
+  function copyPlan(project,layer,mode,grid) {
+    const {arts,active} = project, source = arts[active];
+    if (project.batch || !layer || layer.type === 'base' || !source?.layers.includes(layer) ||
+      !['mm','fit'].includes(mode)) throw Error('Selecione uma camada da arte atual.');
+    const [original] = validate([layer]);
+    if (original.type === 'code') Codes.validateProject({arts:[{layers:[original]}]});
+    const before = tileGrid(project,grid,active);
+    const factor = stickerScale(before,source.sticker);
+    const destinations = [];
+    arts.forEach((art,id) => {
+      if (id === active) return;
+      const g = tileGrid(project,grid,id), target = {id,g,art};
+      destinations.push(target);
+      if (art.layers.filter(l => l.type !== 'base').length >= maxLayers) {
+        target.error = 'Limite de '+maxLayers+' camadas.';
+        return;
+      }
+      const ratio = mode === 'fit' ? Math.min(g.w/before.w,g.h/before.h) : 1;
+      const scale = ratio * factor / stickerScale(g,art.sticker);
+      const copy = {...original};
+      const keys = ['size','x','y'];
+      if (copy.type === 'text' && copy.arc !== 'straight') keys.push('radius');
+      for (const k of keys) {
+        const n = +(original[k]*scale).toFixed(2);
+        if (!Number.isFinite(n) || n !== limit(k,n)) {
+          target.error = 'Medida fora do limite. Mude o modo de cópia ou ajuste a camada.';
+          return;
+        }
+        copy[k] = n;
+      }
+      target.copy = copy;
+      target.art = {...art,layers:[...art.layers,copy]};
+    });
+    return destinations;
+  }
+  function copyToArts(project,layer,ids,mode,grid = layout(project)) {
+    const targets = copyPlan(project,layer,mode,grid);
+    if (!Array.isArray(ids) || !ids.length) throw Error('Escolha pelo menos uma arte.');
+    const arts = project.arts.slice(), seen = new Set();
+    for (const id of ids) {
+      const target = targets.find(t => t.id === id);
+      if (!target || seen.has(id)) throw Error('Escolha destinos diferentes da arte atual.');
+      if (target.error) throw Error(target.error);
+      seen.add(id);
+      arts[id] = target.art;
+    }
+    if (projectWeight(arts) > 60000000) throw Error('Projeto muito grande. Escolha menos artes ou use uma imagem menor.');
+    return arts;
+  }
+  function shareLayer() {
+    const layer = current(), project = {...s}, grid = L;
+    if (!layer || project.batch || project.arts.length < 2) return;
+    if (busy || loading || importing || !ready()) return notify('Aguarde o carregamento e tente de novo.');
+    modal('Copiar para outras artes',
+      '<div id="ly-share-box"><p id="ly-source"></p>'+
+      '<div class="segments" role="group" aria-label="Tamanho e posição">'+
+      '<button id="ly-mm">Manter em mm</button><button id="ly-fit">Proporcional</button></div>'+
+      '<p id="ly-scale-note"></p>'+
+      '<label class="ly-check"><input id="ly-all" type="checkbox">Todas as disponíveis</label>'+
+      '<div id="ly-targets" role="group" aria-label="Artes de destino"></div>'+
+      '<p role="status" id="ly-summary"></p><button id="ly-apply" class="primary">Copiar camada</button></div>');
+    const source = layer.type === 'text' ? layer.text.trim() || 'Texto vazio' : layer.file;
+    txt('ly-source',artName(selected())+' · '+source+(layer.hidden ? ' · Oculta' : '')+
+      (layer.locked ? ' · Posição travada' : ''));
+    const box = $('ly-share-box'), list = $('ly-targets'), all = $('ly-all'), apply = $('ly-apply');
+    const fields = [], weight = projectWeight(project.arts);
+    let mode;
+    const selections = () => fields.filter(f => !f.input.disabled && f.input.checked).map(f => f.id);
+    function summarize() {
+      const n = selections().length, available = fields.filter(f => !f.input.disabled).length;
+      all.disabled = !available;
+      all.indeterminate = n > 0 && n < available;
+      all.checked = n > 0 && n === available;
+      const large = layer.type === 'image' && weight + n*layer.src.length > 60000000;
+      apply.disabled = !n || large;
+      txt('ly-summary',large ? 'Projeto muito grande. Escolha menos artes ou use uma imagem menor.' :
+        !available ? 'Nenhuma arte disponível. Confira os avisos acima.' :
+        !n ? 'Marque onde copiar. A prévia mostra o resultado em cada arte.' :
+        n+(n === 1 ? ' arte selecionada.' : ' artes selecionadas.')+' A cópia fica na frente e pode ser editada separadamente.');
+    }
+    function preview(value) {
+      mode = value;
+      setPressed($('ly-mm'),mode === 'mm');
+      setPressed($('ly-fit'),mode === 'fit');
+      txt('ly-scale-note',mode === 'mm' ?
+        'Mantém o tamanho e a distância até o centro da etiqueta em milímetros.' :
+        'Ajusta o tamanho e a distância até o centro pela menor proporção entre as medidas, sem esticar.');
+      const plan = copyPlan(project,layer,mode,grid);
+      plan.forEach(({id,g,art,copy,error},i) => {
+        if (!fields[i]) {
+          const row = document.createElement('label');
+          row.innerHTML = '<input type="checkbox"><canvas width="1" height="1" class="artThumb" aria-hidden="true"></canvas>'+
+            '<span><strong></strong><small></small><small class="ly-target-warning"></small></span>';
+          const input = row.querySelector('input');
+          input.onchange = summarize;
+          row.querySelector('strong').textContent = artName(art);
+          row.querySelector('small').textContent = fmt(g.w)+' × '+fmt(g.h)+' mm';
+          list.append(row);
+          fields.push({id,input,warning:row.querySelector('.ly-target-warning')});
+        }
+        const {input,warning} = fields[i];
+        input.disabled = !!error;
+        if (error) input.checked = false;
+        warning.textContent = error || (copy.hidden ? '' :
+          clipped(copy,g,images) ? 'Parte da camada sai da etiqueta.' :
+          copy.type === 'code' ? Codes.warning(copy,g,project.safe,stickerScale(g,art.sticker)) : '');
+      });
+      // A mesma fila de miniaturas do painel Imagens trabalha uma arte por vez.
+      ArtThumbs.sync(list,{...project,active:0,arts:plan.map(t => t.art)},grid,fontsLoaded);
+      summarize();
+    }
+    $('ly-mm').onclick = () => preview('mm');
+    $('ly-fit').onclick = () => preview('fit');
+    all.onchange = () => {
+      for (const {input} of fields) if (!input.disabled) input.checked = all.checked;
+      summarize();
+    };
+    apply.onclick = () => {
+      const ids = selections();
+      let arts;
+      try {
+        if (project.arts !== s.arts || project.active !== s.active || layer !== current() || busy || importing)
+          throw Error('A arte mudou. Abra a opção de copiar novamente.');
+        arts = copyToArts(project,layer,ids,mode,grid);
+      } catch (error) { txt('ly-summary',error.message); return; }
+      $('dialog').close();
+      update({arts});
+      notify('Camada copiada para '+ids.length+(ids.length === 1 ? ' arte.' : ' artes.')+' Use Desfazer para voltar.');
+    };
+    $('dialog').addEventListener('close',() => box.remove(),{once:true});
+    preview('mm');
+  }
   // As guias são elementos da interface. Nunca são pintadas na arte, no PNG ou no PDF.
   let pointer = null;
   const guides = {};
@@ -587,6 +721,7 @@ const Layers = (() => {
           <button class="link" id="ly-delete">Excluir</button>
         </div>
         <p id="ly-warning" hidden>Camada oculta na prévia e no PDF. Toque no olho para exibi-la.</p>
+        <button id="ly-share" class="outline" aria-haspopup="dialog" hidden>${icon('copy')}Copiar para outras artes</button>
         <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
           <label class="input"><input type="text" id="ly-text" aria-label="Texto da camada" maxlength="180" placeholder="Escreva aqui"></label>
@@ -638,6 +773,7 @@ const Layers = (() => {
     $('ly-qr-change').onclick = () => Codes.open(current().kind || 'qr',current(),codeTools);
     $('ly-frames').onclick = () => Frames.open();
     initGuides();
+    $('ly-share').onclick = shareLayer;
     $('ly-copy').onclick = () => {
       const l = current();
       if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false,locked:false},false);
@@ -880,6 +1016,7 @@ const Layers = (() => {
     syncRows(list);
     const l = list[index];
     $('ly-editor').hidden = !l;
+    $('ly-share').hidden = !l || !!s.batch || s.arts.length < 2;
     if (!l) { $('ly-boundary').hidden = true; return; }
     const isText = l.type === 'text', curved = isText && l.arc !== 'straight';
     txt('ly-heading',isText ? 'Texto' : l.type === 'code' ? l.file : l.qrText ? 'QR Code' : 'Imagem');
@@ -950,5 +1087,5 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment};
+  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,copyToArts};
 })();

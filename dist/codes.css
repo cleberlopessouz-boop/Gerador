@@ -2,6 +2,11 @@
 #codeForm label,#codeInks legend{display:block;font-size:.88rem;color:#504f60;font-weight:700}
 #codeForm textarea,#codeForm select{display:block;margin:5px 0 12px;color:var(--ink);width:100%;font-size:1rem;line-height:1.45;font-weight:400;border:1px solid #dddde6;border-radius:10px;background:#fff;padding:9px 11px;text-overflow:ellipsis;resize:vertical}
 #codeForm textarea:focus-visible{outline:3px solid #9d8aff;outline-offset:2px}
+#qrFields input{display:block;width:100%;margin:4px 0 10px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--edge);border-radius:10px;font:400 1rem/1.4 DM,Arial,sans-serif;padding:9px 11px}
+#body #qrNotice{font-size:.86rem;line-height:1.45;margin:4px 0 14px}
+#body #codePNG{width:100%;margin-top:12px}
+#body #codeLabel{white-space:pre-line}
+@media(min-width:440px){#qrFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}#qrFields label:first-child{grid-column:1/-1}}
 #codeInks{padding:5px 0 0;border:0;display:flex;gap:12px;margin:0 0 12px}
 #codeInks legend{padding:0}
 #body #codeInks button{border-radius:50%;margin:4px 2px;width:34px;height:34px;min-height:34px;padding:0}

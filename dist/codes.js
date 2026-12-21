@@ -214,10 +214,15 @@ const Codes=(()=>{
    '<form id="codeForm"><label id="codeTypeRow">Formato<select id="codeType">'+
     '<option value="code128">Code 128</option><option value="ean13">EAN-13</option></select></label>'+
    '<label id="codeSource">Conteúdo<select id="codeField"><option value="">Mesmo valor em todas as cópias</option></select></label>'+
+   (qr?'<div id="qrTools"><label>Tipo de QR Code<select id="qrFormat">'+
+    '<option value="text">Texto ou link</option><option value="site">Site</option><option value="contact">Contato (vCard)</option>'+
+    '<option value="phone">Telefone</option><option value="email">E-mail</option></select></label>'+
+    '<div id="qrFields"></div><p id="qrNotice" hidden></p></div>':'')+
    '<label id="codeTextRow"><span id="codePrompt"></span><textarea id="codeValue" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></label>'+
    '<fieldset id="codeInks"><legend>Cor do QR Code</legend></fieldset>'+
    '<div id="codeSample" hidden><canvas id="codePreview" role="img" aria-label="Prévia do código"></canvas><small id="codeLabel"></small></div>'+
-   '<p id="codeStatus" role="status"></p><button type="submit" class="primary" id="codeSave" disabled>'+
+   '<p id="codeStatus" role="status"></p><button type="button" class="outline" id="codePNG" hidden>Baixar só o código em PNG</button>'+
+   '<button type="submit" class="primary" id="codeSave" disabled>'+
    (layer?'Salvar':'Inserir')+(qr?' QR Code':' código de barras')+'</button></form>');
   const type=$('codeType'),field=$('codeField'),input=$('codeValue'),status=$('codeStatus'),submit=$('codeSave');
   const canvas=$('codePreview'),box=$('codeSample');
@@ -227,7 +232,10 @@ const Codes=(()=>{
   $('codeSource').hidden=!s.batch;
   s.batch?.fields.forEach(f=>field.add(new Option('Coluna · '+f,f)));
   field.value=layer?.field||'';
-  input.value=layer?.qrText||layer?.text||'';
+  const source=layer?.qrText||layer?.text||'';
+  input.value=source;
+  const original=input.value,forms=qr?QRForms.mount(source,refresh):null;
+  const png=$('codePNG');
   let ink=layer?.ink||'#000000',prepared;
   const palette=[];
   for(const [color,name] of Object.entries(inks)){
@@ -238,21 +246,23 @@ const Codes=(()=>{
    palette.push([b,color]);$('codeInks').append(b);
   }
   function refresh(){
-   prepared=null;submit.disabled=true;box.hidden=true;
+   prepared=null;submit.disabled=true;box.hidden=png.hidden=true;
    const kind=qr?'qr':type.value,ean=kind==='ean13';
    const prompt=qr?'Texto ou link':ean?'12 dígitos ou 13 com verificador':'Até 48 caracteres sem acentos';
    txt('codePrompt',prompt);
-   $('codeTextRow').hidden=!!field.value;
+   const structured=forms?.sync(!!field.value);
+   $('codeTextRow').hidden=!!field.value||!!structured;
    input.placeholder=qr?'https://exemplo.com':ean?'789123456789':'ETIQUETA-001';
    input.inputMode=ean?'numeric':'text';
    for(const [b,color] of palette)b.setAttribute('aria-pressed',String(color===ink));
-   if(!field.value&&!input.value.trim()){
+   if(!field.value&&!structured&&!input.value.trim()){
     status.textContent=qr?'Digite até 500 caracteres. O código é gerado neste aparelho.':
      ean?'Com 12 dígitos, o Gerador calcula o último. Com 13, ele confere o verificador.':'Use letras, números e sinais ASCII. As maiúsculas e minúsculas são preservadas.';
     return;
    }
    try{
-    const code=create(kind,L,input.value.trim(),field.value,ink);
+    const raw=input.value===original?source:input.value;
+    const code=create(kind,L,structured?forms.payload():raw.trim(),field.value,ink);
     if(layer)for(const k of ['x','y','size','angle','hidden'])code[k]=layer[k];
     checkRows(code,s.batch);
     const example=code.field?forRow(code,s.batch,s.batch.rows[Batch.index]||s.batch.rows[0]):code;
@@ -262,15 +272,32 @@ const Codes=(()=>{
     ctx.translate(canvas.width/2,canvas.height/2);
     ctx.scale(canvas.width/example.size,canvas.width/example.size);
     paint(ctx,example);
-    const codeLabel=value(kind,example.text);
+    const codeLabel=structured?forms.summary():value(kind,example.text);
     txt('codeLabel',(code.field?'Registro '+(Batch.index+1)+' · ':'')+codeLabel.slice(0,90)+(codeLabel.length>90?'…':''));
     status.textContent=(code.field?'Valor próprio em cada registro. ':'')+(warning(example,L,s.safe,stickerScale(L,target.sticker))||'Teste a leitura na etiqueta impressa.');
-    submit.disabled=box.hidden=false;prepared=code;
+    submit.disabled=box.hidden=png.hidden=false;prepared=code;
    }catch(e){status.textContent=e.message}
   }
   type.onchange=field.onchange=input.oninput=refresh;
   refresh();
-  if(!field.value&&matchMedia('(pointer:fine)').matches)input.focus();
+  if(!field.value&&matchMedia('(pointer:fine)').matches){if(forms)forms.focus();else input.focus()}
+  png.onclick=()=>{
+   if(!prepared||png.disabled)return;
+   const example=prepared.field?forRow(prepared,s.batch,s.batch.rows[Batch.index]||s.batch.rows[0]):prepared;
+   const d=drawing(example),scale=Math.ceil(1024/d.w),w=d.w*scale,h=Math.ceil(d.h*scale);
+   const image=surface(w,h),ctx=image.getContext('2d');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+   ctx.translate(w/2,d.h*scale/2);
+   paint(ctx,{...example,size:w});
+   png.disabled=true;
+   image.toBlob(blob=>{
+    image.width=image.height=1;png.disabled=false;
+    if(!png.isConnected||!$('dialog').open)return;
+    if(!blob){status.textContent='Não foi possível gerar o PNG. Tente novamente.';return}
+    download(blob,'Gerador-'+example.kind+(example.field?'-'+(Batch.index+1):'')+'.png');
+    status.textContent='PNG baixado com margem branca. Teste a leitura antes de imprimir.';
+   },'image/png');
+  };
   $('codeForm').onsubmit=e=>{
    e.preventDefault();
    if(!prepared||submit.disabled)return;

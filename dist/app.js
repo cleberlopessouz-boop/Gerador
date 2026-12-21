@@ -625,6 +625,7 @@ Presets.init();
 Preflight.init();
 Extras.init();
 Photo.init();
+Palette.init();
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

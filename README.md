@@ -26,6 +26,8 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 | Imagens → Planilha | Abra uma aba do Excel, um CSV ou cole células com os cabeçalhos. Em **Revisar registros**, corrija as células e marque as linhas desejadas. A busca apenas filtra a tela. Para imprimir só os resultados encontrados, use **Marcar só os resultados**. |
 | Camadas → Texto | Use cinco famílias de fontes locais, texto reto ou curvado, contorno, sombra e degradê. Ao arrastar, as guias ajudam a alinhar com outros elementos. Confira os avisos de sobreposição e corte. |
 | Camadas → Travar posição | Alinhe a camada à esquerda, ao centro ou à direita, no topo, no meio ou na base. A trava mantém posição, rotação e tamanho enquanto você edita o conteúdo. |
+| Camadas → Copiar para outras artes | Selecione uma camada e escolha as artes de destino nas miniaturas. Mantenha as medidas em milímetros ou adapte proporcionalmente. Um único **Desfazer** reverte todas as cópias. |
+| Camadas → QR Code | Escolha texto, site, contato, telefone ou e-mail. Para contatos, preencha o nome e pelo menos um canal de contato. Quem ler o QR terá acesso aos dados. **Baixar só o código em PNG** também funciona com código de barras. |
 | Camadas → QR Code ou Barras | Informe um valor ou use uma coluna de uma lista. Há QR Code com cores, Code 128 e EAN-13. Deixe livre a margem branca e teste a leitura na prova impressa. |
 | Imagens → Numerar | Crie uma série em branco, adicione um número sobre a arte selecionada ou substitua um texto. Ajuste a camada em Camadas e os valores em Editar lista. |
 | Folha → Gabaritos de folha | Procure pelo código da cartela, marca ou medida. Confira a [lista de medidas e fontes](./docs/gabaritos.md). O gabarito preserva as artes e a calibração, reinicia as posições e desativa as linhas de corte. |
@@ -39,13 +41,15 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 | Corte → Acabamento | Deixe os textos dentro da área segura indicada na prévia. A sangria estende o fundo para evitar bordas brancas. A aplicação depende das margens e dos espaços livres. Para 3 mm por lado reserve 6 mm entre etiquetas. |
 | Corte → Só contornos | Imprima uma prova econômica da página atual. A impressão espelhada serve para transferência. Use **Calcular custos** para estimar o gasto de material por folha, etiqueta e pedido. |
 | Formato → Figurinha | Adicione uma borda branca que acompanha a silhueta de uma imagem transparente. Partes separadas podem gerar vários contornos. Esse modo substitui a sangria na folha. |
+| Formato → Escolher cor | Toque na imagem para usar uma cor como fundo, escolha uma das amostras ou digite um valor hexadecimal. Guarde até 12 cores favoritas neste navegador. Em folhas mistas, cada arte pode ter seu próprio fundo. |
 | Formato → Molduras ou Simular aplicação | Decore a arte ou visualize a etiqueta em um pote, uma garrafa ou uma caixa. Os ajustes da simulação afetam apenas a prévia e o PNG da simulação. |
 | Formato → Exportar PNG | Escolha uma arte ou registro e baixe uma única etiqueta. Opções de 150, 300 e 600 dpi, com fundo transparente e contorno independentes. O painel avisa quando precisa reduzir a resolução para poupar memória. |
 | Formato → Exportar PNG → Lote (ZIP) | Baixe um PNG por arte ou registro no intervalo, inclusive artes com quantidade zero. Por padrão, os nomes são numerados. Se acrescentar o nome da arte ou uma coluna da planilha, confira os dados antes de compartilhar. Se o ZIP passar de 50 MB, divida o intervalo ou reduza a resolução. |
 | Formato → Exportar SVG | Exporte texto e códigos vetoriais com imagens incorporadas. O SVG pode conservar partes ocultas pelo recorte. Para compartilhar apenas a parte visível, prefira PNG. |
 | Nome do projeto → Modo escuro | Alterne o tema da interface. As cores de impressão permanecem iguais. |
 | Meus projetos → Favoritos | Toque na estrela para destacar um projeto. Filtre pelos favoritos, pesquise sem digitar acentos ou ordene por nome e data. O backup da biblioteca conserva as estrelas. |
-| Meus projetos → Baixar backup | Guarde a biblioteca em um arquivo `.matriz-backup.json`. Em outro aparelho, use **Restaurar backup**. O editor cria cópias sem substituir projetos existentes. Em telas pequenas, abra **Meus projetos** pelo nome do projeto. |
+| Meus projetos → Lixeira | Recupere projetos que você descartou. Eles continuam ocupando espaço local até a exclusão definitiva. Restaure os projetos que quiser incluir no próximo backup. |
+| Meus projetos → Baixar backup | Guarde os projetos ativos em um arquivo `.matriz-backup.json`. Em outro aparelho, use **Restaurar backup**. O editor cria cópias sem substituir projetos existentes. Em telas pequenas, abra **Meus projetos** pelo nome do projeto. |
 
 ### Numerar e reaproveitar uma cartela
 
@@ -108,6 +112,8 @@ Edite as fontes em `dist/`. A pasta `examples/` contém as imagens públicas, os
 ## Uso offline e impressão
 
 O recorte usa apenas cálculos locais de cor. Não exige chave de API, créditos, conta ou envio da foto. As fontes, os modelos, os códigos e a geração de arquivos também funcionam localmente. A opção de custos estima gastos de papel e tinta informados por você.
+
+Os novos campos do QR geram [vCard 3.0](https://www.rfc-editor.org/rfc/rfc2426), [tel](https://www.rfc-editor.org/rfc/rfc3966) e [mailto](https://www.rfc-editor.org/rfc/rfc6068). Gerar o código funciona offline. Abrir o site, ligar ou enviar a mensagem depende do aplicativo e da conexão de quem escanear.
 
 Aguarde “Offline pronto” no primeiro acesso com internet. O menu do navegador permite instalar o editor nos dispositivos compatíveis. Em um app recém-instalado, abra o editor online uma vez antes de sair da rede.
 
