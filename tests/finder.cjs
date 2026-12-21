@@ -156,7 +156,7 @@ test('Todas as rotas têm destino no editor e só janelas seguras são acionadas
   }
   const allowed=new Set(['menu','modelsMenu','openData','seriesMenu','eraseImage','costOpen','reprintOpen','partyEdit','ly-shapes',
     'offlineHelp','ly-qr','ly-barcode','ly-paste','editImage','copyStyle','reviewLabels','batchExport','paletteOpen',
-    'framesOpen','presetOpen','firstCell','compare','checkQuality','adjustByProof','rangeOpen','pngMenu',
+    'framesOpen','wrapOpen','presetOpen','firstCell','compare','checkQuality','adjustByProof','rangeOpen','pngMenu',
     'svgMenu','previewMenu','partyMenu','replaceMenu','libraryMenu','rename','licenseInfo','help','fillOpen']);
   for(const id of h.calls)assert.ok(allowed.has(id),'Ação inesperada: '+id);
   for(const id of allowed)assert.ok(h.calls.includes(id),'Janela não alcançada: '+id);

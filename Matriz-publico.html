@@ -440,7 +440,7 @@ dialog h2{font-size:1.25rem}
 #ly-paste-box label{font-weight:700}
 #ly-lines{display:block;width:100%;font:inherit;font-size:1rem;line-height:1.4;padding:9px 12px;border:1px solid var(--edge);border-radius:10px;resize:vertical;color:var(--ink);background:var(--soft)}
 #ly-lines:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-#ly-line-preview{display:block;max-height:clamp(90px,19dvh,172px);max-width:100%;height:auto;width:auto;object-fit:contain;background:var(--soft);margin:12px auto;border-radius:5px}
+#ly-line-preview,#ly-style-preview{display:block;max-height:clamp(90px,19dvh,172px);max-width:100%;height:auto;width:auto;object-fit:contain;background:var(--soft);margin:12px auto;border-radius:5px}
 #body #ly-paste-box #ly-line-result{color:var(--ink);font-weight:700}
 #body #ly-paste-box #ly-line-warning{color:var(--ink);border-left:3px solid var(--brand);padding-left:10px}
 #body #ly-insert{margin-top:6px}
@@ -449,23 +449,30 @@ dialog h2{font-size:1.25rem}
 .ly-add svg{width:17px}
 #ly-qr-change{width:100%;color:var(--brand)}
 #ly-share{width:100%;margin-bottom:10px;padding:0 5px;color:var(--brand)}
-#body #ly-share-box p{font-size:.88rem;line-height:1.4;color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
-#body #ly-share-box #ly-source{color:var(--ink);font-weight:700}
+#body :is(#ly-share-box,#ly-style-box) p{font-size:.88rem;line-height:1.4;color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
+#body #ly-share-box #ly-source,#body #ly-style-box #ly-style-source{color:var(--ink);font-weight:700}
 #ly-share-box .segments{margin-top:12px}
 #body #ly-share-box .segments button{min-width:0;margin:0;height:auto;min-height:41px;white-space:normal}
-#ly-share-box .ly-check{min-height:42px;color:var(--ink);font-weight:700}
-#ly-targets{display:grid;gap:6px;max-height:min(34vh,318px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
-#ly-targets label{display:flex;gap:10px;align-items:center;min-width:0;cursor:pointer;border:1px solid var(--edge);border-radius:11px;padding:9px}
-#ly-targets label:has(:checked){background:var(--pale);border-color:var(--brand)}
-#ly-targets label:has(:disabled){cursor:default}
-#ly-targets input{accent-color:var(--brand);width:18px;height:18px;margin:0;flex:none;cursor:inherit}
+#ly-share-box .ly-check,#ly-style-box .ly-check{min-height:42px;color:var(--ink);font-weight:700}
+.ly-target-list{display:grid;gap:6px;max-height:min(34vh,318px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.ly-target-list label{display:flex;gap:10px;align-items:center;min-width:0;min-height:44px;cursor:pointer;border:1px solid var(--edge);border-radius:11px;padding:9px}
+.ly-target-list label:has(:checked){background:var(--pale);border-color:var(--brand)}
+.ly-target-list label:has(:disabled){cursor:default}
+.ly-target-list input{accent-color:var(--brand);width:18px;height:18px;margin:0;flex:none;cursor:inherit}
 #ly-targets canvas{width:48px;height:48px;object-fit:contain;flex:none;border-radius:6px;background:var(--soft)}
-#ly-targets span{min-width:0;font-size:.9rem;overflow-wrap:anywhere}
-#ly-targets small{display:block;color:var(--muted);font-size:.82rem}
+.ly-target-list span{min-width:0;font-size:.9rem;overflow-wrap:anywhere}
+.ly-target-list small{display:block;color:var(--muted);font-size:.82rem}
 #ly-targets .ly-target-warning{color:#985200}
 .dark #ly-targets .ly-target-warning{color:#ffce8a}
-#body #ly-share-box #ly-apply{margin:0}
-@media(max-width:370px){#ly-targets label{padding:7px;gap:6px}#ly-targets canvas{width:39px;height:39px}}
+#body #ly-share-box #ly-apply,#body #ly-style-box #ly-style-apply{margin:0}
+@media(max-width:370px){.ly-target-list label{padding:7px;gap:6px}#ly-targets canvas{width:39px;height:39px}}
+.ly-type-tools{display:flex;gap:8px;margin-top:13px}
+.ly-type-tools :is(#ly-contrast,#ly-style-copy){flex:1;min-width:0;min-height:44px;margin:0;padding:4px 6px;gap:5px;font-size:.875rem;line-height:1.18;color:var(--brand);white-space:normal}
+#ly-style-targets{max-height:min(27dvh,240px)}
+@media(max-width:370px),(max-height:650px){
+ #dialog:has(#ly-style-box){padding:15px}
+ #ly-style-preview{max-height:100px;margin:7px auto}
+}
 #ly-guide-x,#ly-guide-y{position:absolute;z-index:1;pointer-events:none;background:#8e2ae3;box-shadow:0 0 0 1px #fffd}
 #ly-guide-x{width:1px;top:-5px;bottom:-5px}
 #ly-guide-y{height:1px;left:-5px;right:-5px}
@@ -821,6 +828,32 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .recordPicker button{color:var(--brand);padding:5px}
 .recordPicker select,#fieldMap select,.slotPicker input{display:block;flex:1;min-width:0;width:100%;border:1px solid #dcdce6;background:white;border-radius:9px;padding:9px 10px;font-size:.9rem;min-height:42px}
 #dialog:has(.batchBox){width:min(525px,96vw)}
+#dialog[open]:has(.batchBox),#dialog:has(.batchBox) #body,.batchBox{display:flex;flex-direction:column;min-height:0}
+#dialog:has(.batchBox)>.title{flex:none}
+/* Mantém a mesma largura durante o salto, inclusive quando a barra do navegador aparece. */
+#batchContent{min-height:0;overflow:auto;scrollbar-gutter:stable;overflow-anchor:none;overscroll-behavior:contain;scroll-padding:7px;margin-inline:-5px;padding:0 5px 6px}
+#batchJumps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;flex:none;margin:10px 0 4px;padding:3px;background:var(--soft);border-radius:11px}
+#body #batchJumps button{height:auto;min-height:42px;padding:4px 1px;margin:0;font-size:.86rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere;color:var(--brand)}
+#body #batchJumps button:disabled{opacity:1;color:var(--muted);font-weight:400}
+#body #batchJumps button:enabled{background:var(--panel,#fff);box-shadow:var(--shadow)}
+#body #batchJumps button:enabled:is(:hover,:focus-visible){background:var(--pale)}
+#batchContent :is([tabindex],summary):focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:7px}
+#batchContent #reviewScroll:focus-visible{outline-offset:-3px}
+@media(max-width:420px){
+ #batchJumps{gap:2px;padding:2px}
+ #body #batchJumps button{font-size:.82rem}
+}
+@media(max-width:380px){
+ #dialog:has(.batchBox){padding-inline:14px}
+ #body .batchBox .batchTools button{white-space:normal;min-height:43px;height:auto;flex:1;padding:5px 2px}
+ #batchJumps{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:5px}
+ #body #batchJumps button{grid-column:span 2;min-height:44px;font-size:.86rem}
+ #body #batchJumps button:nth-last-child(-n+2){grid-column:span 3}
+}
+@media(max-height:420px){
+ #dialog:has(.batchBox){max-height:96dvh;padding-block:8px}
+ #batchJumps{margin-top:3px}
+}
 #body .batchBox p,#body .slotPicker p{font-size:.9rem;margin:10px 0;line-height:1.46;overflow-wrap:anywhere}
 .csvExport .csvFields{background:var(--soft);border-radius:10px;padding:12px;color:var(--ink)}
 .csvExport :is(#csvNumbers,#csvProtected,#csvError){border-left:3px solid var(--brand);padding-left:10px;color:var(--ink)}
@@ -1571,25 +1604,48 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #records .title{justify-content:space-between;gap:6px}
 #records h2{margin:0}
 #records .exitRecords{color:var(--brand);background:var(--pale);min-height:40px}
-#records input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);font-size:16px;background:var(--soft)}
-#records p{margin:0;color:var(--muted);font-size:.89rem}
+:is(#records,#recordEditor) input{width:100%;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);font-size:16px;background:var(--soft)}
+:is(#records,#recordEditor) p{margin:0;color:var(--muted);font-size:.89rem}
+.recordNotice{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#records #recordUndo{color:var(--brand);background:var(--pale);min-height:40px}
 .recordPages{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:.9rem}
 .recordPages button{font-size:.86rem;padding:0 10px}
 .recordPages strong{text-align:center;font-variant-numeric:tabular-nums}
 .recordGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;align-content:start;overflow:auto;overscroll-behavior:contain;padding:5px;min-height:0;scrollbar-gutter:stable}
 .recordGrid>p{grid-column:1/-1;padding:24px 2px;text-align:center}
-.recordGrid button{display:flex;flex-direction:column;gap:6px;width:100%;height:100%;padding:8px 10px;border:1px solid var(--edge);border-radius:13px;white-space:normal;background:var(--soft)}
+.recordGrid button{display:flex;flex-direction:column;gap:6px;width:100%;padding:8px 10px;border:1px solid var(--edge);border-radius:13px;white-space:normal;background:var(--soft)}
+.recordGrid .recordEdit{min-height:40px;margin-top:5px;padding:6px;border-radius:10px;background:transparent;color:var(--brand)}
 .recordGrid button[aria-current]{border-color:var(--brand);background:var(--pale)}
 .recordGrid button>span{display:flex;justify-content:space-between;width:100%;color:var(--muted);font-weight:400}
 .recordGrid canvas{width:100%;height:clamp(75px,18vh,144px);object-fit:contain;filter:drop-shadow(0 1px 3px #25223222)}
 .recordGrid strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
 .recordGrid small{font-size:.8rem;color:var(--muted);font-weight:400}
 .recordGrid details{overflow-wrap:anywhere;margin-top:5px}
-.recordGrid summary{cursor:pointer;background:#fff0cf;color:#7c4907;padding:8px;border-radius:10px;font-size:.86rem;font-weight:700}
-.recordGrid summary:focus-visible{outline:3px solid #9d8aff;outline-offset:1px}
+:is(.recordGrid,#recordEditor) summary{cursor:pointer;background:#fff0cf;color:#7c4907;padding:8px;border-radius:10px;font-size:.86rem;font-weight:700}
+:is(.recordGrid,#recordEditor) summary:focus-visible{outline:3px solid #9d8aff;outline-offset:1px}
 #records .recordGrid details p{font-size:.81rem;margin:6px 2px}
 .recordGrid details b{display:block;color:var(--ink)}
-.dark .recordGrid summary{background:#483923;color:#ffdf9a}
+.dark :is(.recordGrid,#recordEditor) summary{background:#483923;color:#ffdf9a}
+#recordEditor{width:min(530px,95vw);max-width:95vw;max-height:93dvh;overflow:auto;overscroll-behavior:contain;padding:20px}
+#recordEditor form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#recordEditor h2{margin:0}
+.recordDraft{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;gap:15px}
+.recordSample{--sampleHeight:clamp(120px,27vh,205px);display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:var(--sampleHeight)}
+#recordPreview{width:100%;height:var(--sampleHeight);object-fit:contain;filter:drop-shadow(0 1px 3px #25223222)}
+#recordFields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-column:2}
+#recordFields label{font-size:.89rem;overflow-wrap:anywhere}
+#recordFields input{display:block;margin-top:4px}
+#recordEditor #recordError{color:var(--ink);border-left:3px solid var(--brand);padding-left:10px;overflow-wrap:anywhere}
+#recordError:empty{display:none}
+#recordEditor ul{padding-left:20px;font-size:.86rem;overflow-wrap:anywhere;margin:8px 0}
+.recordButtons{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.recordButtons button{min-height:44px}
+@media(max-width:465px){
+ #recordEditor{padding:15px}
+ #recordEditor h2{font-size:1.1rem}
+ .recordDraft{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .recordSample{--sampleHeight:clamp(78px,21dvh,156px)}
+}
 @media(max-width:735px){
  #records{padding:12px 10px;gap:8px}
  .recordGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;scrollbar-gutter:auto}
@@ -1602,7 +1658,7 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 @media(max-height:485px){
  #records{padding:7px 12px}
  #records[open]{gap:5px}
- #records>p{display:none}
+ #records .recordNotice:has(#recordUndo[hidden]){display:none}
  #records input{padding-block:6px}
 }
 </style>
@@ -1694,6 +1750,30 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #dialog:has(.kitEdit){padding:15px;width:min(95vw,380px)}
  #kePieces label{padding:7px;gap:6px}
  #kePieces canvas{height:64px}
+}
+</style>
+<style>#wrapOpen{width:100%;margin-top:10px;gap:8px;font-size:.91rem;padding:0 9px}
+#wrapOpen svg{color:var(--brand)}
+#dialog:has(.wrapForm){max-height:96vh;max-height:96dvh;overflow-y:auto;overscroll-behavior:contain;width:min(95vw,424px)}
+.wrapForm{display:grid;gap:10px;margin-top:12px;grid-template-columns:minmax(0,1fr)}
+.wrapGuide{display:flex;align-items:center;gap:13px}
+.wrapGuide svg{color:var(--brand);width:76px;height:72px}
+#body .wrapForm p{font-size:.88rem;line-height:1.38;margin:0;overflow-wrap:anywhere}
+.wrapForm label{display:grid;gap:4px;min-width:0;align-content:end;font-weight:700;font-size:.88rem}
+.wrapForm input,.wrapForm select{width:100%;padding:0 9px;min-width:0;height:43px;background:var(--soft);color:var(--ink);font-size:16px;border:1px solid var(--edge);border-radius:10px;font-weight:400}
+.wrapRow{display:grid;grid-template-columns:1.55fr 1fr;gap:9px}
+.wrapSplit{grid-template-columns:1fr 1fr}
+.wrapResult{background:var(--pale);padding:12px 14px;border-radius:12px}
+.wrapResult strong{display:block;color:var(--brand);font-size:1.12rem;line-height:1.25;margin-bottom:4px}
+#body #wrapFit{color:var(--ink)}
+#body #wrapApply{margin:0}
+@media(max-width:400px){
+ #dialog:has(.wrapForm){padding:14px}
+ #dialog:has(.wrapForm) h2{font-size:1.06rem}
+ .wrapForm{gap:8px}
+ .wrapForm input,.wrapForm select{padding:0 5px}
+ .wrapGuide svg{width:61px;height:62px}
+ #body .wrapForm p,.wrapForm label{font-size:.83rem}
 }
 </style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -2022,6 +2102,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="sizes" id="sizes"><button>20</button><button>25</button><button>28,28</button><button>30</button><button>40</button><button>50</button></div>
     <div data-slider="radius" data-label="Raio dos cantos" data-unit="mm"></div>
     <p id="fits"></p>
+    <button type="button" id="wrapOpen" class="outline" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v3H6zM7 6l-2 3v10q0 2 2 2h10q2 0 2-2V9l-2-3M5 10h14M5 17h14M9 10v3m3-3v2m3-2v3"/></svg>Medir pote ou garrafa</button>
    </div>
    <div class="group">
     <div class="title"><h2>Fundo da etiqueta</h2><button class="link" id="openPNG">Exportar PNG</button></div>
@@ -3901,7 +3982,7 @@ const Layers = (() => {
       '<button id="ly-mm">Manter em mm</button><button id="ly-fit">Proporcional</button></div>'+
       '<p id="ly-scale-note"></p>'+
       '<label class="ly-check"><input id="ly-all" type="checkbox">Todas as disponíveis</label>'+
-      '<div id="ly-targets" role="group" aria-label="Artes de destino"></div>'+
+      '<div id="ly-targets" class="ly-target-list" role="group" aria-label="Artes de destino"></div>'+
       '<p role="status" id="ly-summary"></p><button id="ly-apply" class="primary">Copiar camada</button></div>');
     const source = layer.type === 'text' ? layer.text.trim() || 'Texto vazio' : layer.file;
     txt('ly-source',artName(selected())+' · '+source+(layer.hidden ? ' · Oculta' : '')+
@@ -3974,6 +4055,119 @@ const Layers = (() => {
     $('dialog').addEventListener('close',() => box.remove(),{once:true});
     preview('mm');
   }
+  // Compare a aparência efetiva. Projetos antigos podem omitir a fonte, os
+  // efeitos desligados e as medidas padrão. A cópia só troca os campos visuais.
+  function withTextStyle(target,source) {
+    if (target.locked) return target;
+    const next = {...target};
+    let changed = false;
+    function take(key,fallback,enabled=true) {
+      const value = l => colorValue(l[key]) ? l[key].toLowerCase() : l[key] ?? fallback;
+      if (enabled && value(target) !== value(source)) changed = true;
+      if (source[key] === undefined) delete next[key];
+      else next[key] = source[key];
+    }
+    take('font','DM');
+    take('bold',false);
+    take('color');
+    for (const [key,,,initial,max] of effects) {
+      take(key,'');
+      if (max) take(key+'Size',initial,!!source[key]);
+    }
+    return changed ? next : target;
+  }
+  function layerPreview(canvas,grid,art,layers,batch,row) {
+    const piece = Batch.forRow({...art,layers},batch,row,grid);
+    const ratio = 440/Math.max(grid.w,grid.h);
+    canvas.width = Math.max(1,Math.round(grid.w*ratio));
+    canvas.height = Math.max(1,Math.round(grid.h*ratio));
+    paintLabel(canvas,grid,{...s,...formatOf(s),...piece},getArt(art));
+    return piece.layers;
+  }
+  function copyTextStyle() {
+    const art = selected(), initial = allLayers(), source = current();
+    if (source?.type !== 'text' || !initial.some(l => l !== source && l.type === 'text')) return;
+    if (busy || loading || importing || !ready()) return notify('Aguarde o carregamento e tente de novo.');
+    const grid = L, batch = s.batch, row = Batch.index;
+    modal('Copiar estilo de texto',
+      '<div id="ly-style-box"><p id="ly-style-source"></p>'+
+      '<p>Copie fonte, negrito, cor e efeitos. Cada texto mantém seu tamanho, posição e curva.</p>'+
+      '<canvas id="ly-style-preview" aria-label="Prévia da etiqueta com o estilo escolhido"></canvas>'+
+      '<p id="ly-style-batch" hidden></p>'+
+      '<label class="ly-check"><input type="checkbox" id="ly-style-all">Todos os disponíveis</label>'+
+      '<div id="ly-style-targets" class="ly-target-list" role="group" aria-label="Textos de destino"></div>'+
+      '<p id="ly-style-info" role="status"></p>'+
+      '<button class="primary" id="ly-style-apply" disabled>Aplicar estilo</button></div>');
+    const list = $('ly-style-targets'), all = $('ly-style-all'), apply = $('ly-style-apply');
+    const title = i => (initial.length-i)+' · '+(initial[i].text.trim() || 'Texto vazio');
+    txt('ly-style-source','Estilo da camada '+title(initial.indexOf(source)));
+    if (batch) {
+      $('ly-style-batch').hidden = false;
+      txt('ly-style-batch','Prévia do registro '+(row+1)+'. O estilo vale para toda a lista.');
+    }
+    const fields = [];
+    for (let i=initial.length-1;i>=0;i--) {
+      const target = initial[i];
+      if (target === source || target.type !== 'text') continue;
+      const next = withTextStyle(target,source);
+      const label = document.createElement('label');
+      label.innerHTML = '<input type="checkbox"><span><strong></strong><small></small></span>';
+      const input = label.querySelector('input');
+      input.disabled = next === target;
+      label.querySelector('strong').textContent = title(i);
+      const reason = target.locked ? 'Posição travada' : input.disabled ? 'Já tem este estilo' : '';
+      label.querySelector('small').textContent = [reason,target.hidden ? 'Oculto' : ''].filter(Boolean).join(' · ');
+      list.append(label);
+      if (!input.disabled) {
+        fields.push({input,i,next});
+        input.onchange = preview;
+      }
+    }
+    all.disabled = !fields.length;
+    all.onchange = () => {
+      for (const {input} of fields) input.checked = all.checked;
+      preview();
+    };
+    let prepared;
+    function preview() {
+      const checked = fields.filter(f => f.input.checked), n = checked.length;
+      all.indeterminate = n > 0 && n < fields.length;
+      all.checked = n > 0 && n === fields.length;
+      const layers = initial.slice();
+      for (const {i,next} of checked) layers[i] = next;
+      const canvas = $('ly-style-preview');
+      let risk;
+      try {
+        const rendered = layerPreview(canvas,grid,art,layers,batch,row);
+        const margin = safeInset(), factor = stickerScale(grid,art.sticker);
+        risk = Math.max(0,...checked.map(({i}) => fitRisk(rendered[i],grid,images,margin,factor)));
+        canvas.hidden = false;
+      } catch (error) {
+        apply.disabled = canvas.hidden = true;
+        txt('ly-style-info',error.message || 'Não foi possível mostrar a prévia.');
+        return;
+      }
+      txt('ly-style-info',!fields.length ? 'Nenhum texto disponível. Confira os avisos acima.' :
+        !n ? 'Marque os textos para ver o resultado.' :
+        n+(n===1 ? ' texto selecionado.' : ' textos selecionados.')+
+        (risk===2 ? ' Parte do texto sai da etiqueta.' : risk ? ' Há texto perto do corte.' : ''));
+      prepared = layers;
+      apply.disabled = !n;
+    }
+    apply.onclick = () => {
+      if (apply.disabled) return;
+      if (busy || loading || importing || selected()!==art || allLayers()!==initial || source!==current() ||
+        s.batch!==batch || Batch.index!==row || L!==grid) {
+        txt('ly-style-info','A arte mudou. Abra a opção de copiar novamente.');
+        apply.disabled = true;
+        return;
+      }
+      $('dialog').close();
+      update({layers:prepared});
+      notify('Estilo aplicado. Use Desfazer para voltar.');
+    };
+    preview();
+  }
   // Cada linha vira uma camada comum. Use a mesma fonte e a mesma medida
   // de tinta da impressão, inclusive nas linhas mais estreitas de uma oval.
   function textLines(value,g,available,margin=0,factor=1,batch=null,row=0) {
@@ -4045,11 +4239,7 @@ const Layers = (() => {
         const lines = textLines(input.value,grid,available,margin,factor,batch,row);
         // A pilha aparece em ordem inversa no painel. Selecione a primeira linha.
         const layers = [...initial,...lines.reverse()];
-        const piece = Batch.forRow({...art,layers},batch,row,grid);
-        const ratio = 440/Math.max(grid.w,grid.h);
-        canvas.width = Math.max(1,Math.round(grid.w*ratio));
-        canvas.height = Math.max(1,Math.round(grid.h*ratio));
-        paintLabel(canvas,grid,{...s,...formatOf(s),...piece},getArt(art));
+        layerPreview(canvas,grid,art,layers,batch,row);
         const size = lines[0].size*factor;
         txt('ly-line-result',lines.length+(lines.length===1 ? ' camada' : ' camadas')+' · Texto de '+fmt(size)+' mm'+
           (size<1.5 ? '. Pode ficar difícil de ler. Encurte o texto ou use menos linhas.' : '.'));
@@ -4755,7 +4945,10 @@ const Layers = (() => {
             <div id="ly-colors"></div>
             <input id="ly-color" type="color" aria-label="Cor personalizada do texto" title="Cor personalizada">
           </div>
-          <button class="outline" id="ly-contrast" aria-haspopup="dialog">Verificar contraste</button>
+          <div class="ly-type-tools">
+            <button class="outline" id="ly-contrast" aria-haspopup="dialog">Verificar contraste</button>
+            <button class="outline" id="ly-style-copy" aria-haspopup="dialog" hidden>${icon('copy')}Copiar estilo</button>
+          </div>
           <div class="segments" id="ly-arc">
             <button>Reto</button><button>Arco superior</button><button>Arco inferior</button>
           </div>
@@ -4801,6 +4994,7 @@ const Layers = (() => {
     $('ly-shapes').onclick = openShapes;
     initGuides();
     $('ly-share').onclick = shareLayer;
+    $('ly-style-copy').onclick = copyTextStyle;
     $('ly-copy').onclick = () => {
       const l = current();
       if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false,locked:false},false);
@@ -5071,6 +5265,7 @@ const Layers = (() => {
       (locked ? ' Destrave a posição para corrigir.' :
         ' O encaixe só reduz se necessário.'+(s.batch ? ' Usa o registro '+(Batch.index+1)+' e altera a camada em toda a lista.' : '')));
     $('ly-text-tools').hidden = !isText;
+    $('ly-style-copy').hidden = !isText || !list.some(other => other!==l && other.type==='text');
     $('ly-radius-row').hidden = !curved;
     if (isText) {
       if ($('ly-text').value !== l.text) $('ly-text').value = l.text;
@@ -6898,6 +7093,7 @@ const Studio=(()=>{
    '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
    '<p><strong>Revisar textos.</strong> No menu do nome do projeto, use Localizar e substituir para alterar várias artes com prévia. Em Camadas, use Verificar contraste para experimentar texto preto ou branco sobre o fundo atual.</p>'+
    '<p><strong>Camadas.</strong> Coloque textos, códigos ou fotos sobre a arte. Arraste para mover, use a pinça para redimensionar e toque no olho para ocultar. Após alinhar, use Travar posição para evitar movimentos acidentais.</p>'+
+   '<p><strong>Rótulos.</strong> Em Formato, use Medir pote ou garrafa. Passe uma tira de papel em volta da parte reta e meça a tira aberta. Informe a volta e a altura do rótulo. Confira a emenda com uma impressão de teste a 100%.</p>'+
    '<p><strong>Fotos.</strong> Em Imagens, escolha Editar imagem ou Recorte com IA e borracha. Em Formato, ative Figurinha para seguir a silhueta ou use Simular aplicação.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
    '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. Meus gabaritos permite levar as medidas para outro aparelho. Para combinar formatos em papel liso, ative Folha mista e use Comparar encaixes.</p>'+
@@ -7453,19 +7649,69 @@ const Batch=(()=>{
   search.oninput=mode.onchange=()=>{offset=0;draw()};
   $('reviewPrev').onclick=()=>{offset-=pageSize;draw()};
   $('reviewNext').onclick=()=>{offset+=pageSize;draw()};
-  return {load,selectedRows};
+  function expand(){
+   if(!box.open){box.open=true;draw()}
+  }
+  return {load,selectedRows,expand};
+ }
+ // Os atalhos só deslocam o foco. O rascunho, as seleções e a prévia ficam
+ // no mesmo formulário, e só o botão no final confirma a lista.
+ function batchNavigation(review){
+  const bar=$('batchJumps'),map=$('mapBatch'),content=$('batchContent');
+  const targets=[
+   ['batchJumpEntry','batchEntry'],['batchJumpReview','batchReviewTitle'],
+   ['batchJumpTable','reviewScroll'],['batchJumpColumns','batchColumns'],['batchJumpPreview','sampleBatch']
+  ];
+  const buttons=targets.map(([id])=>$(id));
+  function showData(visible){
+   map.hidden=!visible;
+   for(const b of buttons.slice(1))b.disabled=!visible;
+  }
+  showData(false);
+  buttons.forEach((b,i)=>{
+   b.onclick=()=>{
+    if(b.disabled)return;
+    let id=targets[i][1];
+    if(id==='batchReviewTitle'||id==='reviewScroll')review.expand();
+    if(id==='reviewScroll'&&$('reviewTable').hidden)id='reviewRange';
+    if(id==='sampleBatch'&&!$('batchError').hidden)id='batchError';
+    const target=$(id);
+    target.focus({preventScroll:true});
+    // A tabela rola dentro do formulário. Ao pedi-la, mostre o cabeçalho
+    // e o primeiro registro da página sem deslocar o diálogo ou os atalhos.
+    if(id==='reviewScroll'){target.scrollTop=0;target.scrollLeft=0}
+    const distance=target.getBoundingClientRect().top-content.getBoundingClientRect().top;
+    content.scrollTop=Math.max(0,content.scrollTop+distance-8);
+   };
+  });
+  bar.onkeydown=e=>{
+   if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+   const enabled=buttons.filter(b=>!b.disabled),index=enabled.indexOf(e.target);
+   if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+   e.preventDefault();
+   const next=e.key==='Home'?0:e.key==='End'?enabled.length-1:index+(e.key==='ArrowLeft'?-1:1);
+   enabled[(next+enabled.length)%enabled.length].focus();
+  };
+  return showData;
  }
  const demo='Nome;Turma;Quantidade\nAna Lima;3º A;2\nJoão Costa;4º B;1\nLia Silva;2º C;3';
  function open(edit=false,file=null){
   const previous=edit?s.batch:null;
   modal(previous?'Editar lista':'Importar planilha',
-   '<div class="batchBox"><p>Use Excel (.xlsx), CSV ou cole as células. A primeira linha dá nome às colunas.</p>'+
+   '<div class="batchBox"><div id="batchJumps" role="navigation" aria-label="Atalhos da planilha">'+
+   '<button type="button" id="batchJumpEntry" aria-controls="batchEntry">Entrada</button>'+
+   '<button type="button" id="batchJumpReview" aria-controls="batchReview">Revisar</button>'+
+   '<button type="button" id="batchJumpTable" aria-controls="reviewScroll">Tabela</button>'+
+   '<button type="button" id="batchJumpColumns" aria-controls="batchColumns">Colunas</button>'+
+   '<button type="button" id="batchJumpPreview" aria-controls="sampleBatch batchError makeBatch" aria-label="Prévia e confirmação">Prévia</button></div>'+
+   '<div id="batchContent"><div id="batchEntry" role="group" tabindex="-1" aria-label="Entrada da planilha">'+
+   '<p>Use Excel (.xlsx), CSV ou cole as células. A primeira linha dá nome às colunas.</p>'+
    '<div class="batchTools"><button id="pickCSV" class="outline">Escolher arquivo</button><button id="demoCSV" class="link">Usar exemplo</button>'+
    '<input hidden id="csvFile" type="file" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values,text/plain"></div>'+
    '<label class="batchSelect" id="sheetLine" hidden>Aba do Excel<select id="sheetChoice"></select></label>'+
    '<p id="sheetNote" hidden>Fórmulas usam os resultados salvos no arquivo. Confira datas, valores e zeros à esquerda.</p>'+
-   '<textarea id="rawCSV" spellcheck="false" maxlength="2000000" aria-label="Dados da planilha" placeholder="Nome;Turma;Quantidade&#10;Ana Lima;3º A;2"></textarea>'+
-   '<div id="mapBatch" hidden><details id="batchReview"><summary>Revisar registros <strong id="reviewCount"></strong></summary>'+
+   '<textarea id="rawCSV" spellcheck="false" maxlength="2000000" aria-label="Dados da planilha" placeholder="Nome;Turma;Quantidade&#10;Ana Lima;3º A;2"></textarea></div>'+
+   '<div id="mapBatch" hidden><details id="batchReview"><summary id="batchReviewTitle">Revisar registros <strong id="reviewCount"></strong></summary>'+
    '<div class="reviewFind"><input type="search" id="batchSearch" maxlength="120" placeholder="Buscar na lista" aria-label="Buscar em todas as colunas">'+
    '<select id="batchFilter" aria-label="Mostrar registros"><option value="">Todos</option><option value="yes">Marcados</option><option value="no">Desmarcados</option><option value="duplicates">Repetidos</option></select></div>'+
    '<div class="reviewFind reviewSort"><label>Ordenar por<select id="batchSort"></select></label>'+
@@ -7479,22 +7725,23 @@ const Batch=(()=>{
    '<div class="reviewActions"><button id="batchAll" class="link">Marcar todos</button><button id="batchNone" class="link">Limpar seleção</button>'+
    '<button id="batchOnly" class="outline" hidden>Marcar só os resultados</button></div>'+
    '<p>Toque para editar e deslize para ver as colunas. Os números indicam os registros de origem. A busca só filtra a tela. A ordem vale para todos os marcados na impressão.</p>'+
-   '<div id="reviewScroll"><table id="reviewTable" aria-label="Registros da planilha"><thead><tr id="reviewHead"></tr></thead><tbody id="reviewRows"></tbody></table></div>'+
+   '<div id="reviewScroll" role="region" tabindex="0" aria-label="Tabela de registros"><table id="reviewTable" aria-label="Registros da planilha"><thead><tr id="reviewHead"></tr></thead><tbody id="reviewRows"></tbody></table></div>'+
    '<button id="reviewReorder" class="outline" hidden>Atualizar tabela</button>'+
    '<div class="reviewNav"><button id="reviewPrev" class="outline" aria-label="Registros anteriores">‹</button>'+
-   '<span id="reviewRange" role="status"></span><button id="reviewNext" class="outline" aria-label="Próximos registros">›</button></div></details>'+
+   '<span id="reviewRange" role="status" tabindex="-1"></span><button id="reviewNext" class="outline" aria-label="Próximos registros">›</button></div></details>'+
    '<p id="reviewReset" role="status" hidden></p><p id="reviewOrder" role="status" hidden></p>'+
-   '<h3>Dados das etiquetas</h3>'+
+   '<h3 id="batchColumns" tabindex="-1">Dados das etiquetas</h3>'+
    '<label class="batchSelect" id="outputLine">Criar com<select id="batchOutput"><option value="">Textos da lista</option><option value="qr">QR Code por registro</option>'+
    '<option value="code128">Code 128 por registro</option><option value="ean13">EAN-13 por registro</option></select></label><div id="fieldMap"></div>'+
    '<label class="toggle" id="useLabelLine"><span>Usar a arte selecionada</span><input type="checkbox" id="useLabel" aria-describedby="artInfo"></label>'+
-   '<p id="artInfo"></p><div id="sampleBatch"><canvas id="batchCanvas" aria-label="Exemplo da primeira etiqueta"></canvas>'+
+   '<p id="artInfo"></p><div id="sampleBatch" role="group" tabindex="-1" aria-labelledby="rowTitle" aria-describedby="previewBatch"><canvas id="batchCanvas" aria-label="Exemplo da primeira etiqueta"></canvas>'+
    '<div><strong id="rowTitle"></strong><p id="previewBatch"></p></div></div><p id="reviewNotice" role="status" hidden></p></div>'+
-   '<p role="alert" id="batchError" hidden></p>'+
-   '<button id="makeBatch" class="primary" disabled>'+(previous?'Atualizar lista':'Criar projeto com a lista')+'</button></div>');
+   '<p role="alert" id="batchError" tabindex="-1" hidden></p>'+
+   '<button id="makeBatch" class="primary" disabled>'+(previous?'Atualizar lista':'Criar projeto com a lista')+'</button></div></div>');
   const area=$('rawCSV'),error=$('batchError'),button=$('makeBatch'),controls=$('fieldMap'),use=$('useLabel');
   const editingArt=selected(),output=$('batchOutput'),sheet=$('sheetChoice');
   const review=reviewRows(area,previous,configure);
+  const showData=batchNavigation(review);
   const slots=editingArt.layers.filter(l=>l.type==='text'&&!l.hidden).length;
   let wantsArt=!s.batch;
   $('outputLine').hidden=!!previous;
@@ -7551,13 +7798,13 @@ const Batch=(()=>{
    }
   }
   function loadData(){
-   clearTimeout(timer);$('mapBatch').hidden=true;
+   clearTimeout(timer);showData(false);
    if(!area.value.trim()){error.hidden=true;button.disabled=true;return}
    try{
     const data=parseCSV(area.value);
     review.load(data);
     if(inputs&&data.headers.length===parsed.headers.length&&data.headers.every((h,i)=>h===parsed.headers[i])){
-     parsed=data;$('mapBatch').hidden=false;configure();return;
+     parsed=data;showData(true);configure();return;
     }
     parsed=data;
     // A lista exportada pode já ter um campo de texto chamado “Quantidade” ou “Cópias”.
@@ -7573,7 +7820,7 @@ const Batch=(()=>{
      sel.value=String(i===3?qty:(textCols[i]??(i===0?0:-1)));
      sel.onchange=configure;wrap.append(sel);controls.append(wrap);return sel;
     });
-    $('mapBatch').hidden=false;configure();
+    showData(true);configure();
    }catch(e){fail(e.message)}
   }
   function resetSheet(){
@@ -7583,7 +7830,7 @@ const Batch=(()=>{
    if(!workbook)return;
    const id=++readId;
    clearTimeout(timer);prepared=null;button.disabled=true;error.hidden=true;
-   $('mapBatch').hidden=true;area.value='';
+   showData(false);area.value='';
    try{
     const data=await workbook.sheet(+sheet.value);
     if(!area.isConnected||id!==readId)return;
@@ -7593,7 +7840,7 @@ const Batch=(()=>{
   async function read(file){
    if(!file)return;
    const id=++readId;
-   clearTimeout(timer);prepared=null;button.disabled=true;resetSheet();$('mapBatch').hidden=true;
+   clearTimeout(timer);prepared=null;button.disabled=true;resetSheet();showData(false);
    try{
     if(file.size>MAX_SIZE)throw Error('Use um arquivo de até 2 MB.');
     const bytes=await file.arrayBuffer();
@@ -7619,7 +7866,7 @@ const Batch=(()=>{
   $('csvFile').onchange=e=>{read(e.target.files[0]);e.target.value=''};
   $('demoCSV').onclick=()=>{readId++;resetSheet();output.value='';sourceName='Etiquetas da planilha';area.value=demo;loadData()};
   area.oninput=()=>{
-   readId++;button.disabled=true;prepared=null;clearTimeout(timer);$('mapBatch').hidden=true;
+   readId++;button.disabled=true;prepared=null;clearTimeout(timer);showData(false);
    timer=setTimeout(()=>{if(area.isConnected)loadData()},140);
   };
   use.onchange=()=>{wantsArt=use.checked;configure()};
@@ -7657,7 +7904,9 @@ const Batch=(()=>{
   $('batchSummary').hidden=!batch;
   txt('counts',batch?'Editar lista':'Editar por imagem');
   if(batch!==currentBatch){
-   currentBatch=batch;recordIndex=0;
+   // Edição de célula e desfazer mantêm a coleção de campos da mesma lista.
+   if(!batch||batch.fields!==currentBatch?.fields||!batch.rows[recordIndex])recordIndex=0;
+   currentBatch=batch;
    const select=$('rowPick');select.replaceChildren();
    if(batch){
     batch.rows.forEach(({values,qty},i)=>select.add(new Option((i+1)+'. '+values.filter(Boolean).join(' · ').slice(0,72)+' × '+qty,String(i))));
@@ -12100,10 +12349,11 @@ const Inspect=(()=>{
 // Conferência local da lista. Cada registro tem uma prévia, mesmo quando se repete na folha.
 const Records=(()=>{
  const fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const entry=({values,qty},index,pages=[])=>({
+  index,qty,name:values.filter(Boolean).join(' · '),search:fold(values.join(' ')),pages
+ });
  function indexRows(batch,sheet){
-  const rows=batch.rows.map(({values,qty},index)=>({
-   index,qty,name:values.filter(Boolean).join(' · '),search:fold(values.join(' ')),pages:[]
-  }));
+  const rows=batch.rows.map((row,i)=>entry(row,i));
   // Cortar e empilhar pode distribuir um único nome em folhas não consecutivas.
   if(sheet&&!sheet.error)for(let p=0;p<sheet.pages;p++){
    for(const {id} of sheet.cells(p)){
@@ -12140,20 +12390,103 @@ const Records=(()=>{
   // Mesmos limites e medidas da revisão do PDF, só para o registro visível.
   return Preflight.inspect(state,sheet,images,()=>base,undefined,new Set([index]));
  }
+ // Copie só a linha em edição. A lista original ainda pertence ao histórico.
+ function editBatch(project,index,values){
+  const batch=project.batch,original=batch?.rows[index];
+  if(!Number.isInteger(index)||!original||!Array.isArray(values)||values.length!==batch.fields.length)
+   throw Error('Abra o registro novamente para editar.');
+  const edited=Array.from(values,(value,i)=>{
+   if(typeof value!=='string'||/[\0\uD800-\uDFFF]/u.test(value))throw Error('Confira os caracteres do campo “'+batch.fields[i]+'”.');
+   return value===original.values[i]?value:value.trim().replace(/[\r\n\t]+/g,' ');
+  });
+  if(edited.every((v,i)=>v===original.values[i]))return batch;
+  const row={...original,values:edited};
+  Batch.validate({fields:batch.fields,rows:[row]},[index]);
+  const next={...batch,rows:batch.rows.slice()};
+  next.rows[index]=row;
+  Codes.validateProject({...project,batch:next});
+  return next;
+ }
+ function editor(project,sheet,row,image,saved){
+  const {index,qty}=row,original=project.batch,values=original.rows[index].values;
+  const box=document.createElement('dialog');
+  box.id='recordEditor';
+  box.setAttribute('aria-labelledby','recordEditorTitle');
+  box.setAttribute('aria-describedby','recordScope');
+  box.innerHTML='<form><h2 id="recordEditorTitle">Editar registro #'+(index+1)+'</h2>'+
+   '<p id="recordScope">'+(qty===1?'A mudança vale só para esta etiqueta.':'A mudança vale para as '+qty+' cópias deste registro.')+' O arquivo original continua igual.</p>'+
+   '<div class="recordDraft"><div class="recordSample"><canvas id="recordPreview" role="img" aria-label="Prévia da etiqueta"></canvas>'+
+   '<p id="recordError" role="alert"></p></div><div id="recordFields"></div></div>'+
+   '<details hidden><summary></summary><ul></ul></details>'+
+   '<div class="recordButtons"><button type="button" class="outline" id="recordCancel">Cancelar</button>'+
+   '<button type="submit" class="primary" id="recordSave" disabled>Salvar</button></div></form>';
+  const find=selector=>box.querySelector(selector),form=find('form'),save=find('#recordSave');
+  const preview=find('canvas'),error=find('#recordError'),notes=find('details'),list=find('ul');
+  const inputs=original.fields.map((field,i)=>{
+   const label=document.createElement('label'),input=document.createElement('input');
+   label.textContent=field;
+   input.id='recordField'+i;input.type='text';input.autocomplete='off';input.autocapitalize='off';
+   input.value=values[i];input.defaultValue=input.value;
+   input.setAttribute('aria-describedby','recordError');
+   label.append(input);find('#recordFields').append(label);return input;
+  });
+  let frame;
+  function refresh(){
+   cancelAnimationFrame(frame);
+   save.disabled=true;notes.hidden=true;
+   if(!box.open)return;
+   try{
+    if(s!==project||s.batch!==original||busy||importing)throw Error('A lista mudou. Feche a galeria e abra o registro novamente.');
+    const batch=editBatch(project,index,inputs.map((el,i)=>el.value===el.defaultValue?values[i]:el.value));
+    const warnings=draw(preview,{...project,batch},sheet,index,image());
+    error.textContent='';preview.hidden=false;
+    list.replaceChildren();
+    if(warnings.length){
+     find('summary').textContent=warnings.length+(warnings.length===1?' aviso de impressão':' avisos de impressão');
+     for(const {title,message} of warnings){
+      const li=document.createElement('li');
+      li.textContent=title+' · '+message;list.append(li);
+     }
+     notes.hidden=false;
+    }
+    save.disabled=batch===original;
+    return batch;
+   }catch(e){
+    error.textContent=e.message;preview.hidden=true;
+   }
+  }
+  form.oninput=()=>{
+   cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(refresh);
+  };
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const batch=refresh();
+   if(!batch||batch===original)return;
+   update({batch});
+   box.close();saved(index,original,batch);
+  };
+  find('#recordCancel').onclick=()=>box.close();
+  box.addEventListener('close',()=>{cancelAnimationFrame(frame);box.remove()},{once:true});
+  document.body.append(box);box.showModal();
+  Promise.resolve(fontsLoaded).then(refresh);
+ }
  function open(){
   if(!s.batch||busy||importing||!ready())return;
-  const project=s,sheet=L,items=indexRows(project.batch,sheet);
+  let project=s;
+  const sheet=L,items=indexRows(project.batch,sheet);
   const dialog=document.createElement('dialog');
   dialog.id='records';
   dialog.setAttribute('aria-labelledby','recordsTitle');
   dialog.innerHTML='<div class="title"><h2 id="recordsTitle">Conferir etiquetas</h2><button autofocus class="exitRecords">Fechar</button></div>'+
    '<input type="search" placeholder="Buscar dados ou nº (#12)" aria-label="Buscar nas etiquetas" maxlength="180" autocomplete="off">'+
-   '<p>Toque na arte para abrir o registro. A busca mantém a lista de impressão intacta.</p>'+
+   '<div class="recordNotice"><p role="status">Toque na arte para abrir o registro ou em Editar para corrigir os dados.</p>'+
+   '<button type="button" hidden id="recordUndo">Desfazer</button></div>'+
    '<div class="recordPages"><button class="outline">Anteriores</button><strong role="status"></strong><button class="outline">Próximas</button></div>'+
    '<div class="recordGrid" role="list" aria-label="Prévia dos registros"></div>';
   const search=dialog.querySelector('input'),grid=dialog.querySelector('.recordGrid');
-  const [close,back,next]=dialog.querySelectorAll('button');
-  const count=dialog.querySelector('[role=status]');
+  const [close,undo,previous,next]=dialog.querySelectorAll('button');
+  const count=dialog.querySelector('.recordPages strong'),notice=dialog.querySelector('.recordNotice p');
   const size=matchMedia('(max-width:600px)').matches?4:8;
   let start=Batch.index,version=0,base,frame;
   function el(tag,parent,text){
@@ -12161,13 +12494,36 @@ const Records=(()=>{
    if(text!==undefined)child.textContent=text;
    parent.append(child);return child;
   }
+  const image=()=>base??=getArt(project.arts[0]);
+  function refreshRow(index,message){
+   // As quantidades e posições permanecem iguais. Reaplique a busca com os dados atuais.
+   items[index]=entry(project.batch.rows[index],index,items[index].pages);
+   const scroll=grid.scrollTop;
+   show();grid.scrollTop=scroll;
+   const edit=grid.querySelector('#recordEdit'+index);
+   notice.textContent=message+(!edit?' Fora desta página ou busca.':'');
+   (edit||(!undo.hidden?undo:search)).focus({preventScroll:true});
+   if(edit)edit.scrollIntoView({block:'nearest'});
+  }
+  function saved(index,before,after){
+   undo.hidden=false;
+   undo.onclick=()=>{
+    undo.hidden=true;
+    if(s!==project||s.batch!==after||back.at(-1)?.batch!==before){
+     notice.textContent='A lista mudou. Abra a galeria novamente.';return;
+    }
+    travel(back,forward);project=s;
+    refreshRow(index,'Alteração do registro #'+(index+1)+' desfeita.');
+   };
+   refreshRow(index,'Registro #'+(index+1)+' salvo.');
+  }
   function show(){
    const request=++version;
    cancelAnimationFrame(frame);
    const {length,from,rows}=windowOf(items,search.value,start,size);
    start=from;
    count.textContent=length===1?'1 resultado':length?(start+1)+'–'+(start+rows.length)+' de '+length:'0 de '+items.length;
-   back.disabled=!start;next.disabled=start+rows.length>=length;
+   previous.disabled=!start;next.disabled=start+rows.length>=length;
    grid.replaceChildren();grid.scrollTop=0;
    if(!length){
     el('p',grid,'Nenhum registro encontrado. Tente outro texto ou use # seguido do número do registro.');
@@ -12195,10 +12551,13 @@ const Records=(()=>{
      button.setAttribute('aria-describedby',label.id);
     }
     button.setAttribute('aria-label','Abrir registro '+(row.index+1)+' · '+row.name+' × '+row.qty);
+    const edit=el('button',card,'Editar');
+    edit.className='recordEdit';edit.id='recordEdit'+row.index;
+    edit.setAttribute('aria-label','Editar registro '+(row.index+1));
+    edit.onclick=()=>editor(project,sheet,row,image,saved);
     return ()=>{
      try{
-      base??=getArt(project.arts[0]);
-      const warnings=draw(canvas,project,sheet,row.index,base);
+      const warnings=draw(canvas,project,sheet,row.index,image());
       if(warnings.length){
        const details=el('details',card);
        el('summary',details,warnings.length+(warnings.length===1?' aviso':' avisos'));
@@ -12223,8 +12582,8 @@ const Records=(()=>{
     if(dialog.open&&request===version)frame=requestAnimationFrame(paint);
    });
   }
-  back.onclick=()=>{start-=size;show();if(back.disabled)next.focus()};
-  next.onclick=()=>{start+=size;show();if(next.disabled)back.focus()};
+  previous.onclick=()=>{start-=size;show();if(previous.disabled)next.focus()};
+  next.onclick=()=>{start+=size;show();if(next.disabled)previous.focus()};
   search.oninput=()=>{start=0;show()};
   close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
@@ -12233,7 +12592,7 @@ const Records=(()=>{
   document.body.append(dialog);
   dialog.showModal();show();
  }
- return {open,indexRows,windowOf,pageText,draw};
+ return {open,indexRows,windowOf,pageText,draw,editBatch};
 })();
 </script>
 <script>'use strict';
@@ -12385,6 +12744,7 @@ const Finder=(()=>{
     ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes','open'],
     ['Exportar lista em CSV','image','Exportar CSV','batchExport','baixar dados excel planilha registros','open'],
     ['Alterar tamanho da etiqueta','shape','Formato da etiqueta','shapeSize','formato medida diâmetro largura altura redonda circular retangular oval mm'],
+    ['Medir pote ou garrafa','shape','Medir pote ou garrafa','wrapOpen','rótulo embalagem cilíndrica frasco diâmetro circunferência volta emenda sobrepor cm','open'],
     ['Escolher cor de fundo','shape','Escolher cor','paletteOpen','cores mudar fundo etiqueta paleta conta gotas','open'],
     ['Adicionar moldura','shape','Molduras','framesOpen','borda desenho decorar enfeite','open'],
     ['Criar figurinha','shape','Figurinha','stickerToggle','adesivo sticker recorte contorno borda branca'],
@@ -12825,6 +13185,125 @@ const PartyEdit=(()=>{
 })();
 </script>
 <script>'use strict';
+// Da embalagem cilíndrica para o retângulo de corte. Só a medida final
+// é arredondada, na mesma precisão do editor.
+const Wrap=(()=>{
+ function number(raw){
+  const str=String(raw).trim();
+  return /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(str)?Number(str.replace(',','.')):NaN;
+ }
+ function measure({method,unit,length,height,seam,offset}){
+  const scale=unit==='cm'?10:1,span=number(length)*scale,h=number(height)*scale;
+  const delta=seam==='join'?0:number(offset);
+  if(!(span>0&&Number.isFinite(span)))throw Error('Informe a medida do pote ou da garrafa.');
+  if(!(h>=5&&h<=500))throw Error('Use uma altura entre 5 e 500 mm.');
+  const circumference=method==='diameter'?Math.PI*span:span;
+  if(!(delta>=0&&delta<circumference))throw Error('A emenda deve ser menor que uma volta completa.');
+  const w=circumference+(seam==='overlap'?delta:-delta);
+  if(!(w>=5&&w<=500))throw Error('A largura final precisa ficar entre 5 e 500 mm.');
+  return {circumference,w:+w.toFixed(2),h:+h.toFixed(2)};
+ }
+ function plan(source,{w,h},orientation){
+  const format={shape:'rect',w,h,radius:0},patch={...format,orientation};
+  const active=source.arts[source.active];
+  if(source.mixed&&active.sticker||!source.mixed&&source.arts.some(a=>a.sticker))
+   return {error:'Desative Figurinha nas artes afetadas para usar o corte retangular.'};
+  if(source.skip||source.omit?.length)
+   return {error:'Há posições reservadas. Em Folha, reinicie as posições antes de mudar o corte.'};
+  // A prévia reproduz applyPatch sem tocar na arte nem na pilha de desfazer.
+  const draft=source.mixed?{...source,orientation,arts:source.arts.map(a=>
+   a===active?{...a,format:{...a.format,...format}}:a)}:{...source,...patch};
+  const grid=layout(draft);
+  if(grid.error)return {error:grid.error};
+  if(source.mixed&&!active.qty&&(w>grid.width-2*source.mx||h>grid.height-2*source.my))
+   return {error:'O rótulo sem cópias não cabe nesta folha.'};
+  return {grid,patch,draft};
+ }
+ function open(){
+  if(importing||busy||!ready())return;
+  const source=s,current=selected();
+  modal('Medir pote ou garrafa','<div class="wrapForm">'+
+   '<div class="wrapGuide"><svg viewBox="0 0 88 82" aria-hidden="true">'+
+    '<g stroke="var(--muted)" fill="var(--panel,#fff)"><path d="M14 16h48v4c0 6 6 6 6 15v32c0 13-60 13-60 0V35c0-9 6-9 6-15z"/>'+
+    '<path d="M12 11v6c0 10 52 10 52 0v-6z"/><ellipse cx="38" cy="11" rx="26" ry="7"/></g>'+
+    '<path fill="var(--pale)" d="M8 34c0 13 60 13 60 0v28c0 13-60 13-60 0z"/>'+
+    '<path d="M76 34h7m-3 0v28m-4 0h7"/>'+
+    '<g id="wrapTape"><path d="M4 46c0 16 68 16 68 0"/><path stroke-dasharray="3 4" d="M4 46c0-13 68-13 68 0"/></g>'+
+    '<path id="wrapDiameter" d="M12 47h52m-5-4 5 4-5 4m-42-8-5 4 5 4"/></svg>'+
+    '<p id="wrapHelp"></p></div>'+
+   '<div class="wrapRow"><label>Como mediu?<select id="wrapMethod"><option value="around">Volta completa</option><option value="diameter">Diâmetro</option></select></label>'+
+    '<label>Unidade<select id="wrapUnit"><option>mm</option><option>cm</option></select></label></div>'+
+   '<div class="wrapRow wrapSplit"><label><span id="wrapLabel">Volta (mm)</span><input inputmode="decimal" id="wrapLength" maxlength="12" placeholder="Ex. 180" aria-describedby="wrapHelp"></label>'+
+    '<label><span id="wrapHigh">Altura (mm)</span><input inputmode="decimal" id="wrapHeight" maxlength="12"></label></div>'+
+   '<div class="wrapRow"><label>Encontro das pontas<select id="wrapSeam"><option value="gap">Deixar espaço</option><option value="join">Unir pontas</option><option value="overlap">Sobrepor</option></select></label>'+
+    '<label id="wrapAdjust"><span id="wrapAmount">Folga (mm)</span><input inputmode="decimal" id="wrapOffset" maxlength="9" value="3"></label></div>'+
+   '<label>Orientação da folha<select id="wrapPaper"><option value="portrait">Retrato</option><option value="landscape">Paisagem</option></select></label>'+
+   '<div class="wrapResult" role="status"><strong id="wrapSize"></strong><p id="wrapFit"></p></div>'+
+   '<p id="wrapTarget"></p><button id="wrapApply" class="primary" disabled>Aplicar medidas</button></div>');
+  const method=$('wrapMethod'),unit=$('wrapUnit'),len=$('wrapLength'),height=$('wrapHeight');
+  const seam=$('wrapSeam'),offset=$('wrapOffset'),paper=$('wrapPaper'),apply=$('wrapApply');
+  height.value=fmt(L.h);paper.value=source.orientation;
+  const names={portrait:'Retrato',landscape:'Paisagem'};
+  const scope=source.mixed?'Só na arte “'+artName(current)+'”'+(!current.qty?' (sem cópias)':''):
+   source.batch?'Em toda a lista':source.arts.length===1?'Na arte atual':'Em todas as '+source.arts.length+' artes';
+  txt('wrapTarget',scope+'. Confira a posição dos textos e teste em papel a 100%.');
+  let timer,preview,lastUnit=unit.value;
+  function refresh(){
+   clearTimeout(timer);preview=null;apply.disabled=true;
+   if(source!==s||!apply.isConnected)return;
+   const diameter=method.value==='diameter';
+   $('wrapTape').style.display=diameter?'none':'';
+   $('wrapDiameter').style.display=diameter?'':'none';
+   txt('wrapHelp',diameter?'Meça de uma borda à outra pelo centro da base. Use só em embalagens cilíndricas, na parte reta.':
+    'Passe uma tira de papel na parte reta do cilindro. Marque uma volta e meça a tira aberta.');
+   txt('wrapLabel',(diameter?'Diâmetro':'Volta')+' ('+unit.value+')');
+   txt('wrapHigh','Altura ('+unit.value+')');
+   len.placeholder='Ex. '+(diameter?60:180)/(unit.value==='cm'?10:1);
+   $('wrapAdjust').hidden=seam.value==='join';
+   txt('wrapAmount',seam.value==='gap'?'Folga (mm)':'Sobrepor (mm)');
+   txt('wrapSize','Rótulo retangular');
+   try{
+    const size=measure({method:method.value,unit:unit.value,length:len.value,height:height.value,seam:seam.value,offset:offset.value});
+    txt('wrapSize',fmt(size.w)+' × '+fmt(size.h)+' mm');
+    const result=plan(source,size,paper.value);
+    if(result.error){
+     const alt=paper.value==='portrait'?'landscape':'portrait';
+     if(!plan(source,size,alt).error)throw Error('Não cabe nesta orientação. Escolha '+names[alt]+' para encaixar.');
+     throw Error(result.error);
+    }
+    const {grid,patch}=result;
+    const status=(grid.mixed?'Folha mista':grid.per+' por folha')+' · '+grid.pages+(grid.pages===1?' folha':' folhas');
+    if(!Object.keys(patch).some(key=>setting(key)!==patch[key]))throw Error(status+'. Essas medidas já estão em uso.');
+    txt('wrapFit','Volta de '+fmt(size.circumference)+' mm. '+status+'.');
+    preview=patch;apply.disabled=false;
+   }catch(e){txt('wrapFit',e.message)}
+  }
+  unit.onchange=()=>{
+   if(lastUnit!==unit.value){
+    for(const field of [len,height]){
+     const n=number(field.value);
+     if(Number.isFinite(n))field.value=String(+(n*(unit.value==='cm'?.1:10)).toFixed(10)).replace('.',',');
+    }
+    lastUnit=unit.value;
+   }
+   refresh();
+  };
+  method.onchange=()=>{len.value='';refresh();len.focus()};
+  paper.onchange=seam.onchange=refresh;
+  for(const field of [len,height,offset])field.oninput=()=>{
+   clearTimeout(timer);apply.disabled=true;timer=setTimeout(refresh,110);
+  };
+  apply.onclick=()=>{
+   refresh();if(!preview)return;
+   $('dialog').close();update(preview);
+   notify('Rótulo ajustado. Use Desfazer para voltar.');
+  };
+  refresh();
+ }
+ return {measure,plan,open};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
@@ -13183,6 +13662,7 @@ for(const el of all('[data-swatch]')){
  el.querySelector('input').oninput=e=>update({[k]:e.target.value},k);
 }
 $('size').onchange=e=>update(paperChange(e.target.value,L));
+$('wrapOpen').onclick=()=>Wrap.open();
 $('center').onclick=()=>update({dx:0,dy:0});
 $('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain',flipX:false,flipY:false,fitRotated:true});
 for(const b of all('[data-flip]'))b.onclick=()=>update({[b.dataset.flip]:!setting(b.dataset.flip)});

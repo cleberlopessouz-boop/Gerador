@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="./finder.css">
 <link rel="stylesheet" href="./fill.css">
 <link rel="stylesheet" href="./partyedit.css">
+<link rel="stylesheet" href="./wrap.css">
 </head>
 <body>
 <header>
@@ -155,6 +156,7 @@
     <div class="sizes" id="sizes"><button>20</button><button>25</button><button>28,28</button><button>30</button><button>40</button><button>50</button></div>
     <div data-slider="radius" data-label="Raio dos cantos" data-unit="mm"></div>
     <p id="fits"></p>
+    <button type="button" id="wrapOpen" class="outline" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v3H6zM7 6l-2 3v10q0 2 2 2h10q2 0 2-2V9l-2-3M5 10h14M5 17h14M9 10v3m3-3v2m3-2v3"/></svg>Medir pote ou garrafa</button>
    </div>
    <div class="group">
     <div class="title"><h2>Fundo da etiqueta</h2><button class="link" id="openPNG">Exportar PNG</button></div>
@@ -314,5 +316,6 @@
 <script src="./finder.js"></script>
 <script src="./fill.js"></script>
 <script src="./partyedit.js"></script>
+<script src="./wrap.js"></script>
 <script src="./app.js"></script>
 </body></html>

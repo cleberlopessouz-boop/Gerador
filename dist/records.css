@@ -7,25 +7,48 @@
 #records .title{justify-content:space-between;gap:6px}
 #records h2{margin:0}
 #records .exitRecords{color:var(--brand);background:var(--pale);min-height:40px}
-#records input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);font-size:16px;background:var(--soft)}
-#records p{margin:0;color:var(--muted);font-size:.89rem}
+:is(#records,#recordEditor) input{width:100%;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);font-size:16px;background:var(--soft)}
+:is(#records,#recordEditor) p{margin:0;color:var(--muted);font-size:.89rem}
+.recordNotice{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#records #recordUndo{color:var(--brand);background:var(--pale);min-height:40px}
 .recordPages{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:.9rem}
 .recordPages button{font-size:.86rem;padding:0 10px}
 .recordPages strong{text-align:center;font-variant-numeric:tabular-nums}
 .recordGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;align-content:start;overflow:auto;overscroll-behavior:contain;padding:5px;min-height:0;scrollbar-gutter:stable}
 .recordGrid>p{grid-column:1/-1;padding:24px 2px;text-align:center}
-.recordGrid button{display:flex;flex-direction:column;gap:6px;width:100%;height:100%;padding:8px 10px;border:1px solid var(--edge);border-radius:13px;white-space:normal;background:var(--soft)}
+.recordGrid button{display:flex;flex-direction:column;gap:6px;width:100%;padding:8px 10px;border:1px solid var(--edge);border-radius:13px;white-space:normal;background:var(--soft)}
+.recordGrid .recordEdit{min-height:40px;margin-top:5px;padding:6px;border-radius:10px;background:transparent;color:var(--brand)}
 .recordGrid button[aria-current]{border-color:var(--brand);background:var(--pale)}
 .recordGrid button>span{display:flex;justify-content:space-between;width:100%;color:var(--muted);font-weight:400}
 .recordGrid canvas{width:100%;height:clamp(75px,18vh,144px);object-fit:contain;filter:drop-shadow(0 1px 3px #25223222)}
 .recordGrid strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
 .recordGrid small{font-size:.8rem;color:var(--muted);font-weight:400}
 .recordGrid details{overflow-wrap:anywhere;margin-top:5px}
-.recordGrid summary{cursor:pointer;background:#fff0cf;color:#7c4907;padding:8px;border-radius:10px;font-size:.86rem;font-weight:700}
-.recordGrid summary:focus-visible{outline:3px solid #9d8aff;outline-offset:1px}
+:is(.recordGrid,#recordEditor) summary{cursor:pointer;background:#fff0cf;color:#7c4907;padding:8px;border-radius:10px;font-size:.86rem;font-weight:700}
+:is(.recordGrid,#recordEditor) summary:focus-visible{outline:3px solid #9d8aff;outline-offset:1px}
 #records .recordGrid details p{font-size:.81rem;margin:6px 2px}
 .recordGrid details b{display:block;color:var(--ink)}
-.dark .recordGrid summary{background:#483923;color:#ffdf9a}
+.dark :is(.recordGrid,#recordEditor) summary{background:#483923;color:#ffdf9a}
+#recordEditor{width:min(530px,95vw);max-width:95vw;max-height:93dvh;overflow:auto;overscroll-behavior:contain;padding:20px}
+#recordEditor form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#recordEditor h2{margin:0}
+.recordDraft{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;gap:15px}
+.recordSample{--sampleHeight:clamp(120px,27vh,205px);display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:var(--sampleHeight)}
+#recordPreview{width:100%;height:var(--sampleHeight);object-fit:contain;filter:drop-shadow(0 1px 3px #25223222)}
+#recordFields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-column:2}
+#recordFields label{font-size:.89rem;overflow-wrap:anywhere}
+#recordFields input{display:block;margin-top:4px}
+#recordEditor #recordError{color:var(--ink);border-left:3px solid var(--brand);padding-left:10px;overflow-wrap:anywhere}
+#recordError:empty{display:none}
+#recordEditor ul{padding-left:20px;font-size:.86rem;overflow-wrap:anywhere;margin:8px 0}
+.recordButtons{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.recordButtons button{min-height:44px}
+@media(max-width:465px){
+ #recordEditor{padding:15px}
+ #recordEditor h2{font-size:1.1rem}
+ .recordDraft{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .recordSample{--sampleHeight:clamp(78px,21dvh,156px)}
+}
 @media(max-width:735px){
  #records{padding:12px 10px;gap:8px}
  .recordGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;scrollbar-gutter:auto}
@@ -38,6 +61,6 @@
 @media(max-height:485px){
  #records{padding:7px 12px}
  #records[open]{gap:5px}
- #records>p{display:none}
+ #records .recordNotice:has(#recordUndo[hidden]){display:none}
  #records input{padding-block:6px}
 }

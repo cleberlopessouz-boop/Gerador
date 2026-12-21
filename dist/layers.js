@@ -274,7 +274,7 @@ const Layers = (() => {
       '<button id="ly-mm">Manter em mm</button><button id="ly-fit">Proporcional</button></div>'+
       '<p id="ly-scale-note"></p>'+
       '<label class="ly-check"><input id="ly-all" type="checkbox">Todas as disponíveis</label>'+
-      '<div id="ly-targets" role="group" aria-label="Artes de destino"></div>'+
+      '<div id="ly-targets" class="ly-target-list" role="group" aria-label="Artes de destino"></div>'+
       '<p role="status" id="ly-summary"></p><button id="ly-apply" class="primary">Copiar camada</button></div>');
     const source = layer.type === 'text' ? layer.text.trim() || 'Texto vazio' : layer.file;
     txt('ly-source',artName(selected())+' · '+source+(layer.hidden ? ' · Oculta' : '')+
@@ -347,6 +347,119 @@ const Layers = (() => {
     $('dialog').addEventListener('close',() => box.remove(),{once:true});
     preview('mm');
   }
+  // Compare a aparência efetiva. Projetos antigos podem omitir a fonte, os
+  // efeitos desligados e as medidas padrão. A cópia só troca os campos visuais.
+  function withTextStyle(target,source) {
+    if (target.locked) return target;
+    const next = {...target};
+    let changed = false;
+    function take(key,fallback,enabled=true) {
+      const value = l => colorValue(l[key]) ? l[key].toLowerCase() : l[key] ?? fallback;
+      if (enabled && value(target) !== value(source)) changed = true;
+      if (source[key] === undefined) delete next[key];
+      else next[key] = source[key];
+    }
+    take('font','DM');
+    take('bold',false);
+    take('color');
+    for (const [key,,,initial,max] of effects) {
+      take(key,'');
+      if (max) take(key+'Size',initial,!!source[key]);
+    }
+    return changed ? next : target;
+  }
+  function layerPreview(canvas,grid,art,layers,batch,row) {
+    const piece = Batch.forRow({...art,layers},batch,row,grid);
+    const ratio = 440/Math.max(grid.w,grid.h);
+    canvas.width = Math.max(1,Math.round(grid.w*ratio));
+    canvas.height = Math.max(1,Math.round(grid.h*ratio));
+    paintLabel(canvas,grid,{...s,...formatOf(s),...piece},getArt(art));
+    return piece.layers;
+  }
+  function copyTextStyle() {
+    const art = selected(), initial = allLayers(), source = current();
+    if (source?.type !== 'text' || !initial.some(l => l !== source && l.type === 'text')) return;
+    if (busy || loading || importing || !ready()) return notify('Aguarde o carregamento e tente de novo.');
+    const grid = L, batch = s.batch, row = Batch.index;
+    modal('Copiar estilo de texto',
+      '<div id="ly-style-box"><p id="ly-style-source"></p>'+
+      '<p>Copie fonte, negrito, cor e efeitos. Cada texto mantém seu tamanho, posição e curva.</p>'+
+      '<canvas id="ly-style-preview" aria-label="Prévia da etiqueta com o estilo escolhido"></canvas>'+
+      '<p id="ly-style-batch" hidden></p>'+
+      '<label class="ly-check"><input type="checkbox" id="ly-style-all">Todos os disponíveis</label>'+
+      '<div id="ly-style-targets" class="ly-target-list" role="group" aria-label="Textos de destino"></div>'+
+      '<p id="ly-style-info" role="status"></p>'+
+      '<button class="primary" id="ly-style-apply" disabled>Aplicar estilo</button></div>');
+    const list = $('ly-style-targets'), all = $('ly-style-all'), apply = $('ly-style-apply');
+    const title = i => (initial.length-i)+' · '+(initial[i].text.trim() || 'Texto vazio');
+    txt('ly-style-source','Estilo da camada '+title(initial.indexOf(source)));
+    if (batch) {
+      $('ly-style-batch').hidden = false;
+      txt('ly-style-batch','Prévia do registro '+(row+1)+'. O estilo vale para toda a lista.');
+    }
+    const fields = [];
+    for (let i=initial.length-1;i>=0;i--) {
+      const target = initial[i];
+      if (target === source || target.type !== 'text') continue;
+      const next = withTextStyle(target,source);
+      const label = document.createElement('label');
+      label.innerHTML = '<input type="checkbox"><span><strong></strong><small></small></span>';
+      const input = label.querySelector('input');
+      input.disabled = next === target;
+      label.querySelector('strong').textContent = title(i);
+      const reason = target.locked ? 'Posição travada' : input.disabled ? 'Já tem este estilo' : '';
+      label.querySelector('small').textContent = [reason,target.hidden ? 'Oculto' : ''].filter(Boolean).join(' · ');
+      list.append(label);
+      if (!input.disabled) {
+        fields.push({input,i,next});
+        input.onchange = preview;
+      }
+    }
+    all.disabled = !fields.length;
+    all.onchange = () => {
+      for (const {input} of fields) input.checked = all.checked;
+      preview();
+    };
+    let prepared;
+    function preview() {
+      const checked = fields.filter(f => f.input.checked), n = checked.length;
+      all.indeterminate = n > 0 && n < fields.length;
+      all.checked = n > 0 && n === fields.length;
+      const layers = initial.slice();
+      for (const {i,next} of checked) layers[i] = next;
+      const canvas = $('ly-style-preview');
+      let risk;
+      try {
+        const rendered = layerPreview(canvas,grid,art,layers,batch,row);
+        const margin = safeInset(), factor = stickerScale(grid,art.sticker);
+        risk = Math.max(0,...checked.map(({i}) => fitRisk(rendered[i],grid,images,margin,factor)));
+        canvas.hidden = false;
+      } catch (error) {
+        apply.disabled = canvas.hidden = true;
+        txt('ly-style-info',error.message || 'Não foi possível mostrar a prévia.');
+        return;
+      }
+      txt('ly-style-info',!fields.length ? 'Nenhum texto disponível. Confira os avisos acima.' :
+        !n ? 'Marque os textos para ver o resultado.' :
+        n+(n===1 ? ' texto selecionado.' : ' textos selecionados.')+
+        (risk===2 ? ' Parte do texto sai da etiqueta.' : risk ? ' Há texto perto do corte.' : ''));
+      prepared = layers;
+      apply.disabled = !n;
+    }
+    apply.onclick = () => {
+      if (apply.disabled) return;
+      if (busy || loading || importing || selected()!==art || allLayers()!==initial || source!==current() ||
+        s.batch!==batch || Batch.index!==row || L!==grid) {
+        txt('ly-style-info','A arte mudou. Abra a opção de copiar novamente.');
+        apply.disabled = true;
+        return;
+      }
+      $('dialog').close();
+      update({layers:prepared});
+      notify('Estilo aplicado. Use Desfazer para voltar.');
+    };
+    preview();
+  }
   // Cada linha vira uma camada comum. Use a mesma fonte e a mesma medida
   // de tinta da impressão, inclusive nas linhas mais estreitas de uma oval.
   function textLines(value,g,available,margin=0,factor=1,batch=null,row=0) {
@@ -418,11 +531,7 @@ const Layers = (() => {
         const lines = textLines(input.value,grid,available,margin,factor,batch,row);
         // A pilha aparece em ordem inversa no painel. Selecione a primeira linha.
         const layers = [...initial,...lines.reverse()];
-        const piece = Batch.forRow({...art,layers},batch,row,grid);
-        const ratio = 440/Math.max(grid.w,grid.h);
-        canvas.width = Math.max(1,Math.round(grid.w*ratio));
-        canvas.height = Math.max(1,Math.round(grid.h*ratio));
-        paintLabel(canvas,grid,{...s,...formatOf(s),...piece},getArt(art));
+        layerPreview(canvas,grid,art,layers,batch,row);
         const size = lines[0].size*factor;
         txt('ly-line-result',lines.length+(lines.length===1 ? ' camada' : ' camadas')+' · Texto de '+fmt(size)+' mm'+
           (size<1.5 ? '. Pode ficar difícil de ler. Encurte o texto ou use menos linhas.' : '.'));
@@ -1128,7 +1237,10 @@ const Layers = (() => {
             <div id="ly-colors"></div>
             <input id="ly-color" type="color" aria-label="Cor personalizada do texto" title="Cor personalizada">
           </div>
-          <button class="outline" id="ly-contrast" aria-haspopup="dialog">Verificar contraste</button>
+          <div class="ly-type-tools">
+            <button class="outline" id="ly-contrast" aria-haspopup="dialog">Verificar contraste</button>
+            <button class="outline" id="ly-style-copy" aria-haspopup="dialog" hidden>${icon('copy')}Copiar estilo</button>
+          </div>
           <div class="segments" id="ly-arc">
             <button>Reto</button><button>Arco superior</button><button>Arco inferior</button>
           </div>
@@ -1174,6 +1286,7 @@ const Layers = (() => {
     $('ly-shapes').onclick = openShapes;
     initGuides();
     $('ly-share').onclick = shareLayer;
+    $('ly-style-copy').onclick = copyTextStyle;
     $('ly-copy').onclick = () => {
       const l = current();
       if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false,locked:false},false);
@@ -1444,6 +1557,7 @@ const Layers = (() => {
       (locked ? ' Destrave a posição para corrigir.' :
         ' O encaixe só reduz se necessário.'+(s.batch ? ' Usa o registro '+(Batch.index+1)+' e altera a camada em toda a lista.' : '')));
     $('ly-text-tools').hidden = !isText;
+    $('ly-style-copy').hidden = !isText || !list.some(other => other!==l && other.type==='text');
     $('ly-radius-row').hidden = !curved;
     if (isText) {
       if ($('ly-text').value !== l.text) $('ly-text').value = l.text;

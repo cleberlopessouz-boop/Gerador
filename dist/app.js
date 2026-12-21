@@ -357,6 +357,7 @@ for(const el of all('[data-swatch]')){
  el.querySelector('input').oninput=e=>update({[k]:e.target.value},k);
 }
 $('size').onchange=e=>update(paperChange(e.target.value,L));
+$('wrapOpen').onclick=()=>Wrap.open();
 $('center').onclick=()=>update({dx:0,dy:0});
 $('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain',flipX:false,flipY:false,fitRotated:true});
 for(const b of all('[data-flip]'))b.onclick=()=>update({[b.dataset.flip]:!setting(b.dataset.flip)});

@@ -1,0 +1,23 @@
+#wrapOpen{width:100%;margin-top:10px;gap:8px;font-size:.91rem;padding:0 9px}
+#wrapOpen svg{color:var(--brand)}
+#dialog:has(.wrapForm){max-height:96vh;max-height:96dvh;overflow-y:auto;overscroll-behavior:contain;width:min(95vw,424px)}
+.wrapForm{display:grid;gap:10px;margin-top:12px;grid-template-columns:minmax(0,1fr)}
+.wrapGuide{display:flex;align-items:center;gap:13px}
+.wrapGuide svg{color:var(--brand);width:76px;height:72px}
+#body .wrapForm p{font-size:.88rem;line-height:1.38;margin:0;overflow-wrap:anywhere}
+.wrapForm label{display:grid;gap:4px;min-width:0;align-content:end;font-weight:700;font-size:.88rem}
+.wrapForm input,.wrapForm select{width:100%;padding:0 9px;min-width:0;height:43px;background:var(--soft);color:var(--ink);font-size:16px;border:1px solid var(--edge);border-radius:10px;font-weight:400}
+.wrapRow{display:grid;grid-template-columns:1.55fr 1fr;gap:9px}
+.wrapSplit{grid-template-columns:1fr 1fr}
+.wrapResult{background:var(--pale);padding:12px 14px;border-radius:12px}
+.wrapResult strong{display:block;color:var(--brand);font-size:1.12rem;line-height:1.25;margin-bottom:4px}
+#body #wrapFit{color:var(--ink)}
+#body #wrapApply{margin:0}
+@media(max-width:400px){
+ #dialog:has(.wrapForm){padding:14px}
+ #dialog:has(.wrapForm) h2{font-size:1.06rem}
+ .wrapForm{gap:8px}
+ .wrapForm input,.wrapForm select{padding:0 5px}
+ .wrapGuide svg{width:61px;height:62px}
+ #body .wrapForm p,.wrapForm label{font-size:.83rem}
+}

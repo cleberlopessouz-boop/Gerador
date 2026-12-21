@@ -10,6 +10,32 @@
 .recordPicker button{color:var(--brand);padding:5px}
 .recordPicker select,#fieldMap select,.slotPicker input{display:block;flex:1;min-width:0;width:100%;border:1px solid #dcdce6;background:white;border-radius:9px;padding:9px 10px;font-size:.9rem;min-height:42px}
 #dialog:has(.batchBox){width:min(525px,96vw)}
+#dialog[open]:has(.batchBox),#dialog:has(.batchBox) #body,.batchBox{display:flex;flex-direction:column;min-height:0}
+#dialog:has(.batchBox)>.title{flex:none}
+/* Mantém a mesma largura durante o salto, inclusive quando a barra do navegador aparece. */
+#batchContent{min-height:0;overflow:auto;scrollbar-gutter:stable;overflow-anchor:none;overscroll-behavior:contain;scroll-padding:7px;margin-inline:-5px;padding:0 5px 6px}
+#batchJumps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;flex:none;margin:10px 0 4px;padding:3px;background:var(--soft);border-radius:11px}
+#body #batchJumps button{height:auto;min-height:42px;padding:4px 1px;margin:0;font-size:.86rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere;color:var(--brand)}
+#body #batchJumps button:disabled{opacity:1;color:var(--muted);font-weight:400}
+#body #batchJumps button:enabled{background:var(--panel,#fff);box-shadow:var(--shadow)}
+#body #batchJumps button:enabled:is(:hover,:focus-visible){background:var(--pale)}
+#batchContent :is([tabindex],summary):focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:7px}
+#batchContent #reviewScroll:focus-visible{outline-offset:-3px}
+@media(max-width:420px){
+ #batchJumps{gap:2px;padding:2px}
+ #body #batchJumps button{font-size:.82rem}
+}
+@media(max-width:380px){
+ #dialog:has(.batchBox){padding-inline:14px}
+ #body .batchBox .batchTools button{white-space:normal;min-height:43px;height:auto;flex:1;padding:5px 2px}
+ #batchJumps{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:5px}
+ #body #batchJumps button{grid-column:span 2;min-height:44px;font-size:.86rem}
+ #body #batchJumps button:nth-last-child(-n+2){grid-column:span 3}
+}
+@media(max-height:420px){
+ #dialog:has(.batchBox){max-height:96dvh;padding-block:8px}
+ #batchJumps{margin-top:3px}
+}
 #body .batchBox p,#body .slotPicker p{font-size:.9rem;margin:10px 0;line-height:1.46;overflow-wrap:anywhere}
 .csvExport .csvFields{background:var(--soft);border-radius:10px;padding:12px;color:var(--ink)}
 .csvExport :is(#csvNumbers,#csvProtected,#csvError){border-left:3px solid var(--brand);padding-left:10px;color:var(--ink)}

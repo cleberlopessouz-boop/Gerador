@@ -111,12 +111,14 @@ test('O primeiro campo ocupa o título do modelo e editar a lista mantém textos
 });
 // Exercite o botão da janela de importação com o próprio exemplo incluído no aplicativo.
 function importDialog(p,{editing=false,raw}={}){
- const ids={},projects=[],previews=[];
- const node=()=>({isConnected:true,value:'',children:[],firstChild:{},setAttribute(k,v){this[k]=v},add(){},close(){},focus(){this.focused=true},
+ const ids={},projects=[],previews=[],focus=[];
+ let markup;
+ const node=()=>({isConnected:true,value:'',children:[],firstChild:{},setAttribute(k,v){this[k]=v},add(){},close(){},focus(){this.focused=true;focus.push(this)},
+  scrollTop:0,getBoundingClientRect(){return {top:this.top??100}},
   replaceChildren(){this.children=[]},append(...nodes){for(const child of nodes){child.parentElement=this;this.children.push(child)}}});
  const $=id=>ids[id]??=node();
  const ui=vm.createContext({s:p,L:layout(p),selected:()=>p.arts[p.active],$,document:{createElement:node},Option:class{},
-  clearTimeout,setTimeout:fn=>fn(),modal(){},notify(){},images:new Map(p.arts.map(a=>[a.src,{}])),getArt:()=>({}),
+  clearTimeout,setTimeout:fn=>fn(),modal(title,html){markup=html},notify(){},images:new Map(p.arts.map(a=>[a.src,{}])),getArt:()=>({}),
   page:0,changeTab(){},update:patch=>projects.push({...p,...patch}),
   Library:{start:async next=>{projects.push(next);return true}},txt:(id,text)=>{$(id).textContent=text}});
  for(const name of ['samples','qr','layers','codes','engine','batch'])
@@ -134,8 +136,88 @@ function importDialog(p,{editing=false,raw}={}){
   const check=(r,value)=>{const el=row(r).children[0].children[0].children[0];el.checked=value;el.onchange()};
   return {cell,set,filter,check};
  }
- return {ids,projects,previews,review};
+ return {ids,projects,previews,review,focus,markup};
 }
+test('Atalhos da planilha permitem ir direto à tabela e atravessar as etapas sem confirmar',async()=>{
+ const {ids,projects,focus,markup}=importDialog(blankProject());
+ assert.match(markup,/id="batchJumps" role="navigation" aria-label="Atalhos da planilha"/);
+ assert.equal((markup.match(/type="button" id="batchJump/g)||[]).length,5);
+ for(const [step,id] of [['Table','reviewScroll'],['Columns','batchColumns'],['Preview','sampleBatch'],
+  ['Review','batchReviewTitle'],['Entry','batchEntry']]){
+  const button=ids['batchJump'+step];
+  assert.ok(!button.disabled);
+  button.onclick();
+  assert.equal(focus.at(-1),ids[id]);
+  assert.equal(ids.batchContent.scrollTop,0);
+  assert.equal(projects.length,0);
+  if(step==='Table'){
+   assert.equal(ids.batchReview.open,true);
+   assert.equal(ids.reviewRows.children.length,3);
+  }
+ }
+ await ids.makeBatch.onclick();
+ assert.equal(projects.length,1);
+});
+test('Alternar as seções mantém os dados editados, a ordem, a página, os filtros e a marcação',async()=>{
+ const raw='Pessoa;Qtd\n'+Array.from({length:12},(_,i)=>'Aluno '+(i+1)+';1').join('\n');
+ const {ids,projects,review,previews}=importDialog(blankProject(),{raw});
+ const {set,filter,check}=review();
+ filter('batchSort','0');filter('batchDirection','desc');filter('batchSearch','aluno');
+ filter('dupeColumn','1');
+ ids.reviewNext.onclick();
+ check(1,false);set(0,1,'3');
+ const table=ids.reviewRows.children[0],draft=ids.rawCSV.value,latest=previews.at(-1);
+ ids.reviewScroll.scrollTop=27;ids.reviewScroll.scrollLeft=56;
+ for(const step of ['Columns','Preview','Entry','Review'])ids['batchJump'+step].onclick();
+ assert.equal(ids.reviewRows.children[0],table);assert.equal(ids.reviewScroll.scrollTop,27);
+ ids.batchContent.scrollTop=15;ids.batchContent.top=68;ids.reviewScroll.top=400;
+ ids.batchJumpTable.onclick();
+ assert.equal(ids.batchContent.scrollTop,339);
+ assert.equal(ids.reviewScroll.scrollTop,0);assert.equal(ids.reviewScroll.scrollLeft,0);
+ assert.equal(ids.reviewRows.children[0],table);
+ assert.equal(ids.reviewRange.textContent,'9–12 de 12');
+ assert.equal(ids.reviewCount.textContent,'11 de 12');
+ assert.equal(ids.batchSearch.value,'aluno');assert.equal(ids.batchDirection.value,'desc');
+ assert.equal(ids.dupeColumn.value,'1');assert.equal(ids.rawCSV.value,draft);
+ assert.equal(previews.at(-1),latest);assert.equal(projects.length,0);
+ await ids.makeBatch.onclick();
+ assert.equal(projects[0].batch.rows.length,11);
+ assert.deepEqual(copy(projects[0].batch.rows.slice(8,10)),[{values:['Aluno 4'],qty:3},{values:['Aluno 2'],qty:1}]);
+});
+test('Prévia leva ao erro, Tabela anuncia busca vazia e limpar a entrada bloqueia atalhos antigos',()=>{
+ const {ids,projects,review,focus}=importDialog(blankProject(),{raw:'Nome;Quantidade\nAna;0\nJoão;2'});
+ const {filter,set}=review();
+ ids.batchJumpPreview.onclick();
+ assert.equal(focus.at(-1),ids.batchError);assert.equal(ids.makeBatch.disabled,true);
+ filter('batchSearch','inexistente');ids.batchJumpTable.onclick();
+ assert.equal(focus.at(-1),ids.reviewRange);assert.equal(ids.reviewRange.textContent,'Nenhum resultado');
+ filter('batchSearch','');set(0,1,'4');ids.batchJumpPreview.onclick();
+ assert.equal(focus.at(-1),ids.sampleBatch);assert.equal(ids.makeBatch.disabled,false);
+ ids.rawCSV.value='';ids.rawCSV.oninput();
+ ids.batchJumpEntry.onclick();
+ for(const step of ['Review','Table','Columns','Preview']){
+  const jump=ids['batchJump'+step];assert.equal(jump.disabled,true);jump.onclick();
+ }
+ assert.equal(focus.at(-1),ids.batchEntry);assert.equal(ids.makeBatch.disabled,true);assert.equal(projects.length,0);
+});
+test('Teclas de direção percorrem os atalhos sem ativar comandos nem substituir a lista existente',()=>{
+ const p=project(),before=copy(p);
+ const {ids,projects,focus}=importDialog(p,{editing:true});
+ function move(step,key){
+  let handled=false;
+  ids.batchJumps.onkeydown({target:ids['batchJump'+step],key,preventDefault(){handled=true}});
+  assert.equal(handled,true);
+  return focus.at(-1);
+ }
+ assert.equal(move('Entry','ArrowRight'),ids.batchJumpReview);
+ assert.equal(move('Review','End'),ids.batchJumpPreview);
+ assert.equal(move('Preview','Home'),ids.batchJumpEntry);
+ assert.equal(move('Entry','ArrowLeft'),ids.batchJumpPreview);
+ assert.ok(!ids.batchReview.open);
+ ids.batchJumpPreview.onclick();
+ assert.equal(focus.at(-1),ids.sampleBatch);
+ assert.equal(projects.length,0);assert.deepEqual(copy(p),before);
+});
 test('A reimportação distingue a coluna de cópias de campos com nomes de quantidade, mesmo sem acentos',async()=>{
  for(const [fields,title] of [[['Quantidade','Copias','Cópias 2'],'Cópias 3'],[['Quantidade','Qtd','Qty'],'Cópias']]){
   const batch={fields,rows:[{values:['Código A','Nome','Extra'],qty:7}]};
@@ -488,6 +570,23 @@ test('Editar lista avisa antes de remover desmarcados e só grava os dados corri
  assert.deepEqual(copy(projects[0].batch.rows[0]),{values:['Joana','4º A'],qty:1});
  assert.equal(projects[0].arts[0].qty,4);assert.equal(projects[0].batch.rows.length,2);
  assert.deepEqual(copy(p),before);
+});
+test('Editar e desfazer uma célula mantém o registro atual, trocar de lista ou remover a linha reinicia o seletor',()=>{
+ const p=project(copy(list)),ids={};
+ const $=id=>ids[id]??={replaceChildren(){this.options=[]},add(option){this.options.push(option)}};
+ const state=vm.createContext({s:p,L:layout(p),page:0,changeMode(){},$,txt(){},Option:class{constructor(text){this.text=text}}});
+ for(const name of ['samples','engine','batch'])vm.runInContext(fs.readFileSync('dist/'+name+'.js','utf8'),state);
+ const api=vm.runInContext('Batch',state);
+ const invoke=batch=>{state.s={...p,batch};api.sync();assert.equal(ids.rowPick.value,api.index)};
+ const original=p.batch,edited={...original,rows:copy(original.rows)};
+ edited.rows[1].values[0]='Outro nome';
+ api.sync();api.selectRecord(1);
+ invoke(edited);assert.equal(api.index,1);assert.match(ids.rowPick.options[1].text,/Outro nome/);
+ invoke(original);assert.equal(api.index,1);assert.match(ids.rowPick.options[1].text,/João/);
+ invoke(edited);assert.equal(api.index,1);
+ invoke({...edited,rows:edited.rows.slice(0,1)});assert.equal(api.index,0);
+ invoke(original);api.selectRecord(2);invoke(copy(original));assert.equal(api.index,0);
+ api.selectRecord(1);state.s={...p,batch:null};api.sync();assert.equal(api.index,0);
 });
 test('Tocar em um registro repetido na folha mantém a página. Navegar pelo seletor vai à primeira cópia',()=>{
  const p=project(copy(list));p.batch.rows[0].qty=120;p.arts[0].qty=124;

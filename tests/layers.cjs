@@ -364,6 +364,91 @@ function placementFixture(bindings={}) {
   return vm.runInContext('({Layers,Codes,images,readSaved,blankProject,outsideLabel,Batch})',state);
 }
 
+function styleFixture(s,source) {
+  const nodes={},changes=[],previews=[];
+  const element=()=>({
+    children:[],style:{},dataset:{},queries:{},add(){},addEventListener(){},setAttribute(){},
+    querySelector(key){return this.queries[key]??=element()},querySelectorAll(){return []},
+    append(...children){this.children.push(...children)},close(){this.open=false},
+    getBoundingClientRect:()=>({top:0,bottom:500,height:300})
+  });
+  const $=key=>nodes[key]??=element();
+  const api=placementFixture({$,s,L:layout(s),tab:'layers',mode:'one',window:element(),document:{createElement:element},
+    Option:function(){this.style={}},busy:false,importing:false,ready:()=>true,selected:()=>s.arts[s.active],
+    matchMedia:()=>({matches:false}),changeMode(){},getArt:()=>({}),notify(){},modal(){$('dialog').open=true},
+    txt:(id,value)=>$(id).textContent=value,paintLabel:(_,g,p)=>previews.push(p.layers),
+    update:patch=>{changes.push(s.arts[0]);s.arts[0]={...s.arts[0],...patch}}});
+  api.Layers.init();api.Layers.add(source,false);changes.length=0;
+  const before=copy(s);
+  $('ly-style-copy').onclick();
+  const inputs=$('ly-style-targets').children.map(label=>label.querySelector('input'));
+  return {...api,$,before,changes,previews,inputs,apply:$('ly-style-apply'),all:$('ly-style-all')};
+}
+test('O estilo preserva as camadas, as medidas e os campos da lista em um só Desfazer',()=>{
+  const s=blankProject();
+  s.batch={fields:['Nome','Nº'],rows:[{qty:1,values:['Lia','001']},{qty:2,values:['Bia','002']}]};
+  const arc={...text,text:'{Nome}',size:3.9,x:-2,y:1,angle:-8,arc:'top',radius:8};
+  const hidden={...text,text:'Nº {Nº}',hidden:true,font:'Dancing'};
+  const locked={...text,text:'Preço',locked:true};
+  const style={font:'Fredoka',bold:false,color:'#123456',outline:'#ffffff',outlineSize:5,
+    gradient:'#ff4455',shadow:'#220000',shadowSize:8};
+  const source={...text,...style,locked:true};
+  s.arts[0]={...s.arts[0],layers:[base,hidden,image,locked,arc],qty:3};
+  const {before,inputs,previews,changes,all,apply,readSaved,Batch,$}=styleFixture(s,source);
+  assert.equal(inputs.length,3);
+  assert.equal(inputs[1].disabled,true);
+  assert.equal(apply.disabled,true);
+  assert.match($('ly-style-batch').textContent,/toda a lista/);
+  inputs[0].checked=true;inputs[0].onchange();
+  assert.equal(all.indeterminate,true);
+  assert.equal(previews.at(-1)[4].text,'Lia');
+  assert.equal(previews.at(-1)[4].color,style.color);
+  assert.equal(previews.at(-1)[1].font,'Dancing');
+  all.checked=true;all.onchange();
+  assert.equal(previews.at(-1)[1].font,'Fredoka');
+  assert.equal(previews.at(-1)[3],locked);
+  assert.deepEqual(copy(s),before);
+  assert.equal(changes.length,0);
+  apply.onclick();
+  assert.equal($('dialog').open,false);
+  assert.equal(changes.length,1);
+  assert.deepEqual(copy(s.arts[0].layers),[base,{...hidden,...style},image,locked,{...arc,...style},source]);
+  const art=readSaved(copy({matriz:3,project:s})).arts[0];
+  assert.deepEqual(copy(art.layers),copy(s.arts[0].layers));
+  assert.equal(Batch.forRow(art,s.batch,1,layout(s)).layers[4].text,'Bia');
+  s.arts[0]=changes.pop();
+  assert.deepEqual(copy(s),before);
+});
+test('Copiar estilo simples remove os efeitos anteriores, avisa sobre corte e ignora estilos equivalentes',()=>{
+  const s=example(),far={...text,x:180,text:'Lote'};
+  const same={...text,text:'Igual',color:text.color.toUpperCase(),font:'DM',gradient:'',outlineSize:8,shadow:''};
+  s.arts[0].layers=[same,{...far,font:'Dancing',gradient:'#ffffff',outline:'#111111',outlineSize:10,
+    shadow:'#202128',shadowSize:18}];
+  const {inputs,all,apply,changes,$}=styleFixture(s,text);
+  assert.equal(inputs[1].disabled,true);
+  all.checked=true;all.onchange();
+  assert.match($('ly-style-info').textContent,/sai da etiqueta/);
+  all.checked=false;all.onchange();apply.onclick();
+  assert.equal(changes.length,0);
+  inputs[0].checked=true;inputs[0].onchange();apply.onclick();
+  assert.equal(changes.length,1);
+  assert.equal(s.arts[0].layers[0],same);
+  assert.deepEqual(copy(s.arts[0].layers[1]),far);
+});
+test('Textos travados ou uma troca de arte impedem a cópia de estilo indevida',()=>{
+  const s=example();
+  s.arts[0].layers=[{...text,locked:true}];
+  const locked=styleFixture(s,{...text,bold:false});
+  assert.equal(locked.all.disabled,true);
+  assert.equal(locked.apply.disabled,true);
+  s.arts[0].layers=[{...text,bold:false}];
+  const {all,apply,changes,$}=styleFixture(s,text);
+  all.checked=true;all.onchange();
+  s.active=1;apply.onclick();
+  assert.equal(changes.length,0);
+  assert.match($('ly-style-info').textContent,/arte mudou/);
+});
+
 test('Colar linhas centraliza e mantém o espaço entre textos dentro de retângulos, ovais e figurinhas',()=>{
   const {Layers,images}=placementFixture();
   const input='  Ana Ferreira  \r\n\r\n Rua do Café, 24 \rSão Paulo · SP\n01001-000\n';
