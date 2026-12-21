@@ -131,6 +131,7 @@ const Studio=(()=>{
    }
    $('dialog').close();page=0;
    update(row.patch);changeMode('sheet');
+   globalThis.GeradorUso?.acao('encaixe');
    notify((mixed?'Encaixe aplicado.':'Grade aplicada.')+' As quantidades foram mantidas.');
   };
   if(!mixed){
@@ -237,7 +238,32 @@ const Studio=(()=>{
    $('body').append(button);
   }
  }
+ function privacy(){
+  const uso=globalThis.GeradorUso;
+  modal('Privacidade e estatísticas',
+   '<p>Suas fotos, textos, planilhas, códigos e projetos ficam no aparelho.</p>'+
+   '<p>Com internet, o Gerador conta aberturas, ferramentas usadas, modelos, temas e quantidades de etiquetas em PDFs. A Cloudflare recebe as contagens por categoria de dispositivo, origem da visita e país.</p>'+
+   '<p>Para estimar navegadores ativos, guardamos neste navegador apenas a data de uso para essa contagem e sua preferência. As estatísticas não têm identificador pessoal. O uso offline fica fora da contagem.</p>'+
+   '<p id="usageStatus" role="status"></p><button class="outline" id="usageToggle"></button>');
+  const button=$('usageToggle');
+  function render(){
+   const enabled=uso.habilitado(),available=uso.disponivel();
+   button.hidden=!available;
+   button.textContent=enabled?'Desativar estatísticas':'Ativar estatísticas';
+   txt('usageStatus',!available?'Envio desativado pelas configurações de privacidade ou armazenamento do navegador.':
+    enabled?'Estatísticas ativadas neste navegador.':'Estatísticas desativadas neste navegador.');
+  }
+  button.onclick=()=>{
+   if(uso.permitir(!uso.habilitado()))render();
+   else txt('usageStatus','O navegador não conseguiu salvar a escolha.');
+  };
+  render();
+ }
  function init(){
+  if(globalThis.GeradorUso){
+   $('usageSettings').hidden=false;
+   $('usageSettings').onclick=privacy;
+  }
   $('licenseInfo').onclick=licenseInfo;
   $('startBlank').onclick=()=>$('new').click();
   $('repeatApply').onclick=()=>{

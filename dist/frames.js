@@ -215,7 +215,7 @@ const Frames=(()=>{
         if(selected()!==target)throw Error('A arte mudou. Abra as molduras novamente.');
         dialog.close();changeTab('layers');
         images.set(frame.src,img);
-        Layers.add(frame);
+        if(Layers.add(frame))globalThis.GeradorUso?.acao('moldura');
       }catch(e){status.textContent=e.message||'Não foi possível criar a moldura.'}
       finally{apply.disabled=false}
     };

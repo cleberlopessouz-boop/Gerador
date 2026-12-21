@@ -256,6 +256,7 @@ const Preflight = (() => {
         issues=state.batch?
           await scanList(state,sheet,images,getArt,chosen,updateProgress,active):
           inspect(state,sheet,images,getArt,undefined,chosen);
+        if(!exporting&&issues&&active())globalThis.GeradorUso?.acao('revisao');
       } catch {
         if(!active())return false;
         issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];

@@ -100,7 +100,7 @@ const Extras=(()=>{
    '<div role="status" id="costSummary"></div><p>O <strong>total de uso</strong> conta o papel consumido. O <strong>total com compra</strong> considera pacotes fechados, sem estoque inicial. Ambos incluem tinta e outros gastos.</p>'+
    '<button class="primary" id="rememberCost">Guardar valores neste aparelho</button></div>');
   const compare=$('costCompare'),inputs=['Price','Count','Ink','Proof','Extra','PriceB','CountB'].map(id=>$('cost'+id));
-  let prev;
+  let prev,counted=false;
   try{
    const saved=JSON.parse(localStorage.getItem('matriz.costs')||'null');
    costOptions(saved,L.pages,L.total);prev=saved;
@@ -117,27 +117,32 @@ const Extras=(()=>{
    }
    return data;
   };
-  const refresh=()=>{
+  const refresh=(edited=false)=>{
    $('costPackageB').hidden=!compare.checked;
    try{
     const data=values();
     $('costSummary').innerHTML=costTable(costOptions(data,L.pages,L.total),data[3]);
     $('rememberCost').disabled=false;
+    // Conte o primeiro cálculo válido, sem registrar valores ou cada tecla.
+    if(!counted&&(edited||prev)){
+     counted=true;
+     globalThis.GeradorUso?.acao('custos');
+    }
     return data;
    }catch(e){txt('costSummary',e.message);$('rememberCost').disabled=true}
   };
   inputs.forEach((el,i)=>{
    el.value=String(prev?.[i]??(i===1?100:i<5?0:'')).replace('.',',');
-   el.oninput=refresh;el.onfocus=()=>el.select();
+   el.oninput=()=>refresh(true);el.onfocus=()=>el.select();
   });
   compare.onchange=()=>{
    if(compare.checked&&!inputs[5].value&&!inputs[6].value){
     inputs[5].value=inputs[0].value;inputs[6].value=inputs[1].value;
    }
-   refresh();
+   refresh(true);
   };
   $('rememberCost').onclick=()=>{
-   const data=refresh();if(!data)return;
+   const data=refresh(true);if(!data)return;
    try{localStorage.setItem('matriz.costs',JSON.stringify(data));$('dialog').close();notify('Valores guardados neste navegador.')}
    catch{txt('costSummary','O navegador impediu o salvamento.')}
   };
@@ -178,6 +183,7 @@ const Extras=(()=>{
    }
    const blob=await makePDF({width:grid.width,height:grid.height,pages:[cells],shape:grid.shape,radius:grid.radius,line:.1,color:'#777777',mirror:project.mirror,contours,outlinesOnly:true,marks:[cropLines(project,grid,cells)]});
    if(download(blob,baseName+'-contornos-'+(index+1)+'.pdf',ticket))notify('Contornos gerados. Imprima a 100%.',true);
+   globalThis.GeradorUso?.acao('prova');
   }catch(e){notify(e.message||'Falha ao gerar os contornos.')}
   finally{busy=false;sync()}
  }
@@ -245,7 +251,10 @@ const Extras=(()=>{
    update(edgeMarks?{edgeMarks,guide:false}:{edgeMarks});changeMode('sheet');
    if(edgeMarks)notify('Marcas ativadas. Para incluir também o contorno, ative Linha de corte.');
   };
-  $('stickerToggle').onclick=()=>update({sticker:selected().sticker?0:1.5});
+  $('stickerToggle').onclick=()=>{
+   update({sticker:selected().sticker?0:1.5});
+   if(selected().sticker)globalThis.GeradorUso?.acao('figurinha');
+  };
   for(const key of ['safe','bleed']){
    for(const b of all('[data-range='+key+'],[data-number='+key+']'))b.addEventListener('input',()=>{
     const to=key==='safe'?'one':'sheet';if(mode!==to)changeMode(to);

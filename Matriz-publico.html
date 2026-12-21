@@ -1433,6 +1433,7 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 }
 .dark #welcomeDialog{--wc-bg:var(--panel);--wc-hero:#43269e;--wc-tint:#7144ce}
 #welcomeDialog::backdrop{background:#19162d66;backdrop-filter:blur(3px)}
+#welcomeDialog .wc-privacy{margin:5px auto 0;color:var(--muted);font-size:.83rem;text-decoration:underline;text-underline-offset:3px}
 .dark #welcomeDialog::backdrop{background:#060617af}
 #welcomeDialog button{white-space:normal;line-height:1.25;min-height:44px;min-width:0;text-align:left;overflow-wrap:anywhere}
 #welcomeDialog .wc-heading{display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -2129,6 +2130,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button id="save2"><i data-i="download"></i>Baixar cópia do projeto</button>
   <button id="restore"><i data-i="refresh"></i>Restaurar exemplo</button>
   <button id="offlineHelp"><i data-i="download"></i>Usar offline</button>
+  <button id="usageSettings" aria-haspopup="dialog" hidden><i data-i="table"></i>Privacidade e estatísticas</button>
   <button id="help"><i data-i="help"></i>Como usar</button>
   <button id="licenseInfo"><i data-i="paper"></i>Uso não comercial</button>
  </div></div>
@@ -3614,6 +3616,10 @@ const Codes=(()=>{
    }catch(e){status.textContent=e.message}
   }
   type.onchange=field.onchange=input.oninput=refresh;
+  function used(){
+   if(qr)globalThis.GeradorUso?.acao('qr');
+   else globalThis.GeradorUso?.acao('barras');
+  }
   refresh();
   if(!field.value&&matchMedia('(pointer:fine)').matches){if(forms)forms.focus();else input.focus()}
   png.onclick=()=>{
@@ -3630,6 +3636,7 @@ const Codes=(()=>{
     if(!png.isConnected||!$('dialog').open)return;
     if(!blob){status.textContent='Não foi possível gerar o PNG. Tente novamente.';return}
     download(blob,'Gerador-'+example.kind+(example.field?'-'+(Batch.index+1):'')+'.png',ticket);
+    used();
     status.textContent='PNG baixado com margem branca. Teste a leitura antes de imprimir.';
    },'image/png');
   };
@@ -3640,8 +3647,10 @@ const Codes=(()=>{
     $('dialog').close();return notify('A arte mudou. Abra o código novamente.');
    }
    $('dialog').close();
-   if(layer)patch(layer.qrText?{...prepared,src:undefined,qrText:undefined}:prepared);
-   else add(prepared);
+   if(layer){
+    patch(layer.qrText?{...prepared,src:undefined,qrText:undefined}:prepared);
+    if(current()!==layer)used();
+   }else if(add(prepared))used();
   };
  }
  return {open,create,validate,validateProject,forRow,remap,paint,svg,warning,hint,height,drawing,value,symbols128};
@@ -4558,6 +4567,7 @@ const Layers = (() => {
       index = position();
       commit(next);
       openEditor();
+      globalThis.GeradorUso?.acao('formas');
     };
     $('dialog').addEventListener('close',()=>{if(tick)cancelAnimationFrame(tick)},{once:true});
     choose();
@@ -6179,6 +6189,7 @@ const Printer = (() => {
     try {
       const blob = await makePDF({width, height, shape, radius, pages:[grid], proof:true});
       const held = download(blob, 'Matriz-prova-de-impressao.pdf', ticket);
+      globalThis.GeradorUso?.acao('prova');
       notify('Imprima a prova a 100% e confira a régua.',held);
     } catch (e) {
       notify(e.message || 'Não foi possível gerar a prova.');
@@ -6302,6 +6313,7 @@ const Printer = (() => {
       if(check.error){txt('calibError',check.error);return}
       $('dialog').close();
       apply(patch);
+      globalThis.GeradorUso?.acao('calibracao');
       notify('Correção aplicada. Imprima outra prova para conferir.');
     };
     $('dialog').addEventListener('close',()=>form.remove(),{once:true});
@@ -6376,6 +6388,7 @@ const Printer = (() => {
       const p = selected();
       if (!p) return;
       apply({shiftX:p.shiftX, shiftY:p.shiftY});
+      if(!L.error)globalThis.GeradorUso?.acao('calibracao');
       notify(L.error || 'Ajustes de “' + p.name + '” aplicados.');
     };
     $('printerDelete').onclick = () => {
@@ -6731,6 +6744,7 @@ const Library = (() => {
         if (count !== requested.size || (includeCurrent && token !== generation)) return changedSelection();
         if (updated) await refresh();
         download(archive.finish(),'Gerador-selecao-'+count+'-'+date+'.matriz-backup.json');
+        globalThis.GeradorUso?.acao('backup');
         return report('Backup da seleção com '+quantity(count)+(savedHere?'.':', incluindo a edição pendente.'),'ok');
       }
       // Em caso de cota cheia, preserve também a edição que ficou só na memória.
@@ -6739,6 +6753,7 @@ const Library = (() => {
         return report('Nenhum projeto ativo. Guarde um projeto ou restaure um item da lixeira antes de baixar o backup.');
       if (onlyCurrent || !savedHere) count = archive.add({matriz:3,project:s},preview(),activeFavorite);
       download(archive.finish(),'Gerador-' + date + '.matriz-backup.json');
+      globalThis.GeradorUso?.acao('backup');
       report(onlyCurrent ? 'Backup do projeto aberto. Nenhum outro projeto disponível neste navegador.' :
         'Backup gerado com ' + quantity(count) + (savedHere ? '.' : ', incluindo a edição pendente.'),'ok');
     } catch {
@@ -6937,6 +6952,7 @@ const Library = (() => {
         if (!record) return;
         const project = newOrder(record.file,title,oneEach);
         if (await switchTo(project,null)) {
+          globalThis.GeradorUso?.acao('modelo_favorito');
           dialog.close();
           if (!lastFailure) notify(project.batch ? 'Novo projeto aberto. Troque o exemplo em “Editar lista”.' : 'Novo projeto aberto. O favorito foi mantido.');
         }
@@ -7343,6 +7359,7 @@ const Studio=(()=>{
    }
    $('dialog').close();page=0;
    update(row.patch);changeMode('sheet');
+   globalThis.GeradorUso?.acao('encaixe');
    notify((mixed?'Encaixe aplicado.':'Grade aplicada.')+' As quantidades foram mantidas.');
   };
   if(!mixed){
@@ -7449,7 +7466,32 @@ const Studio=(()=>{
    $('body').append(button);
   }
  }
+ function privacy(){
+  const uso=globalThis.GeradorUso;
+  modal('Privacidade e estatísticas',
+   '<p>Suas fotos, textos, planilhas, códigos e projetos ficam no aparelho.</p>'+
+   '<p>Com internet, o Gerador conta aberturas, ferramentas usadas, modelos, temas e quantidades de etiquetas em PDFs. A Cloudflare recebe as contagens por categoria de dispositivo, origem da visita e país.</p>'+
+   '<p>Para estimar navegadores ativos, guardamos neste navegador apenas a data de uso para essa contagem e sua preferência. As estatísticas não têm identificador pessoal. O uso offline fica fora da contagem.</p>'+
+   '<p id="usageStatus" role="status"></p><button class="outline" id="usageToggle"></button>');
+  const button=$('usageToggle');
+  function render(){
+   const enabled=uso.habilitado(),available=uso.disponivel();
+   button.hidden=!available;
+   button.textContent=enabled?'Desativar estatísticas':'Ativar estatísticas';
+   txt('usageStatus',!available?'Envio desativado pelas configurações de privacidade ou armazenamento do navegador.':
+    enabled?'Estatísticas ativadas neste navegador.':'Estatísticas desativadas neste navegador.');
+  }
+  button.onclick=()=>{
+   if(uso.permitir(!uso.habilitado()))render();
+   else txt('usageStatus','O navegador não conseguiu salvar a escolha.');
+  };
+  render();
+ }
  function init(){
+  if(globalThis.GeradorUso){
+   $('usageSettings').hidden=false;
+   $('usageSettings').onclick=privacy;
+  }
   $('licenseInfo').onclick=licenseInfo;
   $('startBlank').onclick=()=>$('new').click();
   $('repeatApply').onclick=()=>{
@@ -8160,6 +8202,7 @@ const Batch=(()=>{
      changeTab('image');
     }else if(!await Library.start(project)){button.disabled=false;return}
     $('dialog').close();notify('Lista pronta. Confira a folha e edite os campos em Camadas.');
+    globalThis.GeradorUso?.acao('planilha');
    }catch(e){fail(e.message||'Confira os dados da lista.')}
   };
   if(previous){area.value=serialize(previous);loadData()}
@@ -9179,7 +9222,9 @@ const Templates = (() => {
     form.onchange=refresh;
     form.onsubmit=e=>{
       e.preventDefault();refresh();
-      if(parts)create(dialog,()=>kitProject(parts,name.value),'image');
+      if(!parts)return;
+      const themeIndex=parts[0].theme;
+      create(dialog,()=>kitProject(parts,name.value),'image',()=>globalThis.GeradorUso?.acao('kit',themeIndex));
     };
     if(fresh)dialog.showModal();
     name.focus({preventScroll:true});name.select();
@@ -9218,7 +9263,7 @@ const Templates = (() => {
     label.setAttribute('aria-hidden','true');
     return label;
   }
-  async function create(dialog,build,tab){
+  async function create(dialog,build,tab,onCreated){
     if(dialog.hasAttribute('aria-busy'))return;
     const message=dialog.querySelector('[role="status"]');
     dialog.setAttribute('aria-busy','true');
@@ -9227,6 +9272,7 @@ const Templates = (() => {
       const project=readSaved({matriz:3,project:build()});
       if(await Library.start(project)){
         dialog.close();changeTab(tab);
+        onCreated();
       }else message.textContent='Seu projeto atual continua aberto.';
     }catch(e){
       message.textContent=e.message||'Não foi possível abrir este modelo. Tente novamente.';
@@ -9278,7 +9324,8 @@ const Templates = (() => {
           if(d.sticker)b.className='tpl-sticker';
           b.querySelector('strong').textContent=d.name;
           b.querySelector('small').textContent=dimensions(d);
-          b.onclick=()=>create(dialog,()=>makeProject(d,illustration(d,24).toDataURL('image/png')),'layers');
+          b.onclick=()=>create(dialog,()=>makeProject(d,illustration(d,24).toDataURL('image/png')),'layers',
+            ()=>globalThis.GeradorUso?.acao('modelo',designs.indexOf(d)));
           cards.set(d,b);
           fontsLoaded.then(()=>{if(dialog.open)b.firstChild.append(preview(d))});
         }
@@ -9501,11 +9548,14 @@ const Series=(()=>{
   $('seriesDates').onclick=()=>switchKind(true);
   submit.onclick=async()=>{
    if(!prepared||submit.disabled)return;
+   const dateSeries=dates;
    submit.disabled=true;
    try{
     if(!await Library.start(readSaved({matriz:3,project:prepared}))){submit.disabled=false;return}
     $('dialog').close();changeMode('sheet');
     notify('Série pronta. Ajuste o texto em Camadas ou altere os dados em Editar lista.');
+    if(dateSeries)globalThis.GeradorUso?.acao('datas');
+    else globalThis.GeradorUso?.acao('numeracao');
    }catch(e){error.hidden=false;error.textContent=e.message||'Revise a série e tente de novo.';submit.disabled=false}
   };
   switchKind(s.batch?.fields.length===1&&s.batch.fields[0]==='Data');
@@ -10109,6 +10159,7 @@ const Preflight = (() => {
         issues=state.batch?
           await scanList(state,sheet,images,getArt,chosen,updateProgress,active):
           inspect(state,sheet,images,getArt,undefined,chosen);
+        if(!exporting&&issues&&active())globalThis.GeradorUso?.acao('revisao');
       } catch {
         if(!active())return false;
         issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
@@ -10414,6 +10465,8 @@ const PNGExport=(()=>{
     if(!active())return;
     if(!sameProject())throw Error('O projeto mudou. Feche e reabra a exportação.');
     const held=download(blob,name,ticket);
+    if(many)globalThis.GeradorUso?.acao('zip');
+    else globalThis.GeradorUso?.acao('png');
     dialog.close();
     if(held)notify('PNG gerado.',true);
    }catch(e){
@@ -10650,7 +10703,7 @@ const Frames=(()=>{
         if(selected()!==target)throw Error('A arte mudou. Abra as molduras novamente.');
         dialog.close();changeTab('layers');
         images.set(frame.src,img);
-        Layers.add(frame);
+        if(Layers.add(frame))globalThis.GeradorUso?.acao('moldura');
       }catch(e){status.textContent=e.message||'Não foi possível criar a moldura.'}
       finally{apply.disabled=false}
     };
@@ -10817,7 +10870,11 @@ const Photo=(()=>{
   $('fxReset').onclick=()=>{for(const [key] of fields)$('fx'+key).value=0;refresh()};
   $('fxApply').onclick=()=>{
    $('dialog').close();
-   if(selected()===a){update({fx:Object.values(fx).some(Boolean)?fx:undefined});changeMode('one')}
+   if(selected()===a){
+    const changed=fields.some(([key])=>fx[key]!==(a.fx?.[key]??0));
+    update({fx:Object.values(fx).some(Boolean)?fx:undefined});changeMode('one');
+    if(changed)globalThis.GeradorUso?.acao('foto_editada');
+   }
   };
   refresh();
  }
@@ -10977,6 +11034,7 @@ const Photo=(()=>{
     if(!canvas.isConnected||!$('dialog').open||selected()!==a)return;
     images.set(src,decoded);$('dialog').close();update({src,remove:false});changeMode('one');
     notify('Recorte aplicado. Use Desfazer para recuperar a foto anterior.');
+    globalThis.GeradorUso?.acao('recorte');
    }catch(e){tip(e.message);button.disabled=false}
   };
   chooseTool(0);draw();
@@ -11180,6 +11238,7 @@ const Vector = (() => {
         const svg = await build(state,grid,im,images,{guide:guide.checked,transparent:transparent.checked});
         if (!button.isConnected || !$('dialog').open) return;
         download(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),name);
+        globalThis.GeradorUso?.acao('svg');
         $('dialog').close();
       } catch (e) {
         error.textContent = e.message || 'Não foi possível gerar o SVG.';
@@ -11425,7 +11484,7 @@ const Mockups=(()=>{
   const get=q=>dialog.querySelector(q),controls=dialog.querySelectorAll('input');
   const canvas=get('canvas'),sheet=surface(W,H),save=get('#objSave'),buttons=dialog.querySelectorAll('.segments button');
   const label=labelFor(s,L,Batch.index),name=fileName();
-  const state={id:0,zoom:100,x:0,y:0};let sceneId=-1,bg,frame=0;
+  const state={id:0,zoom:100,x:0,y:0};let sceneId=-1,bg,frame=0,shown=false;
   get('.obj-copy').textContent=description+' · '+fmt(L.w)+' × '+fmt(L.h)+' mm';
   function paint(){
    frame=0;
@@ -11434,6 +11493,10 @@ const Mockups=(()=>{
     canvas.setAttribute('aria-label',description+' em '+objects[state.id].name.toLowerCase());
    }
    decorate(canvas,bg,label,state,sheet);
+   if(!shown&&dialog.open){
+    shown=true;
+    globalThis.GeradorUso?.acao('simulacao');
+   }
   }
   function refresh(){
    for(const [i,input] of controls.entries()){
@@ -11576,7 +11639,7 @@ const Extras=(()=>{
    '<div role="status" id="costSummary"></div><p>O <strong>total de uso</strong> conta o papel consumido. O <strong>total com compra</strong> considera pacotes fechados, sem estoque inicial. Ambos incluem tinta e outros gastos.</p>'+
    '<button class="primary" id="rememberCost">Guardar valores neste aparelho</button></div>');
   const compare=$('costCompare'),inputs=['Price','Count','Ink','Proof','Extra','PriceB','CountB'].map(id=>$('cost'+id));
-  let prev;
+  let prev,counted=false;
   try{
    const saved=JSON.parse(localStorage.getItem('matriz.costs')||'null');
    costOptions(saved,L.pages,L.total);prev=saved;
@@ -11593,27 +11656,32 @@ const Extras=(()=>{
    }
    return data;
   };
-  const refresh=()=>{
+  const refresh=(edited=false)=>{
    $('costPackageB').hidden=!compare.checked;
    try{
     const data=values();
     $('costSummary').innerHTML=costTable(costOptions(data,L.pages,L.total),data[3]);
     $('rememberCost').disabled=false;
+    // Conte o primeiro cálculo válido, sem registrar valores ou cada tecla.
+    if(!counted&&(edited||prev)){
+     counted=true;
+     globalThis.GeradorUso?.acao('custos');
+    }
     return data;
    }catch(e){txt('costSummary',e.message);$('rememberCost').disabled=true}
   };
   inputs.forEach((el,i)=>{
    el.value=String(prev?.[i]??(i===1?100:i<5?0:'')).replace('.',',');
-   el.oninput=refresh;el.onfocus=()=>el.select();
+   el.oninput=()=>refresh(true);el.onfocus=()=>el.select();
   });
   compare.onchange=()=>{
    if(compare.checked&&!inputs[5].value&&!inputs[6].value){
     inputs[5].value=inputs[0].value;inputs[6].value=inputs[1].value;
    }
-   refresh();
+   refresh(true);
   };
   $('rememberCost').onclick=()=>{
-   const data=refresh();if(!data)return;
+   const data=refresh(true);if(!data)return;
    try{localStorage.setItem('matriz.costs',JSON.stringify(data));$('dialog').close();notify('Valores guardados neste navegador.')}
    catch{txt('costSummary','O navegador impediu o salvamento.')}
   };
@@ -11654,6 +11722,7 @@ const Extras=(()=>{
    }
    const blob=await makePDF({width:grid.width,height:grid.height,pages:[cells],shape:grid.shape,radius:grid.radius,line:.1,color:'#777777',mirror:project.mirror,contours,outlinesOnly:true,marks:[cropLines(project,grid,cells)]});
    if(download(blob,baseName+'-contornos-'+(index+1)+'.pdf',ticket))notify('Contornos gerados. Imprima a 100%.',true);
+   globalThis.GeradorUso?.acao('prova');
   }catch(e){notify(e.message||'Falha ao gerar os contornos.')}
   finally{busy=false;sync()}
  }
@@ -11721,7 +11790,10 @@ const Extras=(()=>{
    update(edgeMarks?{edgeMarks,guide:false}:{edgeMarks});changeMode('sheet');
    if(edgeMarks)notify('Marcas ativadas. Para incluir também o contorno, ative Linha de corte.');
   };
-  $('stickerToggle').onclick=()=>update({sticker:selected().sticker?0:1.5});
+  $('stickerToggle').onclick=()=>{
+   update({sticker:selected().sticker?0:1.5});
+   if(selected().sticker)globalThis.GeradorUso?.acao('figurinha');
+  };
   for(const key of ['safe','bleed']){
    for(const b of all('[data-range='+key+'],[data-number='+key+']'))b.addEventListener('input',()=>{
     const to=key==='safe'?'one':'sheet';if(mode!==to)changeMode(to);
@@ -11829,6 +11901,7 @@ const Welcome=(()=>{
       '<div class="wc-existing"><button data-start="library">'+icon('collection')+'Meus projetos</button>'+
         '<button data-start="open">'+icon('folder')+'Abrir arquivo</button>'+
         '<button data-start="editor">'+(demo?'Explorar o exemplo':'Voltar ao editor')+icon('next')+'</button></div>'+
+      (globalThis.GeradorUso?'<button class="wc-privacy" data-start="usageSettings">Privacidade e estatísticas de uso</button>':'')+
       '<input type="file" multiple hidden><p class="wc-notice" role="status"></p>';
     const input=d.querySelector('input'),message=d.querySelector('[role=status]');
     const buttons=d.querySelectorAll('[data-start]');
@@ -11854,6 +11927,7 @@ const Welcome=(()=>{
         committing=true;d.querySelector('[data-start="close"]').disabled=true;
         status('Preparando a folha…');
         if(await Library.start(p)){
+          globalThis.GeradorUso?.acao('projeto');
           d.close();
           if($('autoStatus').dataset.state!=='error')
             notify('Imagens prontas. Em Formato, ajuste as medidas da etiqueta.');
@@ -12016,6 +12090,7 @@ const Variants=(()=>{
    page=0;
    update({packing:e.target.checked?'auto':''});
    changeMode('sheet');
+   if(e.target.checked&&!L.error)globalThis.GeradorUso?.acao('encaixe');
   };
  }
  return {init,hit,tap,change,compare};
@@ -13078,6 +13153,7 @@ const Records=(()=>{
   },{once:true});
   document.body.append(dialog);
   dialog.showModal();show();
+  globalThis.GeradorUso?.acao('galeria');
  }
  return {open,indexRows,windowOf,pageText,draw,editBatch};
 })();
@@ -13534,6 +13610,7 @@ const Fill=(()=>{
    update({arts:job.project.arts,packing:'auto'});
    changeMode('sheet');
    notify('Quantidade atualizada. Use Desfazer para voltar.');
+   globalThis.GeradorUso?.acao('extras');
   };
   // Comece pela peça de menor área para encontrar sobras também em kits com topo grande.
   const area=i=>{const box=tileGrid(source,before,i);return box.w*box.h};
@@ -13822,6 +13899,7 @@ const Wrap=(()=>{
     const blob=await makePDF(sheet);
     if(!currentSheet())return;
     download(blob,fileName()+'-molde.pdf',ticket);
+    globalThis.GeradorUso?.acao('molde');
     status.textContent='PDF gerado. '+tip;
    }catch{
     if(currentSheet())status.textContent='Falha ao gerar o molde. Confira os dados e tente novamente.';
@@ -13835,6 +13913,7 @@ const Wrap=(()=>{
    refresh();if(!preview)return;
    $('dialog').close();update(preview);
    notify('Rótulo ajustado. Use Desfazer para voltar.');
+   globalThis.GeradorUso?.acao('rotulo');
   };
   refresh();
  }
@@ -14215,12 +14294,14 @@ const ListFit=(()=>{
    apply.onclick=()=>{
     if(!valid())return finish(stale);
     dialog.close();update({layers});notify('Texto ajustado na lista. Use Desfazer para voltar.');
+    globalThis.GeradorUso?.acao('planilha_ajuste');
    };
   }catch(e){finish(valid()?'Não foi possível medir a lista. Confira os textos.':stale)}
  }
  return {open,solve};
 })();
 </script>
+
 <script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
@@ -14771,7 +14852,7 @@ $('rename').onclick=()=>{
 };
 $('restore').onclick=()=>Library.start(example()).catch(()=>notify('Não foi possível abrir o exemplo.'));
 $('new').onclick=async()=>{
- try{if(await Library.start(blankProject()))changeTab('layers')}
+ try{if(await Library.start(blankProject())){changeTab('layers');globalThis.GeradorUso?.acao('projeto')}}
  catch{notify('Não foi possível criar o projeto.')}
 };
 $('info').onclick=$('help').onclick=Studio.help;
@@ -14879,6 +14960,9 @@ async function printRun(s,L,indices,reprint,sample=false){
   const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;
   const held=download(blob,name,ticket);
+  if(sample)globalThis.GeradorUso?.acao('amostra',count);
+  else if(reprint)globalThis.GeradorUso?.acao('reimpressao',count);
+  else globalThis.GeradorUso?.acao('pdf',count);
   notify('PDF gerado. Imprima a 100%.',held);
  }catch(e){notify(e.message||'Não foi possível gerar o PDF. Tente uma imagem menor.')}
  finally{

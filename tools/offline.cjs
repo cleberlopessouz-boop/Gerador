@@ -7,6 +7,7 @@ const read=(file,enc='utf8')=>fs.readFileSync(path.join(root,dir,file),enc);
 const data=(file,mime)=>'data:'+mime+';base64,'+read(file,'base64');
 const images={'cha.png':data('cha.png','image/png'),'cafe.png':data('cafe.png','image/png')};
 let html=read('index.html')
+ .replace('<script src="./uso.js"></script>','')
  .replace('<!-- app-manifest -->','')
  .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g,'')
  .replace('</head>',()=>'<script type="text/plain" id="font-license">'+read('OFL.txt')+'\n'+read('Fonts.txt')+'</script>\n</head>')

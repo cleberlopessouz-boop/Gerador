@@ -143,6 +143,7 @@ const Wrap=(()=>{
     const blob=await makePDF(sheet);
     if(!currentSheet())return;
     download(blob,fileName()+'-molde.pdf',ticket);
+    globalThis.GeradorUso?.acao('molde');
     status.textContent='PDF gerado. '+tip;
    }catch{
     if(currentSheet())status.textContent='Falha ao gerar o molde. Confira os dados e tente novamente.';
@@ -156,6 +157,7 @@ const Wrap=(()=>{
    refresh();if(!preview)return;
    $('dialog').close();update(preview);
    notify('Rótulo ajustado. Use Desfazer para voltar.');
+   globalThis.GeradorUso?.acao('rotulo');
   };
   refresh();
  }

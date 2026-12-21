@@ -333,6 +333,7 @@ const Library = (() => {
         if (count !== requested.size || (includeCurrent && token !== generation)) return changedSelection();
         if (updated) await refresh();
         download(archive.finish(),'Gerador-selecao-'+count+'-'+date+'.matriz-backup.json');
+        globalThis.GeradorUso?.acao('backup');
         return report('Backup da seleção com '+quantity(count)+(savedHere?'.':', incluindo a edição pendente.'),'ok');
       }
       // Em caso de cota cheia, preserve também a edição que ficou só na memória.
@@ -341,6 +342,7 @@ const Library = (() => {
         return report('Nenhum projeto ativo. Guarde um projeto ou restaure um item da lixeira antes de baixar o backup.');
       if (onlyCurrent || !savedHere) count = archive.add({matriz:3,project:s},preview(),activeFavorite);
       download(archive.finish(),'Gerador-' + date + '.matriz-backup.json');
+      globalThis.GeradorUso?.acao('backup');
       report(onlyCurrent ? 'Backup do projeto aberto. Nenhum outro projeto disponível neste navegador.' :
         'Backup gerado com ' + quantity(count) + (savedHere ? '.' : ', incluindo a edição pendente.'),'ok');
     } catch {
@@ -539,6 +541,7 @@ const Library = (() => {
         if (!record) return;
         const project = newOrder(record.file,title,oneEach);
         if (await switchTo(project,null)) {
+          globalThis.GeradorUso?.acao('modelo_favorito');
           dialog.close();
           if (!lastFailure) notify(project.batch ? 'Novo projeto aberto. Troque o exemplo em “Editar lista”.' : 'Novo projeto aberto. O favorito foi mantido.');
         }

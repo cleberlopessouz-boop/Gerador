@@ -682,6 +682,7 @@ const Batch=(()=>{
      changeTab('image');
     }else if(!await Library.start(project)){button.disabled=false;return}
     $('dialog').close();notify('Lista pronta. Confira a folha e edite os campos em Camadas.');
+    globalThis.GeradorUso?.acao('planilha');
    }catch(e){fail(e.message||'Confira os dados da lista.')}
   };
   if(previous){area.value=serialize(previous);loadData()}

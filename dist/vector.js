@@ -193,6 +193,7 @@ const Vector = (() => {
         const svg = await build(state,grid,im,images,{guide:guide.checked,transparent:transparent.checked});
         if (!button.isConnected || !$('dialog').open) return;
         download(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),name);
+        globalThis.GeradorUso?.acao('svg');
         $('dialog').close();
       } catch (e) {
         error.textContent = e.message || 'Não foi possível gerar o SVG.';

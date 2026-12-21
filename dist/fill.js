@@ -120,6 +120,7 @@ const Fill=(()=>{
    update({arts:job.project.arts,packing:'auto'});
    changeMode('sheet');
    notify('Quantidade atualizada. Use Desfazer para voltar.');
+   globalThis.GeradorUso?.acao('extras');
   };
   // Comece pela peça de menor área para encontrar sobras também em kits com topo grande.
   const area=i=>{const box=tileGrid(source,before,i);return box.w*box.h};

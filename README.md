@@ -122,9 +122,21 @@ A restrição abrange o uso comercial do próprio editor, inclusive para produzi
 
 As fontes Dancing Script, Fredoka, Cormorant Garamond e Limelight também seguem a [SIL Open Font License 1.1](./dist/Fonts.txt). Os QR Codes usam uma cópia local do [uqr 0.1.3](./dist/qr.js), com a licença MIT de Project Nayuki e Anthony Fu incluída no código e na edição portátil.
 
+## Privacidade e estatísticas
+
+No site oficial, abra o menu do nome do projeto e escolha **Privacidade e estatísticas** para desativar ou reativar as contagens neste navegador. Elas vêm ativadas quando há conexão, o armazenamento está disponível e o navegador permite. O Gerador respeita os sinais Do Not Track e Global Privacy Control. A edição portátil não inclui o coletor. Atividades offline não são enviadas depois.
+
+O painel da conta Cloudflare mostra aberturas da página, uso das ferramentas, modelos e temas do catálogo, PDFs e quantidade de etiquetas nesses arquivos. As categorias de dispositivo, origem da visita e país são aproximadas. O Gerador não envia fotos, textos, valores de custos, conteúdo de planilhas ou códigos, nomes de projetos nem URLs de origem nas estatísticas. A Cloudflare processa as requisições para entregar o site. O conjunto de estatísticas não armazena o IP, cookies ou identificadores de visitantes.
+
+**Navegadores ativos por dia** estima em quantos navegadores alguém usou uma ferramenta naquele dia. Uma abertura sozinha não conta como atividade. O navegador guarda a preferência e a data da primeira ação do dia no horário de São Paulo. Uma pessoa em dois dispositivos pode contar duas vezes. Bloqueadores, amostragem, falhas de envio e limites do plano podem afetar os números. Somar os dias não dá o número de pessoas únicas no mês.
+
 ## Publicar na Cloudflare
 
 O Gerador usa a pasta raiz do repositório e a branch `main`. Em **Configurações → Compilações**, use `npm run build` para compilar e `npx wrangler deploy --assets ./site --name gerador --compatibility-date 2026-01-01` para implantar. Ao criar uma cópia, substitua `gerador` pelo nome do seu Worker. A pasta `site/` reúne as imagens, os scripts, os ícones e os arquivos necessários para reabrir o site sem internet.
+
+Os arquivos estáticos têm prioridade. O Worker em `cloudflare/metricas.mjs` só aceita eventos em `POST /api/uso` na origem oficial. A consulta é restrita à conta Cloudflare. O navegador não recebe uma chave de acesso. O [Workers Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/limits/) guarda os eventos por três meses. A indisponibilidade do contador não interrompe o editor.
+
+O vínculo `USO` em `wrangler.json` grava no conjunto `gerador_uso`. Para interpretar os dados, os campos de texto de 1 a 6 representam ferramenta, dispositivo, origem, país, tema ou modelo e código da ação. Os campos numéricos de 1 a 6 representam abertura, primeiro uso no dia, uso de ferramenta, PDF de etiquetas, etiquetas no PDF e kit criado. O total de PDFs de etiquetas inclui amostras e reimpressões. Os números descrevem arquivos gerados, sem confirmar a impressão no papel.
 
 ## Publicar na Vercel
 

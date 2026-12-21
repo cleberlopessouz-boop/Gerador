@@ -1,0 +1,15 @@
+{
+  "name": "gerador",
+  "main": "cloudflare/metricas.mjs",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./site",
+    "run_worker_first": false
+  },
+  "analytics_engine_datasets": [
+    { "binding": "USO", "dataset": "gerador_uso" }
+  ],
+  "observability": {
+    "enabled": false
+  }
+}

@@ -295,6 +295,7 @@ const Records=(()=>{
   },{once:true});
   document.body.append(dialog);
   dialog.showModal();show();
+  globalThis.GeradorUso?.acao('galeria');
  }
  return {open,indexRows,windowOf,pageText,draw,editBatch};
 })();

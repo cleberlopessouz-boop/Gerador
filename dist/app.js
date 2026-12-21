@@ -548,7 +548,7 @@ $('rename').onclick=()=>{
 };
 $('restore').onclick=()=>Library.start(example()).catch(()=>notify('Não foi possível abrir o exemplo.'));
 $('new').onclick=async()=>{
- try{if(await Library.start(blankProject()))changeTab('layers')}
+ try{if(await Library.start(blankProject())){changeTab('layers');globalThis.GeradorUso?.acao('projeto')}}
  catch{notify('Não foi possível criar o projeto.')}
 };
 $('info').onclick=$('help').onclick=Studio.help;
@@ -656,6 +656,9 @@ async function printRun(s,L,indices,reprint,sample=false){
   const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;
   const held=download(blob,name,ticket);
+  if(sample)globalThis.GeradorUso?.acao('amostra',count);
+  else if(reprint)globalThis.GeradorUso?.acao('reimpressao',count);
+  else globalThis.GeradorUso?.acao('pdf',count);
   notify('PDF gerado. Imprima a 100%.',held);
  }catch(e){notify(e.message||'Não foi possível gerar o PDF. Tente uma imagem menor.')}
  finally{

@@ -161,6 +161,7 @@ const ListFit=(()=>{
    apply.onclick=()=>{
     if(!valid())return finish(stale);
     dialog.close();update({layers});notify('Texto ajustado na lista. Use Desfazer para voltar.');
+    globalThis.GeradorUso?.acao('planilha_ajuste');
    };
   }catch(e){finish(valid()?'Não foi possível medir a lista. Confira os textos.':stale)}
  }

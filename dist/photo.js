@@ -69,7 +69,11 @@ const Photo=(()=>{
   $('fxReset').onclick=()=>{for(const [key] of fields)$('fx'+key).value=0;refresh()};
   $('fxApply').onclick=()=>{
    $('dialog').close();
-   if(selected()===a){update({fx:Object.values(fx).some(Boolean)?fx:undefined});changeMode('one')}
+   if(selected()===a){
+    const changed=fields.some(([key])=>fx[key]!==(a.fx?.[key]??0));
+    update({fx:Object.values(fx).some(Boolean)?fx:undefined});changeMode('one');
+    if(changed)globalThis.GeradorUso?.acao('foto_editada');
+   }
   };
   refresh();
  }
@@ -229,6 +233,7 @@ const Photo=(()=>{
     if(!canvas.isConnected||!$('dialog').open||selected()!==a)return;
     images.set(src,decoded);$('dialog').close();update({src,remove:false});changeMode('one');
     notify('Recorte aplicado. Use Desfazer para recuperar a foto anterior.');
+    globalThis.GeradorUso?.acao('recorte');
    }catch(e){tip(e.message);button.disabled=false}
   };
   chooseTool(0);draw();

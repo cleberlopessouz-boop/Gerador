@@ -248,6 +248,7 @@ const Printer = (() => {
     try {
       const blob = await makePDF({width, height, shape, radius, pages:[grid], proof:true});
       const held = download(blob, 'Matriz-prova-de-impressao.pdf', ticket);
+      globalThis.GeradorUso?.acao('prova');
       notify('Imprima a prova a 100% e confira a régua.',held);
     } catch (e) {
       notify(e.message || 'Não foi possível gerar a prova.');
@@ -371,6 +372,7 @@ const Printer = (() => {
       if(check.error){txt('calibError',check.error);return}
       $('dialog').close();
       apply(patch);
+      globalThis.GeradorUso?.acao('calibracao');
       notify('Correção aplicada. Imprima outra prova para conferir.');
     };
     $('dialog').addEventListener('close',()=>form.remove(),{once:true});
@@ -445,6 +447,7 @@ const Printer = (() => {
       const p = selected();
       if (!p) return;
       apply({shiftX:p.shiftX, shiftY:p.shiftY});
+      if(!L.error)globalThis.GeradorUso?.acao('calibracao');
       notify(L.error || 'Ajustes de “' + p.name + '” aplicados.');
     };
     $('printerDelete').onclick = () => {

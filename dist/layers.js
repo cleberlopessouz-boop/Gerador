@@ -731,6 +731,7 @@ const Layers = (() => {
       index = position();
       commit(next);
       openEditor();
+      globalThis.GeradorUso?.acao('formas');
     };
     $('dialog').addEventListener('close',()=>{if(tick)cancelAnimationFrame(tick)},{once:true});
     choose();

@@ -194,11 +194,14 @@ const Series=(()=>{
   $('seriesDates').onclick=()=>switchKind(true);
   submit.onclick=async()=>{
    if(!prepared||submit.disabled)return;
+   const dateSeries=dates;
    submit.disabled=true;
    try{
     if(!await Library.start(readSaved({matriz:3,project:prepared}))){submit.disabled=false;return}
     $('dialog').close();changeMode('sheet');
     notify('Série pronta. Ajuste o texto em Camadas ou altere os dados em Editar lista.');
+    if(dateSeries)globalThis.GeradorUso?.acao('datas');
+    else globalThis.GeradorUso?.acao('numeracao');
    }catch(e){error.hidden=false;error.textContent=e.message||'Revise a série e tente de novo.';submit.disabled=false}
   };
   switchKind(s.batch?.fields.length===1&&s.batch.fields[0]==='Data');

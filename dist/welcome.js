@@ -54,6 +54,7 @@ const Welcome=(()=>{
       '<div class="wc-existing"><button data-start="library">'+icon('collection')+'Meus projetos</button>'+
         '<button data-start="open">'+icon('folder')+'Abrir arquivo</button>'+
         '<button data-start="editor">'+(demo?'Explorar o exemplo':'Voltar ao editor')+icon('next')+'</button></div>'+
+      (globalThis.GeradorUso?'<button class="wc-privacy" data-start="usageSettings">Privacidade e estatísticas de uso</button>':'')+
       '<input type="file" multiple hidden><p class="wc-notice" role="status"></p>';
     const input=d.querySelector('input'),message=d.querySelector('[role=status]');
     const buttons=d.querySelectorAll('[data-start]');
@@ -79,6 +80,7 @@ const Welcome=(()=>{
         committing=true;d.querySelector('[data-start="close"]').disabled=true;
         status('Preparando a folha…');
         if(await Library.start(p)){
+          globalThis.GeradorUso?.acao('projeto');
           d.close();
           if($('autoStatus').dataset.state!=='error')
             notify('Imagens prontas. Em Formato, ajuste as medidas da etiqueta.');

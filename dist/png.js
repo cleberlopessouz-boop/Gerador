@@ -278,6 +278,8 @@ const PNGExport=(()=>{
     if(!active())return;
     if(!sameProject())throw Error('O projeto mudou. Feche e reabra a exportação.');
     const held=download(blob,name,ticket);
+    if(many)globalThis.GeradorUso?.acao('zip');
+    else globalThis.GeradorUso?.acao('png');
     dialog.close();
     if(held)notify('PNG gerado.',true);
    }catch(e){

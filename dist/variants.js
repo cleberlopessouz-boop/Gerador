@@ -117,6 +117,7 @@ const Variants=(()=>{
    page=0;
    update({packing:e.target.checked?'auto':''});
    changeMode('sheet');
+   if(e.target.checked&&!L.error)globalThis.GeradorUso?.acao('encaixe');
   };
  }
  return {init,hit,tap,change,compare};

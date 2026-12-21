@@ -279,6 +279,10 @@ const Codes=(()=>{
    }catch(e){status.textContent=e.message}
   }
   type.onchange=field.onchange=input.oninput=refresh;
+  function used(){
+   if(qr)globalThis.GeradorUso?.acao('qr');
+   else globalThis.GeradorUso?.acao('barras');
+  }
   refresh();
   if(!field.value&&matchMedia('(pointer:fine)').matches){if(forms)forms.focus();else input.focus()}
   png.onclick=()=>{
@@ -295,6 +299,7 @@ const Codes=(()=>{
     if(!png.isConnected||!$('dialog').open)return;
     if(!blob){status.textContent='Não foi possível gerar o PNG. Tente novamente.';return}
     download(blob,'Gerador-'+example.kind+(example.field?'-'+(Batch.index+1):'')+'.png',ticket);
+    used();
     status.textContent='PNG baixado com margem branca. Teste a leitura antes de imprimir.';
    },'image/png');
   };
@@ -305,8 +310,10 @@ const Codes=(()=>{
     $('dialog').close();return notify('A arte mudou. Abra o código novamente.');
    }
    $('dialog').close();
-   if(layer)patch(layer.qrText?{...prepared,src:undefined,qrText:undefined}:prepared);
-   else add(prepared);
+   if(layer){
+    patch(layer.qrText?{...prepared,src:undefined,qrText:undefined}:prepared);
+    if(current()!==layer)used();
+   }else if(add(prepared))used();
   };
  }
  return {open,create,validate,validateProject,forRow,remap,paint,svg,warning,hint,height,drawing,value,symbols128};

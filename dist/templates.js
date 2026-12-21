@@ -843,7 +843,9 @@ const Templates = (() => {
     form.onchange=refresh;
     form.onsubmit=e=>{
       e.preventDefault();refresh();
-      if(parts)create(dialog,()=>kitProject(parts,name.value),'image');
+      if(!parts)return;
+      const themeIndex=parts[0].theme;
+      create(dialog,()=>kitProject(parts,name.value),'image',()=>globalThis.GeradorUso?.acao('kit',themeIndex));
     };
     if(fresh)dialog.showModal();
     name.focus({preventScroll:true});name.select();
@@ -882,7 +884,7 @@ const Templates = (() => {
     label.setAttribute('aria-hidden','true');
     return label;
   }
-  async function create(dialog,build,tab){
+  async function create(dialog,build,tab,onCreated){
     if(dialog.hasAttribute('aria-busy'))return;
     const message=dialog.querySelector('[role="status"]');
     dialog.setAttribute('aria-busy','true');
@@ -891,6 +893,7 @@ const Templates = (() => {
       const project=readSaved({matriz:3,project:build()});
       if(await Library.start(project)){
         dialog.close();changeTab(tab);
+        onCreated();
       }else message.textContent='Seu projeto atual continua aberto.';
     }catch(e){
       message.textContent=e.message||'Não foi possível abrir este modelo. Tente novamente.';
@@ -942,7 +945,8 @@ const Templates = (() => {
           if(d.sticker)b.className='tpl-sticker';
           b.querySelector('strong').textContent=d.name;
           b.querySelector('small').textContent=dimensions(d);
-          b.onclick=()=>create(dialog,()=>makeProject(d,illustration(d,24).toDataURL('image/png')),'layers');
+          b.onclick=()=>create(dialog,()=>makeProject(d,illustration(d,24).toDataURL('image/png')),'layers',
+            ()=>globalThis.GeradorUso?.acao('modelo',designs.indexOf(d)));
           cards.set(d,b);
           fontsLoaded.then(()=>{if(dialog.open)b.firstChild.append(preview(d))});
         }

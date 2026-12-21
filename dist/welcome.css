@@ -6,6 +6,7 @@
 }
 .dark #welcomeDialog{--wc-bg:var(--panel);--wc-hero:#43269e;--wc-tint:#7144ce}
 #welcomeDialog::backdrop{background:#19162d66;backdrop-filter:blur(3px)}
+#welcomeDialog .wc-privacy{margin:5px auto 0;color:var(--muted);font-size:.83rem;text-decoration:underline;text-underline-offset:3px}
 .dark #welcomeDialog::backdrop{background:#060617af}
 #welcomeDialog button{white-space:normal;line-height:1.25;min-height:44px;min-width:0;text-align:left;overflow-wrap:anywhere}
 #welcomeDialog .wc-heading{display:flex;align-items:center;gap:8px;justify-content:space-between}

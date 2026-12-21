@@ -231,7 +231,7 @@ const Mockups=(()=>{
   const get=q=>dialog.querySelector(q),controls=dialog.querySelectorAll('input');
   const canvas=get('canvas'),sheet=surface(W,H),save=get('#objSave'),buttons=dialog.querySelectorAll('.segments button');
   const label=labelFor(s,L,Batch.index),name=fileName();
-  const state={id:0,zoom:100,x:0,y:0};let sceneId=-1,bg,frame=0;
+  const state={id:0,zoom:100,x:0,y:0};let sceneId=-1,bg,frame=0,shown=false;
   get('.obj-copy').textContent=description+' · '+fmt(L.w)+' × '+fmt(L.h)+' mm';
   function paint(){
    frame=0;
@@ -240,6 +240,10 @@ const Mockups=(()=>{
     canvas.setAttribute('aria-label',description+' em '+objects[state.id].name.toLowerCase());
    }
    decorate(canvas,bg,label,state,sheet);
+   if(!shown&&dialog.open){
+    shown=true;
+    globalThis.GeradorUso?.acao('simulacao');
+   }
   }
   function refresh(){
    for(const [i,input] of controls.entries()){
