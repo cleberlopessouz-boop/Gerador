@@ -1,0 +1,45 @@
+# Matriz 3.0 · Estúdio de etiquetas
+
+Crie etiquetas redondas, ovais ou retangulares com imagens e textos. Organize várias artes na mesma folha e baixe um PDF em tamanho real. O editor funciona no computador e no celular, sem cadastro, e é gratuito para **uso não comercial**.
+
+[Baixar o Matriz para usar offline](https://github.com/cleberlopessouz-boop/Gerador/raw/refs/heads/main/Matriz-publico.html) · [Ler a licença](./LICENSE)
+
+![Matriz mostrando 25 etiquetas de hortelã e 25 de café numa folha A4](./docs/matriz.png)
+
+## Primeira etiqueta
+
+1. Abra o arquivo `Matriz-publico.html` no navegador. Escolha **Criar em branco** ou selecione uma arte de exemplo e toque em **Trocar**.
+2. Em **Camadas**, inclua textos retos ou curvos e imagens. Arraste a camada na prévia para ajustar sua posição.
+3. Em **Imagens**, defina as quantidades e escolha como distribuir as artes. Em **Folha**, compare o aproveitamento do papel.
+4. Baixe uma prova em **Corte**. Confira o alinhamento antes de imprimir o PDF em tamanho real.
+
+## Licença de uso
+
+O Matriz está disponível sob a [PolyForm Noncommercial License 1.0.0](./LICENSE). Você pode usar e adaptar o programa para fins não comerciais. Ao redistribuir o software, inclua os termos ou o [endereço oficial da licença](https://polyformproject.org/licenses/noncommercial/1.0.0) e preserve os avisos exigidos.
+
+A restrição abrange o uso comercial do próprio editor, inclusive para produzir etiquetas destinadas à venda. Para esse tipo de uso, obtenha autorização separada do titular dos direitos. Consulte a licença completa para as finalidades permitidas, inclusive as regras específicas para instituições. A fonte DM Sans segue a [SIL Open Font License 1.1](./dist/OFL.txt).
+
+## Publicar na Vercel
+
+Em [Novo projeto na Vercel](https://vercel.com/new), importe o repositório, mantenha a pasta raiz, selecione **Other** e clique em **Deploy**. O arquivo `vercel.json` define o comando `node tools/build.cjs` e a saída `site/`. A [integração com Git](https://vercel.com/docs/git) publica as atualizações da branch de produção. Mantenha a mesma URL para que cada navegador encontre sua biblioteca.
+
+## Trabalhar no código
+
+Use Node.js 20 ou superior. O projeto dispensa pacotes externos.
+
+| Comando | Resultado |
+| --- | --- |
+| `npm test` | Executa os testes de distribuição, camadas, projetos, calibração e PDF |
+| `npm start` | Gera o site e inicia a prévia em http://127.0.0.1:4174 |
+| `npm run build` | Gera a pasta de publicação `site/` |
+| `npm run offline` | Gera uma cópia portátil em `Matriz-publico.html` |
+
+Edite as fontes em `dist/`. A pasta `examples/` contém as imagens públicas, os ícones e o manifesto. Após alterar o código, execute `npm test` e `npm run offline` e inclua o HTML atualizado no commit. Feche as abas antigas para o navegador ativar o novo cache.
+
+## Uso offline e impressão
+
+Aguarde “Offline pronto” no primeiro acesso com internet. O menu do navegador permite instalar o editor nos dispositivos compatíveis. Em um app recém-instalado, abra o editor online uma vez antes de sair da rede.
+
+A biblioteca fica no navegador. Use **Salvar projeto** para fazer backup ou transferir um arquivo para outro aparelho. Os projetos podem incluir imagens pessoais, por isso guarde-os fora do repositório.
+
+Em **Corte**, baixe uma prova sem imagens e imprima a 100% em papel comum. Confira a régua e ajuste a posição antes de imprimir em adesivo.
