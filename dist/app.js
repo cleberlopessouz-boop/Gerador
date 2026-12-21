@@ -213,12 +213,13 @@ function sync(){
   'Margens em mm · esquerda '+fmt(L.x)+', direita '+fmt(L.right)+', topo '+fmt(L.y)+', base '+fmt(L.bottom)+'.':
   'Margens reais de '+fmt(L.x)+' mm nas laterais e '+fmt(L.y)+' mm no topo e na base.'));
  $('warning').hidden=!L.error;txt('warning',L.error);
- $('selection').hidden=sheet||tab!=='image';
+ const framing=tab==='image'||tab==='shape';
+ $('selection').hidden=sheet||!framing;
  $('measure').hidden=zoom>1.05;
  txt('dimensions',sheet?fmt(L.width)+' × '+fmt(L.height)+' mm':(circle?'Ø '+fmt(L.w):fmt(L.w)+' × '+fmt(L.h))+' mm');
  $('preview').setAttribute('aria-label',sheet?'Prévia da folha':'Prévia da etiqueta');
  document.querySelector('.pager').hidden=!sheet||L.pages<=1||!!L.error;
- document.querySelector('.hint').hidden=sheet||!['image','layers'].includes(tab);
+ document.querySelector('.hint').hidden=sheet||(!framing&&tab!=='layers');
  txt('moveHint',tab==='layers'?'Arraste a camada selecionada':'Arraste a arte para mover');
  txt('page',(page+1)+' / '+L.pages);$('prev').disabled=page===0;$('next').disabled=page>=L.pages-1;
  txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=3;
@@ -270,6 +271,9 @@ function render(){
 function changeMode(m){mode=m;zoom=1;offset={x:0,y:0};sync()}
 function changeTab(t){
  tab=t;
+ // As duas abas compartilham os controles e os eventos da arte selecionada.
+ if(tab==='shape')$('shapeSize').after($('cropping'));
+ if(tab==='image')$('artOrder').after($('cropping'));
  for(const b of all('[data-tab]')){active(b,b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}
  $('scroll').scrollTop=0;
  changeMode(tab==='paper'||tab==='image'?'sheet':tab==='cut'?mode:'one');

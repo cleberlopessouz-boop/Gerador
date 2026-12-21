@@ -743,7 +743,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      <div id="meter" aria-hidden="true"></div>
      <div class="title actions"><button id="swap"><i data-i="swap"></i>Trocar</button><button id="moveUp" title="Mover para o início"><i data-i="first"></i>Primeira</button><button id="remove"><i data-i="bin"></i>Remover</button></div>
     </div>
-    <div class="group arrangement">
+    <div class="group arrangement" id="artOrder">
      <h2>Ordem das etiquetas</h2>
      <div class="segments" data-options="order"><button data-val="group">Agrupar</button><button data-val="mix">Intercalar</button><button data-val="repeat">Por folha</button></div>
      <p id="orderHelp"></p>
@@ -770,7 +770,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </section>
   <section id="layers" hidden></section>
   <section id="shape" hidden>
-   <div class="group">
+   <div class="group" id="shapeSize">
     <h2>Formato da etiqueta</h2>
     <div class="tiles" data-options="shape"><button data-val="circle"><i data-i="round"></i>Redonda</button><button data-val="rect"><i data-i="rect"></i>Retangular</button><button data-val="oval"><i data-i="oval"></i>Oval</button></div>
     <div class="pair"><div data-num="w" data-label="Diâmetro"></div><div data-num="h" data-label="Altura"></div></div>
@@ -2507,12 +2507,13 @@ function sync(){
   'Margens em mm · esquerda '+fmt(L.x)+', direita '+fmt(L.right)+', topo '+fmt(L.y)+', base '+fmt(L.bottom)+'.':
   'Margens reais de '+fmt(L.x)+' mm nas laterais e '+fmt(L.y)+' mm no topo e na base.'));
  $('warning').hidden=!L.error;txt('warning',L.error);
- $('selection').hidden=sheet||tab!=='image';
+ const framing=tab==='image'||tab==='shape';
+ $('selection').hidden=sheet||!framing;
  $('measure').hidden=zoom>1.05;
  txt('dimensions',sheet?fmt(L.width)+' × '+fmt(L.height)+' mm':(circle?'Ø '+fmt(L.w):fmt(L.w)+' × '+fmt(L.h))+' mm');
  $('preview').setAttribute('aria-label',sheet?'Prévia da folha':'Prévia da etiqueta');
  document.querySelector('.pager').hidden=!sheet||L.pages<=1||!!L.error;
- document.querySelector('.hint').hidden=sheet||!['image','layers'].includes(tab);
+ document.querySelector('.hint').hidden=sheet||(!framing&&tab!=='layers');
  txt('moveHint',tab==='layers'?'Arraste a camada selecionada':'Arraste a arte para mover');
  txt('page',(page+1)+' / '+L.pages);$('prev').disabled=page===0;$('next').disabled=page>=L.pages-1;
  txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=3;
@@ -2564,6 +2565,9 @@ function render(){
 function changeMode(m){mode=m;zoom=1;offset={x:0,y:0};sync()}
 function changeTab(t){
  tab=t;
+ // As duas abas compartilham os controles e os eventos da arte selecionada.
+ if(tab==='shape')$('shapeSize').after($('cropping'));
+ if(tab==='image')$('artOrder').after($('cropping'));
  for(const b of all('[data-tab]')){active(b,b.dataset.tab===tab);$(b.dataset.tab).hidden=b.dataset.tab!==tab}
  $('scroll').scrollTop=0;
  changeMode(tab==='paper'||tab==='image'?'sheet':tab==='cut'?mode:'one');

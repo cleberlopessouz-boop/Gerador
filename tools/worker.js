@@ -1,13 +1,16 @@
 'use strict';
-// O nome muda com o conteúdo. O navegador ativa a atualização quando as abas antigas fecham.
-const prefix='matriz-v3:'+self.registration.scope+':';
+const scope=self.registration.scope;
+const prefix='matriz-v3:'+scope+':';
 const version=prefix+'__RELEASE__';
 const files=__FILES__;
-const index=new URL('index.html',self.registration.scope).href;
+// A Cloudflare redireciona index.html para a pasta. Navegações precisam da resposta direta.
+const assetURL=file=>file==='index.html'?scope:new URL(file,scope).href;
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(version).then(cache=>cache.addAll(
-  files.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'}))
- )));
+ event.waitUntil((async()=>{
+  const cache=await caches.open(version);
+  await cache.addAll(files.map(file=>new Request(assetURL(file),{cache:'reload'})));
+  await self.skipWaiting();
+ })());
 });
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
@@ -17,13 +20,13 @@ self.addEventListener('activate',event=>{
 });
 self.addEventListener('fetch',event=>{
  const request=event.request;
- if(request.method!=='GET'||!request.url.startsWith(self.registration.scope))return;
+ if(request.method!=='GET'||!request.url.startsWith(scope))return;
  const url=new URL(request.url);
  url.search='';url.hash='';
- const file=url.href.slice(self.registration.scope.length);
+ const file=url.href.slice(scope.length);
  if(file!==''&&!files.includes(file))return;
  event.respondWith((async()=>{
   const cache=await caches.open(version);
-  return await cache.match(file?url.href:index)||fetch(request);
+  return await cache.match(assetURL(file))||fetch(request);
  })());
 });

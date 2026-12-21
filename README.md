@@ -9,9 +9,10 @@ Crie etiquetas redondas, ovais ou retangulares com imagens e textos. Organize v�
 ## Primeira etiqueta
 
 1. Abra o arquivo `Matriz-publico.html` no navegador. Escolha **Criar em branco** ou selecione uma arte de exemplo e toque em **Trocar**.
-2. Em **Camadas**, inclua textos retos ou curvos e imagens. Arraste a camada na prévia para ajustar sua posição.
-3. Em **Imagens**, defina as quantidades e escolha como distribuir as artes. Em **Folha**, compare o aproveitamento do papel.
-4. Baixe uma prova em **Corte**. Confira o alinhamento antes de imprimir o PDF em tamanho real.
+2. Em **Formato**, escolha as dimensões da etiqueta. O painel **Ajustar** permite enquadrar, girar e centralizar a arte selecionada. Os mesmos ajustes ficam disponíveis em **Imagens**.
+3. Em **Camadas**, inclua textos retos ou curvos e imagens. Arraste a camada na prévia para ajustar sua posição.
+4. Em **Imagens**, defina as quantidades e escolha como distribuir as artes. Em **Folha**, compare o aproveitamento do papel.
+5. Baixe uma prova em **Corte**. Confira o alinhamento antes de imprimir o PDF em tamanho real.
 
 ## Licença de uso
 
@@ -34,7 +35,7 @@ Use Node.js 20 ou superior. O projeto dispensa pacotes externos.
 | `npm run build` | Gera a pasta de publicação `site/` |
 | `npm run offline` | Gera uma cópia portátil em `Matriz-publico.html` |
 
-Edite as fontes em `dist/`. A pasta `examples/` contém as imagens públicas, os ícones e o manifesto. Após alterar o código, execute `npm test` e `npm run offline` e inclua o HTML atualizado no commit. Feche as abas antigas para o navegador ativar o novo cache.
+Edite as fontes em `dist/`. A pasta `examples/` contém as imagens públicas, os ícones e o manifesto. Após alterar o código, execute `npm test` e `npm run offline` e inclua o HTML atualizado no commit. Depois da publicação, o navegador ativa o novo cache quando termina de baixar os arquivos. Reabra o editor para ver as mudanças.
 
 ## Uso offline e impressão
 
