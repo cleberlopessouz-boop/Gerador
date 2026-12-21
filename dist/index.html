@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="./welcome.css">
 <link rel="stylesheet" href="./palette.css">
 <link rel="stylesheet" href="./dark.css">
+<link rel="stylesheet" href="./inspect.css">
 </head>
 <body>
 <header>
@@ -237,11 +238,13 @@
   </section>
   </div>
  </aside>
+ <span hidden id="previewAnchor"></span>
  <div id="work">
   <div id="top">
    <div class="modes"><button data-mode="one" class="active"><i data-i="tag"></i>Etiqueta</button><button data-mode="sheet"><i data-i="grid"></i>Folha <b id="n">50</b></button></div>
    <button id="offlineBadge" title="Usar offline"><i data-i="download"></i><span>Offline</span></button>
    <button id="info" title="Como usar" aria-label="Como usar"><i data-i="help"></i></button>
+   <button id="closeWork" aria-label="Voltar ao editor" title="Voltar ao editor"><i data-i="close"></i><span>Voltar ao editor</span></button>
   </div>
   <div id="view">
    <div id="subject">
@@ -251,14 +254,16 @@
    </div>
   </div>
   <div id="warning" hidden role="alert"></div>
+  <p id="previewHelp">Amplie e arraste para conferir sem mover a arte.</p>
   <div id="lower">
    <div class="hint"><i data-i="move"></i><span id="moveHint">Arraste a arte para mover</span></div>
    <div class="zoombar"><button id="less" title="Diminuir prévia" aria-label="Diminuir prévia"><i data-i="minus"></i></button><button id="percent" title="Restaurar visualização">100%</button><button id="more" title="Ampliar prévia" aria-label="Ampliar prévia"><i data-i="plus"></i></button><span class="divider"></span><button id="fit" title="Encaixar na tela" aria-label="Encaixar na tela"><i data-i="fit"></i></button></div>
    <div class="pager" hidden><button id="prev" aria-label="Folha anterior"><i data-i="prev"></i></button><span id="page"></span><button id="next" aria-label="Próxima folha"><i data-i="next"></i></button></div>
   </div>
-  <footer><i data-i="grid"></i><b id="quantity"></b><span class="sep"></span><span id="matrix"></span><span class="sep"></span><span id="paperName"></span><div class="spacer"></div><span id="status"></span></footer>
+  <footer><i data-i="grid"></i><b id="quantity"></b><span class="sep"></span><span id="matrix"></span><span class="sep"></span><span id="paperName"></span><div class="spacer"></div><span id="status"></span><button id="expandWork" aria-haspopup="dialog" title="Prévia em tela cheia" aria-label="Prévia em tela cheia"><i data-i="expand"></i><span>Tela cheia</span></button></footer>
  </div>
 </main>
+<dialog id="expandedPreview" aria-label="Prévia em tela cheia"></dialog>
 <input type="file" hidden id="upload" multiple accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">
 <input type="file" hidden id="load" accept=".json,application/json">
 <dialog id="dialog"><div class="title"><h2 id="dialogTitle"></h2><button id="close" aria-label="Fechar"><i data-i="close"></i></button></div><div id="body"></div></dialog>
@@ -292,5 +297,6 @@
 <script src="./palette.js"></script>
 <script src="./replace.js"></script>
 <script src="./contrast.js"></script>
+<script src="./inspect.js"></script>
 <script src="./app.js"></script>
 </body></html>

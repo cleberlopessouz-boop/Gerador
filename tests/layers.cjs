@@ -328,7 +328,7 @@ test('Guias alinham centro, outras camadas e bordas giradas. Pinça, setas e aju
 // Canvas mínimo para exercitar posicionamento e aviso sem navegadores nem pacotes.
 function placementFixture() {
   const state = vm.createContext({images:new Map(),TextEncoder});
-  for (const f of ['samples','engine','layers','qr','codes'])
+  for (const f of ['samples','engine','layers','qr','codes','batch'])
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/'+f+'.js'),'utf8'),state);
   state.surface = (w,h) => {
     const pixels = new Uint8ClampedArray(w*h*4), stack = [];
@@ -360,7 +360,7 @@ function placementFixture() {
     };
     return {getContext:()=>ctx};
   };
-  return vm.runInContext('({Layers,Codes,images,readSaved,blankProject,outsideLabel})',state);
+  return vm.runInContext('({Layers,Codes,images,readSaved,blankProject,outsideLabel,Batch})',state);
 }
 
 test('Texto e QR usam espaços diferentes nos dois sentidos e preservam o conteúdo existente',()=>{
@@ -446,6 +446,92 @@ test('Seis atalhos respeitam o eixo, milímetros e margem de segurança de image
   assert.deepEqual(positions(logo,'y',1),[-4,0,4]);
   images.set(image.src,{width:200,height:100,transparent:true});
   assert.deepEqual(positions(logo,'x',1),[-17.75,0,17.75]);
+});
+
+test('Encaixar preserva o tamanho ao mover e só reduz até a maior medida que cabe',()=>{
+  const {Layers,images}=placementFixture();
+  const g={shape:'rect',w:40,h:20,radius:0};
+  const l={...text,text:'CAFE',x:16,y:3.42,size:4,angle:0};
+  assert.equal(Layers.fitRisk(l,g,images,1),1);
+  assert.deepEqual(copy(Layers.fitSafe(l,g,images,1)),{size:4,x:15,y:3.42});
+  assert.equal(Layers.fitRisk({...l,x:22},g,images,1),2);
+  const wide={...l,text:'01234567890123456789',size:7,shadow:'#222222',shadowSize:10};
+  const before=copy(wide), adjusted=Layers.fitSafe(wide,g,images,1);
+  assert.equal(adjusted.size,3.76);
+  assert.equal(adjusted.y,wide.y);
+  assert.equal(Layers.fitRisk({...wide,...adjusted},g,images,1),0);
+  assert.deepEqual(copy(wide),before);
+  for(const skip of [{hidden:true},{locked:true},{text:'  '},{type:'base',hidden:true}])
+    assert.equal(Layers.fitSafe({...wide,...skip},g,images,1),null);
+  assert.equal(Layers.fitSafe(wide,g,images,10),null);
+  assert.equal(Layers.fitSafe({...wide,text:'A'.repeat(180)},{...g,w:6},images,1),null);
+});
+
+test('Encaixe diagonal em curva busca a posição mais próxima na grade de centésimos de milímetro',()=>{
+  const {Layers,Codes,images,outsideLabel}=placementFixture();
+  const qr={...Codes.create('qr',{shape:'circle',w:30,h:30},'Café'),size:12,x:18.32,y:-16.18};
+  for(const shape of ['circle','rect']){
+    const g={shape,w:40,h:30,radius:12};
+    const adjusted=Layers.fitSafe(qr,g,images,1);
+    assert.equal(adjusted.size,12);
+    assert.equal(Layers.fitRisk({...qr,...adjusted},g,images,1),0);
+    // Verificação independente dos quatro cantos. No quadrante do QR,
+    // o canto externo determina o maior X para cada Y.
+    let min=Infinity;
+    for(let y=0;y<=800;y++){
+      let left=0,right=1300;
+      if(outsideLabel(g,6,6+y/100,1))continue;
+      while(left<right){
+        const x=Math.ceil((left+right)/2);
+        if(outsideLabel(g,6+x/100,6+y/100,1))right=x-1;else left=x;
+      }
+      min=Math.min(min,Math.hypot(left/100-qr.x,-y/100-qr.y));
+    }
+    assert.ok(Math.abs(min-Math.hypot(adjusted.x-qr.x,adjusted.y-qr.y))<.000001);
+  }
+});
+
+test('Texto curvo reduz raio e fonte juntos. Imagem girada ignora áreas sem tinta e respeita figurinha',()=>{
+  const {Layers,images}=placementFixture(),g={shape:'circle',w:24,h:18,radius:0};
+  for(const arc of ['top','bottom']){
+    const curved={...text,text:'ADOÇAR O DIA',size:8,angle:32,radius:16,x:-9,y:3,arc,outline:'#ffffff'};
+    const adjusted=Layers.fitSafe(curved,g,images,1);
+    assert.ok(adjusted.size<8 && adjusted.size>=.1);
+    assert.equal(adjusted.radius,adjusted.size*2);
+    assert.equal(Layers.fitRisk({...curved,...adjusted},g,images,1),0);
+  }
+  const art={...image,angle:90,size:12,x:12,y:-18},rect={shape:'rect',w:30,h:20,radius:0};
+  images.set(art.src,{width:200,height:100,transparent:true});
+  assert.deepEqual(copy(Layers.fitSafe(art,rect,images,2)),{size:12,x:11.5,y:-5});
+  assert.deepEqual(copy(Layers.fitSafe(art,rect,images,2,.65)),{size:12,x:12,y:-7});
+  assert.equal(Layers.fitSafe(art,rect,new Map(),2),null);
+});
+
+test('O encaixe recusa códigos sem espaço de leitura e conserva QR antigo, QR atual, EAN e barras',()=>{
+  const {Layers,Codes,images}=placementFixture(), g={shape:'rect',w:62,h:50,radius:1};
+  images.set(image.src,{width:232,height:232});
+  for(const code of [Codes.create('qr',g,'Olá'),Codes.create('code128',g,'1958'),Codes.create('ean13',g,'123456789012'),
+    {...image,qrText:'Antigo',angle:0}]){
+    const large={...code,size:90,x:15,y:20};
+    const adjusted=Layers.fitSafe(large,g,images,1);
+    assert.ok(adjusted.size<90);
+    assert.equal(Layers.fitRisk({...large,...adjusted},g,images,1),0);
+    if(large.kind)assert.equal(Codes.warning({...large,...adjusted},g,1),'');
+    assert.equal(Layers.fitSafe(large,{...g,w:10,h:10},images,1),null);
+  }
+});
+
+test('O registro escolhido mede a camada variável novamente ao mover e preserva o marcador da planilha',()=>{
+  const {Layers,Batch,images}=placementFixture(),g={shape:'circle',w:30,h:30,radius:0};
+  const batch=Batch.validate({fields:['Nome'],rows:[{qty:1,values:['I']},{qty:2,values:['Chá de camomila']}]});
+  const layer={...text,text:'{Nome}',x:1,y:14,size:5,angle:0};
+  const resolve=(l,i=1)=>Batch.forRow({layers:[l]},batch,i,g).layers[0];
+  const before=copy(layer),next=Layers.fitSafe(layer,g,images,1,1,resolve);
+  assert.ok(next);
+  assert.equal(Layers.fitRisk(resolve({...layer,...next}),g,images,1),0);
+  assert.equal(({...layer,...next}).text,'{Nome}');
+  assert.equal(resolve({...layer,...next},0).text,'I');
+  assert.deepEqual(copy(layer),before);
 });
 
 test('Alinhamento calcula o espaço em elipses, cantos, figurinhas e texto com sombra ou arco',()=>{

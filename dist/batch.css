@@ -20,11 +20,18 @@
 #reviewCount{float:right;padding:2px 8px;border-radius:8px;background:var(--pale);font-size:.8rem}
 .reviewFind{display:grid;grid-template-columns:1.5fr 1fr;gap:6px}
 .reviewFind input,.reviewFind select{min-width:0;width:100%;padding:8px;border:1px solid var(--edge);border-radius:8px;background:var(--panel,#fff);font-size:1rem;min-height:42px}
+.reviewFind.reviewSort{grid-template-columns:minmax(0,1.5fr) minmax(138px,1fr);margin-top:9px}
+.reviewSort label{min-width:0;color:var(--muted);font-size:.82rem}
+.reviewSort select{margin-top:4px;display:block;text-overflow:ellipsis;color:var(--ink)}
+#reviewTable [aria-sort]{color:var(--brand);background:var(--pale)}
+#reviewTable [aria-sort=ascending]::after{content:" ↑"}
+#reviewTable [aria-sort=descending]::after{content:" ↓"}
+#body #batchReview #reviewReorder{display:block;margin:8px auto 0;color:var(--brand)}
 .reviewActions,.reviewNav{display:flex;align-items:center;flex-wrap:wrap;gap:5px;justify-content:space-between;padding:6px 0}
 #body #batchReview button{margin:0;height:40px;width:auto;font-size:.85rem;padding-inline:8px}
 #body #batchOnly{width:100%;color:var(--brand)}
-#body :is(#batchReview p,#reviewNotice,#reviewReset){font-size:.82rem;margin:0 0 10px;line-height:1.4}
-#body :is(#reviewNotice,#reviewReset){margin:10px 0 0;border-left:3px solid var(--brand);padding:8px 10px;border-radius:4px;background:var(--pale);color:var(--ink)}
+#body :is(#batchReview p,#reviewNotice,#reviewReset,#reviewOrder){font-size:.82rem;margin:0 0 10px;line-height:1.4}
+#body :is(#reviewNotice,#reviewReset,#reviewOrder){margin:10px 0 0;border-left:3px solid var(--brand);padding:8px 10px;border-radius:4px;background:var(--pale);color:var(--ink)}
 #reviewScroll{overflow:auto;max-height:min(36dvh,290px);border-radius:8px;overscroll-behavior:contain}
 #reviewTable{border-spacing:0;width:100%;font-size:.85rem}
 #reviewTable th,#reviewTable td{text-align:left;padding:0;border-bottom:1px solid var(--edge);border-right:1px solid var(--edge)}
@@ -44,6 +51,7 @@
  .reviewFind{grid-template-columns:1fr}
  #body .reviewActions button{padding-inline:3px;font-size:.81rem}
 }
+@media(max-width:380px){.reviewFind.reviewSort{grid-template-columns:minmax(0,1fr)}}
 .batchBox h3{font-size:.96rem;margin:15px 0 10px}
 #fieldMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #fieldMap label{font-size:.82rem;color:#555567;min-width:0}

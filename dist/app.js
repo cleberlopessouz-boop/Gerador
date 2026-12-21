@@ -244,7 +244,8 @@ function sync(){
  document.querySelector('.hint').hidden=sheet?!!L.error:!framing&&tab!=='layers';
  txt('moveHint',sheet?'Toque numa etiqueta para abrir':tab==='layers'?'Arraste a camada selecionada':'Arraste a arte para mover');
  txt('page',(page+1)+' / '+L.pages);$('prev').disabled=page===0;$('next').disabled=page>=L.pages-1;
- txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=3;
+ txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=Inspect.zoomLimit();
+ $('expandWork').disabled=busy||importing||!ready();
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
@@ -270,7 +271,8 @@ function render(){
  const vw=view.clientWidth,vh=view.clientHeight;
  if(!vw||!vh)return;
  const small=matchMedia('(max-width:760px)').matches;
- const ratio=zoom*Math.min((vw-(small?54:86))/W,Math.max(1,vh-(small?20:36))/H,(sheet?790:565)/Math.max(W,H));
+ const wide=Inspect.opened();
+ const ratio=zoom*Math.min(Math.max(1,vw-(wide?28:small?54:86))/W,Math.max(1,vh-(wide?24:small?20:36))/H,(wide?1400:sheet?790:565)/Math.max(W,H));
  const w=W*ratio,h=H*ratio;
  const maxX=Math.max(0,(w-vw)/2+15),maxY=Math.max(0,(h-vh)/2+15);
  offset.x=clamp(offset.x,-maxX,maxX);offset.y=clamp(offset.y,-maxY,maxY);
@@ -281,7 +283,7 @@ function render(){
  canvas.style.cursor=sheet?(zoom>1?'grab':'pointer'):'move';
  if(!sheet){
   paintLabel(canvas,L,{...s,...formatOf(s),...Batch.forRow(selected(),s.batch,Batch.index,L)},getArt(selected()));
-  Extras.safe(canvas,L,s.safe);
+  if(!wide)Extras.safe(canvas,L,s.safe);
   return;
  }
  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -352,8 +354,8 @@ $('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain',flipX:f
 for(const b of all('[data-flip]'))b.onclick=()=>update({[b.dataset.flip]:!setting(b.dataset.flip)});
 for(const b of all('[data-turn]'))b.onclick=()=>update(quarterTurn(selected(),Number(b.dataset.turn)));
 $('prev').onclick=()=>{page--;sync()};$('next').onclick=()=>{page++;sync()};
-$('less').onclick=()=>{zoom=clamp(zoom-.25,.5,3);sync()};
-$('more').onclick=()=>{zoom=clamp(zoom+.25,.5,3);sync()};
+$('less').onclick=()=>{zoom=clamp(zoom-(Inspect.opened() ? .5 : .25),.5,Inspect.zoomLimit());sync()};
+$('more').onclick=()=>{zoom=clamp(zoom+(Inspect.opened() ? .5 : .25),.5,Inspect.zoomLimit());sync()};
 $('percent').onclick=$('fit').onclick=()=>changeMode(mode);
 new ResizeObserver(requestDraw).observe($('view'));
 // Arraste, alças e pinça usam o mesmo estado numérico dos campos.
@@ -633,6 +635,7 @@ Photo.init();
 Palette.init();
 TextReplace.init();
 Contrast.init();
+Inspect.init();
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

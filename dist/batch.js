@@ -154,23 +154,80 @@ const Batch=(()=>{
   const matrix=[[...head,title],...batch.rows.map(row=>[...row.values,row.qty])];
   return matrix.map(csvLine).join('\n');
  }
+ const byName=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+ function dayKey(value){
+  const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if(!m||!+m[3])return null;
+  const date=new Date(0);
+  date.setUTCFullYear(+m[3],+m[2]-1,+m[1]);
+  return date.getUTCMonth()+1===+m[2]&&date.getUTCDate()===+m[1]?+date:null;
+ }
+ function numberKey(value){
+  // Compare as partes decimais como texto para preservar códigos longos e zeros.
+  if(value.length>180)return null;
+  const raw=value.replace(/^R\$\s*/i,'');
+  let text;
+  if(/^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(raw))text=raw.replaceAll('.','').replace(',','.');
+  else if(/^[+-]?\d+\.\d+$/.test(raw))text=raw; // Decimais sem máscara vindos do Excel.
+  else return null;
+  const [whole,fraction='']=text.replace(/^[+-]/,'').split('.');
+  const integer=whole.replace(/^0+/,'');
+  const digits=fraction.replace(/0+$/,'');
+  return {integer,digits,negative:text.startsWith('-')&&!!(integer||digits)};
+ }
+ function compareNumbers(a,b){
+  if(a.negative!==b.negative)return a.negative?-1:1;
+  const compare=(x,y)=>x===y?0:x<y?-1:1;
+  const delta=a.integer.length-b.integer.length||compare(a.integer,b.integer)||compare(a.digits,b.digits);
+  return a.negative?-delta:delta;
+ }
+ function sortedRows(data,indices,column,descending){
+  if(column==='')return indices;
+  const text=data.rows.map(row=>row[column]),empty=text.map(value=>!value);
+  // Um critério para a coluna inteira evita resultados inconsistentes em tipos mistos.
+  const keysFor=parse=>{
+   const keys=text.map((v,i)=>empty[i]?null:parse(v));
+   return keys.every((value,i)=>empty[i]||value!==null)?keys:null;
+  };
+  const days=keysFor(dayKey),numbers=days?null:keysFor(numberKey);
+  const compare=days?(a,b)=>days[a]-days[b]:numbers?(a,b)=>compareNumbers(numbers[a],numbers[b]):
+   (a,b)=>byName.compare(text[a],text[b]);
+  return indices.slice().sort((a,b)=>{
+   if(empty[a]||empty[b])return Number(empty[a])-Number(empty[b])||a-b;
+   return (descending?-1:1)*compare(a,b)||a-b;
+  });
+ }
  // O filtro só muda a visualização. A seleção usa índices da planilha original,
  // inclusive quando dois registros têm os mesmos valores.
  function reviewRows(area,previous,configure){
   const box=$('batchReview'),search=$('batchSearch'),mode=$('batchFilter'),list=$('reviewRows');
   const all=$('batchAll'),none=$('batchNone'),only=$('batchOnly'),notice=$('reviewNotice');
   const pageSize=8,fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  let data,indices,marked,encoded,hits=[],offset=0;
+  const sort=$('batchSort'),direction=$('batchDirection'),orderInfo=$('reviewOrder'),reorder=$('reviewReorder');
+  let data,indices,ordered,marked,encoded,hits=[],offset=0;
+  function updateOrder(){
+   direction.disabled=orderInfo.hidden=sort.value==='';
+   if(direction.disabled)direction.value='asc';
+   const desc=direction.value==='desc';
+   ordered=sortedRows(data,indices,sort.value,desc);
+   if(!orderInfo.hidden)orderInfo.textContent='A prévia, o projeto e a impressão usam os marcados em ordem '+
+    (desc?'decrescente':'crescente')+' por “'+data.headers[sort.value]+'”. Valores vazios ficam no fim.';
+  }
   function load(parsed){
    const lost=marked&&marked.size<indices.length;
+   const sorted=!!sort.value;
    data=parsed;indices=data.rows.map((_,i)=>i);marked=new Set(indices);
    encoded=null;offset=0;mode.value=search.value='';
-   $('reviewReset').hidden=!lost;
+   sort.replaceChildren();sort.add(new Option('Ordem original',''));
+   data.headers.forEach((header,i)=>sort.add(new Option(header,String(i))));
+   sort.value='';updateOrder();
+   $('reviewReset').hidden=!lost&&!sorted;
+   txt('reviewReset','Os dados mudaram. Todos os registros voltaram a ficar marcados na ordem original.');
    draw();
   }
   function matches(){
    const terms=fold(search.value.trim()).split(/\s+/);
-   return indices.filter(i=>{
+   return ordered.filter(i=>{
     if(mode.value&&marked.has(i)!==(mode.value==='yes'))return false;
     if(!terms[0])return true;
     const text=fold(data.rows[i].join(' '));
@@ -185,17 +242,24 @@ const Batch=(()=>{
    if(previous)notice.textContent=count<total?'Ao atualizar, os registros desmarcados sairão deste projeto. O arquivo original não muda.':
     count<previous.rows.length?'A nova lista tem menos registros. Ao atualizar, ela substituirá a lista deste projeto. O arquivo original não muda.':
     'As alterações serão aplicadas a esta lista quando você clicar em “Atualizar lista”. O arquivo original não muda.';
-   return indices.filter(i=>marked.has(i));
+   return ordered.filter(i=>marked.has(i));
   }
   function changeCell(input,i,j){
    if(!encoded)encoded=[csvLine(data.headers),...data.rows.map(csvLine)];
    data.rows[i][j]=input.value.trim().replace(/[\n\t]+/g,' ');
    encoded[i+1]=csvLine(data.rows[i]);
    area.value=encoded.join('\n');
+   if(sort.value===String(j)){
+    const before=ordered;
+    updateOrder();
+    // Atualize a prévia sem mover linhas sob o dedo ou perder o foco da célula.
+    if(before.some((id,pos)=>ordered[pos]!==id))reorder.hidden=false;
+   }
    configure();
   }
   function draw(){
    if(!data||!box.open)return;
+   reorder.hidden=true;
    hits=matches();
    const n=hits.length;
    offset=Math.min(Math.max(0,offset),Math.max(0,Math.floor((n-1)/pageSize)*pageSize));
@@ -205,8 +269,10 @@ const Batch=(()=>{
    $('reviewPrev').disabled=!offset;$('reviewNext').disabled=end===n;
    $('reviewTable').hidden=!n;
    const head=$('reviewHead');head.replaceChildren();list.replaceChildren();
-   for(const title of ['Incluir',...data.headers]){
-    const h=document.createElement('th');h.scope='col';h.textContent=title;head.append(h);
+   for(const [n,title] of ['Incluir',...data.headers].entries()){
+    const h=document.createElement('th');h.scope='col';h.textContent=title;
+    if(sort.value===String(n-1))h.setAttribute('aria-sort',direction.value==='desc'?'descending':'ascending');
+    head.append(h);
    }
    for(const i of hits.slice(offset,end)){
     const tr=document.createElement('tr'),th=document.createElement('th'),label=document.createElement('label');
@@ -235,6 +301,8 @@ const Batch=(()=>{
    marked=new Set(rows);offset=0;draw();configure();
   }
   box.ontoggle=draw;
+  sort.onchange=direction.onchange=()=>{offset=0;updateOrder();draw();configure()};
+  reorder.onclick=()=>{draw();sort.focus()};
   all.onclick=()=>choose(indices);none.onclick=()=>choose([]);
   // Uma correção pode mudar a palavra pesquisada. Mantenha os resultados
   // exibidos até a ação da pessoa, sem remover o campo enquanto ela digita.
@@ -257,13 +325,16 @@ const Batch=(()=>{
    '<div id="mapBatch" hidden><details id="batchReview"><summary>Revisar registros <strong id="reviewCount"></strong></summary>'+
    '<div class="reviewFind"><input type="search" id="batchSearch" maxlength="120" placeholder="Buscar na lista" aria-label="Buscar em todas as colunas">'+
    '<select id="batchFilter" aria-label="Mostrar registros"><option value="">Todos</option><option value="yes">Marcados</option><option value="no">Desmarcados</option></select></div>'+
+   '<div class="reviewFind reviewSort"><label>Ordenar por<select id="batchSort"></select></label>'+
+   '<label>Sentido<select id="batchDirection" aria-label="Sentido da ordenação" disabled><option value="asc">Crescente</option><option value="desc">Decrescente</option></select></label></div>'+
    '<div class="reviewActions"><button id="batchAll" class="link">Marcar todos</button><button id="batchNone" class="link">Limpar seleção</button>'+
    '<button id="batchOnly" class="outline" hidden>Marcar só os resultados</button></div>'+
-   '<p>Toque para editar e deslize a tabela para ver outras colunas. A busca só filtra a tela. Todos os marcados entram no projeto.</p>'+
+   '<p>Toque para editar e deslize para ver as colunas. Os números indicam os registros de origem. A busca só filtra a tela. A ordem vale para todos os marcados na impressão.</p>'+
    '<div id="reviewScroll"><table id="reviewTable" aria-label="Registros da planilha"><thead><tr id="reviewHead"></tr></thead><tbody id="reviewRows"></tbody></table></div>'+
+   '<button id="reviewReorder" class="outline" hidden>Atualizar ordem da tabela</button>'+
    '<div class="reviewNav"><button id="reviewPrev" class="outline" aria-label="Registros anteriores">‹</button>'+
    '<span id="reviewRange" role="status"></span><button id="reviewNext" class="outline" aria-label="Próximos registros">›</button></div></details>'+
-   '<p id="reviewReset" role="status" hidden>Os dados da planilha mudaram. Todos os registros voltaram a ficar marcados.</p>'+
+   '<p id="reviewReset" role="status" hidden></p><p id="reviewOrder" role="status" hidden></p>'+
    '<h3>Dados das etiquetas</h3>'+
    '<label class="batchSelect" id="outputLine">Criar com<select id="batchOutput"><option value="">Textos da lista</option><option value="qr">QR Code por registro</option>'+
    '<option value="code128">Code 128 por registro</option><option value="ean13">EAN-13 por registro</option></select></label><div id="fieldMap"></div>'+

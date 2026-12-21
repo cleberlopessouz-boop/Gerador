@@ -468,23 +468,39 @@ const Layers = (() => {
     return visitEdges(l,loaded,(x,y) => outsideLabel(g,l.x+x,l.y+y));
   }
 
-  // O outro eixo fica fixo. Para cada ponto, calcule o intervalo permitido no
-  // eixo escolhido. A interseção respeita os cantos, a área segura e a figurinha.
-  function alignment(l,g,loaded,axis,direction,margin=0,factor=1) {
-    if (!l || l.locked) return null;
-    const horizontal = axis === 'x', fixed = horizontal ? l.y : l.x;
+  // Uma só medição durante o arraste. O encaixe completo só roda ao tocar no botão.
+  function fitRisk(l,g,loaded,margin=0,factor=1) {
+    let near = false;
+    const outside = visitEdges(l,loaded,(x,y) => {
+      x += l.x; y += l.y;
+      if (outsideLabel(g,x,y)) return true;
+      if (!near && outsideLabel(g,x*factor,y*factor,margin)) near = true;
+      return false;
+    },true);
+    return outside ? 2 : near ? 1 : 0;
+  }
+  // A interseção respeita os cantos, a área segura e a redução da figurinha.
+  function halfSpan(g,horizontal,margin,factor) {
     const a = (horizontal ? g.w : g.h)/2, b = (horizontal ? g.h : g.w)/2;
     const span = (q,inset,scale) => {
       const w = a-inset, h = b-inset, y = Math.abs(q*scale);
       if (w<=0 || h<=0 || y>h+1e-8) return -Infinity;
       if (g.shape === 'circle') return w*Math.sqrt(Math.max(0,1-(y/h)**2))/scale;
       const r = Math.max(0,(g.radius || 0)-inset);
+      if (y<=h-r) return w/scale;
       return (w-r+Math.sqrt(Math.max(0,r*r-Math.max(0,y-h+r)**2)))/scale;
     };
+    return q => Math.min(span(q,0,1),span(q,margin,factor));
+  }
+  // O outro eixo fica fixo para os seis botões de alinhamento.
+  function alignment(l,g,loaded,axis,direction,margin=0,factor=1) {
+    if (!l || l.locked) return null;
+    const horizontal = axis === 'x', fixed = horizontal ? l.y : l.x;
+    const span = halfSpan(g,horizontal,margin,factor);
     let low = -500, high = 500, min = Infinity, max = -Infinity;
     visitEdges(l,loaded,(x,y) => {
       const u = horizontal ? x : y, v = fixed + (horizontal ? y : x);
-      const bound = Math.min(span(v,0,1),span(v,margin,factor));
+      const bound = span(v);
       min = Math.min(min,u); max = Math.max(max,u);
       low = Math.max(low,-bound-u);
       high = Math.min(high,bound-u);
@@ -499,6 +515,105 @@ const Layers = (() => {
   }
   const safeInset = () => (s.safe || Math.min(1,Math.min(L.w,L.h)*.04)) + (s.guide ? s.line : 0);
   const resolved = l => s.batch ? Batch.forRow({layers:[l]},s.batch,Batch.index,L).layers[0] : l;
+  // Para cada Y, a tinta delimita um intervalo de X. A região permitida é
+  // convexa, portanto a distância mínima por linha tem um só vale.
+  function nearest(l,g,loaded,margin,factor) {
+    const span = halfSpan(g,true,margin,factor);
+    const width = span(0), height = halfSpan(g,false,margin,factor)(0);
+    const ceil = n => Math.ceil(n*100-1e-6), floor = n => Math.floor(n*100+1e-6);
+    const points = [];
+    let left = -50000, right = 50000, top = -50000, bottom = 50000;
+    visitEdges(l,loaded,(x,y) => {
+      points.push([x,y]);
+      left = Math.max(left,ceil(-width-x)); right = Math.min(right,floor(width-x));
+      top = Math.max(top,ceil(-height-y)); bottom = Math.min(bottom,floor(height-y));
+      return left>right || top>bottom;
+    },true);
+    if (!points.length || left>right || top>bottom) return null;
+    // Em retângulos sem arredondamento, bastam os limites dos dois eixos.
+    const x0 = Math.min(right,Math.max(left,Math.round(l.x*100)))/100;
+    const y0 = Math.min(bottom,Math.max(top,Math.round(l.y*100)))/100;
+    if (points.every(([x,y]) => Math.abs(x0+x)<=span(y0+y)+1e-8)) return {x:x0,y:y0};
+    function slice(row) {
+      const y = row/100;
+      let low = -500, high = 500;
+      for (const [x,v] of points) {
+        const bound = span(y+v);
+        low = Math.max(low,-bound-x);
+        high = Math.min(high,bound-x);
+      }
+      // Até chegar à faixa viável, minimize o espaço que falta.
+      if (low>high+1e-8) return {cost:1e8+low-high};
+      const edge = Math.min(high,Math.max(low,l.x));
+      return {y,low:ceil(low),high:floor(high),cost:(edge-l.x)**2+(y-l.y)**2};
+    }
+    let lo = top, hi = bottom;
+    while (lo<hi) {
+      const mid = Math.floor((lo+hi)/2);
+      if (slice(mid).cost<=slice(mid+1).cost) hi = mid;
+      else lo = mid+1;
+    }
+    // Os campos guardam centésimos de milímetro. Confira os vizinhos até
+    // que nem a posição sem arredondar possa melhorar o resultado.
+    let best = null, distance = 1e8;
+    for (const step of [1,-1]) {
+      for (let i=step>0?lo:lo-1; i>=top && i<=bottom; i+=step) {
+        const row = slice(i);
+        if (row.cost>=distance) break;
+        if (row.low>row.high) continue;
+        const x = Math.min(row.high,Math.max(row.low,Math.round(l.x*100)))/100;
+        const d = (x-l.x)**2+(row.y-l.y)**2;
+        if (d<distance) { best={x,y:row.y}; distance=d; }
+      }
+    }
+    return best;
+  }
+  function fitSafe(layer,g,loaded,margin=0,factor=1,resolve=l=>l) {
+    if (!layer || layer.locked || layer.hidden || layer.type==='base') return null;
+    const curved = layer.type==='text' && layer.arc!=='straight';
+    function trial(size) {
+      const changes = {size};
+      if (curved) changes.radius = limit('radius',layer.radius*size/layer.size);
+      let item = resolve({...layer,...changes});
+      // Na planilha a largura disponível para o texto varia com a posição.
+      for (let i=0;i<5;i++) {
+        const pos = nearest(item,g,loaded,margin,factor);
+        if (!pos) return null;
+        const next = resolve({...layer,...changes,...pos});
+        if (!fitRisk(next,g,loaded,margin,factor)) return {...changes,...pos};
+        if (next.maxWidth===item.maxWidth) break;
+        item = {...next,x:layer.x,y:layer.y};
+      }
+      return null;
+    }
+    const original = trial(layer.size);
+    if (original) return original;
+    let minimum = bounds.size[0];
+    if (curved) minimum = Math.max(minimum,bounds.radius[0]*layer.size/layer.radius);
+    // Use as larguras de leitura da revisão de impressão.
+    if (layer.type==='code') {
+      const modules = Codes.drawing(resolve(layer)).w;
+      minimum = modules*(layer.kind==='qr' ? .35 : layer.kind==='ean13' ? .264 : .25)/factor;
+    } else if (layer.qrText) minimum = (loaded.get(layer.src)?.width || Infinity)/8*.35/factor;
+    let low = Math.ceil(minimum*100-1e-6), high = Math.round(layer.size*100)-1, best = null;
+    while (low<=high) {
+      const mid = Math.floor((low+high)/2), candidate = trial(mid/100);
+      if (candidate) { best=candidate; low=mid+1; }
+      else high=mid-1;
+    }
+    return best;
+  }
+  function fitSelected() {
+    const layer = current();
+    if (!layer || layer.locked || layer.hidden) return;
+    const values = fitSafe(layer,L,images,safeInset(),stickerScale(L,selected().sticker),resolved);
+    if (!values) return notify(layer.type==='code' || layer.qrText ?
+      'Sem espaço para o código na largura recomendada. Amplie a etiqueta ou reduza a margem.' :
+      'A camada não cabe na área segura. Amplie a etiqueta ou reduza a margem.');
+    patch(values);
+    notify((values.size<layer.size ? 'Camada reduzida para '+fmt(values.size)+' mm.' : 'Camada reposicionada sem reduzir.')+
+      (s.batch ? ' Confira os outros registros.' : ' Use Desfazer para voltar.'));
+  }
   function align(axis,direction) {
     const layer = current();
     if (!layer || layer.locked || layer.hidden) return;
@@ -506,8 +621,7 @@ const Layers = (() => {
     const value = alignment(resolved(layer),L,images,axis,direction,inset,factor);
     // A troca de posição pode alterar a largura de um campo da lista.
     const next = value===null ? null : resolved({...layer,[axis]:value});
-    if (!next || visitEdges(next,images,(x,y) =>
-      outsideLabel(L,next.x+x,next.y+y) || outsideLabel(L,(next.x+x)*factor,(next.y+y)*factor,inset))) {
+    if (!next || fitRisk(next,L,images,inset,factor)) {
       notify('Não cabe na área segura nessa posição. Centralize ou diminua a camada e tente novamente.');
       return;
     }
@@ -721,6 +835,7 @@ const Layers = (() => {
           <button class="link" id="ly-delete">Excluir</button>
         </div>
         <p id="ly-warning" hidden>Camada oculta na prévia e no PDF. Toque no olho para exibi-la.</p>
+        <button id="ly-fit-safe" class="outline" aria-describedby="ly-warning" hidden>Encaixar na área segura</button>
         <button id="ly-share" class="outline" aria-haspopup="dialog" hidden>${icon('copy')}Copiar para outras artes</button>
         <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
@@ -788,6 +903,7 @@ const Layers = (() => {
       notify('Camada excluída. Use Desfazer para recuperar.');
     };
     $('ly-center').onclick = () => patch({x:0,y:0});
+    $('ly-fit-safe').onclick = fitSelected;
     $('ly-lock').onclick = () => {
       if (!current()) return;
       hideGuides();
@@ -1035,12 +1151,14 @@ const Layers = (() => {
     txt('ly-inset',locked ? 'Posição, rotação e tamanho travados.' :
       'Alinhar na área segura · '+fmt(safeInset())+' mm da borda');
     const actual = resolved(l);
-    const outside = !l.hidden && clipped(actual,L,images);
-    $('ly-boundary').hidden = !outside || mode !== 'one';
-    $('ly-warning').hidden = !l.hidden && !outside;
+    const risk = fitRisk(actual,L,images,safeInset(),stickerScale(L,selected().sticker));
+    $('ly-boundary').hidden = risk!==2 || mode !== 'one';
+    $('ly-warning').hidden = !l.hidden && !risk;
+    $('ly-fit-safe').hidden = !risk || locked || l.hidden;
     txt('ly-warning',l.hidden ? 'Camada oculta na prévia e na impressão. Toque no olho para exibir.' :
-      locked ? 'Parte da camada sai da etiqueta. Destrave a posição para corrigir.' :
-      'Parte da camada sai da etiqueta. Arraste para dentro, reduza o tamanho ou toque em Centralizar.');
+      (risk===2 ? 'Parte da camada sai da etiqueta.' : 'A camada está perto do corte.')+
+      (locked ? ' Destrave a posição para corrigir.' :
+        ' O encaixe só reduz se necessário.'+(s.batch ? ' Usa o registro '+(Batch.index+1)+' e altera a camada em toda a lista.' : '')));
     $('ly-text-tools').hidden = !isText;
     $('ly-radius-row').hidden = !curved;
     if (isText) {
@@ -1088,5 +1206,5 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,copyToArts};
+  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts};
 })();

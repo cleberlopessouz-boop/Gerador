@@ -5,7 +5,7 @@ const website=path.join(root,'site');
 const shared=['400Regular.ttf','700Bold.ttf','mark.svg','OFL.txt','style.css',
  'layers.css','library.css','printer.css','studio.css','pdf.js','layers.js','library.js',
  'printer.js','engine.js','studio.js','qr.js','templates.js','templates.css','batch.js','batch.css',
- 'series.js','dates.css','replace.js','replace.css','contrast.js','contrast.css','presets.js','presets.css','preflight.js','preflight.css','png.js','png.css','app.js',
+ 'series.js','dates.css','replace.js','replace.css','contrast.js','contrast.css','inspect.js','inspect.css','presets.js','presets.css','preflight.js','preflight.css','png.js','png.css','app.js',
  'codes.js','codes.css','qrforms.js','palette.js','palette.css','xlsx.js','frames.js','frames.css','stickers.js','photo.js','photo.css',
  'vector.js','mockups.js','mockups.css','extras.js','extras.css','welcome.js','welcome.css','variants.js','artthumbs.js','artthumbs.css','dark.css',
  'Dancing.woff2','Fredoka.woff2','Cormorant.woff2','Limelight.woff2','Fonts.txt'];

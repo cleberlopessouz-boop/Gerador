@@ -80,7 +80,7 @@ test('O primeiro campo ocupa o título do modelo e editar a lista mantém textos
 // Exercite o botão da janela de importação com o próprio exemplo incluído no aplicativo.
 function importDialog(p,{editing=false,raw}={}){
  const ids={},projects=[],previews=[];
- const node=()=>({isConnected:true,value:'',children:[],firstChild:{},setAttribute(k,v){this[k]=v},add(){},close(){},
+ const node=()=>({isConnected:true,value:'',children:[],firstChild:{},setAttribute(k,v){this[k]=v},add(){},close(){},focus(){this.focused=true},
   replaceChildren(){this.children=[]},append(...nodes){for(const child of nodes){child.parentElement=this;this.children.push(child)}}});
  const $=id=>ids[id]??=node();
  const ui=vm.createContext({s:p,L:layout(p),selected:()=>p.arts[p.active],$,document:{createElement:node},Option:class{},
@@ -104,6 +104,133 @@ function importDialog(p,{editing=false,raw}={}){
  }
  return {ids,projects,previews,review};
 }
+test('Ordem crescente e decrescente por quantidade aparece na prévia e na impressão sem mexer no CSV',async()=>{
+ const {ids,projects,previews,review}=importDialog(example());
+ const {filter,cell}=review(),raw=ids.rawCSV.value;
+ assert.equal(ids.batchDirection.disabled,true);
+ filter('batchSort','2');
+ assert.equal(ids.batchDirection.disabled,false);
+ assert.equal(cell(0,0).value,'João Costa');
+ assert.equal(cell(0,0)['aria-label'],'Nome do registro 2');
+ assert.equal(ids.reviewHead.children[3]['aria-sort'],'ascending');
+ filter('batchDirection','desc');
+ assert.equal(cell(0,0).value,'Lia Silva');
+ assert.equal(ids.reviewHead.children[3]['aria-sort'],'descending');
+ assert.equal(ids.rawCSV.value,raw);
+ assert.equal(ids.reviewOrder.hidden,false);
+ assert.match(ids.reviewOrder.textContent,/impressão.*decrescente.*Quantidade/);
+ assert.equal(previews.at(-1).layers[0].text,'Lia Silva');
+ await ids.makeBatch.onclick();
+ const p=roundTrip(projects[0]),g=layout(p);
+ assert.deepEqual(copy(p.batch.rows.map(r=>[r.values[0],r.qty])),[['Lia Silva',3],['Ana Lima',2],['João Costa',1]]);
+ assert.deepEqual(Array.from(g.cells(0),c=>Batch.forRow(p.arts[0],p.batch,c.id,g).layers[0].text),
+  ['Lia Silva','Lia Silva','Lia Silva','Ana Lima','Ana Lima','João Costa']);
+});
+test('Ordenar considera números brasileiros, zeros e empates sem converter o conteúdo nem levar os vazios para o início',async()=>{
+ const raw='Item;Preço\nA;1.234,50\nB;-0,25\nC;R$ 12,10\nD;00012,1\nE;\nF;0\nG;-3.000,01\nH;2,75';
+ const {ids,projects,review}=importDialog(blankProject(),{raw});
+ const {filter,cell}=review();
+ const order=()=>ids.reviewRows.children.map((_,i)=>cell(i,0).value).join('');
+ filter('batchSort','1');
+ assert.equal(order(),'GBFHCDAE');
+ filter('batchDirection','desc');
+ assert.equal(order(),'ACDHFBGE');
+ filter('batchSort','');
+ assert.equal(order(),'ABCDEFGH');
+ assert.equal(ids.batchDirection.disabled,true);assert.equal(ids.reviewOrder.hidden,true);
+ filter('batchSort','1');
+ assert.equal(order(),'GBFHCDAE');
+ await ids.makeBatch.onclick();
+ assert.equal(ids.rawCSV.value,raw);
+ assert.deepEqual(copy(projects[0].batch.rows.map(r=>r.values[1])),['-3.000,01','-0,25','0','2,75','R$ 12,10','00012,1','1.234,50','']);
+});
+test('Ordenação natural preserva a sequência original dos empates e usa datas brasileiras em colunas de datas',()=>{
+ const raw='Nome;Data\nLote 10;02/01/2025\nÁrea;29/02/2024\nLote 2;31/12/2023\narea;\nÁrea;01/03/2024';
+ const {ids,review}=importDialog(blankProject(),{raw});
+ const {filter,cell}=review();
+ const order=()=>ids.reviewRows.children.map((_,i)=>cell(i,0)['aria-label'].split(' ').at(-1)).join('');
+ filter('batchSort','0');assert.equal(order(),'24531');
+ filter('batchDirection','desc');assert.equal(order(),'13245');
+ filter('batchSort','1');assert.equal(order(),'15234');
+ filter('batchDirection','asc');assert.equal(order(),'32514');
+ assert.equal(ids.rawCSV.value,raw);
+});
+test('Ordenação distingue inteiros longos, negativos e decimais de planilhas sem perder precisão',()=>{
+ const raw='Código\n9007199254740993\n-14.57\n9007199254740992\n-14.57\n-14.58\n0002\n1.25';
+ const {review}=importDialog(blankProject(),{raw});
+ const {filter,cell}=review();
+ filter('batchSort','0');
+ assert.deepEqual(Array.from({length:7},(_,i)=>cell(i,0).value),
+  ['-14.58','-14.57','-14.57','1.25','0002','9007199254740992','9007199254740993']);
+});
+test('Ordenar, pesquisar, desmarcar e editar usa o índice original mesmo com duplicados',async()=>{
+ const raw='Nome;Turma;Qtd\nZeca;B;3\nAna;A;1\nAna;A;2\nLia;C;1';
+ const {ids,projects,previews,review}=importDialog(blankProject(),{raw});
+ const {filter,set,cell,check}=review();
+ filter('batchSort','0');filter('batchSearch','ana');
+ assert.equal(ids.reviewRows.children.length,2);
+ ids.batchOnly.onclick();
+ assert.equal(ids.reviewCount.textContent,'2 de 4');
+ filter('batchFilter','yes');
+ assert.equal(cell(1,0)['aria-label'],'Nome do registro 3');
+ set(1,0,'Abel');
+ assert.equal(ids.reviewReorder.hidden,false);
+ assert.equal(cell(1,0).value,'Abel'); // O campo não deve saltar durante a digitação.
+ assert.equal(previews.at(-1).layers[0].text,'Abel');
+ assert.deepEqual(copy(Batch.parseCSV(ids.rawCSV.value).rows).map(r=>r[0]),['Zeca','Ana','Abel','Lia']);
+ ids.reviewReorder.onclick();
+ assert.equal(ids.reviewReorder.hidden,true);assert.equal(cell(0,0).value,'Abel');
+ check(1,false);assert.equal(ids.reviewRows.children.length,1);
+ set(0,2,'4');
+ filter('batchFilter','no');filter('batchSearch','lia');
+ check(0,true);
+ filter('batchSearch','');filter('batchFilter','yes');
+ assert.equal(ids.reviewCount.textContent,'2 de 4');
+ await ids.makeBatch.onclick();
+ assert.deepEqual(copy(projects[0].batch.rows),[{values:['Abel','A'],qty:4},{values:['Lia','C'],qty:1}]);
+});
+test('Reordenar no modo de edição conserva o projeto até a confirmação e mantém os erros ligados à origem',async()=>{
+ const p=project(),before=copy(p);
+ const {ids,projects,review}=importDialog(p,{editing:true});
+ const {filter,cell,set}=review();
+ filter('batchSort','2');assert.equal(cell(0,0).value,'João');
+ set(0,2,'x');
+ assert.match(ids.batchError.textContent,/registro 2/);
+ set(0,2,'4');
+ assert.equal(ids.makeBatch.disabled,false);
+ assert.deepEqual(copy(p),before);
+ await ids.makeBatch.onclick();
+ const next=roundTrip(projects[0]);
+ assert.deepEqual(copy(next.batch.rows.map(row=>[row.values[0],row.qty])),[['Ana; Lima',2],['Cecília',3],['João',4]]);
+ assert.equal(layout(next).total,9);
+});
+test('Uma nova planilha reinicia a ordenação e a marcação, mesmo com cabeçalhos iguais',()=>{
+ const {ids,review}=importDialog(blankProject()),{filter,check}=review();
+ filter('batchSort','0');filter('batchDirection','desc');
+ check(0,false);ids.demoCSV.onclick();
+ assert.equal(ids.batchSort.value,'');
+ assert.equal(ids.batchDirection.disabled,true);
+ assert.equal(ids.reviewCount.textContent,'3 de 3');
+ assert.equal(ids.reviewOrder.hidden,true);assert.equal(ids.reviewReset.hidden,false);
+});
+test('A marcação em outra página sobrevive a mudanças de ordenação e aos filtros',async()=>{
+ const raw='Número;Quantidade\n'+Array.from({length:1000},(_,i)=>String(i+1).padStart(4,'0')+';'+(i%3+1)).join('\n');
+ const {ids,projects,review}=importDialog(blankProject(),{raw});
+ const {filter,cell,check}=review();
+ ids.batchNone.onclick();
+ filter('batchSort','0');filter('batchDirection','desc');
+ check(0,true);ids.reviewNext.onclick();
+ assert.equal(cell(0,0).value,'0992');
+ check(0,true);
+ filter('batchFilter','yes');
+ assert.equal(cell(1,0).value,'0992');
+ filter('batchDirection','asc');
+ assert.equal(cell(0,0).value,'0992');
+ assert.equal(ids.reviewRange.textContent,'1–2 de 2');
+ assert.equal(ids.rawCSV.value,raw);
+ await ids.makeBatch.onclick();
+ assert.deepEqual(copy(projects[0].batch.rows),[{values:['0992'],qty:2},{values:['1000'],qty:1}]);
+});
 test('Buscar só muda a visualização. Marcar resultados mantém a ordem, cópias e campos originais',async()=>{
  const {ids,projects,previews,review}=importDialog(example());
  const {cell,filter,check}=review();

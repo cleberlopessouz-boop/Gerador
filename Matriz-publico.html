@@ -485,6 +485,7 @@ dialog h2{font-size:1.25rem}
 #ly-editor input[type=range]:disabled{opacity:.48;cursor:default}
 #ly-editor #ly-delete{color:#af3737}
 #ly-editor #ly-warning{margin-bottom:12px;color:#97580a}
+#ly-editor #ly-fit-safe{width:100%;min-height:43px;margin:0 0 12px;padding:6px 10px;background:var(--pale);border-color:var(--brand);color:var(--brand);white-space:normal}
 .dark #ly-editor #ly-warning{color:#ffcd8e}
 #ly-boundary{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;max-width:96%;width:max-content;padding:5px 12px;border-radius:8px;background:#873b10;color:#fff;font-size:.82rem;font-weight:700;line-height:1.28;box-shadow:var(--shadow);text-align:center;pointer-events:none}
 #ly-tips{margin-top:8px}
@@ -551,6 +552,35 @@ dialog h2{font-size:1.25rem}
 #printerProfiles .printer-entry{display:flex;align-items:stretch;gap:8px}
 #printerProfiles .input{flex:1}
 #printerSave{padding:0 12px}
+#adjustByProof{margin-top:12px;width:100%;min-height:44px;background:var(--pale);color:var(--brand);border-color:transparent}
+#dialog:has(#adjustForm){width:min(458px,94vw)}
+#body #adjustForm p{margin:8px 0;color:var(--muted);font-size:.86rem;line-height:1.38}
+#adjustForm h3{font-size:1rem;margin:15px 0 0}
+#adjustForm fieldset{border:0;margin:12px 0 0;min-width:0;padding:0}
+#adjustForm legend{font-weight:700;font-size:.87rem;margin-bottom:4px;padding:0}
+.printAxis{display:grid;grid-template-columns:minmax(0,1fr) 99px;align-items:center;gap:10px}
+#body .printAxis .segments{margin:0;padding:3px;gap:2px}
+#body .printAxis .segments button{margin:0;height:auto;min-width:0;min-height:38px;white-space:normal;padding:3px;font-size:.86rem}
+#body .printAxis .segments button.active{box-shadow:inset 0 0 0 1.5px var(--brand);color:var(--brand)}
+#body .printAxis .input{height:44px;min-width:0;padding:0 9px;gap:5px}
+#body .printAxis input{font-size:1rem;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+#body #adjustProof{height:auto;min-height:40px;margin:3px 0 0;color:var(--brand)}
+#adjustForm #calibSummary{border:1px solid var(--edge);border-radius:12px;margin-top:15px;padding:12px 14px;background:var(--soft);font-variant-numeric:tabular-nums}
+#body #calibSummary #calibMove{margin:0;font-weight:700;font-size:.93rem;color:var(--ink)}
+#body #calibSummary h3{border-top:1px solid var(--edge);font-size:.85rem;margin-top:10px;padding-top:9px}
+#calibSummary :is(.printerShifts,.printerMargins){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 9px;font-size:.84rem;margin-top:6px;color:var(--muted)}
+#calibSummary .printerMargins strong{display:block;color:var(--ink)}
+#body #calibSummary #calibError,#calibSummary .printerMargins .printInvalid{color:#9f2d25}
+.dark #body #calibSummary #calibError,.dark #calibSummary .printerMargins .printInvalid{color:#ffb8b2}
+#body #calibSummary #calibError{margin-bottom:0}
+#calibError:empty,#calibMove:empty{display:none}
+#body #applyCorrection{margin-top:5px}
+@media(max-width:375px){
+ .printAxis{grid-template-columns:minmax(0,1fr) 84px;gap:5px}
+ #body .printAxis .segments button{font-size:.78rem;min-height:40px}
+ #body .printAxis .input{padding:0 6px}
+ #adjustForm #calibSummary{padding:9px}
+}
 @media(max-width:760px){
  #printerProfiles summary{padding:9px 0}
  #printerProfiles button,#proofPDF{min-height:44px}
@@ -742,11 +772,18 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #reviewCount{float:right;padding:2px 8px;border-radius:8px;background:var(--pale);font-size:.8rem}
 .reviewFind{display:grid;grid-template-columns:1.5fr 1fr;gap:6px}
 .reviewFind input,.reviewFind select{min-width:0;width:100%;padding:8px;border:1px solid var(--edge);border-radius:8px;background:var(--panel,#fff);font-size:1rem;min-height:42px}
+.reviewFind.reviewSort{grid-template-columns:minmax(0,1.5fr) minmax(138px,1fr);margin-top:9px}
+.reviewSort label{min-width:0;color:var(--muted);font-size:.82rem}
+.reviewSort select{margin-top:4px;display:block;text-overflow:ellipsis;color:var(--ink)}
+#reviewTable [aria-sort]{color:var(--brand);background:var(--pale)}
+#reviewTable [aria-sort=ascending]::after{content:" ↑"}
+#reviewTable [aria-sort=descending]::after{content:" ↓"}
+#body #batchReview #reviewReorder{display:block;margin:8px auto 0;color:var(--brand)}
 .reviewActions,.reviewNav{display:flex;align-items:center;flex-wrap:wrap;gap:5px;justify-content:space-between;padding:6px 0}
 #body #batchReview button{margin:0;height:40px;width:auto;font-size:.85rem;padding-inline:8px}
 #body #batchOnly{width:100%;color:var(--brand)}
-#body :is(#batchReview p,#reviewNotice,#reviewReset){font-size:.82rem;margin:0 0 10px;line-height:1.4}
-#body :is(#reviewNotice,#reviewReset){margin:10px 0 0;border-left:3px solid var(--brand);padding:8px 10px;border-radius:4px;background:var(--pale);color:var(--ink)}
+#body :is(#batchReview p,#reviewNotice,#reviewReset,#reviewOrder){font-size:.82rem;margin:0 0 10px;line-height:1.4}
+#body :is(#reviewNotice,#reviewReset,#reviewOrder){margin:10px 0 0;border-left:3px solid var(--brand);padding:8px 10px;border-radius:4px;background:var(--pale);color:var(--ink)}
 #reviewScroll{overflow:auto;max-height:min(36dvh,290px);border-radius:8px;overscroll-behavior:contain}
 #reviewTable{border-spacing:0;width:100%;font-size:.85rem}
 #reviewTable th,#reviewTable td{text-align:left;padding:0;border-bottom:1px solid var(--edge);border-right:1px solid var(--edge)}
@@ -766,6 +803,7 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  .reviewFind{grid-template-columns:1fr}
  #body .reviewActions button{padding-inline:3px;font-size:.81rem}
 }
+@media(max-width:380px){.reviewFind.reviewSort{grid-template-columns:minmax(0,1fr)}}
 .batchBox h3{font-size:.96rem;margin:15px 0 10px}
 #fieldMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #fieldMap label{font-size:.82rem;color:#555567;min-width:0}
@@ -1390,6 +1428,44 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .dark .selected .choose small,.dark #autoStatus[data-state=ok]{color:#83e2bf}
 .dark #autoStatus[data-state=error]{color:#ffd1d5;background:#512933}
 </style>
+<style>#expandWork{color:var(--brand);border:1px solid var(--edge);font-size:.82rem;gap:6px;min-height:34px}
+#expandWork svg{width:18px;height:18px;flex:none}
+#closeWork{display:none}
+#expandedPreview{padding:0;margin:0;border:none;border-radius:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;overflow:hidden;background:var(--surface,#fff)}
+#expandedPreview[open]{display:flex}
+#expandedPreview #work{width:100%;height:100%;min-height:0;flex:1}
+#expandedPreview #view{margin:0;touch-action:none;overflow:hidden;cursor:grab}
+#expandedPreview #preview{cursor:grab!important}
+#expandedPreview #view:active,#expandedPreview #preview:active{cursor:grabbing!important}
+#expandedPreview :is(#ly-boundary,#ly-guide-x,#ly-guide-y,#selection,#measure,#info,#offlineBadge,footer,.hint){display:none!important}
+#expandedPreview #top{height:auto;padding:calc(env(safe-area-inset-top) + 12px) 10px 10px}
+#expandedPreview #closeWork{display:flex;background:var(--surface,#fff);border:1px solid var(--edge);color:var(--ink);gap:6px;position:absolute;right:14px;min-height:40px}
+#expandedPreview #lower{display:flex;position:relative;inset:auto;flex-direction:row;flex-wrap:wrap;gap:8px;justify-content:center;height:auto;padding:10px 8px calc(12px + env(safe-area-inset-bottom))}
+#expandedPreview #lower .zoombar,#expandedPreview #lower .pager{display:flex;position:static;flex-direction:row;gap:4px}
+#expandedPreview #lower button{min-width:40px;min-height:40px}
+#expandedPreview #percent{min-width:60px}
+#expandedPreview .pager span{min-width:52px;text-align:center}
+#previewHelp{display:none}
+#expandedPreview #previewHelp{display:block;text-align:center;margin:0 10px 2px;color:var(--muted);font-size:.84rem;line-height:1.4}
+.dark #expandedPreview #closeWork{background:#252535;color:var(--ink)}
+.dark #expandWork{color:#c6b8ff}
+@media(max-width:1180px){#expandWork{padding:0 8px}#expandWork span{display:none}}
+@media(max-width:760px){
+ #work footer{padding:0 8px;gap:6px}
+ #expandWork{min-width:35px;min-height:32px;border:0;padding:0 6px}
+ #expandedPreview #closeWork{padding:0 10px;right:8px}
+ #expandedPreview #closeWork span{display:none}
+ #expandedPreview #top{padding-right:52px;padding-left:6px}
+ #expandedPreview .modes button{min-width:0}
+ #expandedPreview .modes{max-width:100%}
+ #expandedPreview #previewHelp{font-size:.8rem}
+}
+@media(max-width:420px){#work footer #paperName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}}
+@media(max-height:490px){
+ #expandedPreview #top,#expandedPreview #lower{padding-top:3px;padding-bottom:3px}
+ #expandedPreview #previewHelp{display:none}
+}
+</style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1804,11 +1880,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </section>
   </div>
  </aside>
+ <span hidden id="previewAnchor"></span>
  <div id="work">
   <div id="top">
    <div class="modes"><button data-mode="one" class="active"><i data-i="tag"></i>Etiqueta</button><button data-mode="sheet"><i data-i="grid"></i>Folha <b id="n">50</b></button></div>
    <button id="offlineBadge" title="Usar offline"><i data-i="download"></i><span>Offline</span></button>
    <button id="info" title="Como usar" aria-label="Como usar"><i data-i="help"></i></button>
+   <button id="closeWork" aria-label="Voltar ao editor" title="Voltar ao editor"><i data-i="close"></i><span>Voltar ao editor</span></button>
   </div>
   <div id="view">
    <div id="subject">
@@ -1818,14 +1896,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    </div>
   </div>
   <div id="warning" hidden role="alert"></div>
+  <p id="previewHelp">Amplie e arraste para conferir sem mover a arte.</p>
   <div id="lower">
    <div class="hint"><i data-i="move"></i><span id="moveHint">Arraste a arte para mover</span></div>
    <div class="zoombar"><button id="less" title="Diminuir prévia" aria-label="Diminuir prévia"><i data-i="minus"></i></button><button id="percent" title="Restaurar visualização">100%</button><button id="more" title="Ampliar prévia" aria-label="Ampliar prévia"><i data-i="plus"></i></button><span class="divider"></span><button id="fit" title="Encaixar na tela" aria-label="Encaixar na tela"><i data-i="fit"></i></button></div>
    <div class="pager" hidden><button id="prev" aria-label="Folha anterior"><i data-i="prev"></i></button><span id="page"></span><button id="next" aria-label="Próxima folha"><i data-i="next"></i></button></div>
   </div>
-  <footer><i data-i="grid"></i><b id="quantity"></b><span class="sep"></span><span id="matrix"></span><span class="sep"></span><span id="paperName"></span><div class="spacer"></div><span id="status"></span></footer>
+  <footer><i data-i="grid"></i><b id="quantity"></b><span class="sep"></span><span id="matrix"></span><span class="sep"></span><span id="paperName"></span><div class="spacer"></div><span id="status"></span><button id="expandWork" aria-haspopup="dialog" title="Prévia em tela cheia" aria-label="Prévia em tela cheia"><i data-i="expand"></i><span>Tela cheia</span></button></footer>
  </div>
 </main>
+<dialog id="expandedPreview" aria-label="Prévia em tela cheia"></dialog>
 <input type="file" hidden id="upload" multiple accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">
 <input type="file" hidden id="load" accept=".json,application/json">
 <dialog id="dialog"><div class="title"><h2 id="dialogTitle"></h2><button id="close" aria-label="Fechar"><i data-i="close"></i></button></div><div id="body"></div></dialog>
@@ -3779,23 +3859,39 @@ const Layers = (() => {
     return visitEdges(l,loaded,(x,y) => outsideLabel(g,l.x+x,l.y+y));
   }
 
-  // O outro eixo fica fixo. Para cada ponto, calcule o intervalo permitido no
-  // eixo escolhido. A interseção respeita os cantos, a área segura e a figurinha.
-  function alignment(l,g,loaded,axis,direction,margin=0,factor=1) {
-    if (!l || l.locked) return null;
-    const horizontal = axis === 'x', fixed = horizontal ? l.y : l.x;
+  // Uma só medição durante o arraste. O encaixe completo só roda ao tocar no botão.
+  function fitRisk(l,g,loaded,margin=0,factor=1) {
+    let near = false;
+    const outside = visitEdges(l,loaded,(x,y) => {
+      x += l.x; y += l.y;
+      if (outsideLabel(g,x,y)) return true;
+      if (!near && outsideLabel(g,x*factor,y*factor,margin)) near = true;
+      return false;
+    },true);
+    return outside ? 2 : near ? 1 : 0;
+  }
+  // A interseção respeita os cantos, a área segura e a redução da figurinha.
+  function halfSpan(g,horizontal,margin,factor) {
     const a = (horizontal ? g.w : g.h)/2, b = (horizontal ? g.h : g.w)/2;
     const span = (q,inset,scale) => {
       const w = a-inset, h = b-inset, y = Math.abs(q*scale);
       if (w<=0 || h<=0 || y>h+1e-8) return -Infinity;
       if (g.shape === 'circle') return w*Math.sqrt(Math.max(0,1-(y/h)**2))/scale;
       const r = Math.max(0,(g.radius || 0)-inset);
+      if (y<=h-r) return w/scale;
       return (w-r+Math.sqrt(Math.max(0,r*r-Math.max(0,y-h+r)**2)))/scale;
     };
+    return q => Math.min(span(q,0,1),span(q,margin,factor));
+  }
+  // O outro eixo fica fixo para os seis botões de alinhamento.
+  function alignment(l,g,loaded,axis,direction,margin=0,factor=1) {
+    if (!l || l.locked) return null;
+    const horizontal = axis === 'x', fixed = horizontal ? l.y : l.x;
+    const span = halfSpan(g,horizontal,margin,factor);
     let low = -500, high = 500, min = Infinity, max = -Infinity;
     visitEdges(l,loaded,(x,y) => {
       const u = horizontal ? x : y, v = fixed + (horizontal ? y : x);
-      const bound = Math.min(span(v,0,1),span(v,margin,factor));
+      const bound = span(v);
       min = Math.min(min,u); max = Math.max(max,u);
       low = Math.max(low,-bound-u);
       high = Math.min(high,bound-u);
@@ -3810,6 +3906,105 @@ const Layers = (() => {
   }
   const safeInset = () => (s.safe || Math.min(1,Math.min(L.w,L.h)*.04)) + (s.guide ? s.line : 0);
   const resolved = l => s.batch ? Batch.forRow({layers:[l]},s.batch,Batch.index,L).layers[0] : l;
+  // Para cada Y, a tinta delimita um intervalo de X. A região permitida é
+  // convexa, portanto a distância mínima por linha tem um só vale.
+  function nearest(l,g,loaded,margin,factor) {
+    const span = halfSpan(g,true,margin,factor);
+    const width = span(0), height = halfSpan(g,false,margin,factor)(0);
+    const ceil = n => Math.ceil(n*100-1e-6), floor = n => Math.floor(n*100+1e-6);
+    const points = [];
+    let left = -50000, right = 50000, top = -50000, bottom = 50000;
+    visitEdges(l,loaded,(x,y) => {
+      points.push([x,y]);
+      left = Math.max(left,ceil(-width-x)); right = Math.min(right,floor(width-x));
+      top = Math.max(top,ceil(-height-y)); bottom = Math.min(bottom,floor(height-y));
+      return left>right || top>bottom;
+    },true);
+    if (!points.length || left>right || top>bottom) return null;
+    // Em retângulos sem arredondamento, bastam os limites dos dois eixos.
+    const x0 = Math.min(right,Math.max(left,Math.round(l.x*100)))/100;
+    const y0 = Math.min(bottom,Math.max(top,Math.round(l.y*100)))/100;
+    if (points.every(([x,y]) => Math.abs(x0+x)<=span(y0+y)+1e-8)) return {x:x0,y:y0};
+    function slice(row) {
+      const y = row/100;
+      let low = -500, high = 500;
+      for (const [x,v] of points) {
+        const bound = span(y+v);
+        low = Math.max(low,-bound-x);
+        high = Math.min(high,bound-x);
+      }
+      // Até chegar à faixa viável, minimize o espaço que falta.
+      if (low>high+1e-8) return {cost:1e8+low-high};
+      const edge = Math.min(high,Math.max(low,l.x));
+      return {y,low:ceil(low),high:floor(high),cost:(edge-l.x)**2+(y-l.y)**2};
+    }
+    let lo = top, hi = bottom;
+    while (lo<hi) {
+      const mid = Math.floor((lo+hi)/2);
+      if (slice(mid).cost<=slice(mid+1).cost) hi = mid;
+      else lo = mid+1;
+    }
+    // Os campos guardam centésimos de milímetro. Confira os vizinhos até
+    // que nem a posição sem arredondar possa melhorar o resultado.
+    let best = null, distance = 1e8;
+    for (const step of [1,-1]) {
+      for (let i=step>0?lo:lo-1; i>=top && i<=bottom; i+=step) {
+        const row = slice(i);
+        if (row.cost>=distance) break;
+        if (row.low>row.high) continue;
+        const x = Math.min(row.high,Math.max(row.low,Math.round(l.x*100)))/100;
+        const d = (x-l.x)**2+(row.y-l.y)**2;
+        if (d<distance) { best={x,y:row.y}; distance=d; }
+      }
+    }
+    return best;
+  }
+  function fitSafe(layer,g,loaded,margin=0,factor=1,resolve=l=>l) {
+    if (!layer || layer.locked || layer.hidden || layer.type==='base') return null;
+    const curved = layer.type==='text' && layer.arc!=='straight';
+    function trial(size) {
+      const changes = {size};
+      if (curved) changes.radius = limit('radius',layer.radius*size/layer.size);
+      let item = resolve({...layer,...changes});
+      // Na planilha a largura disponível para o texto varia com a posição.
+      for (let i=0;i<5;i++) {
+        const pos = nearest(item,g,loaded,margin,factor);
+        if (!pos) return null;
+        const next = resolve({...layer,...changes,...pos});
+        if (!fitRisk(next,g,loaded,margin,factor)) return {...changes,...pos};
+        if (next.maxWidth===item.maxWidth) break;
+        item = {...next,x:layer.x,y:layer.y};
+      }
+      return null;
+    }
+    const original = trial(layer.size);
+    if (original) return original;
+    let minimum = bounds.size[0];
+    if (curved) minimum = Math.max(minimum,bounds.radius[0]*layer.size/layer.radius);
+    // Use as larguras de leitura da revisão de impressão.
+    if (layer.type==='code') {
+      const modules = Codes.drawing(resolve(layer)).w;
+      minimum = modules*(layer.kind==='qr' ? .35 : layer.kind==='ean13' ? .264 : .25)/factor;
+    } else if (layer.qrText) minimum = (loaded.get(layer.src)?.width || Infinity)/8*.35/factor;
+    let low = Math.ceil(minimum*100-1e-6), high = Math.round(layer.size*100)-1, best = null;
+    while (low<=high) {
+      const mid = Math.floor((low+high)/2), candidate = trial(mid/100);
+      if (candidate) { best=candidate; low=mid+1; }
+      else high=mid-1;
+    }
+    return best;
+  }
+  function fitSelected() {
+    const layer = current();
+    if (!layer || layer.locked || layer.hidden) return;
+    const values = fitSafe(layer,L,images,safeInset(),stickerScale(L,selected().sticker),resolved);
+    if (!values) return notify(layer.type==='code' || layer.qrText ?
+      'Sem espaço para o código na largura recomendada. Amplie a etiqueta ou reduza a margem.' :
+      'A camada não cabe na área segura. Amplie a etiqueta ou reduza a margem.');
+    patch(values);
+    notify((values.size<layer.size ? 'Camada reduzida para '+fmt(values.size)+' mm.' : 'Camada reposicionada sem reduzir.')+
+      (s.batch ? ' Confira os outros registros.' : ' Use Desfazer para voltar.'));
+  }
   function align(axis,direction) {
     const layer = current();
     if (!layer || layer.locked || layer.hidden) return;
@@ -3817,8 +4012,7 @@ const Layers = (() => {
     const value = alignment(resolved(layer),L,images,axis,direction,inset,factor);
     // A troca de posição pode alterar a largura de um campo da lista.
     const next = value===null ? null : resolved({...layer,[axis]:value});
-    if (!next || visitEdges(next,images,(x,y) =>
-      outsideLabel(L,next.x+x,next.y+y) || outsideLabel(L,(next.x+x)*factor,(next.y+y)*factor,inset))) {
+    if (!next || fitRisk(next,L,images,inset,factor)) {
       notify('Não cabe na área segura nessa posição. Centralize ou diminua a camada e tente novamente.');
       return;
     }
@@ -4032,6 +4226,7 @@ const Layers = (() => {
           <button class="link" id="ly-delete">Excluir</button>
         </div>
         <p id="ly-warning" hidden>Camada oculta na prévia e no PDF. Toque no olho para exibi-la.</p>
+        <button id="ly-fit-safe" class="outline" aria-describedby="ly-warning" hidden>Encaixar na área segura</button>
         <button id="ly-share" class="outline" aria-haspopup="dialog" hidden>${icon('copy')}Copiar para outras artes</button>
         <button id="ly-qr-change" class="outline" hidden>${icon('qr')}Editar conteúdo</button>
         <div id="ly-text-tools">
@@ -4099,6 +4294,7 @@ const Layers = (() => {
       notify('Camada excluída. Use Desfazer para recuperar.');
     };
     $('ly-center').onclick = () => patch({x:0,y:0});
+    $('ly-fit-safe').onclick = fitSelected;
     $('ly-lock').onclick = () => {
       if (!current()) return;
       hideGuides();
@@ -4346,12 +4542,14 @@ const Layers = (() => {
     txt('ly-inset',locked ? 'Posição, rotação e tamanho travados.' :
       'Alinhar na área segura · '+fmt(safeInset())+' mm da borda');
     const actual = resolved(l);
-    const outside = !l.hidden && clipped(actual,L,images);
-    $('ly-boundary').hidden = !outside || mode !== 'one';
-    $('ly-warning').hidden = !l.hidden && !outside;
+    const risk = fitRisk(actual,L,images,safeInset(),stickerScale(L,selected().sticker));
+    $('ly-boundary').hidden = risk!==2 || mode !== 'one';
+    $('ly-warning').hidden = !l.hidden && !risk;
+    $('ly-fit-safe').hidden = !risk || locked || l.hidden;
     txt('ly-warning',l.hidden ? 'Camada oculta na prévia e na impressão. Toque no olho para exibir.' :
-      locked ? 'Parte da camada sai da etiqueta. Destrave a posição para corrigir.' :
-      'Parte da camada sai da etiqueta. Arraste para dentro, reduza o tamanho ou toque em Centralizar.');
+      (risk===2 ? 'Parte da camada sai da etiqueta.' : 'A camada está perto do corte.')+
+      (locked ? ' Destrave a posição para corrigir.' :
+        ' O encaixe só reduz se necessário.'+(s.batch ? ' Usa o registro '+(Batch.index+1)+' e altera a camada em toda a lista.' : '')));
     $('ly-text-tools').hidden = !isText;
     $('ly-radius-row').hidden = !curved;
     if (isText) {
@@ -4399,7 +4597,7 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,copyToArts};
+  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts};
 })();
 </script>
 <script>'use strict';
@@ -4889,13 +5087,20 @@ const Printer = (() => {
     };
   }
 
+  function proofCells(project,sheet,index) {
+    const {width,x,y,cols,rows,w,h} = sheet;
+    // A prova cobre a folha inteira, inclusive se o pedido só ocupa parte dela.
+    const grid = sheet.mixed ? sheet.cells(index) : Array.from({length:cols * rows}, (_, i) => ({
+      x:x + i % cols * (w + project.gx), y:y + Math.floor(i / cols) * (h + project.gy), w, h
+    }));
+    // A régua precisa escolher espaço livre nas posições físicas e ficar legível.
+    return project.mirror ? grid.map(c=>({...c,x:width-c.x-c.w})) : grid;
+  }
+
   async function proof() {
     if (L.error) return notify(L.error);
-    const {width, height, x, y, cols, rows, w, h, shape, radius} = L;
-    // A prova cobre a folha inteira, inclusive se o pedido só ocupa parte dela.
-    const grid = L.mixed ? L.cells(page) : Array.from({length:cols * rows}, (_, i) => ({
-      x:x + i % cols * (w + s.gx), y:y + Math.floor(i / cols) * (h + s.gy), w, h
-    }));
+    const {width,height,shape,radius} = L;
+    const grid = proofCells(s,L,page);
     try {
       const blob = await makePDF({width, height, shape, radius, pages:[grid], proof:true});
       download(blob, 'Matriz-prova-de-impressao.pdf');
@@ -4905,16 +5110,140 @@ const Printer = (() => {
     }
   }
 
+  function distance(input) {
+    const raw=input.trim().replace(',','.');
+    if(!raw)return 0;
+    if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))throw Error('Informe a distância sem sinal, como 1,5. Use os botões para indicar o lado.');
+    const n=Number(raw);
+    if(!Number.isInteger(n*10))throw Error('Use décimos de milímetro, como 1,2.');
+    if(n>40)throw Error('Confira a escala da prova e o tamanho do papel. O desvio informado é maior que 40 mm.');
+    return n;
+  }
+
+  // As distâncias observadas têm os eixos do papel impresso. O PDF espelhado
+  // troca o sentido de X. A calibração já aplicada entra na conta uma única vez.
+  function correction(project,sheet,dx,dy) {
+    if(sheet.error)throw Error(sheet.error);
+    if(![dx,dy].every(n=>Number.isFinite(n)&&Math.abs(n)<=40&&Number.isInteger(n*10)))
+      throw Error('Confira as distâncias em décimos de milímetro.');
+    // Arquivos já salvos podem conter centésimos, mesmo nos eixos sem desvio.
+    const adjust=(value,error)=>(Math.round(100*value)-Math.round(100*error))/100;
+    const patch={shiftX:adjust(project.shiftX,project.mirror?-dx:dx),shiftY:adjust(project.shiftY,dy)};
+    const left=project.mirror?sheet.right:sheet.x,right=project.mirror?sheet.x:sheet.right;
+    const before=[left,right,sheet.y,sheet.bottom],after=[left-dx,right+dx,sheet.y-dy,sheet.bottom+dy];
+    let error='';
+    if(!axes.every(k=>Number.isFinite(patch[k])&&Math.abs(patch[k])<=20))error='A correção final deve ficar entre −20 e +20 mm em cada eixo.';
+    else if(Math.min(...after)<-1e-6)error='A grade sairia do papel. Confira o desvio ou aumente as margens em Folha.';
+    else if(!dx&&!dy)error='Informe o desvio de pelo menos um eixo.';
+    // Só a posição muda. Evita recalcular um projeto misto inteiro a cada tecla.
+    const next={...sheet,x:project.mirror?after[1]:after[0],right:project.mirror?after[0]:after[1],
+      y:after[2],bottom:after[3]};
+    if(!error&&project.edgeMarks&&!Extras.markStatus(project,sheet)&&Extras.markStatus(project,next))
+      error='As marcas de corte ficariam sem espaço. Aumente as margens em Folha ou desative Marcas nas margens.';
+    if(!error&&project.bleed&&Extras.bleed(project,next)+1e-6<Extras.bleed(project,sheet))
+      error='A correção reduziria a sangria. Aumente as margens em Folha ou revise a sangria em Corte.';
+    return {patch,before,after,error};
+  }
+
+  function assistant() {
+    if(L.error)return notify(L.error);
+    const project=s,base={...s},sheet=L;
+    const axesUI=(axis,label,negative,positive)=>
+      '<fieldset><legend>'+label+'</legend><div class="printAxis">'+
+      '<div role="group" class="segments" aria-label="Direção do desvio '+label.toLowerCase()+'">'+
+      '<button type="button" id="drift'+axis+'Minus" aria-pressed="false">'+negative+'</button>'+
+      '<button type="button" id="drift'+axis+'Plus" aria-pressed="false">'+positive+'</button></div>'+
+      '<label class="input"><input id="observed'+axis+'" aria-label="Desvio '+label.toLowerCase()+' em milímetros" '+
+      'type="text" inputmode="decimal" maxlength="10" autocomplete="off" value="0">mm</label></div></fieldset>';
+    modal('Corrigir pela prova','<form id="adjustForm">'+
+      '<p>Imprima a prova a 100%. Se a régua não conferir ou o erro variar ao longo da folha, revise a escala e o papel antes de ajustar.</p>'+
+      '<button type="button" class="outline" id="adjustProof">Baixar prova atual</button>'+
+      '<h3>Para onde a impressão saiu?</h3>'+
+      '<p>Compare com a posição desejada. Deixe zero no eixo que já está certo.'+
+      (s.mirror?' A folha está espelhada. Meça no papel antes da transferência.':'')+'</p>'+
+      axesUI('X','Horizontal','À esquerda','À direita')+axesUI('Y','Vertical','Para cima','Para baixo')+
+      '<div id="calibSummary" role="status"><p id="calibMove"></p>'+
+      '<div id="calibChanges" hidden><div class="printerShifts"><span id="calibX"></span><span id="calibY"></span></div>'+
+      '<h3>Margens da grade no papel · mm</h3><div class="printerMargins">'+
+      ['Esquerda','Direita','Topo','Base'].map((side,i)=>'<div>'+side+'<strong id="calibMargin'+i+'"></strong></div>').join('')+
+      '</div></div><p id="calibError"></p></div>'+
+      '<p>O ajuste vale para todas as páginas deste projeto. Os perfis salvos permanecem iguais.</p>'+
+      '<button class="primary" id="applyCorrection" disabled>Aplicar correção</button></form>');
+    const form=$('adjustForm'),button=$('applyCorrection'),sign={X:0,Y:0};
+    function observed(axis){
+      const n=distance($('observed'+axis).value);
+      if(n&&!sign[axis])throw Error('Escolha a direção do desvio '+(axis==='X'?'horizontal.':'vertical.'));
+      return sign[axis]*n;
+    }
+    function review(){
+      button.disabled=true;
+      $('calibChanges').hidden=true;
+      txt('calibMove','');txt('calibError','');
+      try{
+        const dx=observed('X'),dy=observed('Y');
+        if(!dx&&!dy){txt('calibMove','Informe o desvio para ver a correção.');return}
+        const plan=correction(base,sheet,dx,dy);
+        const direction=[];
+        if(dx)direction.push(fmt(Math.abs(dx))+' mm para a '+(dx>0?'esquerda':'direita'));
+        if(dy)direction.push(fmt(Math.abs(dy))+' mm para '+(dy>0?'cima':'baixo'));
+        txt('calibMove','Mover '+direction.join(' e ')+'.');
+        $('calibChanges').hidden=false;
+        for(const axis of ['X','Y']){
+          const k='shift'+axis;
+          txt('calib'+axis,axis+' · '+signed(base[k])+' → '+signed(plan.patch[k])+' mm');
+        }
+        plan.before.forEach((n,i)=>{
+          const next=plan.after[i],margin=$('calibMargin'+i);
+          margin.textContent=fmt(n)+' → '+fmt(next);
+          margin.classList.toggle('printInvalid',next < -1e-6);
+        });
+        if(plan.error)throw Error(plan.error);
+        button.disabled=false;
+        return plan.patch;
+      }catch(e){txt('calibError',e.message)}
+    }
+    for(const axis of ['X','Y']){
+      const input=$('observed'+axis),pair=[$('drift'+axis+'Minus'),$('drift'+axis+'Plus')];
+      input.onfocus=()=>input.select();
+      input.oninput=review;
+      pair.forEach((choice,i)=>choice.onclick=()=>{
+        sign[axis]=i?1:-1;
+        for(const item of pair){
+          item.classList.toggle('active',item===choice);
+          item.setAttribute('aria-pressed',String(item===choice));
+        }
+        review();
+      });
+    }
+    $('adjustProof').onclick=proof;
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const patch=review();
+      if(!patch)return;
+      if(project!==s||sheet!==L||busy||importing){
+        txt('calibError','A folha mudou ou está ocupada. Abra o assistente novamente.');return;
+      }
+      const check=layout({...s,...patch});
+      if(check.error){txt('calibError',check.error);return}
+      $('dialog').close();
+      apply(patch);
+      notify('Correção aplicada. Imprima outra prova para conferir.');
+    };
+    $('dialog').addEventListener('close',()=>form.remove(),{once:true});
+    review();
+  }
+
   function sync() {
     if (!initialized) return;
     for (const key of axes) {
       if (document.activeElement !== $(key)) $(key).value = signed(s[key]);
     }
     $('zeroShift').disabled = !s.shiftX && !s.shiftY;
-    $('proofPDF').disabled = !!L.error;
+    $('adjustByProof').disabled = $('proofPDF').disabled = !!L.error;
+    txt('printerXAxis',s.mirror?'X · + à esquerda':'X · + à direita');
     // No papel, a referência desejada continua a mesma depois de compensar o desvio.
     txt('proofHint', L.error || 'Imprima a 100% em papel comum. Confira a régua. O primeiro contorno deve ficar a ' +
-      fmt(L.x - s.shiftX) + ' mm da esquerda e ' + fmt(L.y - s.shiftY) + ' mm do topo.');
+      fmt(L.x - s.shiftX) + ' mm da ' + (s.mirror?'direita':'esquerda')+' e ' + fmt(L.y - s.shiftY) + ' mm do topo.');
   }
 
   function init() {
@@ -4923,15 +5252,16 @@ const Printer = (() => {
     panel.classList.add('group');
     panel.innerHTML = `
       <div class="title"><h2>Calibrar impressora</h2><button class="link" id="zeroShift">Zerar</button></div>
-      <p>Mova a grade inteira. Se a impressão saiu 1 mm à direita, use −1 em X.</p>
+      <p>Ajuste a posição da grade à mão ou use a prova para calcular a correção.</p>
       <div class="pair">
-        <div><label class="numberLabel" for="shiftX">X · + à direita</label>
+        <div><label class="numberLabel" id="printerXAxis" for="shiftX">X · + à direita</label>
           <label class="input"><input id="shiftX" aria-label="Correção horizontal em milímetros" type="text" maxlength="8" autocomplete="off">mm</label></div>
         <div><label class="numberLabel" for="shiftY">Y · + para baixo</label>
           <label class="input"><input id="shiftY" aria-label="Correção vertical em milímetros" type="text" maxlength="8" autocomplete="off">mm</label></div>
       </div>
       <button class="outline" id="proofPDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Baixar prova sem imagens</button>
       <p id="proofHint"></p>
+      <button id="adjustByProof" class="outline" aria-haspopup="dialog">Corrigir pela prova</button>
       <details id="printerProfiles">
         <summary>Perfis de impressão</summary>
         <div id="printerSaved" hidden>
@@ -4945,6 +5275,7 @@ const Printer = (() => {
     for (const key of axes) bindAxis(key);
     $('zeroShift').onclick = () => apply({shiftX:0, shiftY:0});
     $('proofPDF').onclick = proof;
+    $('adjustByProof').onclick = assistant;
     $('printerSave').onclick = save;
     $('printerName').onkeydown = e => { if (e.key === 'Enter') save(); };
     const selected = () => profiles.find(p => p.name === $('printerSelect').value);
@@ -4971,7 +5302,7 @@ const Printer = (() => {
     sync();
   }
 
-  return {init, sync};
+  return {init, sync, distance, correction, proofCells};
 })();
 </script>
 <script>'use strict';
@@ -5690,7 +6021,8 @@ const Studio=(()=>{
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
-   '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir dados e marcar as linhas que deseja imprimir.</p>'+
+   '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir, ordenar e marcar as linhas que deseja imprimir.</p>'+
+   '<p><strong>Conferir a arte.</strong> Abra a prévia em tela cheia pelo rodapé. Use dois dedos ou os botões para ampliar. Arraste para conferir os detalhes sem mover a arte. Se aparecer um aviso de corte, use Encaixar na área segura em Camadas.</p>'+
    '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
    '<p><strong>Revisar textos.</strong> No menu do nome do projeto, use Localizar e substituir para alterar várias artes com prévia. Em Camadas, use Verificar contraste para experimentar texto preto ou branco sobre o fundo atual.</p>'+
    '<p><strong>Camadas.</strong> Coloque textos, códigos ou fotos sobre a arte. Arraste para mover, use a pinça para redimensionar e toque no olho para ocultar. Após alinhar, use Travar posição para evitar movimentos acidentais.</p>'+
@@ -5698,7 +6030,7 @@ const Studio=(()=>{
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
    '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. Meus gabaritos permite levar as medidas para outro aparelho. Para combinar formatos em papel liso, ative Folha mista e use Comparar encaixes.</p>'+
    '<p><strong>Sequências.</strong> Em Folha, escolha a ordem por linhas ou por colunas. Para listas e números, Cortar e empilhar mantém a sequência ao cortar várias folhas juntas. Deixe a primeira folha em cima e siga a ordem indicada na tela.</p>'+
-   '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Baixe uma prova e salve a correção da impressora. Imprima em tamanho real (100%).</p>'+
+   '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Imprima a prova em tamanho real (100%). Se saiu deslocada, escolha Corrigir pela prova e informe o desvio medido.</p>'+
    '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Lote (ZIP) gera um PNG por arte ou registro. Em Corte, use Só contornos para testes ou calcule o gasto de material. O menu do projeto oferece o modo escuro.</p>'+
    '<p><strong>Cores e códigos.</strong> Em Formato, use Escolher cor para tirar uma cor da imagem. Em Camadas, crie um QR de contato, telefone, site ou e-mail. Use Copiar para outras artes para repetir uma camada.</p>'+
    '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, Baixar backup guarda os projetos ativos. Para incluir um da Lixeira, restaure-o primeiro.</p>'+
@@ -5955,23 +6287,80 @@ const Batch=(()=>{
   const matrix=[[...head,title],...batch.rows.map(row=>[...row.values,row.qty])];
   return matrix.map(csvLine).join('\n');
  }
+ const byName=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+ function dayKey(value){
+  const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if(!m||!+m[3])return null;
+  const date=new Date(0);
+  date.setUTCFullYear(+m[3],+m[2]-1,+m[1]);
+  return date.getUTCMonth()+1===+m[2]&&date.getUTCDate()===+m[1]?+date:null;
+ }
+ function numberKey(value){
+  // Compare as partes decimais como texto para preservar códigos longos e zeros.
+  if(value.length>180)return null;
+  const raw=value.replace(/^R\$\s*/i,'');
+  let text;
+  if(/^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(raw))text=raw.replaceAll('.','').replace(',','.');
+  else if(/^[+-]?\d+\.\d+$/.test(raw))text=raw; // Decimais sem máscara vindos do Excel.
+  else return null;
+  const [whole,fraction='']=text.replace(/^[+-]/,'').split('.');
+  const integer=whole.replace(/^0+/,'');
+  const digits=fraction.replace(/0+$/,'');
+  return {integer,digits,negative:text.startsWith('-')&&!!(integer||digits)};
+ }
+ function compareNumbers(a,b){
+  if(a.negative!==b.negative)return a.negative?-1:1;
+  const compare=(x,y)=>x===y?0:x<y?-1:1;
+  const delta=a.integer.length-b.integer.length||compare(a.integer,b.integer)||compare(a.digits,b.digits);
+  return a.negative?-delta:delta;
+ }
+ function sortedRows(data,indices,column,descending){
+  if(column==='')return indices;
+  const text=data.rows.map(row=>row[column]),empty=text.map(value=>!value);
+  // Um critério para a coluna inteira evita resultados inconsistentes em tipos mistos.
+  const keysFor=parse=>{
+   const keys=text.map((v,i)=>empty[i]?null:parse(v));
+   return keys.every((value,i)=>empty[i]||value!==null)?keys:null;
+  };
+  const days=keysFor(dayKey),numbers=days?null:keysFor(numberKey);
+  const compare=days?(a,b)=>days[a]-days[b]:numbers?(a,b)=>compareNumbers(numbers[a],numbers[b]):
+   (a,b)=>byName.compare(text[a],text[b]);
+  return indices.slice().sort((a,b)=>{
+   if(empty[a]||empty[b])return Number(empty[a])-Number(empty[b])||a-b;
+   return (descending?-1:1)*compare(a,b)||a-b;
+  });
+ }
  // O filtro só muda a visualização. A seleção usa índices da planilha original,
  // inclusive quando dois registros têm os mesmos valores.
  function reviewRows(area,previous,configure){
   const box=$('batchReview'),search=$('batchSearch'),mode=$('batchFilter'),list=$('reviewRows');
   const all=$('batchAll'),none=$('batchNone'),only=$('batchOnly'),notice=$('reviewNotice');
   const pageSize=8,fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  let data,indices,marked,encoded,hits=[],offset=0;
+  const sort=$('batchSort'),direction=$('batchDirection'),orderInfo=$('reviewOrder'),reorder=$('reviewReorder');
+  let data,indices,ordered,marked,encoded,hits=[],offset=0;
+  function updateOrder(){
+   direction.disabled=orderInfo.hidden=sort.value==='';
+   if(direction.disabled)direction.value='asc';
+   const desc=direction.value==='desc';
+   ordered=sortedRows(data,indices,sort.value,desc);
+   if(!orderInfo.hidden)orderInfo.textContent='A prévia, o projeto e a impressão usam os marcados em ordem '+
+    (desc?'decrescente':'crescente')+' por “'+data.headers[sort.value]+'”. Valores vazios ficam no fim.';
+  }
   function load(parsed){
    const lost=marked&&marked.size<indices.length;
+   const sorted=!!sort.value;
    data=parsed;indices=data.rows.map((_,i)=>i);marked=new Set(indices);
    encoded=null;offset=0;mode.value=search.value='';
-   $('reviewReset').hidden=!lost;
+   sort.replaceChildren();sort.add(new Option('Ordem original',''));
+   data.headers.forEach((header,i)=>sort.add(new Option(header,String(i))));
+   sort.value='';updateOrder();
+   $('reviewReset').hidden=!lost&&!sorted;
+   txt('reviewReset','Os dados mudaram. Todos os registros voltaram a ficar marcados na ordem original.');
    draw();
   }
   function matches(){
    const terms=fold(search.value.trim()).split(/\s+/);
-   return indices.filter(i=>{
+   return ordered.filter(i=>{
     if(mode.value&&marked.has(i)!==(mode.value==='yes'))return false;
     if(!terms[0])return true;
     const text=fold(data.rows[i].join(' '));
@@ -5986,17 +6375,24 @@ const Batch=(()=>{
    if(previous)notice.textContent=count<total?'Ao atualizar, os registros desmarcados sairão deste projeto. O arquivo original não muda.':
     count<previous.rows.length?'A nova lista tem menos registros. Ao atualizar, ela substituirá a lista deste projeto. O arquivo original não muda.':
     'As alterações serão aplicadas a esta lista quando você clicar em “Atualizar lista”. O arquivo original não muda.';
-   return indices.filter(i=>marked.has(i));
+   return ordered.filter(i=>marked.has(i));
   }
   function changeCell(input,i,j){
    if(!encoded)encoded=[csvLine(data.headers),...data.rows.map(csvLine)];
    data.rows[i][j]=input.value.trim().replace(/[\n\t]+/g,' ');
    encoded[i+1]=csvLine(data.rows[i]);
    area.value=encoded.join('\n');
+   if(sort.value===String(j)){
+    const before=ordered;
+    updateOrder();
+    // Atualize a prévia sem mover linhas sob o dedo ou perder o foco da célula.
+    if(before.some((id,pos)=>ordered[pos]!==id))reorder.hidden=false;
+   }
    configure();
   }
   function draw(){
    if(!data||!box.open)return;
+   reorder.hidden=true;
    hits=matches();
    const n=hits.length;
    offset=Math.min(Math.max(0,offset),Math.max(0,Math.floor((n-1)/pageSize)*pageSize));
@@ -6006,8 +6402,10 @@ const Batch=(()=>{
    $('reviewPrev').disabled=!offset;$('reviewNext').disabled=end===n;
    $('reviewTable').hidden=!n;
    const head=$('reviewHead');head.replaceChildren();list.replaceChildren();
-   for(const title of ['Incluir',...data.headers]){
-    const h=document.createElement('th');h.scope='col';h.textContent=title;head.append(h);
+   for(const [n,title] of ['Incluir',...data.headers].entries()){
+    const h=document.createElement('th');h.scope='col';h.textContent=title;
+    if(sort.value===String(n-1))h.setAttribute('aria-sort',direction.value==='desc'?'descending':'ascending');
+    head.append(h);
    }
    for(const i of hits.slice(offset,end)){
     const tr=document.createElement('tr'),th=document.createElement('th'),label=document.createElement('label');
@@ -6036,6 +6434,8 @@ const Batch=(()=>{
    marked=new Set(rows);offset=0;draw();configure();
   }
   box.ontoggle=draw;
+  sort.onchange=direction.onchange=()=>{offset=0;updateOrder();draw();configure()};
+  reorder.onclick=()=>{draw();sort.focus()};
   all.onclick=()=>choose(indices);none.onclick=()=>choose([]);
   // Uma correção pode mudar a palavra pesquisada. Mantenha os resultados
   // exibidos até a ação da pessoa, sem remover o campo enquanto ela digita.
@@ -6058,13 +6458,16 @@ const Batch=(()=>{
    '<div id="mapBatch" hidden><details id="batchReview"><summary>Revisar registros <strong id="reviewCount"></strong></summary>'+
    '<div class="reviewFind"><input type="search" id="batchSearch" maxlength="120" placeholder="Buscar na lista" aria-label="Buscar em todas as colunas">'+
    '<select id="batchFilter" aria-label="Mostrar registros"><option value="">Todos</option><option value="yes">Marcados</option><option value="no">Desmarcados</option></select></div>'+
+   '<div class="reviewFind reviewSort"><label>Ordenar por<select id="batchSort"></select></label>'+
+   '<label>Sentido<select id="batchDirection" aria-label="Sentido da ordenação" disabled><option value="asc">Crescente</option><option value="desc">Decrescente</option></select></label></div>'+
    '<div class="reviewActions"><button id="batchAll" class="link">Marcar todos</button><button id="batchNone" class="link">Limpar seleção</button>'+
    '<button id="batchOnly" class="outline" hidden>Marcar só os resultados</button></div>'+
-   '<p>Toque para editar e deslize a tabela para ver outras colunas. A busca só filtra a tela. Todos os marcados entram no projeto.</p>'+
+   '<p>Toque para editar e deslize para ver as colunas. Os números indicam os registros de origem. A busca só filtra a tela. A ordem vale para todos os marcados na impressão.</p>'+
    '<div id="reviewScroll"><table id="reviewTable" aria-label="Registros da planilha"><thead><tr id="reviewHead"></tr></thead><tbody id="reviewRows"></tbody></table></div>'+
+   '<button id="reviewReorder" class="outline" hidden>Atualizar ordem da tabela</button>'+
    '<div class="reviewNav"><button id="reviewPrev" class="outline" aria-label="Registros anteriores">‹</button>'+
    '<span id="reviewRange" role="status"></span><button id="reviewNext" class="outline" aria-label="Próximos registros">›</button></div></details>'+
-   '<p id="reviewReset" role="status" hidden>Os dados da planilha mudaram. Todos os registros voltaram a ficar marcados.</p>'+
+   '<p id="reviewReset" role="status" hidden></p><p id="reviewOrder" role="status" hidden></p>'+
    '<h3>Dados das etiquetas</h3>'+
    '<label class="batchSelect" id="outputLine">Criar com<select id="batchOutput"><option value="">Textos da lista</option><option value="qr">QR Code por registro</option>'+
    '<option value="code128">Code 128 por registro</option><option value="ean13">EAN-13 por registro</option></select></label><div id="fieldMap"></div>'+
@@ -10393,6 +10796,104 @@ const Contrast=(()=>{
 })();
 </script>
 <script>'use strict';
+// O diálogo reutiliza a prévia do editor e intercepta os gestos antes de chegar à arte.
+const Inspect=(()=>{
+ let dialog;
+ const opened=()=>!!dialog?.open;
+ const zoomLimit=()=>opened()?5:3;
+ const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const span=(a,b)=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
+ function viewPoint(origin,from,to,ratio){
+  return {x:to.x-(from.x-origin.x)*ratio,y:to.y-(from.y-origin.y)*ratio};
+ }
+ function init(){
+  const open=$('expandWork'),work=$('work'),view=$('view'),close=$('closeWork'),preview=$('preview');
+  dialog=$('expandedPreview');
+  const markers=new Map();
+  let original,drag;
+  function start(){
+   if(!markers.size){drag=null;return}
+   const [a,b]=markers.values();
+   drag={offset:{...offset},zoom,center:b?midpoint(a,b):a,span:b?span(a,b):1};
+  }
+  function move(next,from={x:0,y:0},to=from){
+   const value=clamp(next,.5,zoomLimit());
+   offset=viewPoint(offset,from,to,value/zoom);
+   zoom=value;draw();
+  }
+  function draw(){
+   txt('percent',Math.round(zoom*100)+'%');
+   $('less').disabled=zoom<=.5;$('more').disabled=zoom>=zoomLimit();
+   requestDraw();
+  }
+  function point(e){
+   const r=view.getBoundingClientRect();
+   return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
+  }
+  open.onclick=()=>{
+   if(opened()||busy||importing||gesture||!ready())return;
+   original={mode,page,zoom,offset:{...offset}};
+   preview.setAttribute('aria-describedby','previewHelp');
+   dialog.append(work);
+   dialog.showModal();
+   changeMode(mode);close.focus({preventScroll:true});
+  };
+  close.onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+   if(!original)return;
+   markers.clear();drag=null;
+   preview.removeAttribute('aria-describedby');
+   $('previewAnchor').after(work);
+   ({mode,page,zoom,offset}=original);original=null;
+   sync();open.focus({preventScroll:true});
+  });
+  view.addEventListener('pointerdown',e=>{
+   if(!opened())return;
+   e.preventDefault();e.stopPropagation();
+   if(e.button!==0||markers.size>=2)return;
+   view.setPointerCapture(e.pointerId);
+   markers.set(e.pointerId,point(e));start();
+  },true);
+  view.addEventListener('pointermove',e=>{
+   if(!opened()||!drag||!markers.has(e.pointerId))return;
+   e.stopPropagation();markers.set(e.pointerId,point(e));
+   const [a,b]=markers.values();
+   const center=b?midpoint(a,b):a;
+   zoom=clamp(drag.zoom*(b?span(a,b)/drag.span:1),.5,zoomLimit());
+   offset=viewPoint(drag.offset,drag.center,center,zoom/drag.zoom);
+   draw();
+  },true);
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+   view.addEventListener(event,e=>{
+    if(!opened())return;
+    e.stopPropagation();
+    if(markers.delete(e.pointerId))start();
+   },true);
+  }
+  view.addEventListener('wheel',e=>{
+   if(!opened()||e.ctrlKey||e.metaKey||!e.deltaY)return;
+   e.preventDefault();move(zoom+(e.deltaY<0?.25:-.25),point(e));
+  },{passive:false});
+  dialog.addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey)return;
+   const keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','-','=','0','PageUp','PageDown'];
+   if(!keys.includes(e.key))return;
+   e.preventDefault();
+   if(e.key==='0')return changeMode(mode);
+   if(e.key==='PageDown'||e.key==='PageUp'){
+    if(mode==='sheet')$(e.key==='PageDown'?'next':'prev').click();
+    return;
+   }
+   if('+=-'.includes(e.key))return move(zoom+(e.key==='-'?-.25:.25));
+   const d=e.shiftKey?100:36;
+   const delta={ArrowUp:[0,d],ArrowDown:[0,-d],ArrowLeft:[d,0],ArrowRight:[-d,0]}[e.key];
+   offset={x:offset.x+delta[0],y:offset.y+delta[1]};draw();
+  });
+ }
+ return {init,opened,zoomLimit,viewPoint};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
@@ -10638,7 +11139,8 @@ function sync(){
  document.querySelector('.hint').hidden=sheet?!!L.error:!framing&&tab!=='layers';
  txt('moveHint',sheet?'Toque numa etiqueta para abrir':tab==='layers'?'Arraste a camada selecionada':'Arraste a arte para mover');
  txt('page',(page+1)+' / '+L.pages);$('prev').disabled=page===0;$('next').disabled=page>=L.pages-1;
- txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=3;
+ txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=Inspect.zoomLimit();
+ $('expandWork').disabled=busy||importing||!ready();
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
@@ -10664,7 +11166,8 @@ function render(){
  const vw=view.clientWidth,vh=view.clientHeight;
  if(!vw||!vh)return;
  const small=matchMedia('(max-width:760px)').matches;
- const ratio=zoom*Math.min((vw-(small?54:86))/W,Math.max(1,vh-(small?20:36))/H,(sheet?790:565)/Math.max(W,H));
+ const wide=Inspect.opened();
+ const ratio=zoom*Math.min(Math.max(1,vw-(wide?28:small?54:86))/W,Math.max(1,vh-(wide?24:small?20:36))/H,(wide?1400:sheet?790:565)/Math.max(W,H));
  const w=W*ratio,h=H*ratio;
  const maxX=Math.max(0,(w-vw)/2+15),maxY=Math.max(0,(h-vh)/2+15);
  offset.x=clamp(offset.x,-maxX,maxX);offset.y=clamp(offset.y,-maxY,maxY);
@@ -10675,7 +11178,7 @@ function render(){
  canvas.style.cursor=sheet?(zoom>1?'grab':'pointer'):'move';
  if(!sheet){
   paintLabel(canvas,L,{...s,...formatOf(s),...Batch.forRow(selected(),s.batch,Batch.index,L)},getArt(selected()));
-  Extras.safe(canvas,L,s.safe);
+  if(!wide)Extras.safe(canvas,L,s.safe);
   return;
  }
  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -10746,8 +11249,8 @@ $('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain',flipX:f
 for(const b of all('[data-flip]'))b.onclick=()=>update({[b.dataset.flip]:!setting(b.dataset.flip)});
 for(const b of all('[data-turn]'))b.onclick=()=>update(quarterTurn(selected(),Number(b.dataset.turn)));
 $('prev').onclick=()=>{page--;sync()};$('next').onclick=()=>{page++;sync()};
-$('less').onclick=()=>{zoom=clamp(zoom-.25,.5,3);sync()};
-$('more').onclick=()=>{zoom=clamp(zoom+.25,.5,3);sync()};
+$('less').onclick=()=>{zoom=clamp(zoom-(Inspect.opened() ? .5 : .25),.5,Inspect.zoomLimit());sync()};
+$('more').onclick=()=>{zoom=clamp(zoom+(Inspect.opened() ? .5 : .25),.5,Inspect.zoomLimit());sync()};
 $('percent').onclick=$('fit').onclick=()=>changeMode(mode);
 new ResizeObserver(requestDraw).observe($('view'));
 // Arraste, alças e pinça usam o mesmo estado numérico dos campos.
@@ -11027,6 +11530,7 @@ Photo.init();
 Palette.init();
 TextReplace.init();
 Contrast.init();
+Inspect.init();
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

@@ -79,6 +79,7 @@
 #ly-editor input[type=range]:disabled{opacity:.48;cursor:default}
 #ly-editor #ly-delete{color:#af3737}
 #ly-editor #ly-warning{margin-bottom:12px;color:#97580a}
+#ly-editor #ly-fit-safe{width:100%;min-height:43px;margin:0 0 12px;padding:6px 10px;background:var(--pale);border-color:var(--brand);color:var(--brand);white-space:normal}
 .dark #ly-editor #ly-warning{color:#ffcd8e}
 #ly-boundary{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;max-width:96%;width:max-content;padding:5px 12px;border-radius:8px;background:#873b10;color:#fff;font-size:.82rem;font-weight:700;line-height:1.28;box-shadow:var(--shadow);text-align:center;pointer-events:none}
 #ly-tips{margin-top:8px}
