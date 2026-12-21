@@ -46,12 +46,17 @@ function layout(s){
  const right=width-x-cols*w-(cols-1)*s.gx,bottom=height-y-rows*h-(rows-1)*s.gy;
  const per=cols*rows;
  const total=s.arts?s.arts.reduce((n,a)=>n+a.qty,0):s.full?per:s.total;
- const skip=s.skip??0;
+ // A primeira página admite um início contínuo ou uma seleção de posições avulsas.
+ // A ordem de impressão usa apenas os lugares livres, inclusive no modo proporcional.
+ const start=s.skip??0, omitted=new Set(s.omit||[]);
+ const skip=start+omitted.size;
+ const staleSlots=omitted.size>0&&(cols!==s.slotCols||rows!==s.slotRows);
  const pages=per&&total?Math.ceil((total+skip)/per):0;
  let error='';
  if(!maxC||!maxR)error='A etiqueta não cabe no papel. Diminua as medidas ou as margens.';
  else if(cols>maxC||rows>maxR)error='Cabem até '+maxC+' colunas e '+maxR+' linhas. Ajuste a grade em Folha.';
  else if(Math.min(x,y,right,bottom)<-1e-6)error='A correção desloca a grade para fora do papel. Revise a calibração em Corte.';
+ else if(staleSlots)error='A grade mudou. Em Folha, revise as posições ou toque em Reiniciar.';
  else if(!Number.isInteger(skip)||skip<0||skip>=per)error='Escolha outra posição inicial em Folha. A grade tem '+per+' lugares.';
  else if(pages>250)error='Limite de 250 folhas por PDF. Reduza a quantidade.';
  else if(!total)error='Escolha pelo menos uma etiqueta em Imagens.';
@@ -59,13 +64,15 @@ function layout(s){
  const cells=page=>{
   if(error||!Number.isInteger(page)||page<0||page>=pages)return [];
   if(!ids)ids=s.batch?distribution(s.batch.rows,'group',per,total):distribution(s.arts,s.order,per,total,skip);
-  const first=page*per-skip, end=Math.min(per,total-first),cells=[];
-  for(let i=Math.max(0,-first);i<end;i++){
-   cells.push({id:ids[first+i],x:x+i%cols*(w+s.gx),y:y+Math.floor(i/cols)*(h+s.gy),w,h});
+  const cells=[];
+  let cursor=page?page*per-skip:0;
+  for(let i=page?0:start;i<per&&cursor<total;i++){
+   if(!page&&omitted.has(i))continue;
+   cells.push({id:ids[cursor++],x:x+i%cols*(w+s.gx),y:y+Math.floor(i/cols)*(h+s.gy),w,h});
   }
   return cells;
  };
- return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,skip,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
+ return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,skip,staleSlots,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
 }
 function compareSheets(s,gap){
  const choices=[];
@@ -177,6 +184,15 @@ function readSaved({matriz,project:p}){
  }
  const next=validate({skip:0,...p},pageDefaults);
  if(!Number.isInteger(next.skip)||next.skip<0||next.skip>=10000)throw Error();
+ if(matriz===3&&p.omit!=null){
+  const {omit,slotCols,slotRows}=p;
+  if(!Array.isArray(omit)||omit.length>=10000)throw Error();
+  if(omit.length){
+   if(next.skip||![slotCols,slotRows].every(n=>Number.isInteger(n)&&n>=1&&n<=100)||
+     omit.length>=slotCols*slotRows||omit.some((n,i)=>!Number.isInteger(n)||n<0||n>=slotCols*slotRows||(i>0&&n<=omit[i-1])))throw Error();
+   Object.assign(next,{omit:[...omit],slotCols,slotRows});
+  }
+ }
  const allowed={order:['group','mix','repeat'],size:[...Object.keys(paperSizes),'custom'],shape:['circle','rect','oval'],orientation:['portrait','landscape'],grid:['manual','auto'],stroke:['solid','dash']};
  for(const k in allowed)if(!allowed[k].includes(next[k]))throw Error();
  if(![next.bg,next.color].every(c=>/^#[0-9a-f]{6}$/i.test(c))||next.name.length>60)throw Error();

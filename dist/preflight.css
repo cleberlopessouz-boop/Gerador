@@ -1,0 +1,12 @@
+#preflight button{width:100%;min-height:44px;margin-top:14px}
+#printCheck[open]{display:flex;flex-direction:column;max-height:90vh;max-height:90dvh;width:min(500px,92vw)}
+#printCheck>p{margin:8px 0 0}
+#printCheck ul{list-style:none;margin:14px 0 0;padding:0;overflow:auto;overscroll-behavior:contain;min-height:65px;border-block:1px solid var(--edge)}
+#printCheck ul:focus-visible{outline:3px solid #9d8aff;outline-offset:2px}
+#printCheck li{padding:12px 2px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere;color:var(--muted)}
+#printCheck li+li{border-top:1px solid var(--edge)}
+#printCheck li strong{display:block;margin-bottom:4px;color:var(--ink)}
+#printCheck .print-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+#printCheck button{flex:auto;min-height:44px;white-space:normal}
+@media(max-width:480px){#printCheck{padding:18px}#printCheck button{width:100%}}
+@media(max-height:390px){#printCheck[open]{padding:14px;max-height:96vh;max-height:96dvh}#printCheck .print-actions{margin-top:10px}}

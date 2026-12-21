@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
+ numbers:'M10 3L6 21M18 3l-4 18M4 8h17M3 16h17',
  layers:'M12 3 2 8l10 5 10-5-10-5M2 12l10 5 10-5M2 16l10 5 10-5',
  collection:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
  first:'M4 4h16M6 13l6-6 6 6M12 7v14',
@@ -119,7 +120,7 @@ function listPieces(){
  $('add').disabled=importing||s.arts.length>=12;
  $('swap').disabled=importing;
  $('remove').disabled=s.arts.length===1;$('moveUp').disabled=!s.active;
- $('divide').disabled=L.per<=L.skip||L.cols>L.maxC||L.rows>L.maxR;
+ $('divide').disabled=L.staleSlots||L.per<=L.skip||L.cols>L.maxC||L.rows>L.maxR;
  txt('divide',s.arts.length===1?'Preencher folha':'Dividir igualmente');
  txt('sum',L.pages>1?L.total+' em '+L.pages+' folhas':L.total+' de '+Math.max(0,L.per-L.skip)+' lugares');
 }
@@ -173,7 +174,7 @@ function sync(){
  L=layout(s);page=clamp(page,0,Math.max(0,L.pages-1));
  const sheet=mode==='sheet';
  txt('name',s.name);listPieces();
- Layers.sync();Printer.sync();Studio.sync();Batch.sync();
+ Layers.sync();Printer.sync();Studio.sync();Batch.sync();Presets.sync();
  $('undo').disabled=!back.length;$('redo').disabled=!forward.length;
  for(const b of all('[data-val]'))active(b,setting(b.parentElement.dataset.options)===b.dataset.val);
  for(const b of all('[data-mode]'))active(b,b.dataset.mode===mode);
@@ -444,7 +445,7 @@ window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{
  e.preventDefault();
  const list=[...e.dataTransfer.files],file=list[0];
- if(!file||$('dialog').open)return;
+ if(!file||document.querySelector('dialog[open]'))return;
  if(/\.json$/i.test(file.name))openProject(file);
  else if(/\.(csv|tsv)$/i.test(file.name))Batch.open(false,file);
  else importImages(list);
@@ -530,6 +531,7 @@ $('pdf').onclick=async()=>{
  try{
   await fontsLoaded;
   if(L.error||!ready())return;
+  if(!await Preflight.confirm())return;
   const n=s.arts.filter(a=>a.qty).length;
   let renderArtwork;
   if(s.batch){
@@ -570,6 +572,10 @@ Layers.init();
 Printer.init();
 Studio.init();
 Batch.init();
+Presets.init();
+Preflight.init();
+$('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();
+$('openSeries').onclick=$('seriesMenu').onclick=()=>Series.open();
 changeTab('image');
 Library.init();
 fontsLoaded.then(requestDraw);

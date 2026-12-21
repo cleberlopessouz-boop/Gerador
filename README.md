@@ -1,6 +1,6 @@
 # Matriz 3.0 · Estúdio de etiquetas
 
-Crie etiquetas redondas, ovais ou retangulares com imagens e textos. Organize várias artes na mesma folha e baixe um PDF em tamanho real. O editor funciona no computador e no celular, sem cadastro, e é gratuito para **uso não comercial**.
+Crie etiquetas redondas, ovais ou retangulares com imagens e textos. Baixe uma etiqueta em PNG ou organize várias artes em um PDF em tamanho real. O editor funciona no computador e no celular, sem cadastro, e é gratuito para **uso não comercial**.
 
 [Abrir o Gerador](https://gerador.cleber-lopes-souz.workers.dev/) · [Baixar o Matriz para usar offline](https://github.com/cleberlopessouz-boop/Gerador/raw/refs/heads/main/Matriz-publico.html) · [Ler a licença](./LICENSE)
 
@@ -21,8 +21,18 @@ Crie etiquetas redondas, ovais ou retangulares com imagens e textos. Organize v�
 | Imagens → Modelos | Escolha entre oito modelos, incluindo material escolar, despensa, aniversários e horta. Cada escolha cria um projeto separado. Edite os textos em Camadas. |
 | Imagens → Planilha | Escolha um CSV ou cole células com os cabeçalhos. Confira a prévia, escolha as colunas e crie o projeto. |
 | Camadas → QR Code | Informe um texto ou link de até 500 caracteres. Ajuste o tamanho e a posição sem cortar a margem branca. Teste a leitura na prova impressa. O QR é o mesmo em todas as cópias dessa arte. |
-| Folha → Primeira etiqueta | Escolha o primeiro espaço livre, contando da esquerda para a direita e de cima para baixo. A prévia e o PDF pulam as posições anteriores apenas na primeira página. Reiniciar volta à posição 1. |
+| Imagens → Numerar | Crie uma série em branco, adicione um número sobre a arte selecionada ou substitua um texto. Ajuste a camada em Camadas e os valores em Editar lista. |
+| Folha → Gabaritos de folha | Procure pelo código da cartela, marca ou medida. Confira a [lista de medidas e fontes](./docs/gabaritos.md). O gabarito preserva as artes e a calibração, reinicia as posições e desativa as linhas de corte. |
+| Folha → Posições da primeira folha | Use **Começar em** para pular o início da folha ou **Escolher posições** para marcar os espaços disponíveis. **Reiniciar** libera todos os lugares. |
+| Corte → Verificar impressão | Confira os avisos de baixa resolução, proximidade do corte e tamanho dos QR Codes. O Gerador também verifica o projeto antes de gerar o PDF. |
+| Formato → Exportar PNG | Escolha uma arte ou registro e baixe uma única etiqueta. Opções de 150, 300 e 600 dpi, com fundo transparente e contorno independentes. O painel avisa quando precisa reduzir a resolução para poupar memória. |
 | Meus projetos → Baixar backup | Guarde a biblioteca em um arquivo `.matriz-backup.json`. Em outro aparelho, use **Restaurar backup**. O editor cria cópias sem substituir projetos existentes. Em telas pequenas, abra **Meus projetos** pelo nome do projeto. |
+
+### Numerar e reaproveitar uma cartela
+
+Para gerar **001 a 1000**, toque em **Numerar**, informe início 1, fim 1000 e 3 dígitos mínimos. O prefixo `A-` gera `A-001`, `A-002` e assim por diante. Você pode usar uma ordem decrescente, ajustar o intervalo entre os números e imprimir várias cópias de cada um. O novo projeto usa uma lista com até 1.000 números. Mantenha `{Número}` no texto da camada para mostrar o valor de cada registro.
+
+Escolha primeiro o gabarito da cartela. Se só restarem livres os espaços 2, 6 e 11, toque em **Escolher posições → Limpar seleção** e marque esses três números. A prévia e o PDF preenchem os lugares da esquerda para a direita, de cima para baixo. A quantidade total é preservada. As etiquetas que sobrarem começam na posição 1 de uma folha nova. Para imprimir só nessa cartela, ajuste a quantidade para três. Se mudar o número de linhas ou colunas, revise a seleção antes de imprimir.
 
 ### Exemplo de planilha
 
@@ -63,7 +73,7 @@ Use Node.js 20 ou superior com o npm. As dependências do navegador já estão n
 
 | Comando | Resultado |
 | --- | --- |
-| `npm test` | Testa distribuição, planilhas, modelos, QR Codes, projetos, backup, calibração, PDF e cache offline |
+| `npm test` | Testa distribuição, posições, gabaritos, numeração, planilhas, modelos, QR Codes, projetos, backup, calibração, revisão, PNG, PDF e cache offline |
 | `npm start` | Gera o site e inicia a prévia em http://127.0.0.1:4174 |
 | `npm run build` | Gera a pasta de publicação `site/` |
 | `npm run offline` | Gera uma cópia portátil em `Matriz-publico.html` |
@@ -76,4 +86,4 @@ Aguarde “Offline pronto” no primeiro acesso com internet. O menu do navegado
 
 A biblioteca fica no navegador. Use **Salvar projeto** para fazer backup ou transferir um arquivo para outro aparelho. Os projetos podem incluir imagens pessoais, por isso guarde-os fora do repositório.
 
-Em **Corte**, baixe uma prova sem imagens e imprima a 100% em papel comum. Confira a régua e ajuste a posição antes de imprimir em adesivo.
+Em **Corte**, a verificação estima a resolução no tamanho impresso e alerta abaixo de 150 ppp. Ela considera a distância das camadas até a borda e o tamanho dos módulos do QR Code. A análise é local e os avisos permitem continuar. A leitura do código e o alinhamento dependem da impressão. Baixe uma prova sem imagens e imprima a 100% em papel comum. Confira a régua e ajuste a posição antes de imprimir em adesivo. Teste o QR Code com o celular.

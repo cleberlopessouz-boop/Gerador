@@ -22,7 +22,7 @@ header{z-index:10;padding:0 26px;gap:12px;border-bottom:1px solid var(--edge);he
 #name,.file strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #name{max-width:30vw}
 #menu svg,.select svg{width:16px;color:var(--muted)}
-#options{position:absolute;left:0;top:calc(100% + 8px);background:white;box-shadow:0 10px 36px #16122722;border-radius:14px;padding:6px;border:1px solid var(--edge);width:222px}
+#options{position:absolute;left:0;top:calc(100% + 8px);background:white;box-shadow:0 10px 36px #16122722;border-radius:14px;padding:6px;border:1px solid var(--edge);width:min(250px,86vw);max-height:calc(100dvh - 80px);overflow-y:auto}
 #options button{width:100%;justify-content:flex-start;gap:12px;height:44px}
 .history{gap:3px}
 .history button{padding:0;width:36px}

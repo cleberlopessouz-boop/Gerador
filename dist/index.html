@@ -18,6 +18,9 @@
 <link rel="stylesheet" href="./studio.css">
 <link rel="stylesheet" href="./batch.css">
 <link rel="stylesheet" href="./templates.css">
+<link rel="stylesheet" href="./presets.css">
+<link rel="stylesheet" href="./preflight.css">
+<link rel="stylesheet" href="./png.css">
 </head>
 <body>
 <header>
@@ -27,6 +30,8 @@
   <button id="new"><i data-i="plus"></i>Novo projeto</button>
   <button id="modelsMenu"><i data-i="collection"></i>Modelos prontos</button>
   <button id="dataMenu"><i data-i="table"></i>Importar planilha</button>
+  <button id="seriesMenu"><i data-i="numbers"></i>Numeração automática</button>
+  <button id="pngMenu"><i data-i="image"></i>Exportar PNG</button>
   <button id="libraryMenu"><i data-i="collection"></i>Meus projetos</button>
   <button id="rename"><i data-i="pen"></i>Renomear projeto</button>
   <button id="open"><i data-i="folder"></i>Abrir projeto</button>
@@ -58,9 +63,10 @@
     <div class="quickCreate">
      <button id="openModels"><i data-i="collection"></i>Modelos</button>
      <button id="openData"><i data-i="table"></i>Planilha</button>
+     <button id="openSeries"><i data-i="numbers"></i>Numerar</button>
     </div>
     <div class="group" id="batchSummary" hidden>
-     <div class="title"><h2>Dados da planilha</h2><button class="link" id="editBatch">Editar lista</button></div>
+     <div class="title"><h2>Lista de etiquetas</h2><button class="link" id="editBatch">Editar lista</button></div>
      <p id="batchStats"></p>
      <div class="recordPicker"><button id="prevRow" aria-label="Registro anterior"><i data-i="prev"></i></button><select id="rowPick" aria-label="Registro da etiqueta"></select><button id="nextRow" aria-label="Próximo registro"><i data-i="next"></i></button></div>
      <p id="batchHelp"></p>
@@ -109,7 +115,7 @@
     <p id="fits"></p>
    </div>
    <div class="group">
-    <h2>Fundo da etiqueta</h2>
+    <div class="title"><h2>Fundo da etiqueta</h2><button class="link" id="openPNG">Exportar PNG</button></div>
     <div data-swatch="bg"></div>
    </div>
    <div class="group">
@@ -118,8 +124,9 @@
    </div>
   </section>
   <section id="paper" hidden>
+   <div class="group" id="presets"></div>
    <div class="group" id="positionGroup">
-    <div class="title"><h2>Primeira etiqueta</h2><button class="link" id="firstReset" hidden>Reiniciar</button></div>
+    <div class="title"><h2>Posições da primeira folha</h2><button class="link" id="firstReset" hidden>Reiniciar</button></div>
     <button id="firstCell" class="compareSummary"><i data-i="grid"></i><span id="firstLabel"></span><i data-i="next"></i></button>
     <p id="skipHint"></p>
    </div>
@@ -144,6 +151,7 @@
    </div>
   </section>
   <section id="cut" hidden>
+   <div id="preflight"></div>
    <div id="calibration"></div>
    <div class="group">
     <label class="toggle"><span><i data-i="cut"></i>Linha de corte</span><input data-key="guide" type="checkbox"></label>
@@ -200,5 +208,9 @@
 <script src="./studio.js"></script>
 <script src="./batch.js"></script>
 <script src="./templates.js"></script>
+<script src="./series.js"></script>
+<script src="./presets.js"></script>
+<script src="./preflight.js"></script>
+<script src="./png.js"></script>
 <script src="./app.js"></script>
 </body></html>

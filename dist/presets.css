@@ -1,0 +1,25 @@
+#presetOpen span{flex:1;overflow-wrap:anywhere;margin-left:4px}
+#dialog:has(.presetPanel){width:min(455px,94vw)}
+.presetPanel{margin-top:14px}
+.presetPanel .select{margin-top:10px}
+.presetPanel .input input{font-size:1rem}
+#presetList{font-size:.91rem;text-overflow:ellipsis}
+#presetInfo{margin-top:14px;font-size:.9rem;color:var(--muted)}
+#body #presetInfo p{font-size:.87rem;margin:10px 0 0;line-height:1.45}
+#body #presetInfo .presetError{padding:10px;border-radius:9px;color:#a62c42;background:#fff3f5}
+.presetCard{display:flex;align-items:center;gap:16px;border-radius:12px;padding:15px;background:var(--soft)}
+.presetCard strong{font-size:1rem;color:var(--ink)}
+.presetCard span{display:block;margin-top:4px;line-height:1.35;font-size:.85rem}
+.presetSheet{width:83px;height:auto;stroke:#8267df;stroke-width:1.6;fill:var(--pale);background:white;box-shadow:0 1px 5px #1f1d382b}
+@media(max-width:440px){
+ #dialog:has(.presetPanel){padding:16px}
+ .presetCard{padding:11px;gap:12px}
+ .presetSheet{width:65px}
+ .presetCard span{font-size:.8rem}
+ #presetList{font-size:.85rem}
+}
+@media(max-height:610px){
+ #dialog:has(.presetPanel){max-height:96dvh;padding:12px}
+ .presetPanel,.presetPanel .select,#presetInfo,#body #presetInfo p,#body #presetApply{margin-top:8px}
+ #body #presetInfo p{font-size:.82rem;line-height:1.35}
+}

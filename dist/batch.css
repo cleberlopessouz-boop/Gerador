@@ -1,5 +1,5 @@
-.quickCreate{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 20px;border-bottom:1px solid var(--edge)}
-.quickCreate button{min-height:40px;border:1px solid #e4defb;background:#f8f6ff;color:#5738c5;font-size:.88rem}
+.quickCreate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 15px;border-bottom:1px solid var(--edge)}
+.quickCreate button{min-height:42px;border:1px solid #e4defb;background:#f8f6ff;color:#5738c5;font-size:.85rem;gap:5px;padding:2px}
 .quickCreate button svg{width:17px}
 .quickCreate button:hover{background:var(--pale)}
 #positionGroup{padding-block:16px}
@@ -26,13 +26,35 @@
 #body #previewBatch{margin:3px 0 0}
 #body #batchError{color:#ad3543;background:#fff3f5;padding:10px;border-radius:8px}
 #dialog:has(.slotPicker){width:min(485px,95vw)}
+#body .slotPicker .segments button,#body #slotNav button{height:41px;margin:0}
+#body #slotTools button{margin:0;padding-inline:4px;font-size:.88rem}
+#slotNav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+#body #slotNav button{width:46px;font-size:1.35rem}
+#slotRange{font-size:.86rem}
+#body #applyStart{margin-top:4px}
 .slotPicker label{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:10px}
 .slotPicker input{width:105px;flex:none}
 #slotMap{display:grid;gap:6px;padding:5px;max-height:min(41dvh,350px);overflow:auto;overscroll-behavior:contain}
-#body #slotMap button{margin:0;height:39px;padding:0 2px;font-size:.88rem;border:1px solid #e0dfea}
+#body #slotMap button{margin:0;height:42px;padding:0 2px;font-size:.88rem;border:1px solid #e0dfea}
 #body #slotMap button.used{background:#f4f4f8;color:#747484;text-decoration:line-through}
 #body #slotMap button[aria-pressed=true]{color:white;background:var(--brand);border-color:var(--brand)}
 #body #slotText{font-size:.88rem}
+#dialog:has(.seriesBox){width:min(465px,96vw)}
+.seriesFields{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:10px 12px;margin-bottom:10px}
+.seriesBox label{display:block;font-size:.86rem;min-width:0;color:#555567}
+.seriesBox input,.seriesBox select{display:block;width:100%;padding:9px 10px;border:1px solid #dcdce6;border-radius:9px;background:white;min-height:42px;color:var(--ink);margin-top:4px;font-size:1rem;text-overflow:ellipsis}
+.seriesBox summary{font-size:.87rem;font-weight:700;color:var(--brand);padding:12px 0;cursor:pointer}
+.seriesBox details label{margin-bottom:12px}
+#body .seriesBox p{font-size:.9rem;margin:10px 0;line-height:1.46}
+#seriesSample{display:flex;align-items:center;gap:14px;background:#f6f4ff;border-radius:12px;padding:12px;overflow-wrap:anywhere}
+#seriesCanvas{width:auto;height:auto;max-width:39%;max-height:90px;object-fit:contain}
+#body #seriesSummary{margin:4px 0 0}
+#body #seriesError{color:#ad3543;background:#fff3f5;padding:10px;border-radius:8px}
+@media(max-width:360px),(min-width:761px) and (max-height:480px){
+ .quickCreate button{flex-direction:column;gap:2px;padding-block:5px}
+ #dialog:has(.seriesBox,.slotPicker){padding:15px}
+ .seriesBox label,#body .slotPicker .segments button{font-size:.8rem}
+}
 @media(max-width:760px){
  .quickCreate{padding:11px 16px}
  #rawCSV,#fieldMap select,.slotPicker input,.recordPicker select{font-size:16px}

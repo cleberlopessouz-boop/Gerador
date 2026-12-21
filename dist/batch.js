@@ -273,54 +273,113 @@ const Batch=(()=>{
    $('prevRow').disabled=!recordIndex;$('nextRow').disabled=recordIndex===batch.rows.length-1;
   }
  }
- function setStart(index){
+ function setSlots(skip,omit=[]){
   page=0;mode='sheet';zoom=1;offset={x:0,y:0};
-  if(index!==s.skip)update({skip:index});
-  else sync();
+  if(skip===s.skip&&!omit.length&&!s.omit?.length){sync();return}
+  update({skip,omit,slotCols:omit.length?L.cols:0,slotRows:omit.length?L.rows:0});
  }
  function position(){
-  const {per,cols,rows}=L;
+  const {per,cols,rows,total}=L;
   if(!per)return;
-  modal('Primeira etiqueta',
-   '<div class="slotPicker"><p>Selecione o primeiro espaço livre da folha. As folhas seguintes começam na primeira posição.</p>'+
-   '<label>Posição inicial <input id="slotNum" type="number" inputmode="numeric" min="1" step="1"></label>'+
+  modal('Posições da primeira folha',
+   '<div class="slotPicker"><div class="segments"><button id="slotStart">Começar em</button><button id="slotCustom">Escolher posições</button></div>'+
+   '<p id="slotPrompt"></p><label id="slotLabel">Posição inicial <input id="slotNum" type="number" inputmode="numeric" min="1" step="1"></label>'+
+   '<div class="batchTools" id="slotTools"><button class="link" id="slotAll">Marcar todas</button><button class="link" id="slotNone">Limpar seleção</button></div>'+
    '<div id="slotMap" aria-label="Posições da primeira folha"></div>'+
-   '<p role="status" id="slotText"></p><button id="applyStart" class="primary">Usar posição</button></div>');
+   '<div id="slotNav"><button id="slotPrev" class="outline" aria-label="Linhas anteriores">‹</button><span id="slotRange"></span><button id="slotNext" class="outline" aria-label="Próximas linhas">›</button></div>'+
+   '<p role="status" id="slotText"></p><button id="applyStart" class="primary">Aplicar posições</button></div>');
   const input=$('slotNum'),map=$('slotMap'),apply=$('applyStart');
-  let choice=0;
+  let custom=!!s.omit?.length,changedStart=false;
+  const omitted=new Set(L.staleSlots?[]:s.omit);
   input.max=per;input.value=s.skip<per?s.skip+1:1;
-  // Desenhe a grade quando os alvos ainda couberem no painel com rolagem.
-  const buttons=[];
-  if(per<=600){
-   map.style.gridTemplateColumns='repeat('+cols+',minmax(38px,1fr))';
-   for(let n=1;n<=per;n++){
-    const el=document.createElement('button');el.textContent=n;
-    el.setAttribute('aria-label','Posição '+n);
-    el.onclick=()=>{input.value=n;refresh()};
-    buttons.push(el);map.append(el);
+  if(!custom)for(let i=0;i<input.value-1;i++)omitted.add(i);
+  // Grades grandes são apresentadas em grupos de linhas inteiras.
+  const chunk=cols*Math.max(1,Math.floor(600/cols));
+  let block=-1;
+  const buttons=new Map();
+  map.style.gridTemplateColumns='repeat('+cols+',minmax('+(per>999?52:40)+'px,1fr))';
+  function showBlock(index){
+   if(block===index)return;
+   block=index;
+   const start=block*chunk,end=Math.min(start+chunk,per);
+   map.replaceChildren();buttons.clear();
+   for(let i=start;i<end;i++){
+    const el=document.createElement('button');el.textContent=i+1;
+    el.setAttribute('aria-label','Posição '+(i+1));
+    el.onclick=()=>{
+     if(custom){
+      if(omitted.has(i))omitted.delete(i);else omitted.add(i);
+     }else{input.value=i+1;changedStart=true}
+     refresh();
+    };
+    buttons.set(i,el);map.append(el);
    }
-  }else map.hidden=true;
-  function refresh(){
-   choice=+input.value;
-   const valid=Number.isInteger(choice)&&choice>=1&&choice<=per;
-   apply.disabled=!valid;
-   txt('slotText',valid?'Linha '+(Math.floor((choice-1)/cols)+1)+' de '+rows+' · Coluna '+((choice-1)%cols+1)+' de '+cols+' · '+(per-choice+1)+' livres':'Escolha um número de 1 a '+per+'.');
-   buttons.forEach((b,i)=>{
-    b.classList.toggle('used',valid&&i+1<choice);
-    b.setAttribute('aria-pressed',valid&&i+1===choice);
-   });
+   map.scrollTop=0;
+   $('slotNav').hidden=per<=chunk;
+   $('slotPrev').disabled=!block;$('slotNext').disabled=end===per;
+   txt('slotRange','Linhas '+(start/cols+1)+' a '+end/cols);
   }
-  input.oninput=refresh;input.onkeydown=e=>{if(e.key==='Enter')apply.click()};
-  apply.onclick=()=>{$('dialog').close();setStart(choice-1)};
-  refresh();buttons[choice-1]?.scrollIntoView({block:'nearest',inline:'nearest'});
+  function refresh(){
+   const start=+input.value-1;
+   const count=custom?per-omitted.size:per-start;
+   const valid=custom?count>0:Number.isInteger(start)&&start>=0&&start<per;
+   apply.disabled=!valid;
+   buttons.forEach((b,i)=>{
+    const used=custom?omitted.has(i):valid&&i<start;
+    b.classList.toggle('used',used);
+    b.setAttribute('aria-pressed',custom?!used:valid&&i===start);
+   });
+   const first=Math.min(total,count),rest=total-first;
+   txt('slotText',!valid?(custom?'Marque pelo menos uma posição.':'Escolha um número de 1 a '+per+'.'):
+    count+' de '+per+' posições disponíveis. '+first+' nesta folha'+(rest?' e '+rest+' nas próximas, a partir da posição 1.':'.'));
+  }
+  function choose(multiple){
+   if(multiple&&changedStart&&input.value&&input.validity.valid){
+    omitted.clear();
+    for(let i=0;i<input.value-1;i++)omitted.add(i);
+    changedStart=false;
+   }
+   custom=multiple;
+   active($('slotCustom'),custom);active($('slotStart'),!custom);
+   $('slotLabel').hidden=custom;$('slotTools').hidden=!custom;
+   txt('slotPrompt',custom?'Toque para marcar ou desmarcar. Só os espaços roxos ficam disponíveis na primeira folha.':
+    'Escolha onde começar. Os espaços anteriores ficarão vazios.');
+   showBlock(custom?0:clamp(Math.floor((+input.value-1)/chunk),0,Math.ceil(per/chunk)-1));
+   refresh();
+  }
+  $('slotStart').onclick=()=>choose(false);
+  $('slotCustom').onclick=()=>choose(true);
+  $('slotAll').onclick=()=>{omitted.clear();refresh()};
+  $('slotNone').onclick=()=>{for(let i=0;i<per;i++)omitted.add(i);refresh()};
+  $('slotPrev').onclick=()=>{showBlock(block-1);refresh()};
+  $('slotNext').onclick=()=>{showBlock(block+1);refresh()};
+  input.oninput=()=>{
+   changedStart=true;
+   const i=+input.value-1;
+   if(Number.isInteger(i)&&i>=0&&i<per){
+    showBlock(Math.floor(i/chunk));
+    buttons.get(i)?.scrollIntoView({block:'nearest',inline:'nearest'});
+   }
+   refresh();
+  };
+  input.onkeydown=e=>{if(e.key==='Enter')apply.click()};
+  apply.onclick=()=>{
+   if(apply.disabled)return;
+   $('dialog').close();
+   if(custom)setSlots(0,[...omitted].sort((a,b)=>a-b));else setSlots(+input.value-1);
+  };
+  choose(custom);
+  if(!custom)buttons.get(+input.value-1)?.scrollIntoView({block:'nearest',inline:'nearest'});
  }
  function syncUI(){
   syncBatch();
-  $('firstReset').hidden=!s.skip;
+  const individual=!!s.omit?.length,invalid=L.staleSlots||L.skip>=L.per;
+  $('firstReset').hidden=!L.skip;
   $('firstCell').disabled=!L.per;
-  txt('firstLabel',L.per?'Posição '+(s.skip+1)+' de '+L.per:'Ajustar medidas');
-  txt('skipHint',!s.skip?'Reaproveite uma folha começando no primeiro espaço livre.':
-   s.skip>=L.per?'Posição fora da grade. Escolha outra ou reinicie.':
+  txt('firstLabel',!L.per?'Ajustar medidas':invalid?'Revisar posições':individual?(L.per-L.skip)+' de '+L.per+' posições':'Posição '+(s.skip+1)+' de '+L.per);
+  txt('skipHint',invalid&&L.skip?'A grade mudou. Escolha outras posições ou reinicie.':
+   individual?'Somente as posições marcadas serão usadas na primeira folha. As demais folhas começam na posição 1.':
+   !s.skip?'Escolha onde começar ou marque os espaços livres de uma folha já usada.':
    'A primeira folha começa na linha '+(Math.floor(s.skip/L.cols)+1)+', coluna '+(s.skip%L.cols+1)+'. Sobram '+(L.per-s.skip)+' lugares.');
  }
  function init(){
@@ -331,7 +390,7 @@ const Batch=(()=>{
   $('prevRow').onclick=()=>selectRecord(recordIndex-1);
   $('rowPick').onchange=e=>selectRecord(+e.target.value);
   $('firstCell').onclick=position;
-  $('firstReset').onclick=()=>setStart(0);
+  $('firstReset').onclick=()=>setSlots(0);
  }
  return {validate,total,parseCSV,mapData,serialize,makeArt,forRow,open,init,sync:syncUI,get index(){return recordIndex}};
 })();

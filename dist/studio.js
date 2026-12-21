@@ -78,9 +78,12 @@ const Studio=(()=>{
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Modelos e planilha.</strong> Em Imagens, escolha um modelo editável ou importe uma lista CSV. Cada registro pode ter até três textos e uma quantidade de cópias.</p>'+
+   '<p><strong>Numeração.</strong> Em Imagens, toque em Numerar. Defina o intervalo e as cópias. Escolha se quer começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
    '<p><strong>Camadas.</strong> Adicione textos, fotos ou QR Codes. Arraste a camada na prévia. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
-   '<p><strong>Impressão.</strong> Em Folha, escolha a primeira etiqueta para reaproveitar papel. Em Corte, baixe uma prova e salve a correção da sua impressora. Imprima em tamanho real (100%).</p>'+
+   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. As páginas seguintes usam a folha inteira.</p>'+
+   '<p><strong>Impressão.</strong> Em Corte, verifique os avisos, baixe uma prova e salve a correção da sua impressora. Imprima em tamanho real (100%).</p>'+
+   '<p><strong>Uma etiqueta.</strong> Em Formato, escolha Exportar PNG, selecione a arte ou o registro e defina se deseja fundo transparente.</p>'+
    '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, use Baixar backup para guardar todos os projetos em um único arquivo.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;

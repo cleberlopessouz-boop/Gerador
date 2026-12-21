@@ -1,0 +1,9 @@
+#pngBox .pngSample{display:grid;place-items:center;height:clamp(120px,24vh,194px);padding:12px;margin:14px 0 8px;background:#f5f5fa;border-radius:12px;grid-template:100% / 100%}
+#pngPreview{display:block;max-width:100%;max-height:100%;background:repeating-conic-gradient(#e0e0eb 0 25%,white 0 50%) 0 / 16px 16px;box-shadow:0 1px 6px #1715321a}
+#pngSize{font-size:.86rem;color:var(--muted);text-align:center;line-height:1.45;font-variant-numeric:tabular-nums}
+#pngBox .pngField{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:6px;margin:12px 0;font-size:.91rem;font-weight:700}
+#pngBox select{min-width:0;width:100%;height:42px;padding:0 8px;border-radius:9px;border:1px solid #dddde5;font-weight:400;background:white;text-overflow:ellipsis;cursor:pointer}
+#pngBox .toggle{font-size:.94rem;min-height:42px}
+#pngError:not(:empty){margin-top:10px;padding:10px;color:#ad3543;background:#fff3f5;border-radius:8px;font-size:.9rem}
+@media(max-width:760px){#pngBox select{font-size:16px}}
+@media(max-width:410px){#pngBox .pngField{grid-template-columns:minmax(0,1fr)}}

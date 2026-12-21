@@ -4,7 +4,8 @@ const root=path.resolve(__dirname,'..');
 const website=path.join(root,'site');
 const shared=['400Regular.ttf','700Bold.ttf','mark.svg','OFL.txt','style.css',
  'layers.css','library.css','printer.css','studio.css','pdf.js','layers.js','library.js',
- 'printer.js','engine.js','studio.js','qr.js','templates.js','templates.css','batch.js','batch.css','app.js'];
+ 'printer.js','engine.js','studio.js','qr.js','templates.js','templates.css','batch.js','batch.css',
+ 'series.js','presets.js','presets.css','preflight.js','preflight.css','png.js','png.css','app.js'];
 const examples=['samples.js','cha.png','cafe.png','icon-192.png','icon-512.png','manifest.webmanifest'];
 const files=[...shared,...examples,'index.html'];
 fs.mkdirSync(website,{recursive:true});

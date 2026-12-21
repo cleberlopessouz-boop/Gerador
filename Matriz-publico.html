@@ -167,7 +167,7 @@ header{z-index:10;padding:0 26px;gap:12px;border-bottom:1px solid var(--edge);he
 #name,.file strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #name{max-width:30vw}
 #menu svg,.select svg{width:16px;color:var(--muted)}
-#options{position:absolute;left:0;top:calc(100% + 8px);background:white;box-shadow:0 10px 36px #16122722;border-radius:14px;padding:6px;border:1px solid var(--edge);width:222px}
+#options{position:absolute;left:0;top:calc(100% + 8px);background:white;box-shadow:0 10px 36px #16122722;border-radius:14px;padding:6px;border:1px solid var(--edge);width:min(250px,86vw);max-height:calc(100dvh - 80px);overflow-y:auto}
 #options button{width:100%;justify-content:flex-start;gap:12px;height:44px}
 .history{gap:3px}
 .history button{padding:0;width:36px}
@@ -625,8 +625,8 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #repeatApply{color:var(--brand);padding:0 13px}
 @media(max-width:360px){#startHere{padding:12px}#startHere,#startHere button{font-size:.78rem}}
 </style>
-<style>.quickCreate{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 20px;border-bottom:1px solid var(--edge)}
-.quickCreate button{min-height:40px;border:1px solid #e4defb;background:#f8f6ff;color:#5738c5;font-size:.88rem}
+<style>.quickCreate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 15px;border-bottom:1px solid var(--edge)}
+.quickCreate button{min-height:42px;border:1px solid #e4defb;background:#f8f6ff;color:#5738c5;font-size:.85rem;gap:5px;padding:2px}
 .quickCreate button svg{width:17px}
 .quickCreate button:hover{background:var(--pale)}
 #positionGroup{padding-block:16px}
@@ -653,13 +653,35 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #body #previewBatch{margin:3px 0 0}
 #body #batchError{color:#ad3543;background:#fff3f5;padding:10px;border-radius:8px}
 #dialog:has(.slotPicker){width:min(485px,95vw)}
+#body .slotPicker .segments button,#body #slotNav button{height:41px;margin:0}
+#body #slotTools button{margin:0;padding-inline:4px;font-size:.88rem}
+#slotNav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+#body #slotNav button{width:46px;font-size:1.35rem}
+#slotRange{font-size:.86rem}
+#body #applyStart{margin-top:4px}
 .slotPicker label{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:10px}
 .slotPicker input{width:105px;flex:none}
 #slotMap{display:grid;gap:6px;padding:5px;max-height:min(41dvh,350px);overflow:auto;overscroll-behavior:contain}
-#body #slotMap button{margin:0;height:39px;padding:0 2px;font-size:.88rem;border:1px solid #e0dfea}
+#body #slotMap button{margin:0;height:42px;padding:0 2px;font-size:.88rem;border:1px solid #e0dfea}
 #body #slotMap button.used{background:#f4f4f8;color:#747484;text-decoration:line-through}
 #body #slotMap button[aria-pressed=true]{color:white;background:var(--brand);border-color:var(--brand)}
 #body #slotText{font-size:.88rem}
+#dialog:has(.seriesBox){width:min(465px,96vw)}
+.seriesFields{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:10px 12px;margin-bottom:10px}
+.seriesBox label{display:block;font-size:.86rem;min-width:0;color:#555567}
+.seriesBox input,.seriesBox select{display:block;width:100%;padding:9px 10px;border:1px solid #dcdce6;border-radius:9px;background:white;min-height:42px;color:var(--ink);margin-top:4px;font-size:1rem;text-overflow:ellipsis}
+.seriesBox summary{font-size:.87rem;font-weight:700;color:var(--brand);padding:12px 0;cursor:pointer}
+.seriesBox details label{margin-bottom:12px}
+#body .seriesBox p{font-size:.9rem;margin:10px 0;line-height:1.46}
+#seriesSample{display:flex;align-items:center;gap:14px;background:#f6f4ff;border-radius:12px;padding:12px;overflow-wrap:anywhere}
+#seriesCanvas{width:auto;height:auto;max-width:39%;max-height:90px;object-fit:contain}
+#body #seriesSummary{margin:4px 0 0}
+#body #seriesError{color:#ad3543;background:#fff3f5;padding:10px;border-radius:8px}
+@media(max-width:360px),(min-width:761px) and (max-height:480px){
+ .quickCreate button{flex-direction:column;gap:2px;padding-block:5px}
+ #dialog:has(.seriesBox,.slotPicker){padding:15px}
+ .seriesBox label,#body .slotPicker .segments button{font-size:.8rem}
+}
 @media(max-width:760px){
  .quickCreate{padding:11px 16px}
  #rawCSV,#fieldMap select,.slotPicker input,.recordPicker select{font-size:16px}
@@ -696,6 +718,55 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
  #templateGallery p{margin:0 5px 6px;font-size:.82rem}
  .tpl-art{height:90px;padding:9px}
 }
+</style>
+<style>#presetOpen span{flex:1;overflow-wrap:anywhere;margin-left:4px}
+#dialog:has(.presetPanel){width:min(455px,94vw)}
+.presetPanel{margin-top:14px}
+.presetPanel .select{margin-top:10px}
+.presetPanel .input input{font-size:1rem}
+#presetList{font-size:.91rem;text-overflow:ellipsis}
+#presetInfo{margin-top:14px;font-size:.9rem;color:var(--muted)}
+#body #presetInfo p{font-size:.87rem;margin:10px 0 0;line-height:1.45}
+#body #presetInfo .presetError{padding:10px;border-radius:9px;color:#a62c42;background:#fff3f5}
+.presetCard{display:flex;align-items:center;gap:16px;border-radius:12px;padding:15px;background:var(--soft)}
+.presetCard strong{font-size:1rem;color:var(--ink)}
+.presetCard span{display:block;margin-top:4px;line-height:1.35;font-size:.85rem}
+.presetSheet{width:83px;height:auto;stroke:#8267df;stroke-width:1.6;fill:var(--pale);background:white;box-shadow:0 1px 5px #1f1d382b}
+@media(max-width:440px){
+ #dialog:has(.presetPanel){padding:16px}
+ .presetCard{padding:11px;gap:12px}
+ .presetSheet{width:65px}
+ .presetCard span{font-size:.8rem}
+ #presetList{font-size:.85rem}
+}
+@media(max-height:610px){
+ #dialog:has(.presetPanel){max-height:96dvh;padding:12px}
+ .presetPanel,.presetPanel .select,#presetInfo,#body #presetInfo p,#body #presetApply{margin-top:8px}
+ #body #presetInfo p{font-size:.82rem;line-height:1.35}
+}
+</style>
+<style>#preflight button{width:100%;min-height:44px;margin-top:14px}
+#printCheck[open]{display:flex;flex-direction:column;max-height:90vh;max-height:90dvh;width:min(500px,92vw)}
+#printCheck>p{margin:8px 0 0}
+#printCheck ul{list-style:none;margin:14px 0 0;padding:0;overflow:auto;overscroll-behavior:contain;min-height:65px;border-block:1px solid var(--edge)}
+#printCheck ul:focus-visible{outline:3px solid #9d8aff;outline-offset:2px}
+#printCheck li{padding:12px 2px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere;color:var(--muted)}
+#printCheck li+li{border-top:1px solid var(--edge)}
+#printCheck li strong{display:block;margin-bottom:4px;color:var(--ink)}
+#printCheck .print-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+#printCheck button{flex:auto;min-height:44px;white-space:normal}
+@media(max-width:480px){#printCheck{padding:18px}#printCheck button{width:100%}}
+@media(max-height:390px){#printCheck[open]{padding:14px;max-height:96vh;max-height:96dvh}#printCheck .print-actions{margin-top:10px}}
+</style>
+<style>#pngBox .pngSample{display:grid;place-items:center;height:clamp(120px,24vh,194px);padding:12px;margin:14px 0 8px;background:#f5f5fa;border-radius:12px;grid-template:100% / 100%}
+#pngPreview{display:block;max-width:100%;max-height:100%;background:repeating-conic-gradient(#e0e0eb 0 25%,white 0 50%) 0 / 16px 16px;box-shadow:0 1px 6px #1715321a}
+#pngSize{font-size:.86rem;color:var(--muted);text-align:center;line-height:1.45;font-variant-numeric:tabular-nums}
+#pngBox .pngField{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:6px;margin:12px 0;font-size:.91rem;font-weight:700}
+#pngBox select{min-width:0;width:100%;height:42px;padding:0 8px;border-radius:9px;border:1px solid #dddde5;font-weight:400;background:white;text-overflow:ellipsis;cursor:pointer}
+#pngBox .toggle{font-size:.94rem;min-height:42px}
+#pngError:not(:empty){margin-top:10px;padding:10px;color:#ad3543;background:#fff3f5;border-radius:8px;font-size:.9rem}
+@media(max-width:760px){#pngBox select{font-size:16px}}
+@media(max-width:410px){#pngBox .pngField{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
@@ -800,6 +871,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button id="new"><i data-i="plus"></i>Novo projeto</button>
   <button id="modelsMenu"><i data-i="collection"></i>Modelos prontos</button>
   <button id="dataMenu"><i data-i="table"></i>Importar planilha</button>
+  <button id="seriesMenu"><i data-i="numbers"></i>Numeração automática</button>
+  <button id="pngMenu"><i data-i="image"></i>Exportar PNG</button>
   <button id="libraryMenu"><i data-i="collection"></i>Meus projetos</button>
   <button id="rename"><i data-i="pen"></i>Renomear projeto</button>
   <button id="open"><i data-i="folder"></i>Abrir projeto</button>
@@ -831,9 +904,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="quickCreate">
      <button id="openModels"><i data-i="collection"></i>Modelos</button>
      <button id="openData"><i data-i="table"></i>Planilha</button>
+     <button id="openSeries"><i data-i="numbers"></i>Numerar</button>
     </div>
     <div class="group" id="batchSummary" hidden>
-     <div class="title"><h2>Dados da planilha</h2><button class="link" id="editBatch">Editar lista</button></div>
+     <div class="title"><h2>Lista de etiquetas</h2><button class="link" id="editBatch">Editar lista</button></div>
      <p id="batchStats"></p>
      <div class="recordPicker"><button id="prevRow" aria-label="Registro anterior"><i data-i="prev"></i></button><select id="rowPick" aria-label="Registro da etiqueta"></select><button id="nextRow" aria-label="Próximo registro"><i data-i="next"></i></button></div>
      <p id="batchHelp"></p>
@@ -882,7 +956,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <p id="fits"></p>
    </div>
    <div class="group">
-    <h2>Fundo da etiqueta</h2>
+    <div class="title"><h2>Fundo da etiqueta</h2><button class="link" id="openPNG">Exportar PNG</button></div>
     <div data-swatch="bg"></div>
    </div>
    <div class="group">
@@ -891,8 +965,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    </div>
   </section>
   <section id="paper" hidden>
+   <div class="group" id="presets"></div>
    <div class="group" id="positionGroup">
-    <div class="title"><h2>Primeira etiqueta</h2><button class="link" id="firstReset" hidden>Reiniciar</button></div>
+    <div class="title"><h2>Posições da primeira folha</h2><button class="link" id="firstReset" hidden>Reiniciar</button></div>
     <button id="firstCell" class="compareSummary"><i data-i="grid"></i><span id="firstLabel"></span><i data-i="next"></i></button>
     <p id="skipHint"></p>
    </div>
@@ -917,6 +992,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    </div>
   </section>
   <section id="cut" hidden>
+   <div id="preflight"></div>
    <div id="calibration"></div>
    <div class="group">
     <label class="toggle"><span><i data-i="cut"></i>Linha de corte</span><input data-key="guide" type="checkbox"></label>
@@ -2387,12 +2463,17 @@ function layout(s){
  const right=width-x-cols*w-(cols-1)*s.gx,bottom=height-y-rows*h-(rows-1)*s.gy;
  const per=cols*rows;
  const total=s.arts?s.arts.reduce((n,a)=>n+a.qty,0):s.full?per:s.total;
- const skip=s.skip??0;
+ // A primeira página admite um início contínuo ou uma seleção de posições avulsas.
+ // A ordem de impressão usa apenas os lugares livres, inclusive no modo proporcional.
+ const start=s.skip??0, omitted=new Set(s.omit||[]);
+ const skip=start+omitted.size;
+ const staleSlots=omitted.size>0&&(cols!==s.slotCols||rows!==s.slotRows);
  const pages=per&&total?Math.ceil((total+skip)/per):0;
  let error='';
  if(!maxC||!maxR)error='A etiqueta não cabe no papel. Diminua as medidas ou as margens.';
  else if(cols>maxC||rows>maxR)error='Cabem até '+maxC+' colunas e '+maxR+' linhas. Ajuste a grade em Folha.';
  else if(Math.min(x,y,right,bottom)<-1e-6)error='A correção desloca a grade para fora do papel. Revise a calibração em Corte.';
+ else if(staleSlots)error='A grade mudou. Em Folha, revise as posições ou toque em Reiniciar.';
  else if(!Number.isInteger(skip)||skip<0||skip>=per)error='Escolha outra posição inicial em Folha. A grade tem '+per+' lugares.';
  else if(pages>250)error='Limite de 250 folhas por PDF. Reduza a quantidade.';
  else if(!total)error='Escolha pelo menos uma etiqueta em Imagens.';
@@ -2400,13 +2481,15 @@ function layout(s){
  const cells=page=>{
   if(error||!Number.isInteger(page)||page<0||page>=pages)return [];
   if(!ids)ids=s.batch?distribution(s.batch.rows,'group',per,total):distribution(s.arts,s.order,per,total,skip);
-  const first=page*per-skip, end=Math.min(per,total-first),cells=[];
-  for(let i=Math.max(0,-first);i<end;i++){
-   cells.push({id:ids[first+i],x:x+i%cols*(w+s.gx),y:y+Math.floor(i/cols)*(h+s.gy),w,h});
+  const cells=[];
+  let cursor=page?page*per-skip:0;
+  for(let i=page?0:start;i<per&&cursor<total;i++){
+   if(!page&&omitted.has(i))continue;
+   cells.push({id:ids[cursor++],x:x+i%cols*(w+s.gx),y:y+Math.floor(i/cols)*(h+s.gy),w,h});
   }
   return cells;
  };
- return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,skip,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
+ return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,skip,staleSlots,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
 }
 function compareSheets(s,gap){
  const choices=[];
@@ -2518,6 +2601,15 @@ function readSaved({matriz,project:p}){
  }
  const next=validate({skip:0,...p},pageDefaults);
  if(!Number.isInteger(next.skip)||next.skip<0||next.skip>=10000)throw Error();
+ if(matriz===3&&p.omit!=null){
+  const {omit,slotCols,slotRows}=p;
+  if(!Array.isArray(omit)||omit.length>=10000)throw Error();
+  if(omit.length){
+   if(next.skip||![slotCols,slotRows].every(n=>Number.isInteger(n)&&n>=1&&n<=100)||
+     omit.length>=slotCols*slotRows||omit.some((n,i)=>!Number.isInteger(n)||n<0||n>=slotCols*slotRows||(i>0&&n<=omit[i-1])))throw Error();
+   Object.assign(next,{omit:[...omit],slotCols,slotRows});
+  }
+ }
  const allowed={order:['group','mix','repeat'],size:[...Object.keys(paperSizes),'custom'],shape:['circle','rect','oval'],orientation:['portrait','landscape'],grid:['manual','auto'],stroke:['solid','dash']};
  for(const k in allowed)if(!allowed[k].includes(next[k]))throw Error();
  if(![next.bg,next.color].every(c=>/^#[0-9a-f]{6}$/i.test(c))||next.name.length>60)throw Error();
@@ -3281,9 +3373,12 @@ const Studio=(()=>{
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Modelos e planilha.</strong> Em Imagens, escolha um modelo editável ou importe uma lista CSV. Cada registro pode ter até três textos e uma quantidade de cópias.</p>'+
+   '<p><strong>Numeração.</strong> Em Imagens, toque em Numerar. Defina o intervalo e as cópias. Escolha se quer começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
    '<p><strong>Camadas.</strong> Adicione textos, fotos ou QR Codes. Arraste a camada na prévia. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
-   '<p><strong>Impressão.</strong> Em Folha, escolha a primeira etiqueta para reaproveitar papel. Em Corte, baixe uma prova e salve a correção da sua impressora. Imprima em tamanho real (100%).</p>'+
+   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. As páginas seguintes usam a folha inteira.</p>'+
+   '<p><strong>Impressão.</strong> Em Corte, verifique os avisos, baixe uma prova e salve a correção da sua impressora. Imprima em tamanho real (100%).</p>'+
+   '<p><strong>Uma etiqueta.</strong> Em Formato, escolha Exportar PNG, selecione a arte ou o registro e defina se deseja fundo transparente.</p>'+
    '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, use Baixar backup para guardar todos os projetos em um único arquivo.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;
@@ -3623,54 +3718,113 @@ const Batch=(()=>{
    $('prevRow').disabled=!recordIndex;$('nextRow').disabled=recordIndex===batch.rows.length-1;
   }
  }
- function setStart(index){
+ function setSlots(skip,omit=[]){
   page=0;mode='sheet';zoom=1;offset={x:0,y:0};
-  if(index!==s.skip)update({skip:index});
-  else sync();
+  if(skip===s.skip&&!omit.length&&!s.omit?.length){sync();return}
+  update({skip,omit,slotCols:omit.length?L.cols:0,slotRows:omit.length?L.rows:0});
  }
  function position(){
-  const {per,cols,rows}=L;
+  const {per,cols,rows,total}=L;
   if(!per)return;
-  modal('Primeira etiqueta',
-   '<div class="slotPicker"><p>Selecione o primeiro espaço livre da folha. As folhas seguintes começam na primeira posição.</p>'+
-   '<label>Posição inicial <input id="slotNum" type="number" inputmode="numeric" min="1" step="1"></label>'+
+  modal('Posições da primeira folha',
+   '<div class="slotPicker"><div class="segments"><button id="slotStart">Começar em</button><button id="slotCustom">Escolher posições</button></div>'+
+   '<p id="slotPrompt"></p><label id="slotLabel">Posição inicial <input id="slotNum" type="number" inputmode="numeric" min="1" step="1"></label>'+
+   '<div class="batchTools" id="slotTools"><button class="link" id="slotAll">Marcar todas</button><button class="link" id="slotNone">Limpar seleção</button></div>'+
    '<div id="slotMap" aria-label="Posições da primeira folha"></div>'+
-   '<p role="status" id="slotText"></p><button id="applyStart" class="primary">Usar posição</button></div>');
+   '<div id="slotNav"><button id="slotPrev" class="outline" aria-label="Linhas anteriores">‹</button><span id="slotRange"></span><button id="slotNext" class="outline" aria-label="Próximas linhas">›</button></div>'+
+   '<p role="status" id="slotText"></p><button id="applyStart" class="primary">Aplicar posições</button></div>');
   const input=$('slotNum'),map=$('slotMap'),apply=$('applyStart');
-  let choice=0;
+  let custom=!!s.omit?.length,changedStart=false;
+  const omitted=new Set(L.staleSlots?[]:s.omit);
   input.max=per;input.value=s.skip<per?s.skip+1:1;
-  // Desenhe a grade quando os alvos ainda couberem no painel com rolagem.
-  const buttons=[];
-  if(per<=600){
-   map.style.gridTemplateColumns='repeat('+cols+',minmax(38px,1fr))';
-   for(let n=1;n<=per;n++){
-    const el=document.createElement('button');el.textContent=n;
-    el.setAttribute('aria-label','Posição '+n);
-    el.onclick=()=>{input.value=n;refresh()};
-    buttons.push(el);map.append(el);
+  if(!custom)for(let i=0;i<input.value-1;i++)omitted.add(i);
+  // Grades grandes são apresentadas em grupos de linhas inteiras.
+  const chunk=cols*Math.max(1,Math.floor(600/cols));
+  let block=-1;
+  const buttons=new Map();
+  map.style.gridTemplateColumns='repeat('+cols+',minmax('+(per>999?52:40)+'px,1fr))';
+  function showBlock(index){
+   if(block===index)return;
+   block=index;
+   const start=block*chunk,end=Math.min(start+chunk,per);
+   map.replaceChildren();buttons.clear();
+   for(let i=start;i<end;i++){
+    const el=document.createElement('button');el.textContent=i+1;
+    el.setAttribute('aria-label','Posição '+(i+1));
+    el.onclick=()=>{
+     if(custom){
+      if(omitted.has(i))omitted.delete(i);else omitted.add(i);
+     }else{input.value=i+1;changedStart=true}
+     refresh();
+    };
+    buttons.set(i,el);map.append(el);
    }
-  }else map.hidden=true;
-  function refresh(){
-   choice=+input.value;
-   const valid=Number.isInteger(choice)&&choice>=1&&choice<=per;
-   apply.disabled=!valid;
-   txt('slotText',valid?'Linha '+(Math.floor((choice-1)/cols)+1)+' de '+rows+' · Coluna '+((choice-1)%cols+1)+' de '+cols+' · '+(per-choice+1)+' livres':'Escolha um número de 1 a '+per+'.');
-   buttons.forEach((b,i)=>{
-    b.classList.toggle('used',valid&&i+1<choice);
-    b.setAttribute('aria-pressed',valid&&i+1===choice);
-   });
+   map.scrollTop=0;
+   $('slotNav').hidden=per<=chunk;
+   $('slotPrev').disabled=!block;$('slotNext').disabled=end===per;
+   txt('slotRange','Linhas '+(start/cols+1)+' a '+end/cols);
   }
-  input.oninput=refresh;input.onkeydown=e=>{if(e.key==='Enter')apply.click()};
-  apply.onclick=()=>{$('dialog').close();setStart(choice-1)};
-  refresh();buttons[choice-1]?.scrollIntoView({block:'nearest',inline:'nearest'});
+  function refresh(){
+   const start=+input.value-1;
+   const count=custom?per-omitted.size:per-start;
+   const valid=custom?count>0:Number.isInteger(start)&&start>=0&&start<per;
+   apply.disabled=!valid;
+   buttons.forEach((b,i)=>{
+    const used=custom?omitted.has(i):valid&&i<start;
+    b.classList.toggle('used',used);
+    b.setAttribute('aria-pressed',custom?!used:valid&&i===start);
+   });
+   const first=Math.min(total,count),rest=total-first;
+   txt('slotText',!valid?(custom?'Marque pelo menos uma posição.':'Escolha um número de 1 a '+per+'.'):
+    count+' de '+per+' posições disponíveis. '+first+' nesta folha'+(rest?' e '+rest+' nas próximas, a partir da posição 1.':'.'));
+  }
+  function choose(multiple){
+   if(multiple&&changedStart&&input.value&&input.validity.valid){
+    omitted.clear();
+    for(let i=0;i<input.value-1;i++)omitted.add(i);
+    changedStart=false;
+   }
+   custom=multiple;
+   active($('slotCustom'),custom);active($('slotStart'),!custom);
+   $('slotLabel').hidden=custom;$('slotTools').hidden=!custom;
+   txt('slotPrompt',custom?'Toque para marcar ou desmarcar. Só os espaços roxos ficam disponíveis na primeira folha.':
+    'Escolha onde começar. Os espaços anteriores ficarão vazios.');
+   showBlock(custom?0:clamp(Math.floor((+input.value-1)/chunk),0,Math.ceil(per/chunk)-1));
+   refresh();
+  }
+  $('slotStart').onclick=()=>choose(false);
+  $('slotCustom').onclick=()=>choose(true);
+  $('slotAll').onclick=()=>{omitted.clear();refresh()};
+  $('slotNone').onclick=()=>{for(let i=0;i<per;i++)omitted.add(i);refresh()};
+  $('slotPrev').onclick=()=>{showBlock(block-1);refresh()};
+  $('slotNext').onclick=()=>{showBlock(block+1);refresh()};
+  input.oninput=()=>{
+   changedStart=true;
+   const i=+input.value-1;
+   if(Number.isInteger(i)&&i>=0&&i<per){
+    showBlock(Math.floor(i/chunk));
+    buttons.get(i)?.scrollIntoView({block:'nearest',inline:'nearest'});
+   }
+   refresh();
+  };
+  input.onkeydown=e=>{if(e.key==='Enter')apply.click()};
+  apply.onclick=()=>{
+   if(apply.disabled)return;
+   $('dialog').close();
+   if(custom)setSlots(0,[...omitted].sort((a,b)=>a-b));else setSlots(+input.value-1);
+  };
+  choose(custom);
+  if(!custom)buttons.get(+input.value-1)?.scrollIntoView({block:'nearest',inline:'nearest'});
  }
  function syncUI(){
   syncBatch();
-  $('firstReset').hidden=!s.skip;
+  const individual=!!s.omit?.length,invalid=L.staleSlots||L.skip>=L.per;
+  $('firstReset').hidden=!L.skip;
   $('firstCell').disabled=!L.per;
-  txt('firstLabel',L.per?'Posição '+(s.skip+1)+' de '+L.per:'Ajustar medidas');
-  txt('skipHint',!s.skip?'Reaproveite uma folha começando no primeiro espaço livre.':
-   s.skip>=L.per?'Posição fora da grade. Escolha outra ou reinicie.':
+  txt('firstLabel',!L.per?'Ajustar medidas':invalid?'Revisar posições':individual?(L.per-L.skip)+' de '+L.per+' posições':'Posição '+(s.skip+1)+' de '+L.per);
+  txt('skipHint',invalid&&L.skip?'A grade mudou. Escolha outras posições ou reinicie.':
+   individual?'Somente as posições marcadas serão usadas na primeira folha. As demais folhas começam na posição 1.':
+   !s.skip?'Escolha onde começar ou marque os espaços livres de uma folha já usada.':
    'A primeira folha começa na linha '+(Math.floor(s.skip/L.cols)+1)+', coluna '+(s.skip%L.cols+1)+'. Sobram '+(L.per-s.skip)+' lugares.');
  }
  function init(){
@@ -3681,7 +3835,7 @@ const Batch=(()=>{
   $('prevRow').onclick=()=>selectRecord(recordIndex-1);
   $('rowPick').onchange=e=>selectRecord(+e.target.value);
   $('firstCell').onclick=position;
-  $('firstReset').onclick=()=>setStart(0);
+  $('firstReset').onclick=()=>setSlots(0);
  }
  return {validate,total,parseCSV,mapData,serialize,makeArt,forRow,open,init,sync:syncUI,get index(){return recordIndex}};
 })();
@@ -3995,9 +4149,565 @@ const Templates = (() => {
 })();
 </script>
 <script>'use strict';
+// Uma série é uma lista comum. A biblioteca, o PDF e o PNG usam os mesmos registros.
+const Series=(()=>{
+ function generate({start,end,digits=3,step=1,copies=1,prefix='',suffix=''}){
+  function integer(value,min,max){
+   if(!/^\d{1,10}$/.test(String(value))||+value<min||+value>max)
+    throw Error('Use números inteiros de '+min+' a '+max+'.');
+   return Number(value);
+  }
+  const first=integer(start,0,999999999),last=integer(end,0,999999999);
+  const delta=integer(step,1,999999999)*(first>last?-1:1);
+  const qty=integer(copies,1,10000);
+  const width=Math.max(integer(digits,1,10),/^0/.test(String(start))?String(start).length:1);
+  const count=Math.floor((last-first)/delta)+1;
+  if(count>1000)throw Error('Use até 1.000 números por série. Divida a sequência ou aumente o passo.');
+  if(count*qty>10000)throw Error('Reduza as cópias para ficar em até 10.000 etiquetas.');
+  const rows=Array.from({length:count},(_,i)=>({
+   values:[prefix+String(first+i*delta).padStart(width,'0')+suffix],qty
+  }));
+  return Batch.validate({fields:['Número'],rows});
+ }
+ function makeArt(batch,grid,base=null,target='new'){
+  const blank=Batch.makeArt(batch,null,grid);
+  if(!base)return {...blank,file:'Numeração'};
+  const layers=base.layers.slice();
+  if(target==='new'){
+   if(layers.filter(l=>l.type!=='base').length>=16)throw Error('Escolha um texto existente ou libere uma camada.');
+   layers.push(blank.layers[0]);
+  }else{
+   const layer=layers[target];
+   if(layer?.type!=='text'||layer.hidden)throw Error('Selecione um texto visível.');
+   layers[target]={...layer,text:'{Número}'};
+  }
+  return {...base,layers,qty:blank.qty};
+ }
+ function open(){
+  if(importing||busy||!ready())return notify('Aguarde o carregamento e tente novamente.');
+  modal('Numeração automática',
+   '<div class="seriesBox"><p>Crie uma sequência em um novo projeto. O original fica guardado.</p>'+
+   '<div class="seriesFields">'+
+    '<label>Início<input id="seriesStart" inputmode="numeric" maxlength="10" value="1"></label>'+
+    '<label>Fim<input id="seriesEnd" inputmode="numeric" maxlength="10" value="50"></label>'+
+    '<label>Dígitos mínimos<input id="seriesDigits" inputmode="numeric" maxlength="2" value="3"></label>'+
+    '<label>Cópias por número<input id="seriesCopies" inputmode="numeric" maxlength="5" value="1"></label>'+
+    '<label>Prefixo<input id="seriesPrefix" maxlength="40" placeholder="Ex. A-"></label>'+
+    '<label>Sufixo<input id="seriesSuffix" maxlength="40" placeholder="Opcional"></label>'+
+   '</div><label>Onde inserir o número<select id="seriesTarget"></select></label>'+
+   '<details><summary>Intervalo entre números</summary><label>Passo<input id="seriesStep" inputmode="numeric" maxlength="9" value="1"></label></details>'+
+   '<div id="seriesSample"><canvas id="seriesCanvas" aria-label="Primeira etiqueta da série"></canvas>'+
+    '<div><strong id="seriesValues"></strong><p id="seriesSummary" role="status"></p></div></div>'+
+   '<p role="alert" id="seriesError" hidden></p><button class="primary" id="seriesCreate" disabled>Criar projeto numerado</button></div>');
+  const pick=$('seriesTarget'),base=selected(),submit=$('seriesCreate'),error=$('seriesError');
+  const sample=$('seriesSample'),canvas=$('seriesCanvas');
+  pick.add(new Option('Etiqueta em branco','blank'));
+  // Uma lista anterior só pode ser reutilizada quando já usa exclusivamente a numeração.
+  const numbered=s.batch?.fields.length===1&&s.batch.fields[0]==='Número';
+  if(!s.batch||numbered){
+   if(!numbered)pick.add(new Option('Nova camada na arte selecionada','new'));
+   let existing=false;
+   for(let i=base.layers.length-1;i>=0;i--){
+    const layer=base.layers[i];
+    if(layer.type!=='text'||layer.hidden)continue;
+    if(numbered&&!layer.text.includes('{Número}'))continue;
+    pick.add(new Option('Substituir “'+layer.text.slice(0,45)+'”',String(i)));
+    if(!existing&&layer.text.includes('{Número}')){pick.value=String(i);existing=true}
+   }
+  }
+  let prepared;
+  function refresh(){
+   prepared=null;submit.disabled=true;
+   try{
+    const batch=generate({start:$('seriesStart').value,end:$('seriesEnd').value,
+     digits:$('seriesDigits').value,step:$('seriesStep').value,copies:$('seriesCopies').value,
+     prefix:$('seriesPrefix').value,suffix:$('seriesSuffix').value});
+    const rows=batch.rows,first=rows[0].values[0],last=rows.at(-1).values[0];
+    const use=pick.value!=='blank';
+    const art=makeArt(batch,L,use?base:null,pick.value);
+    const next={...s,arts:[art],batch,active:0,order:'group',bg:use?s.bg:'#ffffff',
+     name:('Série '+first+(rows.length>1?' a '+last:'')).slice(0,60)};
+    const g=layout(next);
+    if(g.error)throw Error(g.error);
+    const q=360/Math.max(g.w,g.h);
+    canvas.width=Math.round(g.w*q);canvas.height=Math.round(g.h*q);
+    paintLabel(canvas,g,{...next,...Batch.forRow(art,batch,0,g)},use?getArt(art):surface(1,1));
+    txt('seriesValues',rows.length>1?first+' → '+last:first);
+    txt('seriesSummary',g.total+(g.total===1?' etiqueta em ':' etiquetas em ')+g.pages+(g.pages===1?' folha':' folhas'));
+    sample.hidden=false;error.hidden=true;prepared=next;submit.disabled=false;
+   }catch(e){sample.hidden=true;error.hidden=false;error.textContent=e.message}
+  }
+  $('body').querySelector('.seriesBox').oninput=refresh;
+  pick.onchange=refresh;
+  submit.onclick=async()=>{
+   if(!prepared||submit.disabled)return;
+   submit.disabled=true;
+   try{
+    if(!await Library.start(readSaved({matriz:3,project:prepared}))){submit.disabled=false;return}
+    $('dialog').close();changeMode('sheet');
+    notify('Série pronta. Ajuste o texto em Camadas ou altere os números em Editar lista.');
+   }catch(e){error.hidden=false;error.textContent=e.message||'Revise a série e tente de novo.';submit.disabled=false}
+  };
+  refresh();
+ }
+ return {generate,makeArt,open};
+})();
+</script>
+<script>'use strict';
+const Presets=(()=>{
+ // Dados locais em milímetros. Medidas dos fabricantes e arredondamentos em docs/gabaritos.md.
+ // Marca, papel, códigos equivalentes, colunas, linhas, largura, altura, intervalo X, raio.
+ const catalog=[
+  ['Pimaco','A4','A4255 A4055 A4355',3,9,63.5,31,2.6],
+  ['Pimaco','A4','A4248 A4048 A4348',6,16,31,17,2],
+  ['Pimaco','A4','A4249 A4049 A4349',7,18,26,15,2],
+  ['Pimaco','A4','A4250 A4050 A4350',2,5,99,55.8,2.6],
+  ['Pimaco','A4','A4251 A4051 A4351',5,13,38.2,21.2,2.5],
+  ['Pimaco','A4','A4254 A4054 A4354 A4054R',2,11,99,25.4,2.6],
+  ['Pimaco','A4','A4256 A4056 A4356 A4056R',3,11,63.5,25.4,2.6],
+  ['Pimaco','A4','A4260 A4060 A4360',3,7,63.5,38.1,2.6],
+  ['Pimaco','A4','A4261 A4361',3,6,63.5,46.5,2.6],
+  ['Pimaco','A4','A4262 A4062 A4362',2,8,99,33.9,2.6],
+  ['Pimaco','A4','A4263 A4063 A4363 A4063R',2,7,99,38.1,2.6],
+  ['Pimaco','A4','A4264 A4364',3,4,63.5,71.9,2.6],
+  ['Pimaco','A4','A4265 A4365',2,4,99,67.8,2.6],
+  ['Pimaco','A4','A4267 A4067 A4367',1,1,200,288.5],
+  ['Pimaco','A4','A4268 A4368',1,2,199.9,143.4],
+  ['Pimaco','Carta','6180 6080 6280 62580',3,10,66.7,25.4,3.1],
+  ['Pimaco','Carta','6187 6087 6287',4,20,44.4,12.7,3.1],
+  ['Pimaco','Carta','6286 6086',1,2,212.7,138.1],
+  ['Pimaco','Carta','6288 6088',2,2,106.4,138.1],
+  ['Avery','Carta','5160 5260 8160',3,10,66.68,25.4,3.17,2.54],
+  ['Avery','Carta','5126 8126',1,2,215.9,139.7],
+  ['Avery','Carta','5165 8165',1,1,215.9,279.4],
+  ['APLI','A4','01281',1,1,210,297],
+  ['OnlineLabels','A4','EU30033',2,2,105,148.5]
+ ].map(([brand,size,codes,cols,rows,w,h,gx=0,radius=0])=>{
+  const [width,height]=paperSizes[size];
+  const mx=+((width-cols*w-(cols-1)*gx)/2).toFixed(2),my=+((height-rows*h)/2).toFixed(2);
+  const grid={size,orientation:'portrait',shape:'rect',grid:'manual',cols,rows,w,h,mx,my,gx,gy:0,radius};
+  return {brand,codes:codes.split(' '),grid};
+ });
+ const dimensions=g=>fmt(g.w)+' × '+fmt(g.h)+' mm';
+ const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[name]+'"/></svg>';
+ const current=()=>catalog.find(({grid})=>Object.keys(grid).every(k=>grid[k]===s[k]));
+ function search(query){
+  const tokens=query.toUpperCase().replace(/(\d)\.(\d)/g,'$1,$2').split(/[\s×xX/-]+/).filter(Boolean);
+  return catalog.filter(({brand,codes,grid:g})=>{
+   const label=[brand,...codes,g.size,dimensions(g),g.cols*g.rows].join(' ').toUpperCase();
+   return tokens.every(token=>label.includes(token));
+  });
+ }
+ function patchFor(item){
+  return {...item.grid,guide:false,skip:0,omit:[],slotCols:0,slotRows:0};
+ }
+ function preview(g,grid){
+  let cells='';
+  for(let r=0;r<g.rows;r++)for(let c=0;c<g.cols;c++){
+   const x=g.x+c*(g.w+grid.gx),y=g.y+r*(g.h+grid.gy);
+   cells+='<rect x="'+x+'" y="'+y+'" width="'+g.w+'" height="'+g.h+'" rx="'+g.radius+'"/>';
+  }
+  return '<svg aria-hidden="true" class="presetSheet" viewBox="0 0 '+g.width+' '+g.height+'">'+cells+'</svg>';
+ }
+ function open(){
+  modal('Gabaritos de folha',
+   '<div class="presetPanel"><label class="input">'+icon('tag')+
+   '<input id="presetSearch" type="search" aria-label="Buscar por marca, código ou medida" placeholder="Marca, código ou medida" maxlength="60" autocomplete="off"></label>'+
+   '<div class="select"><select id="presetList" aria-label="Gabarito"></select>'+icon('down')+'</div>'+
+   '<div id="presetInfo" aria-live="polite"></div>'+
+   '<button id="presetApply" class="primary">Aplicar gabarito</button></div>');
+  const list=$('presetList'),apply=$('presetApply'),input=$('presetSearch');
+  function show(){
+   const item=catalog[list.value];
+   apply.disabled=true;
+   if(!item){
+    txt('presetInfo','Nenhum gabarito encontrado. Tente um código como 6180 ou 5160.');
+    return;
+   }
+   const project={...s,...patchFor(item)},g=layout(project);
+   const summary=g.cols+' × '+g.rows+' · '+g.per+' por folha';
+   const result=g.pages+(g.pages===1?' folha':' folhas')+' no projeto.';
+   $('presetInfo').innerHTML='<div class="presetCard">'+preview(g,item.grid)+
+    '<div><strong>'+dimensions(g)+'</strong><span>'+summary+'</span><span>Intervalos de '+fmt(project.gx)+' × '+fmt(project.gy)+' mm</span>'+
+    '<span>Esquerda '+fmt(g.x)+' mm · topo '+fmt(g.y)+' mm</span></div></div>'+
+    '<p>'+item.brand+' '+item.codes.join(' / ')+' · '+fmt(g.width)+' × '+fmt(g.height)+' mm</p>'+
+    (g.error?'<p class="presetError">'+g.error+'</p>':'<p><strong>'+result+'</strong> Reinicia as posições e desativa as linhas de corte. Mantém artes e calibração.</p>'+
+    '<p>Teste em papel comum a 100%.</p>');
+   apply.disabled=!!g.error;
+  }
+  function filter(){
+   const items=search(input.value);
+   const preferred=catalog[list.value]||current();
+   list.replaceChildren();
+   for(const item of items){
+    const g=item.grid;
+    const name=item.brand+' '+item.codes[0]+' · '+g.size+' · '+g.cols*g.rows+' por folha';
+    list.add(new Option(name,catalog.indexOf(item),false,item===preferred));
+   }
+   list.disabled=!items.length;
+   show();
+  }
+  input.oninput=filter;
+  list.onchange=show;
+  apply.onclick=()=>{
+   const item=catalog[list.value];
+   if(!item)return;
+   const patch=patchFor(item);
+   if(layout({...s,...patch}).error)return show();
+   $('dialog').close();
+   mode='sheet';page=0;zoom=1;offset={x:0,y:0};
+   update(patch);
+   notify('Gabarito aplicado. Confira a prévia antes de imprimir.');
+  };
+  filter();
+ }
+ function sync(){
+  const item=current();
+  txt('presetLabel',item?item.brand+' '+item.codes.join(' / '):'Escolher por marca ou código');
+ }
+ function init(){
+  $('presets').innerHTML='<h2>Gabaritos de folha</h2><button id="presetOpen" class="compareSummary" aria-haspopup="dialog">'+
+   icon('table')+'<span id="presetLabel"></span>'+icon('next')+'</button>';
+  $('presetOpen').onclick=open;
+ }
+ return {init,sync,search,patchFor};
+})();
+</script>
+<script>'use strict';
+const Preflight = (() => {
+  const minPpi = 150;
+  // Mesmo contorno de outline(), com a origem no centro da etiqueta.
+  function outside(grid, x, y, inset) {
+    const w = grid.w/2-inset, h = grid.h/2-inset;
+    if (grid.shape === 'circle') return (x/w)**2 + (y/h)**2 > 1 + 1e-7;
+    const r = Math.max(0,grid.radius-inset);
+    return Math.hypot(Math.max(0,Math.abs(x)-w+r),Math.max(0,Math.abs(y)-h+r)) > r + 1e-7;
+  }
+
+  // Nível 1 indica proximidade, 2 indica que parte da caixa sai da etiqueta.
+  function edgeRisk(grid, margin, m, x0, y0, x1, y1) {
+    let level = 0;
+    for (const x of [x0,x1]) for (const y of [y0,y1]) {
+      const px = m.a*x + m.c*y + m.e - grid.w/2;
+      const py = m.b*x + m.d*y + m.f - grid.h/2;
+      if (outside(grid,px,py,0)) return 2;
+      if (outside(grid,px,py,margin)) level = 1;
+    }
+    return level;
+  }
+
+  // Desconsidera cantos transparentes de logotipos sem ler a imagem em tamanho real.
+  function imageRisk(grid, margin, m, im, x, y, w, h) {
+    const risk = edgeRisk(grid,margin,m,x,y,x+w,y+h);
+    if (!risk) return 0;
+    const side = 96;
+    const ctx = surface(side,side).getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(im,0,0,side,side);
+    const {data} = ctx.getImageData(0,0,side,side);
+    let visible = 0;
+    // A seção de cada linha dentro do contorno é convexa. Bastam os extremos.
+    for (let row=0; row<side; row++) {
+      const alpha = col => data[4*(row*side+col)+3];
+      let left = 0, right = side-1;
+      while (left<side && alpha(left)<24) left++;
+      if (left===side) continue;
+      while (right>left && alpha(right)<24) right--;
+      visible = Math.max(visible,edgeRisk(grid,margin,m,x+w*left/side,y+h*row/side,
+        x+w*(right+1)/side,y+h*(row+1)/side));
+      if (visible===risk) break;
+    }
+    return visible;
+  }
+
+  // Layers.paint posiciona, gira e comprime o texto, inclusive letra por letra
+  // nos arcos. No contexto local medimos os limites em vez de pintar os glifos.
+  function textRisk(ctx, grid, margin, layer, loaded) {
+    let risk = 0;
+    ctx.fillText = (text,x,y,maxWidth) => {
+      if (risk===2 || !text.trim()) return;
+      const t = ctx.measureText(text);
+      const fit = maxWidth && t.width>maxWidth ? maxWidth/t.width : 1;
+      // Fallback para navegadores sem medidas de tinta. Layers.paint usa 32 unidades/mm.
+      const half = layer.size * 16;
+      const left = t.actualBoundingBoxLeft ?? t.width/2;
+      const right = t.actualBoundingBoxRight ?? t.width/2;
+      risk = Math.max(risk,edgeRisk(grid,margin,ctx.getTransform(),
+        x-fit*left,y-(t.actualBoundingBoxAscent ?? half),
+        x+fit*right,y+(t.actualBoundingBoxDescent ?? half)));
+    };
+    Layers.paint(ctx,grid,[layer],loaded);
+    return risk;
+  }
+
+  function inspect(state, grid, loaded, baseImage, ctx=surface(1,1).getContext('2d')) {
+    const issues = new Map();
+    const margin = Math.min(1,Math.min(grid.w,grid.h)*.04) + (state.guide ? state.line : 0);
+    const n = state.arts.filter(a=>a.qty).length;
+    const largest = Math.max(grid.w,grid.h);
+    // Tetos de pixels usados ao criar as telas do PDF.
+    const output = state.batch ? Math.min(1600/largest,360/25.4) :
+      Math.min(3200/largest,Math.sqrt(14000000/n/grid.w/grid.h));
+    const ppi = density => Math.max(1,Math.floor(density*25.4+1e-6));
+    if (ppi(output)<minPpi) issues.set('pdf',{
+      title:'Resolução do PDF',
+      message:'Cerca de '+ppi(output)+' ppp. Reduza a etiqueta ou divida as artes em PDFs menores.'
+    });
+    state.arts.forEach((art,i) => {
+      if (!art.qty) return;
+      const name = 'Arte '+(i+1)+' · '+artName(art);
+      const add = (index,code,item,message,row) => {
+        const key = i+'-'+index+'-'+code;
+        const current = issues.get(key);
+        if (current) current.count++;
+        else issues.set(key,{title:name+' · '+item,message,row,count:1});
+      };
+      const resolution = (index,item,density) => {
+        if (ppi(density)<minPpi && density<output)
+          add(index,'resolution',item,'Baixa resolução no tamanho impresso ('+ppi(density)+
+            ' ppp). Reduza a imagem ou use um arquivo maior para atingir '+minPpi+' ppp.');
+      };
+      if (art.src!==blankImage && Layers.baseVisible(art.layers)) {
+        const im = baseImage(art);
+        const ratio = (art.fit==='cover'?Math.max:Math.min)(grid.w/im.width,grid.h/im.height)*art.scale/100;
+        resolution(-1,'Imagem de fundo',1/ratio);
+        // O fundo pode preencher a etiqueta de propósito. Só destaque deslocamentos graves.
+        if (outside(grid,art.dx,art.dy,margin))
+          add(-1,'edge','Imagem de fundo','O centro da imagem está na borda ou fora da etiqueta. Confira a posição em Imagens.');
+      }
+      const rows = state.batch ? state.batch.rows.length : 1;
+      for (let r=0; r<rows; r++) {
+        const current = Batch.forRow(art,state.batch,r,grid);
+        current.layers.forEach((layer,j) => {
+          const variable = layer!==art.layers[j];
+          if (layer.hidden || (r>0 && !variable)) return;
+          const row = variable ? r+1 : undefined;
+          let item, risk;
+          if (layer.type==='text') {
+            if (!layer.text.trim()) return;
+            item = 'Texto “'+layer.text.slice(0,36)+(layer.text.length>36?'…':'')+'”';
+            risk = textRisk(ctx,grid,margin,layer,loaded);
+          } else {
+            const im = loaded.get(layer.src);
+            item = layer.qrText ? 'QR Code' : layer.file;
+            ctx.drawImage = (image,x,y,w,h) => {
+              const m = ctx.getTransform();
+              risk = layer.qrText ? edgeRisk(grid,margin,m,x,y,x+w,y+h) :
+                imageRisk(grid,margin,m,image,x,y,w,h);
+            };
+            Layers.paint(ctx,grid,[layer],loaded);
+            if (layer.qrText) {
+              // QRLabel.draw gera oito pixels por módulo, contando a margem branca.
+              const minimum = im.width/8*.35;
+              if (layer.size<minimum)
+                add(j,'size',item,'O código pode ficar difícil de ler. Amplie para pelo menos '+
+                  (Math.ceil(minimum*10)/10).toLocaleString('pt-BR')+' mm ou encurte o conteúdo.');
+            } else resolution(j,item,Math.max(im.width,im.height)/layer.size);
+          }
+          if (risk) {
+            const problem = layer.qrText ? 'A margem branca do QR Code' : 'O conteúdo';
+            add(j,'edge',item,problem+(risk===2?' pode sair da etiqueta.':' está perto do corte.')+
+              ' Mova para o centro ou reduza o tamanho em Camadas.',row);
+          }
+        });
+      }
+    });
+    return [...issues.values()];
+  }
+
+  function report(issues, exporting) {
+    const dialog = document.createElement('dialog');
+    dialog.id = 'printCheck';
+    dialog.setAttribute('aria-labelledby','printCheckTitle');
+    dialog.setAttribute('aria-describedby','printCheckInfo');
+    dialog.innerHTML = '<h2 id="printCheckTitle">Revisão de impressão</h2><p id="printCheckInfo"></p>'+
+      '<ul tabindex="0" aria-label="Avisos de impressão"></ul><div class="print-actions">'+
+      '<button class="outline" autofocus></button><button class="primary">Gerar PDF mesmo assim</button></div>';
+    dialog.querySelector('p').textContent = issues.length ?
+      (issues.length===1?'1 aviso para conferir.':issues.length+' avisos para conferir.') :
+      'Nenhum aviso de resolução, corte ou tamanho de QR Code. Faça uma prova em papel a 100% e teste a leitura dos códigos.';
+    const list = dialog.querySelector('ul');
+    list.hidden = !issues.length;
+    for (const issue of issues) {
+      const li = document.createElement('li'), title = document.createElement('strong');
+      title.textContent = issue.title + (issue.row ? ' · Registro '+issue.row+
+        (issue.count>1?' e mais '+(issue.count-1):'') : '');
+      li.append(title,issue.message);
+      list.append(li);
+    }
+    const back = dialog.querySelector('.outline'), proceed = dialog.querySelector('.primary');
+    back.textContent = exporting ? 'Voltar e ajustar' : 'Fechar';
+    back.onclick = () => dialog.close();
+    proceed.hidden = !exporting;
+    proceed.onclick = () => dialog.close('continue');
+    document.body.append(dialog);
+    const result = new Promise(resolve => {
+      dialog.onclose = () => {
+        dialog.remove();
+        resolve(dialog.returnValue==='continue');
+      };
+    });
+    dialog.showModal();
+    return result;
+  }
+
+  async function review(exporting) {
+    await fontsLoaded;
+    if (L.error || !ready()) {
+      notify(L.error || 'Aguarde o carregamento das imagens.');
+      return false;
+    }
+    let issues;
+    try {
+      issues = inspect(s,L,images,getArt);
+    } catch {
+      issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
+    }
+    return exporting && !issues.length ? true : report(issues,exporting);
+  }
+  function init() {
+    const panel = $('preflight');
+    panel.classList.add('group');
+    panel.innerHTML = '<h2>Antes de imprimir</h2>'+
+      '<p>Confira a resolução das imagens, a distância até o corte e o tamanho dos QR Codes.</p>'+
+      '<button class="outline" aria-haspopup="dialog">Verificar impressão</button>';
+    panel.querySelector('button').onclick = () => review(false);
+  }
+  return {init,inspect,confirm:()=>review(true)};
+})();
+</script>
+<script>'use strict';
+const PNGExport=(()=>{
+ // Uma única superfície grande por vez, com no máximo 32 MB de pixels.
+ function dimensions({w,h},dpi){
+  const rate=Math.min(dpi/25.4,4096/Math.max(w,h),Math.sqrt(8000000/(w*h)));
+  const limited=rate<dpi/25.4,round=limited?Math.floor:Math.round;
+  return {width:round(w*rate),height:round(h*rate),dpi:Math.round(rate*25.4),limited};
+ }
+
+ // O PNG do canvas costuma ter 96 dpi. Grave a densidade de cada eixo a partir
+ // das medidas reais, sem decodificar a imagem ou copiar os blocos de pixels.
+ async function withDensity(blob,{width,height},{w,h}){
+  const chunk=new Uint8Array(21),view=new DataView(chunk.buffer);
+  view.setUint32(0,9);
+  chunk.set([112,72,89,115],4); // pHYs
+  view.setUint32(8,Math.round(width*1000/w));
+  view.setUint32(12,Math.round(height*1000/h));
+  chunk[16]=1; // pixels por metro
+  let crc=0xffffffff;
+  for(const byte of chunk.subarray(4,17)){
+   crc^=byte;
+   for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+  }
+  view.setUint32(17,crc^0xffffffff);
+  // O navegador pode omitir pHYs. Insira antes de IDAT ou substitua o existente.
+  for(let pos=33;pos+12<=blob.size;){
+   const head=new DataView(await blob.slice(pos,pos+8).arrayBuffer());
+   const next=pos+head.getUint32(0)+12,type=head.getUint32(4);
+   if(type===0x70485973||type===0x49444154){
+    const end=type===0x70485973?next:pos;
+    return new Blob([blob.slice(0,pos),chunk,blob.slice(end)],{type:'image/png'});
+   }
+   pos=next;
+  }
+  throw Error('PNG inválido');
+ }
+
+ function paint(canvas,project,grid,{index,transparent,guide}){
+  const art=project.arts[project.batch?0:index];
+  const state={...project,...Batch.forRow(art,project.batch,index,grid),guide:false};
+  if(transparent)state.bg='transparent';
+  paintLabel(canvas,grid,state,getArt(art),!transparent);
+  if(guide){
+   const ctx=canvas.getContext('2d');
+   ctx.save();
+   ctx.scale(canvas.width/grid.w,canvas.height/grid.h);
+   drawGuide(ctx,grid,{...state,guide:true});
+   ctx.restore();
+  }
+ }
+
+ let exporting=false;
+ async function open(){
+  if(exporting||busy||importing||!ready())return notify('Aguarde o carregamento e tente de novo.');
+  await fontsLoaded;
+  const project=s,grid=layout(project),batch=project.batch;
+  modal('Exportar etiqueta em PNG',`
+   <div id="pngBox">
+    <div class="pngSample"><canvas id="pngPreview" aria-label="Prévia da etiqueta"></canvas></div>
+    <div id="pngSize" role="status"></div>
+    <label class="pngField">${batch?'Registro':'Arte'}<select id="pngPick"></select></label>
+    <label class="pngField">Resolução<select id="pngDpi">
+     <option value="150">150 dpi · Tela</option>
+     <option value="300" selected>300 dpi · Impressão</option>
+     <option value="600">600 dpi · Alta definição</option>
+    </select></label>
+    <label class="toggle">Fundo transparente<input type="checkbox" id="pngTransparent"></label>
+    <label class="toggle">Incluir contorno de corte<input type="checkbox" id="pngGuide"></label>
+    <div id="pngError" role="alert"></div>
+    <button class="primary" id="pngDownload">Baixar PNG</button>
+   </div>`);
+  const pick=$('pngPick'),dpi=$('pngDpi'),transparent=$('pngTransparent'),guide=$('pngGuide');
+  const preview=$('pngPreview'),button=$('pngDownload'),error=$('pngError');
+  const box=$('pngBox');
+  $('dialog').addEventListener('close',()=>box.remove(),{once:true});
+  const entries=batch?batch.rows:project.arts;
+  entries.forEach((entry,i)=>{
+   const label=batch?entry.values.join(' · '):artName(entry);
+   pick.add(new Option((i+1)+' · '+label.slice(0,80),i));
+  });
+  pick.value=batch?Batch.index:project.active;
+  guide.checked=project.guide;
+  const choice=()=>({index:+pick.value,transparent:transparent.checked,guide:guide.checked});
+  const size=()=>dimensions(grid,+dpi.value);
+  const q=520/Math.max(grid.w,grid.h);
+  preview.width=Math.round(grid.w*q);preview.height=Math.round(grid.h*q);
+  function refresh(){
+   const {width,height,dpi,limited}=size();
+   $('pngSize').textContent=fmt(grid.w)+' × '+fmt(grid.h)+' mm · '+width+' × '+height+' px'+
+    (limited?' · Resolução limitada a '+dpi+' dpi para poupar memória.':'');
+   error.textContent='';
+   button.disabled=false;
+   try{paint(preview,project,grid,choice())}
+   catch{error.textContent='Não foi possível exibir esta etiqueta.';button.disabled=true}
+  }
+  pick.onchange=dpi.onchange=transparent.onchange=guide.onchange=refresh;
+  refresh();
+  button.onclick=async()=>{
+   if(exporting)return;
+   exporting=true;
+   const controls=[pick,dpi,transparent,guide,button];
+   for(const el of controls)el.disabled=true;
+   button.textContent='Gerando PNG…';error.textContent='';
+   let canvas;
+   try{
+    const opts=choice(),dims=size();
+    const name=fileName()+(batch?'-registro-':'-arte-')+(opts.index+1)+'.png';
+    canvas=surface(dims.width,dims.height);
+    paint(canvas,project,grid,opts);
+    const data=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!data)throw Error();
+    const blob=await withDensity(data,dims,grid);
+    if(!button.isConnected||!$('dialog').open)return;
+    download(blob,name);
+    $('dialog').close();
+   }catch{
+    error.textContent='Não foi possível gerar o PNG. Tente uma resolução menor.';
+   }finally{
+    if(canvas)canvas.width=canvas.height=1;
+    for(const el of controls)el.disabled=false;
+    button.textContent='Baixar PNG';
+    exporting=false;
+   }
+  };
+ }
+ return {open,dimensions,withDensity,paint};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
+ numbers:'M10 3L6 21M18 3l-4 18M4 8h17M3 16h17',
  layers:'M12 3 2 8l10 5 10-5-10-5M2 12l10 5 10-5M2 16l10 5 10-5',
  collection:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
  first:'M4 4h16M6 13l6-6 6 6M12 7v14',
@@ -4115,7 +4825,7 @@ function listPieces(){
  $('add').disabled=importing||s.arts.length>=12;
  $('swap').disabled=importing;
  $('remove').disabled=s.arts.length===1;$('moveUp').disabled=!s.active;
- $('divide').disabled=L.per<=L.skip||L.cols>L.maxC||L.rows>L.maxR;
+ $('divide').disabled=L.staleSlots||L.per<=L.skip||L.cols>L.maxC||L.rows>L.maxR;
  txt('divide',s.arts.length===1?'Preencher folha':'Dividir igualmente');
  txt('sum',L.pages>1?L.total+' em '+L.pages+' folhas':L.total+' de '+Math.max(0,L.per-L.skip)+' lugares');
 }
@@ -4169,7 +4879,7 @@ function sync(){
  L=layout(s);page=clamp(page,0,Math.max(0,L.pages-1));
  const sheet=mode==='sheet';
  txt('name',s.name);listPieces();
- Layers.sync();Printer.sync();Studio.sync();Batch.sync();
+ Layers.sync();Printer.sync();Studio.sync();Batch.sync();Presets.sync();
  $('undo').disabled=!back.length;$('redo').disabled=!forward.length;
  for(const b of all('[data-val]'))active(b,setting(b.parentElement.dataset.options)===b.dataset.val);
  for(const b of all('[data-mode]'))active(b,b.dataset.mode===mode);
@@ -4440,7 +5150,7 @@ window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{
  e.preventDefault();
  const list=[...e.dataTransfer.files],file=list[0];
- if(!file||$('dialog').open)return;
+ if(!file||document.querySelector('dialog[open]'))return;
  if(/\.json$/i.test(file.name))openProject(file);
  else if(/\.(csv|tsv)$/i.test(file.name))Batch.open(false,file);
  else importImages(list);
@@ -4526,6 +5236,7 @@ $('pdf').onclick=async()=>{
  try{
   await fontsLoaded;
   if(L.error||!ready())return;
+  if(!await Preflight.confirm())return;
   const n=s.arts.filter(a=>a.qty).length;
   let renderArtwork;
   if(s.batch){
@@ -4566,6 +5277,10 @@ Layers.init();
 Printer.init();
 Studio.init();
 Batch.init();
+Presets.init();
+Preflight.init();
+$('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();
+$('openSeries').onclick=$('seriesMenu').onclick=()=>Series.open();
 changeTab('image');
 Library.init();
 fontsLoaded.then(requestDraw);

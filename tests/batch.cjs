@@ -108,3 +108,81 @@ test('PDF da lista processa cada arte uma vez e mantém as cópias nas folhas co
  assert.equal(text.match(/ Do Q/g).length,6);
  assert.match(text,/\/Count 2/);
 });
+
+// Primeira folha 3 × 2, com os lugares 2, 4 e 5 livres na numeração da interface.
+const slots={grid:'manual',cols:3,rows:2,slotCols:3,slotRows:2,omit:[0,2,5]};
+test('Posições avulsas afetam só a primeira página e preservam as três ordens de distribuição',()=>{
+ const p={...example(),...slots};
+ p.arts[0].qty=8;p.arts[1].qty=5;
+ const ref=layout({...p,omit:[]}).cells(0);
+ const orders={
+  group:[[0,0,0],[0,0,0,0,0,1],[1,1,1,1]],
+  mix:[[0,1,0],[1,0,1,0,1,0],[1,0,0,0]],
+  repeat:[[0,0,1],[0,0,0,0,1,1],[0,0,1,1]]
+ };
+ for(const [order,ids] of Object.entries(orders)){
+  const g=layout(roundTrip({...p,order}));
+  assert.equal(g.error,'');assert.equal(g.skip,3);assert.equal(g.pages,3);
+  const positions=[[1,3,4],[0,1,2,3,4,5],[0,1,2,3]];
+  for(const page of [2,0,1]){
+   const expected=positions[page].map((slot,i)=>({...ref[slot],id:ids[page][i]}));
+   assert.deepEqual(copy(g.cells(page)),expected);
+  }
+  assert.equal(g.cells(3).length,0);
+ }
+});
+
+test('O arquivo exige índices crescentes a partir de zero, grade válida e pelo menos um lugar livre',()=>{
+ const p={...example(),...slots};
+ for(const omit of ['1',{},[-1],[6],[1.5],['1'],[1,1],[2,1],[0,1,2,3,4,5]]){
+  assert.throws(()=>roundTrip({...p,omit}));
+ }
+ for(const key of ['slotCols','slotRows']){
+  for(const value of [undefined,'3',0,-1,1.5,101])assert.throws(()=>roundTrip({...p,[key]:value}));
+ }
+ assert.throws(()=>roundTrip({...p,skip:1}));
+ const reset=roundTrip({...p,skip:2,omit:[],slotCols:0,slotRows:0});
+ assert.equal(layout(reset).skip,2);assert.equal(layout(reset).cells(0).length,4);
+ const large=roundTrip({...blankProject(),size:'custom',pw:500,ph:500,w:5,h:5,mx:0,my:0,gx:0,gy:0,
+  grid:'manual',cols:100,rows:100,slotCols:100,slotRows:100,omit:Array.from({length:9999},(_,i)=>i)});
+ const g=layout(large);
+ assert.equal(g.skip,9999);
+ assert.deepEqual(copy(g.cells(0)),[{id:0,x:495,y:495,w:5,h:5}]);
+ assert.equal(g.cells(1).length,49);
+});
+
+test('Uma mudança de grade bloqueia a impressão mesmo com a mesma capacidade, até revisar ou limpar',()=>{
+ const p=roundTrip({...example(),...slots,cols:2,rows:3});
+ const stale=layout(p);
+ assert.equal(stale.staleSlots,true);assert.match(stale.error,/grade mudou/);
+ assert.equal(stale.cells(0).length,0);assert.equal(stale.cells(1).length,0);
+ assert.equal(layout({...p,cols:3,rows:2}).error,'');
+ assert.equal(layout({...p,omit:[]}).cells(0).length,6);
+ const boundary={...blankProject(),...slots};
+ boundary.arts[0].qty=1497;
+ assert.equal(layout(boundary).pages,250);assert.equal(layout(boundary).error,'');
+ boundary.arts[0].qty++;
+ assert.match(layout(boundary).error,/250/);
+});
+
+test('Backup e PDF mantêm o registro dividido entre folhas e os espaços vazios nas coordenadas certas',async()=>{
+ const p={...project(),...slots,omit:[0,2,3,4,5]};
+ const backup=LibraryArchive.builder();
+ backup.add({matriz:3,project:p},'');
+ env.decode=async()=>({});
+ const [entry]=await LibraryArchive.read(backup.finish(),()=>{});
+ assert.deepEqual(copy(entry.project),copy(p));
+ const g=layout(entry.project),pages=[g.cells(0),g.cells(1)];
+ assert.deepEqual(pages.map(page=>copy(page.map(c=>c.id))),[[0],[0,1,2,2,2]]);
+ const calls=[],canvas={width:12,height:12,toBlob:fn=>fn(new Blob(['arte'],{type:'image/jpeg'}))};
+ const pdf=await env.window.makePDF({width:g.width,height:g.height,pages,renderArtwork:id=>{calls.push(id);return canvas}});
+ assert.deepEqual(calls,[0,1,2]);
+ const text=await pdf.text();
+ assert.match(text,/\/Count 2/);
+ const ref=layout({...p,omit:[]}).cells(0);
+ const points=mm=>+(mm*72/25.4).toFixed(5);
+ const coords=[...text.matchAll(/^q [\d.]+ 0 0 [\d.]+ ([\d.]+) ([\d.]+) cm \/Im\d+ Do Q$/gm)];
+ assert.deepEqual(coords.map(m=>[+m[1],+m[2]]),[1,0,1,2,3,4].map(i=>[
+  points(ref[i].x),points(g.height-ref[i].y-ref[i].h)
+ ]));
+});
