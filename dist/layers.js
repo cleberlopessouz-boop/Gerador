@@ -457,6 +457,176 @@ const Layers = (() => {
     $('dialog').addEventListener('close',()=>clearTimeout(timer),{once:true});
     input.focus();
   }
+  const shapes = {
+    rect:['Retângulo ou quadrado',1.65],oval:['Círculo ou oval',1],heart:['Coração',1],
+    star:['Estrela',1],ribbon:['Faixa',2.7],triangle:['Triângulo',1.1]
+  };
+  // As medidas informadas já incluem o contorno e a redução da figurinha.
+  // Para que nada seja cortado, encaixe a caixa inteira do PNG na área segura.
+  function shapePlan(g,margin,factor,options) {
+    const {kind,w,h,fill,ink,stroke,radius,hollow} = options;
+    if (!Object.hasOwn(shapes,kind) || !colorValue(fill) || !colorValue(ink) ||
+      !Number.isInteger(stroke) || stroke<0 || stroke>20 || !Number.isInteger(radius) || radius<0 || radius>50)
+      throw Error('Confira a forma e as cores.');
+    if (hollow && !stroke) throw Error('Aumente o contorno ou ative o preenchimento.');
+    if (![w,h].every(n=>Number.isFinite(n) && n>=.5 && n<=500))
+      throw Error('Use largura e altura de 0,5 a 500 mm.');
+    const side = Math.max(w,h);
+    if (side>80*Math.min(w,h)) throw Error('A forma está muito estreita. Aumente o lado menor.');
+    const px = Math.max(384,Math.min(2048,Math.ceil(Math.min(side,Math.max(g.w,g.h))*30)));
+    const width = Math.round(px*w/side), height = Math.round(px*h/side);
+    const span = halfSpan(g,true,margin,factor);
+    const requested = Math.round(100*side/factor);
+    let lo = 10, hi = Math.min(50000,requested), best = 0;
+    while (lo<=hi) {
+      const mid = Math.floor((lo+hi)/2), unit = mid/(200*px);
+      if (width*unit<=span(height*unit)+1e-8) { best=mid; lo=mid+1; }
+      else hi=mid-1;
+    }
+    const mm = best*factor/(100*px);
+    if (Math.min(width,height)*mm<.2) throw Error('Sem espaço para a forma. Revise as medidas e a área segura.');
+    return {...options,width,height,size:best/100,mm,fitted:best<requested};
+  }
+  function drawShape(plan,maxSide=2048) {
+    const {kind,width,height,fill,ink,stroke,radius,hollow} = plan;
+    const k = Math.min(1,maxSide/Math.max(width,height));
+    const canvas = surface(width*k,height*k), c = canvas.getContext('2d');
+    const line = Math.min(width,height)*stroke/100, w = width-line, h = height-line;
+    c.scale(canvas.width/width,canvas.height/height);
+    c.translate(line/2,line/2);
+    c.beginPath();
+    if (kind==='rect') {
+      const r = Math.min(w,h)*radius/100;
+      c.moveTo(r,0); c.arcTo(w,0,w,h,r); c.arcTo(w,h,0,h,r);
+      c.arcTo(0,h,0,0,r); c.arcTo(0,0,w,0,r);
+    } else if (kind==='oval') c.ellipse(w/2,h/2,w/2,h/2,0,0,2*Math.PI);
+    else if (kind==='heart') {
+      c.moveTo(w/2,h*.19);
+      c.bezierCurveTo(w*.44,h*.07,w*.36,0,w*.25,0);
+      c.bezierCurveTo(w*.10,0,0,h*.12,0,h*.29);
+      c.bezierCurveTo(0,h*.58,w*.32,h*.78,w*.5,h);
+      c.bezierCurveTo(w*.68,h*.78,w,h*.58,w,h*.29);
+      c.bezierCurveTo(w,h*.12,w*.90,0,w*.75,0);
+      c.bezierCurveTo(w*.64,0,w*.56,h*.07,w*.50,h*.19);
+    } else {
+      const points = kind==='triangle' ? [[.5,0],[1,1],[0,1]] :
+        kind==='ribbon' ? [[0,0],[1,0],[.88,.5],[1,1],[0,1],[.12,.5]] :
+        [[.5,0],[.64,.34],[1,.38],[.73,.63],[.81,1],[.5,.81],[.19,1],[.27,.63],[0,.38],[.36,.34]];
+      for (const [i,[x,y]] of points.entries()) {
+        if (!i) c.moveTo(w*x,h*y); else c.lineTo(w*x,h*y);
+      }
+    }
+    c.closePath();
+    if (!hollow) { c.fillStyle=fill; c.fill(); }
+    if (line) { c.lineJoin='round'; c.strokeStyle=ink; c.lineWidth=line; c.stroke(); }
+    return canvas;
+  }
+  function openShapes() {
+    if (busy || loading || importing || !ready()) return notify('Aguarde o carregamento e tente de novo.');
+    const target = selected(), grid = L, list = editable(), row = Batch.index;
+    if (list.length>=maxLayers) return notify('Limite de '+maxLayers+' camadas por arte.');
+    modal('Formas',
+      '<div id="ly-shape-box"><label>Forma<select id="ly-shape-kind">'+
+      Object.entries(shapes).map(([key,[name]])=>'<option value="'+key+'">'+name+'</option>').join('')+'</select></label>'+
+      '<canvas id="ly-shape-preview" aria-label="Prévia da forma na etiqueta"></canvas>'+
+      '<div class="ly-dims"><label>Largura (mm)<input id="ly-shape-w" inputmode="decimal"></label>'+
+      '<label>Altura (mm)<input id="ly-shape-h" inputmode="decimal"></label></div>'+
+      '<div class="ly-dims"><label>Cor da forma<input id="ly-shape-fill" type="color" value="#7453ed"></label>'+
+      '<label>Contorno<input id="ly-shape-ink" type="color" value="#342072"></label></div>'+
+      '<label class="ly-check"><input type="checkbox" id="ly-shape-hollow">Só contorno</label>'+
+      '<label class="ly-measure">Espessura<input type="range" id="ly-shape-stroke" min="0" max="20" value="4"><output id="ly-shape-width"></output></label>'+
+      '<label class="ly-measure" id="ly-shape-corners">Cantos<input type="range" id="ly-shape-radius" min="0" max="50" value="16"><output id="ly-shape-round"></output></label>'+
+      '<label class="ly-check" id="ly-shape-position"><input type="checkbox" id="ly-shape-back">Atrás das outras camadas</label>'+
+      '<p id="ly-shape-info" role="status"></p><p>A forma vira uma imagem PNG. Depois você pode mover, girar e redimensionar. Escolha as cores agora.</p>'+
+      '<button id="ly-shape-add" class="primary" disabled>Adicionar forma</button></div>');
+    const field = name=>$('ly-shape-'+name), canvas = field('preview'), apply = field('add');
+    const number = name=>{
+      const value = field(name).value.trim().replace(',','.');
+      return /^(?:\d+\.?\d*|\.\d+)$/.test(value) ? Number(value) : NaN;
+    };
+    const q = 480/Math.max(grid.w,grid.h);
+    canvas.width = Math.max(1,Math.round(grid.w*q)); canvas.height = Math.max(1,Math.round(grid.h*q));
+    field('position').hidden = !list.length;
+    const position = ()=>field('back').checked ? 0 : list.length;
+    let currentPlan, tick;
+    function layers(plan,src) {
+      const next = list.slice();
+      next.splice(position(),0,{type:'image',file:'Forma · '+shapes[plan.kind][0],src,
+        hidden:false,size:plan.size,angle:0,x:0,y:0});
+      return next;
+    }
+    function preview() {
+      tick = 0;
+      if (!apply.isConnected || !$('dialog').open) return;
+      try {
+        const kind = field('kind').value, hollow = field('hollow').checked;
+        field('fill').disabled = hollow;
+        field('corners').hidden = kind!=='rect';
+        for (const name of ['stroke','radius']) {
+          const input = field(name);
+          input.style.setProperty('--p',100*+input.value/+input.max+'%');
+        }
+        txt('ly-shape-width',field('stroke').value+'%');
+        txt('ly-shape-round',field('radius').value+'%');
+        const plan = shapePlan(grid,safeInset(),stickerScale(grid,target.sticker),{
+          kind,w:number('w'),h:number('h'),fill:field('fill').value,ink:field('ink').value,
+          stroke:number('stroke'),radius:number('radius'),hollow
+        });
+        const src = Symbol('forma'), next = layers(plan,src);
+        if (!baseVisible(allLayers())) next.unshift(allLayers()[0]);
+        const piece = Batch.forRow({...target,layers:next},s.batch,row,grid);
+        images.set(src,drawShape(plan,480));
+        try { paintLabel(canvas,grid,{...s,...formatOf(s),...piece},getArt(target)); }
+        finally { images.delete(src); }
+        const size = fmt(plan.width*plan.mm)+' × '+fmt(plan.height*plan.mm)+' mm';
+        txt('ly-shape-info',(plan.fitted?'Reduzida para caber na área segura. ':'')+size+
+          (25.4/plan.mm<300?' · Pode perder nitidez na impressão.':'')+
+          (s.batch?' · Registro '+(row+1)+' da lista.':''));
+        currentPlan = plan;
+        apply.disabled = canvas.hidden = false;
+      } catch (error) {
+        txt('ly-shape-info',error.message||'Confira os ajustes da forma.');
+        apply.disabled = canvas.hidden = true;
+      }
+    }
+    function refresh() {
+      apply.disabled = true;
+      if (!tick) tick=requestAnimationFrame(preview);
+    }
+    function choose() {
+      const ratio = shapes[field('kind').value][1], side = Math.min(grid.w*.6,grid.h*.6*ratio);
+      field('w').value=fmt(limit('size',side));
+      field('h').value=fmt(limit('size',side/ratio));
+      refresh();
+    }
+    field('kind').onchange = choose;
+    for (const name of ['w','h','fill','ink','stroke','radius','hollow','back']) field(name).oninput=refresh;
+    apply.onclick = () => {
+      if (apply.disabled || !currentPlan) return;
+      if (busy || loading || importing || selected()!==target || grid!==L || row!==Batch.index) {
+        txt('ly-shape-info','A arte mudou. Abra Formas novamente.');
+        apply.disabled = true;
+        return;
+      }
+      let png, src, next;
+      try {
+        png = drawShape(currentPlan);
+        src = png.toDataURL('image/png');
+        if (!src.startsWith('data:image/png;base64,')) throw Error('Não foi possível criar a imagem.');
+        if (projectWeight(s.arts)+src.length>60000000) throw Error('Projeto muito grande. Libere espaço antes de adicionar a forma.');
+        next = layers(currentPlan,src);
+      } catch (error) { txt('ly-shape-info',error.message||'Não foi possível criar a forma.'); return; }
+      apply.disabled = true;
+      $('dialog').close();
+      if (!images.has(src)) images.set(src,png);
+      index = position();
+      commit(next);
+      openEditor();
+    };
+    $('dialog').addEventListener('close',()=>{if(tick)cancelAnimationFrame(tick)},{once:true});
+    choose();
+    field('kind').focus();
+  }
   // As guias são elementos da interface. Nunca são pintadas na arte, no PNG ou no PDF.
   let pointer = null;
   const guides = {};
@@ -925,13 +1095,14 @@ const Layers = (() => {
           <button class="outline" id="ly-new" aria-label="Adicionar texto">${icon('text')}Texto</button>
           <button class="outline" id="ly-paste" aria-haspopup="dialog">Colar várias linhas</button>
           <button class="outline" id="ly-upload">${icon('image')}Imagem</button>
+          <button class="outline" id="ly-shapes" aria-haspopup="dialog">${icon('shape')}Formas</button>
+          <button class="outline" id="ly-frames">${icon('frame')}Molduras</button>
           <button class="outline" id="ly-qr">${icon('qr')}QR Code</button>
           <button class="outline" id="ly-barcode" aria-label="Código de barras">${icon('code')}Barras</button>
-          <button class="outline" id="ly-frames">${icon('frame')}Molduras</button>
           <input type="file" hidden id="ly-file" accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif">
         </div>
         <div id="ly-list"></div>
-        <p id="ly-empty">Adicione texto, imagem, código ou moldura. Para começar com o fundo vazio, oculte a imagem de base.</p>
+        <p id="ly-empty">Adicione texto, imagem, forma, código ou moldura. Para começar com o fundo vazio, oculte a imagem de base.</p>
         <details id="ly-tips"><summary>Como usar as camadas</summary>
           <p>Toque no nome para editar. A primeira camada da lista fica na frente. Use as setas para mudar a ordem ou o olho para ocultar.</p>
           <p>Arraste na etiqueta para mover e use dois dedos para redimensionar. Se a camada sair da etiqueta, toque em Centralizar. Para posicionar livremente, desative o encaixe.</p>
@@ -1000,6 +1171,7 @@ const Layers = (() => {
     $('ly-barcode').onclick = () => Codes.open('code128',null,codeTools);
     $('ly-qr-change').onclick = () => Codes.open(current().kind || 'qr',current(),codeTools);
     $('ly-frames').onclick = () => Frames.open();
+    $('ly-shapes').onclick = openShapes;
     initGuides();
     $('ly-share').onclick = shareLayer;
     $('ly-copy').onclick = () => {
@@ -1238,7 +1410,7 @@ const Layers = (() => {
     });
     art.value = s.active;
     $('ly-new').disabled = $('ly-copy').disabled = $('ly-qr').disabled = list.length >= maxLayers;
-    $('ly-frames').disabled = $('ly-barcode').disabled = $('ly-new').disabled;
+    $('ly-shapes').disabled = $('ly-frames').disabled = $('ly-barcode').disabled = $('ly-new').disabled;
     $('ly-upload').disabled = $('ly-new').disabled || loading;
     $('ly-empty').hidden = list.length > 0;
     $('ly-snap-line').hidden = !list.length;
@@ -1318,5 +1490,5 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines};
+  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines,shapePlan,drawShape};
 })();

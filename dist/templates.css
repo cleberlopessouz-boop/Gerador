@@ -15,7 +15,8 @@
 .tpl-grid .tpl-sticker canvas{filter:drop-shadow(0 -2px 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 3px 3px #28174d39)}
 #templateGallery.tpl-party{width:min(740px,96vw)}
 .tpl-party .tpl-body{overflow:auto;overscroll-behavior:contain;padding:6px}
-.party-inputs{display:grid;grid-template-columns:minmax(0,1.5fr) 85px minmax(0,1fr);gap:12px}
+.party-inputs{display:grid;grid-template-columns:minmax(0,1.25fr) 76px 130px minmax(0,1fr);gap:10px}
+#partyAge:disabled{opacity:.5}
 .party-inputs label{min-width:0;font-size:.86rem;color:#545364}
 #partyForm input,#partyForm select{display:block;height:42px;margin:5px 0 0;border:1px solid #dcdce6;background:white;color:var(--ink);border-radius:9px;padding:0 8px;font-size:16px;width:100%;min-width:0}
 .party-toolbar,.party-actions{display:flex;align-items:center;justify-content:space-between;gap:9px}
@@ -42,7 +43,8 @@
  .tpl-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 5px}
  .tpl-filters button{padding:0 4px;font-size:.81rem;min-height:38px}
  .tpl-filters button:last-child{grid-column:span 2}
- .party-inputs{grid-template-columns:minmax(0,1fr) 80px;gap:8px}
+ .party-inputs{grid-template-columns:minmax(0,1fr) minmax(129px,1.25fr);gap:8px}
+ .party-inputs label:first-child{grid-column:1/-1}
  .party-inputs label:last-child{grid-column:1/-1}
  #partyParts{gap:6px}
  #partyParts .tpl-art{height:clamp(75px,24vw,112px);padding:6px}

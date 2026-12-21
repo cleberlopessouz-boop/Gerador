@@ -455,8 +455,123 @@ const Templates = (() => {
     {name:'Arco-íris',bg:'#fff1e2',ink:'#7d3552',line:'#cc7254',accent:'#e59529'},
     {name:'Espaço',bg:'#1d2856',ink:'#fffbea',line:'#9d9bf8',accent:'#ffce64'},
     {name:'Jardim',bg:'#fff5ef',ink:'#863d57',line:'#de777b',accent:'#458364'},
-    {name:'Fundo do mar',bg:'#def8f8',ink:'#17496d',line:'#009592',accent:'#df684c'}
+    {name:'Fundo do mar',bg:'#def8f8',ink:'#17496d',line:'#009592',accent:'#df684c'},
+    {name:'Dinossauro',bg:'#fff6d7',ink:'#134738',line:'#429061',accent:'#e47438',draw:dinosaur},
+    {name:'Borboletas',bg:'#fff0fb',ink:'#632c69',line:'#a05ab6',accent:'#cc842b',draw:butterflies},
+    {name:'Futebol',bg:'#073e38',ink:'#f5ffe7',line:'#62daac',accent:'#ffe354',draw:football},
+    {name:'Balão de ar quente',bg:'#dff4ff',ink:'#1f4569',line:'#5298b9',accent:'#de5745',draw:balloon}
   ];
+  const partyThemes=Object.freeze(themes.map(t=>t.name));
+
+  function dinosaur(c,small){
+    const dark='#165347',back='#288666',green='#5eb953';
+    // Sol e folhas atrás da cauda.
+    circle(c,-8.3,-6,5.8,'#ffce4b');
+    if(!small)path(c,'M-14 -6 L-2.6 -6 M-13.4 -4.4 L-3.2 -4.4','#fff6d7',.5);
+    for(const [x,y,a,k,col] of [[-12,10,-1,9,back],[-13,9,-.38,7,'#7da635'],[10,10,.85,9,back],[11,10,.15,6,'#83b537']]){
+      leaf(c,x,y,a,k,col);
+    }
+    path(c,'M-17 11 Q-13 9 0 9 Q14 9 17 11 Q15 12.5 0 12.5 Q-14 12.5 -17 11','#b8ce81');
+    for(const x of [-5,4])box(c,x,5,4.5,6,1.2,back);
+    path(c,'M-13 2 Q-13 -3 -10 -.6 Q-10 -5 -6 -2 Q-4 -7 -2 -3 Q1 -6 2 -3 Q-1 -7 4 -7 Q1 -11 7 -11 L1 2Z','#ec7436');
+    path(c,'M-18 -1 Q-14 1 -11 -.4 Q-6 -4 -2 -2.6 Q2 -1 3 -7 C4 -14 13 -14 14 -9 C20 -9 19 -3 15 -2.6 Q12 -2 9 -3 C9 2 11 6 5 8.4 Q-3 11 -10 7 Q-16 5 -18 -1',green);
+    path(c,'M9 -3 Q9 0 9 3 Q9 10 -.5 9 Q4 8 5.8 3 Q7 -1 6 -4Z','#d6eb78');
+    for(const x of [-9.5,.3]){
+      box(c,x,4,4.6,7.8,1.3,green);
+      for(const dx of [1.3,2.8])box(c,x+dx,10.6,.9,1.2,.4,'#e6f692');
+    }
+    for(const [x,y,r] of [[-9,2,1.3],[-5.8,.3,1.1],[-3.1,2,1.5],[-.2,.5,.8]])circle(c,x,y,r,back);
+    circle(c,8.3,-8.1,1.12,dark);circle(c,8.6,-8.55,.35,'#fff');
+    circle(c,15.8,-6.8,.45,dark);circle(c,7.4,-5.35,1.23,'#f8a071');
+    path(c,'M10 -5.5 Q12.6 -3.2 15 -5.3',dark,.64);
+  }
+  function butterflies(c,small){
+    const plum='#652e83',pink='#e64c87',gold='#ffb549';
+    for(const sign of [-1,1]){
+      c.save();c.scale(sign,1);
+      path(c,'M.5 -1 C8 -4 16 -3 12 5 C11 7 10 6 9.7 8 Q9.5 11 6 10.5 Q2 14 .5 2Z',plum);
+      path(c,'M1 1 C10 -4 15 0 9 5 Q4 14 1 1','#aa79e3');
+      path(c,'M2 2 Q10 -1 7 3 Q5 6 2 2',gold);
+      circle(c,7.6,8,1,'#fff4cd');circle(c,10.6,4.8,.7,'#fff4cd');
+      path(c,'M0 1 C5 -10 19 -17 17 -8 C16 -5 19 -2 14 0 Q12 4 1 1Z',plum);
+      path(c,'M1 .4 C4 -5 16 -15 15 -8 C14 -4 17 3 1 .4',pink);
+      path(c,'M2 -.3 Q12 -11 12 -7 Q13 -4 2 -.3 M3 .1 Q12 -4 12 -.9 Q12 .7 3 .1','#ffbd84');
+      for(const [x,y,r] of [[13,-10.4,.79],[15.9,-7.9,.69],[15.8,-4.9,.82],[14.4,-2.4,.6]])circle(c,x,y,r,'#fff2cf');
+      path(c,'M0 -3 Q1.1 -9 4.2 -9',plum,.55);circle(c,4.2,-9,.82,plum);
+      c.restore();
+    }
+    box(c,-1.09,-3.4,2.18,10,1.09,plum);circle(c,0,-3.9,1.5,plum);
+    if(!small)for(const y of [-1.4,.9,3.2])circle(c,0,y,.43,'#fff2cf');
+  }
+  function football(c,small){
+    const navy='#122641';
+    for(const [x,y,w,color] of [[-16,-6,11,'#ffe354'],[-19,-1,14,'#fff'],[-15,4,11,'#62daac']])
+      box(c,x,y,w,2,1,color);
+    c.translate(3,0);c.rotate(.25);
+    circle(c,0,0,12.8,'#62daac');circle(c,0,0,12,'#fff');
+    c.beginPath();c.arc(0,0,12,0,Math.PI*2);c.clip();
+    path(c,'M-12 3 Q3 12 11 -6 L14 11 L0 14 L-11 10','#b9dce5');
+    path(c,'M0 -4.45 L4.23 -1.38 L2.61 3.6 L-2.61 3.6 L-4.23 -1.38Z',navy);
+    for(let i=0;i<5;i++){
+      path(c,'M0 -4 L0 -8.4 M-3.6 -10.2 L-7.1 -9.6 M3.6 -10.2 L7.1 -9.6',navy,small ? .68 : .49);
+      path(c,'M0 -7.8 L3.85 -10 L3 -13 L-3 -13 L-3.85 -10Z',navy);
+      c.rotate(Math.PI*2/5);
+    }
+  }
+  function cloud(c,x,y,k){
+    c.save();c.translate(x,y);c.scale(k,k);
+    path(c,'M-6 2 Q-8 -1 -4 -1 C-3 -6 3 -5 3 -2 Q6 -2 6 0 Q9 0 7 2Z','#fff');
+    c.restore();
+  }
+  function balloon(c,small){
+    const rope='#884331',red='#e85144',gold='#ffbe41';
+    circle(c,-11.5,-7.7,3.7,gold);
+    cloud(c,12,-5,.92);cloud(c,-12,-2,1.05);
+    path(c,'M-3 5 L-2 10 H2 L3 5',rope,.62);
+    box(c,-2.45,9.4,4.9,4,1,rope);box(c,-2.8,9,5.6,1.65,.5,'#d98a3a');
+    path(c,'M-3 6 C-16 -5 -8.6 -14 0 -14 C8.6 -14 16 -5 3 6Z',red);
+    path(c,'M-2 6 C-12 -8 -4 -14 0 -14 C4 -14 12 -8 2 6Z','#fff3ca');
+    path(c,'M-1 6 Q-4 -9 0 -14 Q4 -9 1 6Z',gold);
+    path(c,'M-9 -3 Q-7 1 -5.6 -1 Q-3 2 0 .1 Q3 2 5.6 -1 Q7 1 9 -3',rope,.49);
+    for(const [x,y] of [[-5.6,-.9],[0,0],[5.6,-.9]])circle(c,x,y,.8,'#12888c');
+    box(c,-3.55,5.05,7.1,1.7,.7,'#12888c');
+    if(!small)cloud(c,11,6,.84);
+  }
+
+  // O topo e o adesivo reservam a metade inferior ao nome e à idade.
+  // Na tag a ilustração fica na coluna sob o furo, à esquerda do texto.
+  function partyArt(c,t,part){
+    const tag=part==='tag',small=part!=='top';
+    c.save();c.lineJoin='round';c.lineCap='round';
+    if(!tag){
+      oval(c,46.4,46.4,t.line,1);
+      c.setLineDash(t.draw===football?[6,3]:[.2,3.4]);
+      oval(c,43.6,43.6,t.line,1.08);c.setLineDash([]);
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);
+        if(t.draw===dinosaur){
+          leaf(c,22,26,.9,8,t.line);leaf(c,22,26,1.62,5.5,'#7da635');
+          sparkle(c,30,-12,2.6,t.accent);
+        }else if(t.draw===butterflies){
+          sparkle(c,29,-12,2.6,t.accent);sparkle(c,27,-21,1.5,t.accent);
+          c.translate(26,23);c.rotate(.55);
+          path(c,'M0 .7 C-2 -5 -8 -4 -2 0 Q-5 4 0 1 Q5 4 2 0 C8 -4 2 -5 0 .7','#e64c87');
+          path(c,'M0 -1 V2',t.ink,.84);
+        }else if(t.draw===football){
+          path(c,'M21 23 H30 M21 26.5 H26',t.accent,1.35);
+          path(c,'M31 -21 L26 -12 H30 L28 -6 L35 -15 H31Z',t.accent);
+        }else{
+          cloud(c,25,24,.85);
+          path(c,'M24 -15 Q27 -15 28 -12 Q29 -15 32 -15',t.ink,.85);
+        }
+        c.restore();
+      }
+    }
+    const k=tag ? .4 : t.draw===balloon ? 1.27 : 1.38;
+    c.translate(tag?-16:0,tag?1:-19);c.scale(k,k);
+    t.draw(c,small);
+    c.restore();
+  }
   function motif(c,x,y,scale,id){
     c.save();c.translate(x,y);c.scale(scale,scale);
     if(id===0){
@@ -479,25 +594,36 @@ const Templates = (() => {
     }
     c.restore();
   }
-  function partyParts({name,age,theme,qty}){
+  function ageLabel(age,months=false){
+    if(!Number.isInteger(age)||age<1||age>120)throw Error('Use uma idade inteira de 1 a 120.');
+    return age+(months?age===1?' mês':' meses':age===1?' ano':' anos');
+  }
+  function partyParts({name,age,theme,qty,unit='years'}){
     const t=themes[theme];
     name=name.trim();
     if(!name||name.length>28)throw Error('Digite um nome de até 28 caracteres.');
-    if(!Number.isInteger(age)||age<1||age>120)throw Error('Use uma idade entre 1 e 120 anos.');
+    if(!['years','months','hide'].includes(unit))throw Error('Escolha como mostrar a idade.');
     if(!Number.isInteger(theme)||!t)throw Error('Escolha o tema do kit.');
     if(!Array.isArray(qty)||qty.length!==3||!qty.every(n=>Number.isInteger(n)&&n>=0&&n<=100)||!qty.some(Boolean))
       throw Error('Escolha de 0 a 100 cópias por peça e mantenha pelo menos uma.');
-    const ageText=age+(age===1?' ano':' anos');
+    const ageText=ageLabel(age,unit==='months');
     const width=surface(1,1).getContext('2d');
+    width.font='700 100px DM, Arial, sans-serif';
+    const ageWidth=Math.max(1,width.measureText(ageText).width)/100;
+    const ageLine=(size,maxWidth,y,x=0)=>{
+      const fit=unit==='months'?+Math.min(size,maxWidth/ageWidth).toFixed(2):size;
+      return {...text(ageText,fit,t.ink,y,x),hidden:unit==='hide'};
+    };
     width.font='700 100px Fredoka, Arial, sans-serif';
     const natural=Math.max(1,width.measureText(name).width)/100;
     const title=(size,maxW,y,x=0)=>lettering('Fredoka',name,+Math.min(size,maxW/natural).toFixed(2),t.ink,y,x);
     const round=(label,d,amount)=>{
       const k=d/100;
-      return {name:label,qty:amount,w:d,h:d,bg:t.bg,shape:'circle',radius:0,color:t.line,
-        layers:[text(ageText,8*k,t.ink,25*k),title(14*k,73*k,9*k)],
+      return {name:label,theme,qty:amount,w:d,h:d,bg:t.bg,shape:'circle',radius:0,color:t.line,
+        layers:[ageLine(8*k,29*k,25*k),title(14*k,73*k,9*k)],
         draw(c){
           c.scale(k,k);
+          if(t.draw)return partyArt(c,t,d===100?'top':'sticker');
           oval(c,46.4,46.4,t.line,.75);
           for(let i=0;i<62;i++)circle(c,43.2*Math.cos(2*i*Math.PI/62),43.2*Math.sin(2*i*Math.PI/62),.59,t.line);
           motif(c,0,-16,1.25,theme);
@@ -509,12 +635,13 @@ const Templates = (() => {
     };
     return [
       round('Topo de bolo',100,qty[0]),round('Adesivo',38,qty[1]),
-      {name:'Tag de lembrança',qty:qty[2],w:55,h:32,shape:'rect',radius:3.5,bg:t.bg,color:t.line,
-       layers:[text('COM CARINHO',2.6,t.ink,-7,8),text(ageText,2.95,t.ink,7,8),title(5.8,30,.1,8)],
+      {name:'Tag de lembrança',theme,qty:qty[2],w:55,h:32,shape:'rect',radius:3.5,bg:t.bg,color:t.line,
+       layers:[text('COM CARINHO',2.6,t.ink,-7,8),ageLine(2.95,29,7,8),title(5.8,30,.1,8)],
        draw(c){
          frame(c,51,28,2.7,t.line,.35);
          circle(c,-16,-9,1.6,t.line);circle(c,-16,-9,1,t.bg);
-         motif(c,-16,1,.45,theme);
+         if(t.draw)partyArt(c,t,'tag');
+         else motif(c,-16,1,.45,theme);
          sparkle(c,-16,9,1.6,t.accent);
        }}
     ];
@@ -547,6 +674,7 @@ const Templates = (() => {
     panel.innerHTML='<form id="partyForm">'+
       '<div class="party-inputs"><label>Nome<input id="partyName" maxlength="28" value="Helena" required autocomplete="off"></label>'+
       '<label>Idade<input id="partyAge" type="number" inputmode="numeric" value="5" min="1" max="120" required></label>'+
+      '<label>Mostrar idade<select id="partyUnit"><option value="years">Em anos</option><option value="months">Em meses</option><option value="hide">Sem idade</option></select></label>'+
       '<label>Tema<select id="partyTheme"></select></label></div>'+
       '<div class="party-toolbar"><strong>Quantidade por peça</strong><button class="link" type="button" id="partySingle">Uma de cada</button></div>'+
       '<div id="partyParts"></div>'+
@@ -554,7 +682,7 @@ const Templates = (() => {
       '<div class="party-actions"><button type="button" class="outline" id="partyBack">Modelos</button>'+
       '<button class="primary" type="submit" id="partyCreate" disabled>Criar kit</button></div></form>';
     const field=selector=>panel.querySelector(selector);
-    const name=field('#partyName'),age=field('#partyAge'),theme=field('#partyTheme');
+    const name=field('#partyName'),age=field('#partyAge'),unit=field('#partyUnit'),theme=field('#partyTheme');
     const list=field('#partyParts'),form=field('#partyForm'),status=field('#partyStatus'),apply=field('#partyCreate');
     themes.forEach((t,i)=>theme.add(new Option(t.name,i)));
     const defaults=partyParts({name:'Helena',age:5,theme:0,qty:[1,6,6]});
@@ -575,11 +703,13 @@ const Templates = (() => {
       clearTimeout(timer);
       apply.disabled=true;parts=null;
       try{
-        const values={name:name.value,age:+age.value,theme:+theme.value,qty:qty.map(input=>input.value===''?NaN:+input.value)};
+        age.disabled=unit.value==='hide';
+        const values={name:name.value,age:age.disabled&&(!Number.isInteger(+age.value)||+age.value<1||+age.value>120)?1:+age.value,
+          unit:unit.value,theme:+theme.value,qty:qty.map(input=>input.value===''?NaN:+input.value)};
         const current=partyParts(values);
         const grid=layout(kitProject(current,name.value,false));
         if(grid.error)throw Error(grid.error);
-        const signature=JSON.stringify([values.name,values.age,values.theme]);
+        const signature=JSON.stringify([values.name,values.age,values.theme,values.unit]);
         current.forEach((d,i)=>{
           const card=list.children[i];
           if(last!==signature)card.firstChild.replaceChildren(preview(d));
@@ -719,5 +849,5 @@ const Templates = (() => {
     const names=['Geleia caseira','Casa de chá','Sol de bolso'];
     return names.map(name=>designs.find(d=>d.name===name)).filter(Boolean).map(preview);
   }
-  return {open,party:()=>party(),partyParts,kitProject,featured};
+  return {open,party:()=>party(),partyThemes,partyParts,ageLabel,kitProject,featured};
 })();

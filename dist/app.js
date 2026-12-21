@@ -251,6 +251,8 @@ function sync(){
  $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
  $('reprintOpen').disabled=busy||importing||!ready();
  $('fillOpen').hidden=!s.mixed;
+ $('editKitBar').hidden=!PartyEdit.items(s).length;
+ $('partyEdit').disabled=busy||importing||!ready();
  $('fillOpen').disabled=busy||importing||!!L.error;
  loadPieces();
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
@@ -651,6 +653,7 @@ Inspect.init();
 $('reviewLabels').onclick=Records.open;
 Finder.init();
 $('fillOpen').onclick=Fill.open;
+$('partyEdit').onclick=PartyEdit.open;
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

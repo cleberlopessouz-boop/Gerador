@@ -26,6 +26,15 @@
 .reviewFind.reviewSort{grid-template-columns:minmax(0,1.5fr) minmax(138px,1fr);margin-top:9px}
 .reviewSort label{min-width:0;color:var(--muted);font-size:.82rem}
 .reviewSort select{margin-top:4px;display:block;text-overflow:ellipsis;color:var(--ink)}
+#reviewDuplicates{margin-top:10px;border:1px solid var(--edge);border-radius:10px;padding:0 9px}
+#reviewDuplicates summary{font-size:.85rem;overflow-wrap:anywhere}
+#dupeCount{display:inline-block;padding:2px 6px;font-size:.79rem;border-radius:7px;background:var(--pale);color:var(--brand)}
+#reviewDuplicates label{font-size:.85rem;color:var(--muted)}
+#dupeColumn{display:block;width:100%;min-width:0;margin:4px 0 8px;border:1px solid var(--edge);border-radius:8px;min-height:42px;background:var(--panel,#fff);color:var(--ink);padding:7px;font-size:1rem;text-overflow:ellipsis}
+#body #dupeStatus{font-weight:700;color:var(--ink)}
+.dupeActions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+#body #reviewDuplicates button{flex:1 1 auto;white-space:normal;min-height:42px;height:auto;padding-block:6px;color:var(--brand)}
+#reviewTable .dupeTag{display:block;margin:-4px 3px 5px;background:var(--pale);border-radius:6px;font-size:.72rem;color:var(--brand);white-space:nowrap;padding:2px 5px}
 #reviewTable [aria-sort]{color:var(--brand);background:var(--pale)}
 #reviewTable [aria-sort=ascending]::after{content:" ↑"}
 #reviewTable [aria-sort=descending]::after{content:" ↓"}

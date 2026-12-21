@@ -260,7 +260,64 @@ const Batch=(()=>{
   const all=$('batchAll'),none=$('batchNone'),only=$('batchOnly'),notice=$('reviewNotice');
   const pageSize=8,fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const sort=$('batchSort'),direction=$('batchDirection'),orderInfo=$('reviewOrder'),reorder=$('reviewReorder');
+  const compare=$('dupeColumn'),keep=$('dupeKeep'),undo=$('dupeUndo');
+  const badges=new Map();
+  let keys,groups,previousMarks;
   let data,indices,ordered,marked,encoded,hits=[],offset=0;
+  // Preserve acentos, caixa e zeros de códigos. A linha inteira também considera
+  // quantidade e colunas que não foram mapeadas para a arte.
+  function rowKey(i){
+   const row=data.rows[i];
+   return (compare.value===''?JSON.stringify(row):row[compare.value]).normalize('NFC');
+  }
+  function groupRows(edited){
+   if(edited===undefined)keys=indices.map(rowKey);
+   else keys[edited]=rowKey(edited);
+   const rowsByKey=new Map();
+   for(const i of indices){
+    const key=keys[i];
+    if(!key)continue;
+    if(!rowsByKey.has(key))rowsByKey.set(key,[]);
+    rowsByKey.get(key).push(i);
+   }
+   groups=new Map();
+   let n=0;
+   for(const rows of rowsByKey.values())if(rows.length>1){
+    n++;
+    for(const i of rows)groups.set(i,n);
+   }
+   txt('dupeCount',n+(n===1?' grupo':' grupos'));
+   txt('dupeRule',(compare.value===''?'Compara todas as colunas, inclusive a quantidade.':
+    'Compara só a coluna escolhida e ignora células vazias. Os outros dados podem ser diferentes.')+
+    ' Maiúsculas, acentos e zeros à esquerda contam.');
+  }
+  function badge(i){
+   const {tag,check}=badges.get(i),group=groups.get(i);
+   tag.hidden=!group;
+   tag.textContent=group?'Grupo '+group:'';
+   check.setAttribute('aria-label','Incluir registro '+(i+1)+(group?', grupo '+group:''));
+  }
+  // Use toda a busca na ordem da impressão, nunca apenas a página atual.
+  function extras(){
+   const seen=new Set(),skip=new Set();
+   for(const i of hits){
+    const group=groups.get(i);
+    if(!group||!marked.has(i))continue;
+    if(seen.has(group))skip.add(i);else seen.add(group);
+   }
+   return skip;
+  }
+  function dupeStatus(){
+   const count=extras().size;
+   keep.disabled=!count||!reorder.hidden;
+   undo.hidden=!previousMarks;
+   const changed=previousMarks?previousMarks.size-marked.size:0;
+   txt('dupeStatus',!reorder.hidden?'Atualize a tabela para conferir os resultados.':
+    !groups.size?'Nenhum registro repetido na lista.':
+    count?'A seleção vai desmarcar '+count+(count===1?' registro.':' registros.'):
+    changed?changed+(changed===1?' registro desmarcado.':' registros desmarcados.'):
+    'Não há dois marcados do mesmo grupo nos resultados.');
+  }
   function updateOrder(){
    direction.disabled=orderInfo.hidden=sort.value==='';
    if(direction.disabled)direction.value='asc';
@@ -274,6 +331,10 @@ const Batch=(()=>{
    const sorted=!!sort.value;
    data=parsed;indices=data.rows.map((_,i)=>i);marked=new Set(indices);
    encoded=null;offset=0;mode.value=search.value='';
+   previousMarks=null;badges.clear();
+   compare.replaceChildren();compare.add(new Option('Linha inteira',''));
+   data.headers.forEach((header,i)=>compare.add(new Option('Coluna · '+header,String(i))));
+   compare.value='';groupRows();
    sort.replaceChildren();sort.add(new Option('Ordem original',''));
    data.headers.forEach((header,i)=>sort.add(new Option(header,String(i))));
    sort.value='';updateOrder();
@@ -284,7 +345,8 @@ const Batch=(()=>{
   function matches(){
    const terms=fold(search.value.trim()).split(/\s+/);
    return ordered.filter(i=>{
-    if(mode.value&&marked.has(i)!==(mode.value==='yes'))return false;
+    if(mode.value==='duplicates'&&!groups.has(i))return false;
+    if(mode.value==='yes'&&!marked.has(i)||mode.value==='no'&&marked.has(i))return false;
     if(!terms[0])return true;
     const text=fold(data.rows[i].join(' '));
     return terms.every(word=>text.includes(word));
@@ -294,6 +356,7 @@ const Batch=(()=>{
    const count=marked.size,total=indices.length;
    txt('reviewCount',count+' de '+total);
    all.disabled=count===total;none.disabled=!count;
+   if(box.open)dupeStatus();
    notice.hidden=!previous;
    if(previous)notice.textContent=count<total?'Ao atualizar, os registros desmarcados sairão deste projeto. O arquivo original não muda.':
     count<previous.rows.length?'A nova lista tem menos registros. Ao atualizar, ela substituirá a lista deste projeto. O arquivo original não muda.':
@@ -305,18 +368,21 @@ const Batch=(()=>{
    data.rows[i][j]=input.value.trim().replace(/[\n\t]+/g,' ');
    encoded[i+1]=csvLine(data.rows[i]);
    area.value=encoded.join('\n');
-   if(sort.value===String(j)){
-    const before=ordered;
-    updateOrder();
-    // Atualize a prévia sem mover linhas sob o dedo ou perder o foco da célula.
-    if(before.some((id,pos)=>ordered[pos]!==id))reorder.hidden=false;
+   if(sort.value===String(j))updateOrder();
+   if(compare.value===''||compare.value===String(j)){
+    groupRows(i);
+    for(const id of badges.keys())badge(id);
    }
+   // Mantenha o foco da célula até a pessoa pedir para atualizar a tabela.
+   const current=matches();
+   reorder.hidden=current.length===hits.length&&current.every((id,pos)=>hits[pos]===id);
    configure();
   }
   function draw(){
    if(!data||!box.open)return;
    reorder.hidden=true;
    hits=matches();
+   dupeStatus();badges.clear();
    const n=hits.length;
    offset=Math.min(Math.max(0,offset),Math.max(0,Math.floor((n-1)/pageSize)*pageSize));
    const end=Math.min(n,offset+pageSize);
@@ -334,13 +400,16 @@ const Batch=(()=>{
     const tr=document.createElement('tr'),th=document.createElement('th'),label=document.createElement('label');
     const check=document.createElement('input'),number=document.createElement('span');
     th.scope='row';check.type='checkbox';check.checked=marked.has(i);number.textContent=i+1;
-    check.setAttribute('aria-label','Incluir registro '+(i+1));
+    const tag=document.createElement('small');
+    tag.className='dupeTag';
+    badges.set(i,{tag,check});badge(i);
     check.onchange=()=>{
+     previousMarks=null;
      if(check.checked)marked.add(i);else marked.delete(i);
-     if(mode.value)draw();
+     if(mode.value==='yes'||mode.value==='no')draw();
      configure();
     };
-    label.append(check,number);th.append(label);tr.append(th);
+    label.append(check,number);th.append(label,tag);tr.append(th);
     for(const [j,value] of data.rows[i].entries()){
      const cell=document.createElement('td'),input=document.createElement('input');
      input.type='text';input.value=value;input.spellcheck=false;
@@ -353,10 +422,23 @@ const Batch=(()=>{
    }
    $('reviewScroll').scrollTop=0;
   }
-  function choose(rows){
-   marked=new Set(rows);offset=0;draw();configure();
+  function choose(rows,restore=null){
+   previousMarks=restore;marked=new Set(rows);offset=0;draw();configure();
   }
   box.ontoggle=draw;
+  compare.onchange=()=>{offset=0;groupRows();draw()};
+  keep.onclick=()=>{
+   if(keep.disabled)return;
+   const skip=extras();
+   if(!skip.size)return;
+   choose([...marked].filter(i=>!skip.has(i)),marked);
+   undo.focus();
+  };
+  undo.onclick=()=>{
+   if(!previousMarks)return;
+   choose(previousMarks);
+   (keep.disabled?compare:keep).focus();
+  };
   sort.onchange=direction.onchange=()=>{offset=0;updateOrder();draw();configure()};
   reorder.onclick=()=>{draw();sort.focus()};
   all.onclick=()=>choose(indices);none.onclick=()=>choose([]);
@@ -380,14 +462,20 @@ const Batch=(()=>{
    '<textarea id="rawCSV" spellcheck="false" maxlength="2000000" aria-label="Dados da planilha" placeholder="Nome;Turma;Quantidade&#10;Ana Lima;3º A;2"></textarea>'+
    '<div id="mapBatch" hidden><details id="batchReview"><summary>Revisar registros <strong id="reviewCount"></strong></summary>'+
    '<div class="reviewFind"><input type="search" id="batchSearch" maxlength="120" placeholder="Buscar na lista" aria-label="Buscar em todas as colunas">'+
-   '<select id="batchFilter" aria-label="Mostrar registros"><option value="">Todos</option><option value="yes">Marcados</option><option value="no">Desmarcados</option></select></div>'+
+   '<select id="batchFilter" aria-label="Mostrar registros"><option value="">Todos</option><option value="yes">Marcados</option><option value="no">Desmarcados</option><option value="duplicates">Repetidos</option></select></div>'+
    '<div class="reviewFind reviewSort"><label>Ordenar por<select id="batchSort"></select></label>'+
    '<label>Sentido<select id="batchDirection" aria-label="Sentido da ordenação" disabled><option value="asc">Crescente</option><option value="desc">Decrescente</option></select></label></div>'+
+   '<details id="reviewDuplicates"><summary>Registros repetidos <strong id="dupeCount"></strong></summary>'+
+   '<label for="dupeColumn">Comparar por</label><select id="dupeColumn" aria-describedby="dupeRule"></select>'+
+   '<p id="dupeRule"></p><p id="dupeScope">Em cada grupo, fica o primeiro marcado na ordem atual. Vale para todas as páginas dos resultados. Não soma quantidades nem altera a planilha original.</p>'+
+   '<p id="dupeStatus" role="status"></p><div class="dupeActions">'+
+   '<button id="dupeKeep" class="outline" aria-describedby="dupeScope dupeStatus" disabled>Manter 1 por grupo</button>'+
+   '<button id="dupeUndo" class="link" hidden>Desfazer seleção</button></div></details>'+
    '<div class="reviewActions"><button id="batchAll" class="link">Marcar todos</button><button id="batchNone" class="link">Limpar seleção</button>'+
    '<button id="batchOnly" class="outline" hidden>Marcar só os resultados</button></div>'+
    '<p>Toque para editar e deslize para ver as colunas. Os números indicam os registros de origem. A busca só filtra a tela. A ordem vale para todos os marcados na impressão.</p>'+
    '<div id="reviewScroll"><table id="reviewTable" aria-label="Registros da planilha"><thead><tr id="reviewHead"></tr></thead><tbody id="reviewRows"></tbody></table></div>'+
-   '<button id="reviewReorder" class="outline" hidden>Atualizar ordem da tabela</button>'+
+   '<button id="reviewReorder" class="outline" hidden>Atualizar tabela</button>'+
    '<div class="reviewNav"><button id="reviewPrev" class="outline" aria-label="Registros anteriores">‹</button>'+
    '<span id="reviewRange" role="status"></span><button id="reviewNext" class="outline" aria-label="Próximos registros">›</button></div></details>'+
    '<p id="reviewReset" role="status" hidden></p><p id="reviewOrder" role="status" hidden></p>'+

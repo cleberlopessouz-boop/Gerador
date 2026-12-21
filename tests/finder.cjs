@@ -87,6 +87,7 @@ test('Busca local por finalidade e sinônimos, sem acentos, sem executar nada ao
     ['onde fica o qr code?','Criar QR Code'],['dia','Numerar ou gerar datas'],['DPI','Verificar impressão'],
     ['codigo de barras','Criar código de barras'],['mudar cor de fundo','Escolher cor de fundo'],
     ['colar linhas','Colar várias linhas de texto'],['comparar pacotes','Calcular custos'],
+    ['estrela','Adicionar formas'],['mudar idade','Personalizar kit de festa'],
     ['preços','Calcular custos'],['salvar pdf','Baixar PDF para imprimir']
   ])assert.equal(h.query(term)[0],title,term);
   assert.equal(h.query('nadaencontrado').length,0);
@@ -153,7 +154,7 @@ test('Todas as rotas têm destino no editor e só janelas seguras são acionadas
     assert.equal(h.dialog.open,false);
     assert.deepEqual(h.messages,[],routes[i]);
   }
-  const allowed=new Set(['menu','modelsMenu','openData','seriesMenu','eraseImage','costOpen','reprintOpen',
+  const allowed=new Set(['menu','modelsMenu','openData','seriesMenu','eraseImage','costOpen','reprintOpen','partyEdit','ly-shapes',
     'offlineHelp','ly-qr','ly-barcode','ly-paste','editImage','copyStyle','reviewLabels','batchExport','paletteOpen',
     'framesOpen','presetOpen','firstCell','compare','checkQuality','adjustByProof','rangeOpen','pngMenu',
     'svgMenu','previewMenu','partyMenu','replaceMenu','libraryMenu','rename','licenseInfo','help','fillOpen']);

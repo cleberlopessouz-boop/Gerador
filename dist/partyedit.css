@@ -1,0 +1,23 @@
+#editKitBar{padding:10px 15px;background:var(--soft);border-bottom:1px solid var(--edge)}
+#partyEdit{width:100%;color:var(--brand);border-color:var(--brand);font-size:.92rem}
+#dialog:has(.kitEdit){max-height:95vh;max-height:95dvh;overflow-y:auto;overscroll-behavior:contain}
+.kitEdit>label,.keAge label{display:grid;gap:5px;font-size:.9rem;font-weight:700;min-width:0}
+.kitEdit>label{margin-top:12px}
+.keAge{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:10px}
+.kitEdit :is(select,input:not([type=checkbox])){width:100%;font-size:16px;min-width:0;padding:0 9px;height:43px;background:var(--soft);border:1px solid var(--edge);border-radius:10px;font-weight:400}
+#keAge:disabled{opacity:.45}
+#body .kitEdit p{font-size:.88rem;margin:10px 0}
+#kePieces{display:grid;gap:6px}
+#kePieces label{display:grid;grid-template-columns:22px minmax(52px,25%) minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:1px solid var(--edge);border-radius:12px;cursor:pointer}
+#kePieces .keChosen{background:var(--pale);border-color:var(--brand)}
+#kePieces input{margin:0;width:19px;height:19px;accent-color:var(--brand)}
+#kePieces span{font-size:.9rem;overflow-wrap:anywhere}
+#kePieces small{display:block;margin-top:3px;line-height:1.35;color:var(--muted);font-size:.82rem}
+#kePieces canvas{width:100%;height:78px;object-fit:contain;filter:drop-shadow(0 1px 2px #1a1d2c18)}
+#body #keApply{margin-top:2px}
+#body #keInfo{color:var(--ink);font-weight:700}
+@media(max-width:405px){
+ #dialog:has(.kitEdit){padding:15px;width:min(95vw,380px)}
+ #kePieces label{padding:7px;gap:6px}
+ #kePieces canvas{height:64px}
+}

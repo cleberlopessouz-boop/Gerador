@@ -17,6 +17,7 @@ const Finder=(()=>{
     ['Organizar camadas','layers','Como usar as camadas','ly-tips','sobrepor mover ordenar esconder alinhamento alinhar travar copiar logo camadas'],
     ['Adicionar texto','layers','Texto','ly-new','escrever letras frase nome fonte curva curvado arco negrito sombra contorno contraste'],
     ['Colar várias linhas de texto','layers','Colar várias linhas','ly-paste','endereço destinatário remetente parágrafo múltiplos textos','open'],
+    ['Adicionar formas','layers','Formas','ly-shapes','retângulo círculo oval quadrado coração estrela faixa geometria fundo cor contorno','open'],
     ['Adicionar imagem por cima','layers','Imagem','ly-upload','sobrepor logotipo logo marca d água foto'],
     ['Criar QR Code','layers','QR Code','ly-qr','qrcode código qr link endereço wifi wi fi whatsapp site contato','open'],
     ['Criar código de barras','layers','Barras','ly-barcode','ean ean13 code 128 code128 produto','open'],
@@ -57,6 +58,7 @@ const Finder=(()=>{
     ['Exportar SVG','menu','Exportar SVG','svgMenu','baixar vetor vetorial corte','open'],
     ['Simular aplicação','menu','Simular aplicação','previewMenu','ver produto mockup prévia','open'],
     ['Criar kit de festa','menu','Kit de festa','partyMenu','aniversário lembrancinha','open'],
+    ['Personalizar kit de festa','image','Personalizar kit','partyEdit','nome idade mudar trocar meses mesversário aniversariante ocultar anos bebê','open'],
     ['Localizar e substituir','menu','Localizar e substituir','replaceMenu','buscar encontrar trocar palavra nome texto','open'],
     ['Meus projetos e backups','menu','Meus projetos','libraryMenu','biblioteca favoritos recentes duplicar salvar automático backup parcial restaurar recuperar excluídos lixeira','open'],
     ['Abrir projeto salvo','menu','Abrir projeto','open','importar arquivo matriz json carregar'],
@@ -118,6 +120,7 @@ const Finder=(()=>{
     if(!target||target.disabled||(area!=='menu'&&target.closest('[hidden]'))){
       if(panel)point(document.querySelector('[data-tab="'+area+'"]'));
       const hint=id==='reviewLabels'||id==='batchExport'?'Primeiro, importe uma planilha ou crie uma série.':
+        id==='partyEdit'?'Abra um kit de festa com nome e idade do modelo ou crie um em Imagens.':
         id==='rangeOpen'?'Disponível quando o PDF tem mais de uma página.':
         id==='copyStyle'?'Adicione outra imagem para copiar os ajustes.':'Indisponível na configuração atual.';
       notify(path+'. '+hint);

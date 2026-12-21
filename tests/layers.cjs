@@ -443,6 +443,109 @@ test('A prévia não altera a arte. Adicionar linhas preserva as travas, a base 
   assert.deepEqual(copy(s),before);
 });
 
+const shapeOptions={kind:'rect',w:24,h:16,fill:'#765432',ink:'#abcdef',stroke:4,radius:12,hollow:false};
+function shapeSurface(w,h) {
+  const calls=[];
+  const context={};
+  for(const name of ['translate','scale','beginPath','moveTo','arcTo','ellipse','lineTo','bezierCurveTo','closePath','fill','stroke']){
+    context[name]=(...args)=>calls.push([name,...args]);
+  }
+  return {width:Math.round(w),height:Math.round(h),calls,getContext:()=>context,toDataURL:type=>'data:'+type+';base64,QUJD'};
+}
+test('Seis formas usam caminhos locais fechados com cor, contorno opcional e fundo transparente',()=>{
+  const {Layers}=placementFixture({surface:shapeSurface});
+  const g={w:50,h:50,shape:'rect',radius:0};
+  for(const [kind,command] of Object.entries({rect:'arcTo',oval:'ellipse',heart:'bezierCurveTo',star:'lineTo',ribbon:'lineTo',triangle:'lineTo'})){
+    const plan=Layers.shapePlan(g,1,1,{...shapeOptions,kind});
+    assert.equal(plan.fitted,false);assert.equal(plan.size,24);
+    const canvas=Layers.drawShape(plan),ctx=canvas.getContext('2d');
+    assert.equal(canvas.width,720);assert.equal(canvas.height,480);
+    assert.ok(canvas.calls.some(([name])=>name===command));
+    assert.deepEqual(canvas.calls.slice(-3),[['closePath'],['fill'],['stroke']]);
+    assert.equal(ctx.fillStyle,shapeOptions.fill);assert.equal(ctx.strokeStyle,shapeOptions.ink);
+    assert.equal(ctx.lineWidth,480*.04);
+    const hollow=Layers.drawShape({...plan,hollow:true},420);
+    assert.equal(hollow.width,420);assert.ok(!hollow.calls.some(([name])=>name==='fill'));
+    const solid=Layers.drawShape({...plan,stroke:0});
+    assert.ok(!solid.calls.some(([name])=>name==='stroke'));
+  }
+});
+test('A forma cabe na área segura da etiqueta oval ou arredondada e mantém milímetros com a borda da figurinha',()=>{
+  const {Layers,outsideLabel}=placementFixture();
+  for(const [w,h,shape,radius,factor] of [[28,28,'circle',0,1],[60,22,'circle',0,.8],[30,42,'rect',14,1],[18,15,'rect',3,.4]]){
+    const g={w,h,shape,radius};
+    const plan=Layers.shapePlan(g,2,factor,{...shapeOptions,w:480,h:340});
+    assert.equal(plan.fitted,true);assert.ok(plan.width<=Math.max(384,Math.max(w,h)*30));
+    const x=plan.width*plan.mm/2,y=plan.height*plan.mm/2;
+    assert.equal(outsideLabel(g,x,y,2),false);assert.equal(outsideLabel(g,x/factor,y/factor),false);
+    const small=Layers.shapePlan(g,2,factor,{...shapeOptions,w:4,h:2});
+    assert.equal(small.fitted,false);assert.equal(small.width,384);
+    assert.ok(Math.abs(small.size*factor-4)<.01);
+  }
+  assert.equal(Layers.shapePlan({w:480,h:400,shape:'rect'},1,1,{...shapeOptions,w:430,h:300}).width,2048);
+});
+test('Formas vazias, tamanhos e cores inválidos ou margem impossível são recusados',()=>{
+  const {Layers}=placementFixture(),g={w:20,h:20,shape:'rect',radius:0};
+  for(const patch of [{kind:'test'},{w:0},{h:Infinity},{w:501},{w:NaN},{w:.5,h:60},{ink:'red'},{fill:'<img>'},
+    {stroke:21},{stroke:-1},{radius:51},{hollow:true,stroke:0}]){
+    assert.throws(()=>Layers.shapePlan(g,1,1,{...shapeOptions,...patch}));
+  }
+  assert.throws(()=>Layers.shapePlan(g,10,1,shapeOptions),/área segura/);
+});
+function shapeDialog(weight=0){
+  const s=blankProject(),nodes={},changes=[],previews=[];
+  s.batch={fields:['Nome'],rows:[{values:['Lia'],qty:3}]};
+  s.arts[0]={...s.arts[0],qty:3,layers:[base,{...text,text:'{Nome}',locked:true}]};
+  const element=()=>({isConnected:true,style:{setProperty(){}},dataset:{},children:[],addEventListener(){},setAttribute(){},add(){},
+    focus(){},append(){},querySelectorAll(){return []},close(){this.open=false},
+    getBoundingClientRect:()=>({top:0,bottom:500,height:300})});
+  const $=key=>nodes[key]??=element(),field=key=>$('ly-shape-'+key);
+  const {Layers,images,readSaved}=placementFixture({$,s,L:layout(s),tab:'layers',mode:'one',window:element(),document:{createElement:element},
+    Option:function(){this.style={}},busy:false,importing:false,ready:()=>true,selected:()=>s.arts[0],
+    requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){},changeMode(){},getArt:()=>({}),notify(){},fmt:String,
+    modal(){$('dialog').open=true},txt:(id,value)=>$(id).textContent=value,surface:shapeSurface,projectWeight:()=>weight,
+    paintLabel:(_,g,p)=>previews.push(p),update:patch=>{changes.push(s.arts[0]);s.arts[0]={...s.arts[0],...patch}}});
+  for(const [key,value] of Object.entries({kind:'rect',fill:'#123456',ink:'#000000',stroke:'4',radius:'16'}))
+    field(key).value=value;
+  field('stroke').max='20';field('radius').max='50';
+  Layers.init();$('ly-shapes').onclick();
+  return {s,images,readSaved,field,changes,previews,Layers};
+}
+test('Formas respeitam a base oculta e a lista, inclusive atrás do texto, e admitem um único Desfazer',()=>{
+  for(const behind of [true,false]){
+    const {s,images,readSaved,field,changes,previews,Layers}=shapeDialog();
+    const before=copy(s);
+    field('kind').value='ribbon';field('kind').onchange();
+    field('w').value='240,5';field('w').oninput();
+    field('back').checked=behind;field('back').oninput();
+    assert.match(field('info').textContent,/Reduzida/);
+    const img=behind?1:2,txt=behind?2:1;
+    assert.equal(previews.at(-1).layers[txt].text,'Lia');
+    assert.equal(previews.at(-1).layers[img].type,'image');
+    assert.equal(images.size,0);assert.equal(changes.length,0);assert.deepEqual(copy(s),before);
+    field('add').onclick();
+    assert.equal(changes.length,1);assert.equal(images.size,1);
+    const layers=s.arts[0].layers;
+    assert.deepEqual(copy(layers[0]),base);
+    assert.equal(layers[txt].text,'{Nome}');assert.equal(layers[txt].locked,true);
+    assert.equal(layers[img].src,'data:image/png;base64,QUJD');assert.equal(layers[img].file,'Forma · Faixa');
+    assert.equal(Layers.current(),layers[img]);
+    assert.deepEqual(copy(readSaved({matriz:3,project:copy(s)})),copy(s));
+    s.arts[0]=changes.pop();assert.deepEqual(copy(s),before);
+  }
+});
+test('Erros de memória, entrada inválida e troca de arte não gravam nenhuma camada de forma',()=>{
+  const {s,changes,field,images}=shapeDialog(60000000);
+  field('add').onclick();
+  assert.match(field('info').textContent,/grande/);
+  field('w').value='';field('w').oninput();
+  assert.equal(field('add').disabled,true);assert.equal(field('preview').hidden,true);
+  field('w').value='8';field('w').oninput();
+  s.arts[0]={...s.arts[0]};field('add').onclick();
+  assert.match(field('info').textContent,/mudou/);
+  assert.equal(images.size,0);assert.equal(changes.length,0);
+});
+
 test('Texto e QR usam espaços diferentes nos dois sentidos e preservam o conteúdo existente',()=>{
   const {Layers,Codes,images} = placementFixture();
   for (const shape of ['rect','circle']) {

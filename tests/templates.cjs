@@ -107,7 +107,7 @@ test('As seis categorias oferecem projetos reais, cartões, tags e adesivos de c
 
 test('Cada tema de festa gera três artes editáveis e coordenadas em uma folha A4 mista',()=>{
   const {Templates,layout,readSaved}=gallery();
-  for(let theme=0;theme<4;theme++){
+  for(const theme of Templates.partyThemes.keys()){
     const parts=Templates.partyParts({theme,name:'Caio',age:1,qty:[1,6,6]});
     const kit=Templates.kitProject(parts,'Caio'),p=readSaved({matriz:3,project:JSON.parse(JSON.stringify(kit))});
     const g=layout(p);
@@ -128,13 +128,58 @@ test('Cada tema de festa gera três artes editáveis e coordenadas em uma folha 
   }
 });
 
+test('Os IDs dos kits preservam os quatro temas originais e cada peça pode ser reaberta sozinha',()=>{
+  const {Templates,layout,readSaved}=gallery();
+  assert.deepEqual(Array.from(Templates.partyThemes),[
+    'Arco-íris','Espaço','Jardim','Fundo do mar','Dinossauro','Borboletas','Futebol','Balão de ar quente'
+  ]);
+  assert.ok(Object.isFrozen(Templates.partyThemes));
+  const backgrounds=new Set();
+  for(const theme of Templates.partyThemes.keys()){
+    const parts=Templates.partyParts({theme,name:'Ágata Teresa',age:120,qty:[1,1,1]});
+    backgrounds.add(parts[0].bg);
+    for(const [i,d] of parts.entries()){
+      assert.equal(d.theme,theme);
+      assert.equal(d.bg,parts[0].bg);
+      const kit=Templates.kitProject([d],'Ágata Teresa');
+      const p=readSaved({matriz:3,project:JSON.parse(JSON.stringify(kit))});
+      assert.equal(layout(p).total,1);
+      const [a]=p.arts;
+      assert.equal(a.file,['Topo de bolo.png','Adesivo.png','Tag de lembrança.png'][i]);
+      assert.equal(a.layers.at(-1).font,'Fredoka');
+      assert.deepEqual(Array.from(a.layers,l=>l.text),[...(i===2?['COM CARINHO']:[]),'120 anos','Ágata Teresa']);
+      assert.ok(a.layers.every(l=>l.type==='text'&&!l.hidden));
+    }
+  }
+  assert.equal(backgrounds.size,Templates.partyThemes.length);
+});
+
+test('Os novos temas desenham a ilustração localmente em todos os formatos sem incorporar as letras ao PNG',()=>{
+  const {Templates}=gallery();
+  for(const theme of [4,5,6,7]){
+    const parts=Templates.partyParts({theme,name:'Lia',age:7,qty:[1,2,3]});
+    for(const d of parts){
+      let depth=0;
+      const colors=new Set();
+      const drawing=new Proxy({
+        save(){depth++},restore(){assert.ok(depth>0);depth--},
+        fill(){colors.add(this.fillStyle)},
+        fillText(){assert.fail('A personalização precisa ficar em camadas editáveis')},
+        drawImage(){assert.fail('O desenho do kit deve funcionar sem arquivos externos')}
+      },{get:(o,k)=>o[k]??(()=>{})});
+      d.draw(drawing);
+      assert.equal(depth,0);assert.ok(colors.size>=5,Templates.partyThemes[theme]+' · '+d.name);
+    }
+  }
+});
+
 test('O kit respeita as quantidades, inclusive zero, e não aceita uma folha vazia',()=>{
   const {Templates,layout}=gallery();
   const opts={theme:1,name:'Zoe',age:10,qty:[0,4,0]};
   const kit=Templates.kitProject(Templates.partyParts(opts),opts.name);
   assert.equal(kit.arts.length,1);assert.equal(kit.arts[0].qty,4);
   assert.equal(layout(kit).w,38);assert.equal(layout(kit).pages,1);
-  for(const invalid of [{age:0},{age:1.4},{name:'   '},{theme:4},{qty:[0,0,0]},{qty:[1,-1,2]},{qty:[1,2.2,1]}])
+  for(const invalid of [{age:0},{age:1.4},{name:'   '},{theme:-1},{theme:1.1},{theme:Templates.partyThemes.length},{qty:[0,0,0]},{qty:[1,-1,2]},{qty:[1,2.2,1]}])
     assert.throws(()=>Templates.partyParts({...opts,...invalid}));
 });
 
@@ -162,7 +207,7 @@ for(const orientation of ['portrait','landscape']){
   const paper=orientation==='portrait'?'retrato':'paisagem';
   test('Kit de festa em A4 '+paper+' usa a lateral do topo e imprime 1 topo, 6 adesivos e 12 tags em uma folha',t=>{
     const {Templates,layout,readSaved}=gallery();
-    for(let theme=0;theme<4;theme++){
+    for(const theme of Templates.partyThemes.keys()){
       const qty=[1,6,12],parts=Templates.partyParts({theme,name:'Helena',age:5,qty});
       const kit={...Templates.kitProject(parts,'Helena'),orientation};
       assert.equal(kit.packing,'auto');
@@ -195,7 +240,7 @@ test('O encaixe dos kits preserva cópias, inclusive quando se omite uma peça o
   const {Templates,layout,readSaved}=gallery();
   for(const orientation of ['portrait','landscape']){
     for(const [theme,qty] of [[1,1,1],[1,6,0],[1,0,12],[0,6,12],[2,19,17],[4,31,42]].entries()){
-      const parts=Templates.partyParts({theme:theme%4,name:'Caio',age:8,qty});
+      const parts=Templates.partyParts({theme,name:'Caio',age:8,qty});
       const project={...Templates.kitProject(parts,'Caio',false),orientation};
       const p=readSaved({matriz:3,project:JSON.parse(JSON.stringify(project))});
       assert.equal(p.packing,'auto');
