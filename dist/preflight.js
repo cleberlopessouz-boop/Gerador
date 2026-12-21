@@ -62,9 +62,10 @@ const Preflight = (() => {
     const issues = new Map();
     if (state.edgeMarks) {
       const reason=Extras.markStatus(state,sheet);
-      if(reason)issues.set('marks',{title:'Marcas nas margens suspensas',message:reason});
+      if(reason)issues.set('marks',{title:'Marcas nas margens suspensas',message:reason,target:{tab:'cut'}});
     }
     const n = chosen&&!state.batch?chosen.size:state.arts.filter(a=>a.qty).length;
+    const firstRow = state.batch ? state.batch.rows.findIndex((_,i)=>!chosen||chosen.has(i)) : undefined;
     const pad=state.bleed?Extras.bleed(state,sheet):0;
     const ppi = density => Math.max(1,Math.floor(density*25.4+1e-6));
     state.arts.forEach((art,i) => {
@@ -76,8 +77,9 @@ const Preflight = (() => {
     // Tetos de pixels usados ao criar as telas do PDF.
     const output = state.batch ? Math.min(1600/largest,360/25.4) :
       Math.min(3200/largest,Math.sqrt(14000000/n/(grid.w+2*pad)/(grid.h+2*pad)));
-    if (ppi(output)<minPpi) issues.set('pdf',{
-      title:'Resolução do PDF',
+    if (ppi(output)<minPpi) issues.set('pdf'+(state.mixed?i:''),{
+      title:'Resolução do PDF'+(state.mixed?' · Arte '+(i+1)+' · '+artName(art):''),
+      target:{tab:'shape',art:state.mixed?i:state.active,record:firstRow},
       message:'Cerca de '+ppi(output)+' ppp. Reduza a etiqueta ou divida as artes em PDFs menores.'
     });
       const name = 'Arte '+(i+1)+' · '+artName(art);
@@ -85,7 +87,8 @@ const Preflight = (() => {
         const key = i+'-'+index+'-'+code;
         const current = issues.get(key);
         if (current) current.count++;
-        else issues.set(key,{title:name+' · '+item,message,row,count:1});
+        else issues.set(key,{title:name+' · '+item,message,row,count:1,
+          target:{tab:index<0?'image':'layers',art:i,layer:index,record:row?row-1:firstRow}});
       };
       const resolution = (index,item,density) => {
         if (ppi(density)<minPpi && density<output)
@@ -148,7 +151,33 @@ const Preflight = (() => {
     return [...issues.values()];
   }
 
-  function report(issues, exporting) {
+  // Os índices da revisão pertencem ao projeto que gerou os avisos. Uma
+  // reimpressão tem seu próprio estado e não deve tentar selecionar itens nele.
+  const canNavigate = source => source.project===s && source.arts===s.arts && source.batch===s.batch && source.sheet===L;
+  function goToIssue(target,source) {
+    if (!canNavigate(source)) return notify('O projeto mudou. Verifique a impressão novamente.');
+    const {tab,art,layer,record} = target;
+    let focus = 'edgeMarks';
+    if (tab !== 'cut') {
+      s.active = art;
+      historyKey = '';
+      if (s.batch) Batch.selectRecord(record);
+    }
+    changeTab(tab);
+    if (tab==='layers') {
+      if (!Layers.selectLayer(s.arts[art].layers[layer])) return notify('Verifique a camada novamente.');
+      focus = 'ly-heading';
+    } else if (tab==='image') {
+      changeMode('one');
+      focus = 'editing';
+    } else if (tab==='shape') focus = 'shapeSize';
+    const control = $(focus);
+    if (control.tabIndex<0) control.tabIndex=-1;
+    control.focus({preventScroll:true});
+    control.scrollIntoView({block:'start',inline:'nearest'});
+  }
+
+  function report(issues, exporting, source) {
     const dialog = document.createElement('dialog');
     dialog.id = 'printCheck';
     dialog.setAttribute('aria-labelledby','printCheckTitle');
@@ -161,11 +190,23 @@ const Preflight = (() => {
       'Nenhum aviso de resolução, corte ou tamanho de QR Code. Faça uma prova em papel a 100% e teste a leitura dos códigos.';
     const list = dialog.querySelector('ul');
     list.hidden = !issues.length;
+    const actions = {layers:'Ajustar camada',image:'Ajustar imagem',shape:'Ajustar formato',cut:'Ver marcas'};
+    let jump;
     for (const issue of issues) {
       const li = document.createElement('li'), title = document.createElement('strong');
       title.textContent = issue.title + (issue.row ? ' · Registro '+issue.row+
         (issue.count>1?' e mais '+(issue.count-1):'') : '');
       li.append(title,issue.message);
+      if (issue.target && canNavigate(source)) {
+        const adjust = document.createElement('button');
+        adjust.type = 'button';
+        adjust.className = 'print-jump';
+        adjust.textContent = actions[issue.target.tab]+(issue.row?' · Registro '+issue.row:'');
+        title.id = 'printIssue'+list.children.length;
+        adjust.setAttribute('aria-describedby',title.id);
+        adjust.onclick = () => {jump=issue.target;dialog.close()};
+        li.append(adjust);
+      }
       list.append(li);
     }
     const back = dialog.querySelector('.outline'), proceed = dialog.querySelector('.primary');
@@ -177,7 +218,8 @@ const Preflight = (() => {
     const result = new Promise(resolve => {
       dialog.onclose = () => {
         dialog.remove();
-        resolve(dialog.returnValue==='continue');
+        resolve(!jump && dialog.returnValue==='continue');
+        if (jump) goToIssue(jump,source);
       };
     });
     dialog.showModal();
@@ -185,6 +227,7 @@ const Preflight = (() => {
   }
 
   async function review(exporting,chosen,state=s,sheet=L) {
+    const source = {project:state,arts:state.arts,batch:state.batch,sheet};
     await fontsLoaded;
     if (sheet.error || !ready()) {
       notify(sheet.error || 'Aguarde o carregamento das imagens.');
@@ -196,7 +239,7 @@ const Preflight = (() => {
     } catch {
       issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
     }
-    return exporting && !issues.length ? true : report(issues,exporting);
+    return exporting && !issues.length ? true : report(issues,exporting,source);
   }
   function init() {
     const panel = $('preflight');

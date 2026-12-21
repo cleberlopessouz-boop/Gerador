@@ -1366,6 +1366,14 @@ const Layers = (() => {
     }
   }
 
+  // A revisão referencia a camada que inspecionou, inclusive em artes com a base oculta.
+  function selectLayer(layer) {
+    const next = editable().indexOf(layer);
+    if (next < 0 || tab !== 'layers') return false;
+    index = next;
+    openEditor();
+    return true;
+  }
   function openEditor(focusText = false) {
     changeMode('one');
     if (focusText && matchMedia('(pointer:fine)').matches) {
@@ -1604,5 +1612,5 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines,shapePlan,drawShape};
+  return {init,sync:syncUI,current,selectLayer,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines,shapePlan,drawShape};
 })();

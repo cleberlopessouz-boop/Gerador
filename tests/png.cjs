@@ -113,10 +113,22 @@ function pngUI(project={...example(),active:1}){
  };
  Object.assign(env,{s:project,busy:false,importing:false,ready:()=>true,fontsLoaded:Promise.resolve(),
   modal(){},$:id=>fields[id],Option:class{constructor(text,value){Object.assign(this,{text,value})}},fmt:n=>n,fileName:()=>'Teste',
-  document:{createElement:makeCanvas},download(blob,name){downloads.push({blob,name})}});
+  document:{createElement:makeCanvas},LastExport:{session:()=>4},download(blob,name,ticket){downloads.push({blob,name,ticket})}});
  return {fields,jobs,downloads,rendered};
 }
 const png=()=>new Blob([Buffer.from(blankImage.split(',')[1],'base64')],{type:'image/png'});
+
+test('O download de uma arte PNG leva a sessão da exportação individual',async()=>{
+ const {fields,jobs,downloads}=pngUI();
+ await PNGExport.open();
+ const pending=fields.pngDownload.onclick();
+ jobs[0](png());
+ await pending;
+ assert.equal(downloads.length,1);
+ assert.equal(downloads[0].ticket,4);
+ assert.equal(downloads[0].blob.type,'image/png');
+ assert.equal(fields.dialog.open,false);
+});
 
 test('A prévia começa na arte ativa e fechar durante a geração cancela o download',async()=>{
  const {fields,jobs,downloads,rendered}=pngUI();
@@ -157,6 +169,7 @@ test('Lote tem intervalo, progresso, cancelamento e nova tentativa sem misturar 
  jobs[1](png());await retry;
  assert.equal(downloads.length,1);
  assert.equal(downloads[0].name,'Teste-artes-2-2.zip');
+ assert.equal(downloads[0].ticket,undefined);
  assert.equal(downloads[0].blob.type,'application/zip');
  assert.equal(f.pngBar.value,1);
  assert.equal(f.dialog.open,false);

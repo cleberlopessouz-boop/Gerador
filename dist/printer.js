@@ -244,11 +244,11 @@ const Printer = (() => {
   async function proof() {
     if (L.error) return notify(L.error);
     const {width,height,shape,radius} = L;
-    const grid = proofCells(s,L,page);
+    const grid = proofCells(s,L,page), ticket = LastExport.session();
     try {
       const blob = await makePDF({width, height, shape, radius, pages:[grid], proof:true});
-      download(blob, 'Matriz-prova-de-impressao.pdf');
-      notify('Prova gerada. Imprima em papel comum a 100% e confira a régua.');
+      const held = download(blob, 'Matriz-prova-de-impressao.pdf', ticket);
+      notify('Imprima a prova a 100% e confira a régua.',held);
     } catch (e) {
       notify(e.message || 'Não foi possível gerar a prova.');
     }

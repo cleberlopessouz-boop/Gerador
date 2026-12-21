@@ -285,7 +285,7 @@ const Codes=(()=>{
    if(!prepared||png.disabled)return;
    const example=prepared.field?forRow(prepared,s.batch,s.batch.rows[Batch.index]||s.batch.rows[0]):prepared;
    const d=drawing(example),scale=Math.ceil(1024/d.w),w=d.w*scale,h=Math.ceil(d.h*scale);
-   const image=surface(w,h),ctx=image.getContext('2d');
+   const image=surface(w,h),ctx=image.getContext('2d'),ticket=LastExport.session();
    ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
    ctx.translate(w/2,d.h*scale/2);
    paint(ctx,{...example,size:w});
@@ -294,7 +294,7 @@ const Codes=(()=>{
     image.width=image.height=1;png.disabled=false;
     if(!png.isConnected||!$('dialog').open)return;
     if(!blob){status.textContent='Não foi possível gerar o PNG. Tente novamente.';return}
-    download(blob,'Gerador-'+example.kind+(example.field?'-'+(Batch.index+1):'')+'.png');
+    download(blob,'Gerador-'+example.kind+(example.field?'-'+(Batch.index+1):'')+'.png',ticket);
     status.textContent='PNG baixado com margem branca. Teste a leitura antes de imprimir.';
    },'image/png');
   };

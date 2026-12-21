@@ -164,7 +164,7 @@ const Extras=(()=>{
  }
  async function economic(){
   if(L.error||!ready()||busy||importing)return;
-  const cells=L.cells(page),contours=new Map(),grid=L,project=s,index=page;
+  const cells=L.cells(page),contours=new Map(),grid=L,project=s,index=page,ticket=LastExport.session(),baseName=fileName();
   busy=true;$('economy').disabled=true;
   try{
    await fontsLoaded;
@@ -177,7 +177,7 @@ const Extras=(()=>{
     contours.set(cell.id,tile.cutPaths);tile.width=1;
    }
    const blob=await makePDF({width:grid.width,height:grid.height,pages:[cells],shape:grid.shape,radius:grid.radius,line:.1,color:'#777777',mirror:project.mirror,contours,outlinesOnly:true,marks:[cropLines(project,grid,cells)]});
-   download(blob,fileName()+'-contornos-'+(index+1)+'.pdf');
+   if(download(blob,baseName+'-contornos-'+(index+1)+'.pdf',ticket))notify('Contornos gerados. Imprima a 100%.',true);
   }catch(e){notify(e.message||'Falha ao gerar os contornos.')}
   finally{busy=false;sync()}
  }

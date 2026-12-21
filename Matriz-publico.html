@@ -286,6 +286,9 @@ footer b{color:var(--ink)}
 #warning,#toast{padding:11px 15px;font-size:.9rem;border-radius:12px;box-shadow:var(--shadow);text-align:center;z-index:5}
 #warning{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);background:#fff3df;color:#894700;width:max-content;max-width:95%;border:1px solid #f7d595}
 #toast{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);background:#252331;color:white;max-width:90vw;width:max-content;z-index:20}
+#toast:has(button){display:flex;gap:10px;align-items:center;padding:6px 8px 6px 14px;text-align:left}
+#toast button{pointer-events:auto;background:#f0edff;color:#4627ab;min-height:44px}
+#toast button:focus-visible{outline-offset:1px;outline-color:white}
 dialog{border:none;border-radius:19px;box-shadow:0 12px 58px #1d123732;width:min(420px,92vw);padding:23px;color:inherit}
 dialog::backdrop{background:#1d193949}
 dialog h2{font-size:1.25rem}
@@ -1180,6 +1183,8 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #printCheck li{padding:12px 2px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere;color:var(--muted)}
 #printCheck li+li{border-top:1px solid var(--edge)}
 #printCheck li strong{display:block;margin-bottom:4px;color:var(--ink)}
+#printCheck .print-jump{display:flex;margin-top:8px;background:var(--pale);color:var(--brand);border:1px solid var(--edge);padding:6px 12px}
+#printCheck .print-jump:focus-visible{outline-offset:-3px}
 #printCheck .print-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 #printCheck button{flex:auto;min-height:44px;white-space:normal}
 @media(max-width:480px){#printCheck{padding:18px}#printCheck button{width:100%}}
@@ -1556,6 +1561,7 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .dark .launch #openModels,.dark .launch #openModels:hover{color:#fff;background:#6038d4}
 .dark .selected .choose small,.dark #autoStatus[data-state=ok]{color:#83e2bf}
 .dark #autoStatus[data-state=error]{color:#ffd1d5;background:#512933}
+.dark #toast button:hover{background:#ded6ff;color:#4125ad}
 </style>
 <style>#expandWork{color:var(--brand);border:1px solid var(--edge);font-size:.82rem;gap:6px;min-height:34px}
 #expandWork svg{width:18px;height:18px;flex:none}
@@ -1766,14 +1772,39 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 .wrapResult{background:var(--pale);padding:12px 14px;border-radius:12px}
 .wrapResult strong{display:block;color:var(--brand);font-size:1.12rem;line-height:1.25;margin-bottom:4px}
 #body #wrapFit{color:var(--ink)}
-#body #wrapApply{margin:0}
+.wrapActions{display:grid;grid-template-columns:1.17fr 1fr;gap:8px}
+#body .wrapActions button{margin:0;min-width:0;padding:5px 7px;white-space:normal;line-height:1.22;height:auto;min-height:46px}
+#body #wrapProof{color:var(--brand);border-color:var(--brand)}
+#body #wrapProofStatus{font-size:.83rem;color:var(--ink)}
+@media(max-height:790px){
+ #dialog:has(.wrapForm){scroll-padding-bottom:76px;padding-block:13px}
+ .wrapActions{position:sticky;bottom:-10px;z-index:1;padding:9px 0 5px;background:var(--panel,#fff);border-top:1px solid var(--edge)}
+}
 @media(max-width:400px){
  #dialog:has(.wrapForm){padding:14px}
  #dialog:has(.wrapForm) h2{font-size:1.06rem}
- .wrapForm{gap:8px}
+ .wrapForm{gap:6px;margin-top:5px}
+ .wrapRow:not(.wrapSplit){grid-template-columns:1.44fr 1fr}
+ #body .wrapActions button{font-size:.84rem}
  .wrapForm input,.wrapForm select{padding:0 5px}
  .wrapGuide svg{width:61px;height:62px}
  #body .wrapForm p,.wrapForm label{font-size:.83rem}
+}
+</style>
+<style>#dialog:has(#lastPanel){width:min(94vw,400px);max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+#lastPanel{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+#lastPanel .lastDetails{padding:13px 14px;background:var(--pale);border-radius:12px;overflow-wrap:anywhere}
+#lastName{display:block;color:var(--ink);line-height:1.35}
+#body #lastPanel p{font-size:.92rem;line-height:1.4;margin:0;overflow-wrap:anywhere}
+#lastPanel #lastTime{display:inline-block;color:var(--brand);font-variant-numeric:tabular-nums}
+#body #lastSize{margin-top:5px;font-size:.84rem;color:var(--muted)}
+#body #lastPanel :is(a,button){margin:0;white-space:normal;height:auto;min-height:45px;padding:8px}
+#lastOpen{display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;color:var(--brand);text-decoration:none}
+#lastOpen:hover{background:var(--soft)}
+#lastNotice:empty{display:none}
+@media(max-width:375px){
+ #dialog:has(#lastPanel){padding:15px}
+ #dialog:has(#lastPanel) h2{font-size:1.08rem}
 }
 </style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -1992,6 +2023,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0iIzY3NDNlZCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDIwIDIwKSI+PHBhdGggZD0iTTMgMTJhNSA1IDAgMCAxIDUtNWgydjIwYTUgNSAwIDAgMCA1IDVoMTR2MWE0IDQgMCAwIDEtNCA0SDhhNSA1IDAgMCAxLTUtNXoiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMyA4YTUgNSAwIDAgMSA1LTVoMTBsOSA5djEyYTUgNSAwIDAgMS01IDVIMThhNSA1IDAgMCAxLTUtNXptMTQgNGEyLjYgMi42IDAgMSAwIDUuMiAwIDIuNiAyLjYgMCAxIDAtNS4yIDAiLz48L2c+PC9zdmc+Cg==" alt=""><b>Matriz</b><span class="version">3.0</span></div><span class="divider"></span>
  <div class="project"><button id="menu" aria-haspopup="true" aria-expanded="false"><span id="name">Projeto</span><i data-i="down"></i></button>
  <div id="options" hidden>
+  <button id="lastExport" hidden aria-haspopup="dialog"><i data-i="download"></i>Último PDF ou PNG</button>
   <button id="welcomeMenu" disabled><i data-i="magic"></i>Por onde começar?</button>
   <button id="finderMenu" aria-haspopup="dialog"><i data-i="search"></i>Buscar ferramentas</button>
   <button id="new"><i data-i="plus"></i>Novo projeto</button>
@@ -3501,7 +3533,7 @@ const Codes=(()=>{
    if(!prepared||png.disabled)return;
    const example=prepared.field?forRow(prepared,s.batch,s.batch.rows[Batch.index]||s.batch.rows[0]):prepared;
    const d=drawing(example),scale=Math.ceil(1024/d.w),w=d.w*scale,h=Math.ceil(d.h*scale);
-   const image=surface(w,h),ctx=image.getContext('2d');
+   const image=surface(w,h),ctx=image.getContext('2d'),ticket=LastExport.session();
    ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
    ctx.translate(w/2,d.h*scale/2);
    paint(ctx,{...example,size:w});
@@ -3510,7 +3542,7 @@ const Codes=(()=>{
     image.width=image.height=1;png.disabled=false;
     if(!png.isConnected||!$('dialog').open)return;
     if(!blob){status.textContent='Não foi possível gerar o PNG. Tente novamente.';return}
-    download(blob,'Gerador-'+example.kind+(example.field?'-'+(Batch.index+1):'')+'.png');
+    download(blob,'Gerador-'+example.kind+(example.field?'-'+(Batch.index+1):'')+'.png',ticket);
     status.textContent='PNG baixado com margem branca. Teste a leitura antes de imprimir.';
    },'image/png');
   };
@@ -5074,6 +5106,14 @@ const Layers = (() => {
     }
   }
 
+  // A revisão referencia a camada que inspecionou, inclusive em artes com a base oculta.
+  function selectLayer(layer) {
+    const next = editable().indexOf(layer);
+    if (next < 0 || tab !== 'layers') return false;
+    index = next;
+    openEditor();
+    return true;
+  }
   function openEditor(focusText = false) {
     changeMode('one');
     if (focusText && matchMedia('(pointer:fine)').matches) {
@@ -5312,7 +5352,7 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines,shapePlan,drawShape};
+  return {init,sync:syncUI,current,selectLayer,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,fitSafe,fitRisk,copyToArts,textLines,shapePlan,drawShape};
 })();
 </script>
 <script>'use strict';
@@ -6040,11 +6080,11 @@ const Printer = (() => {
   async function proof() {
     if (L.error) return notify(L.error);
     const {width,height,shape,radius} = L;
-    const grid = proofCells(s,L,page);
+    const grid = proofCells(s,L,page), ticket = LastExport.session();
     try {
       const blob = await makePDF({width, height, shape, radius, pages:[grid], proof:true});
-      download(blob, 'Matriz-prova-de-impressao.pdf');
-      notify('Prova gerada. Imprima em papel comum a 100% e confira a régua.');
+      const held = download(blob, 'Matriz-prova-de-impressao.pdf', ticket);
+      notify('Imprima a prova a 100% e confira a régua.',held);
     } catch (e) {
       notify(e.message || 'Não foi possível gerar a prova.');
     }
@@ -7093,13 +7133,14 @@ const Studio=(()=>{
    '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
    '<p><strong>Revisar textos.</strong> No menu do nome do projeto, use Localizar e substituir para alterar várias artes com prévia. Em Camadas, use Verificar contraste para experimentar texto preto ou branco sobre o fundo atual.</p>'+
    '<p><strong>Camadas.</strong> Coloque textos, códigos ou fotos sobre a arte. Arraste para mover, use a pinça para redimensionar e toque no olho para ocultar. Após alinhar, use Travar posição para evitar movimentos acidentais.</p>'+
-   '<p><strong>Rótulos.</strong> Em Formato, use Medir pote ou garrafa. Passe uma tira de papel em volta da parte reta e meça a tira aberta. Informe a volta e a altura do rótulo. Confira a emenda com uma impressão de teste a 100%.</p>'+
+   '<p><strong>Rótulos.</strong> Em Formato, use Medir pote ou garrafa. Passe uma tira de papel em volta da parte reta e meça a tira aberta. Informe a volta e a altura do rótulo. Use Baixar molde para teste e imprima em papel comum a 100% antes de aplicar.</p>'+
    '<p><strong>Fotos.</strong> Em Imagens, escolha Editar imagem ou Recorte com IA e borracha. Em Formato, ative Figurinha para seguir a silhueta ou use Simular aplicação.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
    '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. Meus gabaritos permite levar as medidas para outro aparelho. Para combinar formatos em papel liso, ative Folha mista e use Comparar encaixes.</p>'+
    '<p><strong>Sequências.</strong> Em Folha, escolha a ordem por linhas ou por colunas. Para listas e números, Cortar e empilhar mantém a sequência ao cortar várias folhas juntas. Deixe a primeira folha em cima e siga a ordem indicada na tela.</p>'+
    '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Imprima a prova em tamanho real (100%). Se saiu deslocada, escolha Corrigir pela prova e informe o desvio medido.</p>'+
    '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Lote (ZIP) gera um PNG por arte ou registro. Em Corte, use Só contornos para testes ou calcule o gasto de material. O menu do projeto oferece o modo escuro.</p>'+
+   '<p><strong>Baixar novamente.</strong> Por dois minutos, toque no nome do projeto e escolha Último PDF ou PNG. Para enviar o arquivo, use Compartilhar se o aparelho oferecer essa opção. Ao trocar de projeto, a cópia temporária é descartada.</p>'+
    '<p><strong>Cores e códigos.</strong> Em Formato, use Escolher cor para tirar uma cor da imagem. Em Camadas, crie um QR de contato, telefone, site ou e-mail. Use Copiar para outras artes para repetir uma camada.</p>'+
    '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, baixe todos os ativos ou escolha projetos para o backup. Para incluir um da Lixeira, restaure-o primeiro. Em Corte, exporte os perfis de impressão separadamente.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
@@ -9521,9 +9562,10 @@ const Preflight = (() => {
     const issues = new Map();
     if (state.edgeMarks) {
       const reason=Extras.markStatus(state,sheet);
-      if(reason)issues.set('marks',{title:'Marcas nas margens suspensas',message:reason});
+      if(reason)issues.set('marks',{title:'Marcas nas margens suspensas',message:reason,target:{tab:'cut'}});
     }
     const n = chosen&&!state.batch?chosen.size:state.arts.filter(a=>a.qty).length;
+    const firstRow = state.batch ? state.batch.rows.findIndex((_,i)=>!chosen||chosen.has(i)) : undefined;
     const pad=state.bleed?Extras.bleed(state,sheet):0;
     const ppi = density => Math.max(1,Math.floor(density*25.4+1e-6));
     state.arts.forEach((art,i) => {
@@ -9535,8 +9577,9 @@ const Preflight = (() => {
     // Tetos de pixels usados ao criar as telas do PDF.
     const output = state.batch ? Math.min(1600/largest,360/25.4) :
       Math.min(3200/largest,Math.sqrt(14000000/n/(grid.w+2*pad)/(grid.h+2*pad)));
-    if (ppi(output)<minPpi) issues.set('pdf',{
-      title:'Resolução do PDF',
+    if (ppi(output)<minPpi) issues.set('pdf'+(state.mixed?i:''),{
+      title:'Resolução do PDF'+(state.mixed?' · Arte '+(i+1)+' · '+artName(art):''),
+      target:{tab:'shape',art:state.mixed?i:state.active,record:firstRow},
       message:'Cerca de '+ppi(output)+' ppp. Reduza a etiqueta ou divida as artes em PDFs menores.'
     });
       const name = 'Arte '+(i+1)+' · '+artName(art);
@@ -9544,7 +9587,8 @@ const Preflight = (() => {
         const key = i+'-'+index+'-'+code;
         const current = issues.get(key);
         if (current) current.count++;
-        else issues.set(key,{title:name+' · '+item,message,row,count:1});
+        else issues.set(key,{title:name+' · '+item,message,row,count:1,
+          target:{tab:index<0?'image':'layers',art:i,layer:index,record:row?row-1:firstRow}});
       };
       const resolution = (index,item,density) => {
         if (ppi(density)<minPpi && density<output)
@@ -9607,7 +9651,33 @@ const Preflight = (() => {
     return [...issues.values()];
   }
 
-  function report(issues, exporting) {
+  // Os índices da revisão pertencem ao projeto que gerou os avisos. Uma
+  // reimpressão tem seu próprio estado e não deve tentar selecionar itens nele.
+  const canNavigate = source => source.project===s && source.arts===s.arts && source.batch===s.batch && source.sheet===L;
+  function goToIssue(target,source) {
+    if (!canNavigate(source)) return notify('O projeto mudou. Verifique a impressão novamente.');
+    const {tab,art,layer,record} = target;
+    let focus = 'edgeMarks';
+    if (tab !== 'cut') {
+      s.active = art;
+      historyKey = '';
+      if (s.batch) Batch.selectRecord(record);
+    }
+    changeTab(tab);
+    if (tab==='layers') {
+      if (!Layers.selectLayer(s.arts[art].layers[layer])) return notify('Verifique a camada novamente.');
+      focus = 'ly-heading';
+    } else if (tab==='image') {
+      changeMode('one');
+      focus = 'editing';
+    } else if (tab==='shape') focus = 'shapeSize';
+    const control = $(focus);
+    if (control.tabIndex<0) control.tabIndex=-1;
+    control.focus({preventScroll:true});
+    control.scrollIntoView({block:'start',inline:'nearest'});
+  }
+
+  function report(issues, exporting, source) {
     const dialog = document.createElement('dialog');
     dialog.id = 'printCheck';
     dialog.setAttribute('aria-labelledby','printCheckTitle');
@@ -9620,11 +9690,23 @@ const Preflight = (() => {
       'Nenhum aviso de resolução, corte ou tamanho de QR Code. Faça uma prova em papel a 100% e teste a leitura dos códigos.';
     const list = dialog.querySelector('ul');
     list.hidden = !issues.length;
+    const actions = {layers:'Ajustar camada',image:'Ajustar imagem',shape:'Ajustar formato',cut:'Ver marcas'};
+    let jump;
     for (const issue of issues) {
       const li = document.createElement('li'), title = document.createElement('strong');
       title.textContent = issue.title + (issue.row ? ' · Registro '+issue.row+
         (issue.count>1?' e mais '+(issue.count-1):'') : '');
       li.append(title,issue.message);
+      if (issue.target && canNavigate(source)) {
+        const adjust = document.createElement('button');
+        adjust.type = 'button';
+        adjust.className = 'print-jump';
+        adjust.textContent = actions[issue.target.tab]+(issue.row?' · Registro '+issue.row:'');
+        title.id = 'printIssue'+list.children.length;
+        adjust.setAttribute('aria-describedby',title.id);
+        adjust.onclick = () => {jump=issue.target;dialog.close()};
+        li.append(adjust);
+      }
       list.append(li);
     }
     const back = dialog.querySelector('.outline'), proceed = dialog.querySelector('.primary');
@@ -9636,7 +9718,8 @@ const Preflight = (() => {
     const result = new Promise(resolve => {
       dialog.onclose = () => {
         dialog.remove();
-        resolve(dialog.returnValue==='continue');
+        resolve(!jump && dialog.returnValue==='continue');
+        if (jump) goToIssue(jump,source);
       };
     });
     dialog.showModal();
@@ -9644,6 +9727,7 @@ const Preflight = (() => {
   }
 
   async function review(exporting,chosen,state=s,sheet=L) {
+    const source = {project:state,arts:state.arts,batch:state.batch,sheet};
     await fontsLoaded;
     if (sheet.error || !ready()) {
       notify(sheet.error || 'Aguarde o carregamento das imagens.');
@@ -9655,7 +9739,7 @@ const Preflight = (() => {
     } catch {
       issues = [{title:'Verificação incompleta',message:'Confira a prévia e imprima uma folha de teste antes de usar o papel de etiquetas.'}];
     }
-    return exporting && !issues.length ? true : report(issues,exporting);
+    return exporting && !issues.length ? true : report(issues,exporting,source);
   }
   function init() {
     const panel = $('preflight');
@@ -9935,7 +10019,7 @@ const PNGExport=(()=>{
     status.textContent='Gerando ZIP · '+done+' de '+count;
    };
    try{
-    const opts=choice(),base=fileName();
+    const opts=choice(),base=fileName(),ticket=many?undefined:LastExport.session();
     const name=base+(many?(batch?'-registros-':'-artes-')+opts.first+'-'+opts.last+'.zip':
      (batch?'-registro-':'-arte-')+(opts.index+1)+'.png');
     if(many){
@@ -9947,8 +10031,9 @@ const PNGExport=(()=>{
      await renderPNG(project,baseGrid,opts);
     if(!active())return;
     if(!sameProject())throw Error('O projeto mudou. Feche e reabra a exportação.');
-    download(blob,name);
+    const held=download(blob,name,ticket);
     dialog.close();
+    if(held)notify('PNG gerado.',true);
    }catch(e){
     if(active())error.textContent=e.message||'Não foi possível gerar os arquivos. Tente uma resolução menor.';
    }finally{
@@ -10983,7 +11068,7 @@ const Mockups=(()=>{
    controls.forEach(input=>input.value=input.defaultValue);refresh();
   };
   save.onclick=async()=>{
-   const current={...state};
+   const current={...state},ticket=LastExport.session();
    save.disabled=true;
    const out=surface(W*2,H*2),overlay=surface(W*2,H*2);
    try{
@@ -10991,7 +11076,7 @@ const Mockups=(()=>{
     const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
     if(!blob)throw Error();
     if(dialog.open){
-     download(blob,name+'-'+objects[current.id].name.toLowerCase()+'.png');
+     download(blob,name+'-'+objects[current.id].name.toLowerCase()+'.png',ticket);
      get('[role=status]').textContent='Simulação gerada em 1.800 × 1.360 pixels.';
     }
    }catch{get('[role=status]').textContent='Não foi possível gerar a imagem. Feche outras abas e tente de novo.'}
@@ -11173,7 +11258,7 @@ const Extras=(()=>{
  }
  async function economic(){
   if(L.error||!ready()||busy||importing)return;
-  const cells=L.cells(page),contours=new Map(),grid=L,project=s,index=page;
+  const cells=L.cells(page),contours=new Map(),grid=L,project=s,index=page,ticket=LastExport.session(),baseName=fileName();
   busy=true;$('economy').disabled=true;
   try{
    await fontsLoaded;
@@ -11186,7 +11271,7 @@ const Extras=(()=>{
     contours.set(cell.id,tile.cutPaths);tile.width=1;
    }
    const blob=await makePDF({width:grid.width,height:grid.height,pages:[cells],shape:grid.shape,radius:grid.radius,line:.1,color:'#777777',mirror:project.mirror,contours,outlinesOnly:true,marks:[cropLines(project,grid,cells)]});
-   download(blob,fileName()+'-contornos-'+(index+1)+'.pdf');
+   if(download(blob,baseName+'-contornos-'+(index+1)+'.pdf',ticket))notify('Contornos gerados. Imprima a 100%.',true);
   }catch(e){notify(e.message||'Falha ao gerar os contornos.')}
   finally{busy=false;sync()}
  }
@@ -12744,7 +12829,8 @@ const Finder=(()=>{
     ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes','open'],
     ['Exportar lista em CSV','image','Exportar CSV','batchExport','baixar dados excel planilha registros','open'],
     ['Alterar tamanho da etiqueta','shape','Formato da etiqueta','shapeSize','formato medida diâmetro largura altura redonda circular retangular oval mm'],
-    ['Medir pote ou garrafa','shape','Medir pote ou garrafa','wrapOpen','rótulo embalagem cilíndrica frasco diâmetro circunferência volta emenda sobrepor cm','open'],
+    ['Medir pote ou garrafa','shape','Medir pote ou garrafa','wrapOpen','rótulo embalagem cilíndrica frasco diâmetro circunferência volta emenda sobrepor cm baixar molde teste régua','open'],
+    ['Último PDF ou PNG','menu','Último PDF ou PNG','lastExport','compartilhar enviar arquivo abrir baixar novamente download recuperar reabrir último','open'],
     ['Escolher cor de fundo','shape','Escolher cor','paletteOpen','cores mudar fundo etiqueta paleta conta gotas','open'],
     ['Adicionar moldura','shape','Molduras','framesOpen','borda desenho decorar enfeite','open'],
     ['Criar figurinha','shape','Figurinha','stickerToggle','adesivo sticker recorte contorno borda branca'],
@@ -13219,6 +13305,19 @@ const Wrap=(()=>{
    return {error:'O rótulo sem cópias não cabe nesta folha.'};
   return {grid,patch,draft};
  }
+ // O molde ocupa uma folha nova, mesmo quando o projeto usa gabarito ou
+ // posições reservadas. A grade 1 × 1 centraliza o corte e respeita as margens.
+ function proofSheet(source,{w,h,circumference},orientation){
+  const {width,height,x,y,error}=layout({...source,orientation,shape:'rect',radius:0,w,h,
+   grid:'manual',cols:1,rows:1,mixed:false,active:0,arts:[{qty:1}],batch:null,
+   skip:0,omit:[],shiftX:0,shiftY:0});
+  if(error)return {error};
+  // Compare as medidas na precisão do editor para não marcar uma falsa
+  // sobreposição quando o diâmetro produz uma volta com várias casas decimais.
+  const turn=+circumference.toFixed(2),edge=x+turn,depth=Math.min(4,h/3);
+  const ticks=w>turn?[[edge,y,edge,y+depth],[edge,y+h,edge,y+h-depth]]:[];
+  return {width,height,proof:true,pages:[[{x,y,w,h,shape:'rect',radius:0}]],marks:[ticks]};
+ }
  function open(){
   if(importing||busy||!ready())return;
   const source=s,current=selected();
@@ -13239,23 +13338,28 @@ const Wrap=(()=>{
     '<label id="wrapAdjust"><span id="wrapAmount">Folga (mm)</span><input inputmode="decimal" id="wrapOffset" maxlength="9" value="3"></label></div>'+
    '<label>Orientação da folha<select id="wrapPaper"><option value="portrait">Retrato</option><option value="landscape">Paisagem</option></select></label>'+
    '<div class="wrapResult" role="status"><strong id="wrapSize"></strong><p id="wrapFit"></p></div>'+
-   '<p id="wrapTarget"></p><button id="wrapApply" class="primary" disabled>Aplicar medidas</button></div>');
+   '<p id="wrapTarget"></p><p id="wrapProofStatus" role="status"></p>'+
+   '<div class="wrapActions"><button type="button" id="wrapProof" class="outline" aria-describedby="wrapProofStatus" disabled>Baixar molde para teste</button>'+
+   '<button id="wrapApply" class="primary" disabled>Aplicar medidas</button></div></div>');
   const method=$('wrapMethod'),unit=$('wrapUnit'),len=$('wrapLength'),height=$('wrapHeight');
   const seam=$('wrapSeam'),offset=$('wrapOffset'),paper=$('wrapPaper'),apply=$('wrapApply');
+  const test=$('wrapProof'),status=$('wrapProofStatus');
   height.value=fmt(L.h);paper.value=source.orientation;
   const names={portrait:'Retrato',landscape:'Paisagem'};
   const scope=source.mixed?'Só na arte “'+artName(current)+'”'+(!current.qty?' (sem cópias)':''):
-   source.batch?'Em toda a lista':source.arts.length===1?'Na arte atual':'Em todas as '+source.arts.length+' artes';
-  txt('wrapTarget',scope+'. Confira a posição dos textos e teste em papel a 100%.');
-  let timer,preview,lastUnit=unit.value;
+   source.batch?'Em toda a lista':source.arts.length===1?'Na arte atual':'Nas '+source.arts.length+' artes';
+  txt('wrapTarget',scope+'. Confira os textos.');
+  const hint='Use papel comum a 100%.';
+  let timer,preview,proof,working=false,lastUnit=unit.value;
   function refresh(){
-   clearTimeout(timer);preview=null;apply.disabled=true;
+   clearTimeout(timer);preview=proof=null;apply.disabled=test.disabled=true;
    if(source!==s||!apply.isConnected)return;
+   status.textContent=hint;
    const diameter=method.value==='diameter';
    $('wrapTape').style.display=diameter?'none':'';
    $('wrapDiameter').style.display=diameter?'':'none';
-   txt('wrapHelp',diameter?'Meça de uma borda à outra pelo centro da base. Use só em embalagens cilíndricas, na parte reta.':
-    'Passe uma tira de papel na parte reta do cilindro. Marque uma volta e meça a tira aberta.');
+   txt('wrapHelp',diameter?'No cilindro, meça de borda a borda pelo centro da base. Use a altura da parte reta.':
+    'Dê uma volta com uma tira de papel na parte reta do cilindro. Meça a tira aberta.');
    txt('wrapLabel',(diameter?'Diâmetro':'Volta')+' ('+unit.value+')');
    txt('wrapHigh','Altura ('+unit.value+')');
    len.placeholder='Ex. '+(diameter?60:180)/(unit.value==='cm'?10:1);
@@ -13265,17 +13369,24 @@ const Wrap=(()=>{
    try{
     const size=measure({method:method.value,unit:unit.value,length:len.value,height:height.value,seam:seam.value,offset:offset.value});
     txt('wrapSize',fmt(size.w)+' × '+fmt(size.h)+' mm');
+    const alt=paper.value==='portrait'?'landscape':'portrait';
+    const sheet=proofSheet(source,size,paper.value);
+    if(sheet.error){
+     if(!proofSheet(source,size,alt).error)throw Error('Não cabe nesta orientação. Escolha '+names[alt]+' para encaixar.');
+     throw Error(sheet.error);
+    }
+    proof=sheet;test.disabled=working;
+    if(sheet.marks[0].length)status.textContent+=' Os traços indicam a sobreposição.';
     const result=plan(source,size,paper.value);
     if(result.error){
-     const alt=paper.value==='portrait'?'landscape':'portrait';
-     if(!plan(source,size,alt).error)throw Error('Não cabe nesta orientação. Escolha '+names[alt]+' para encaixar.');
+     if(!plan(source,size,alt).error)throw Error('O molde cabe. Para aplicar à folha, escolha '+names[alt]+'.');
      throw Error(result.error);
     }
     const {grid,patch}=result;
-    const status=(grid.mixed?'Folha mista':grid.per+' por folha')+' · '+grid.pages+(grid.pages===1?' folha':' folhas');
-    if(!Object.keys(patch).some(key=>setting(key)!==patch[key]))throw Error(status+'. Essas medidas já estão em uso.');
-    txt('wrapFit','Volta de '+fmt(size.circumference)+' mm. '+status+'.');
-    preview=patch;apply.disabled=false;
+    const fit=(grid.mixed?'Folha mista':grid.per+' por folha')+' · '+grid.pages+(grid.pages===1?' folha':' folhas');
+    if(!Object.keys(patch).some(key=>setting(key)!==patch[key]))throw Error(fit+'. Essas medidas já estão em uso.');
+    txt('wrapFit','Volta de '+fmt(size.circumference)+' mm. '+fit+'.');
+    preview=patch;apply.disabled=working;
    }catch(e){txt('wrapFit',e.message)}
   }
   unit.onchange=()=>{
@@ -13291,16 +13402,168 @@ const Wrap=(()=>{
   method.onchange=()=>{len.value='';refresh();len.focus()};
   paper.onchange=seam.onchange=refresh;
   for(const field of [len,height,offset])field.oninput=()=>{
-   clearTimeout(timer);apply.disabled=true;timer=setTimeout(refresh,110);
+   clearTimeout(timer);proof=preview=null;apply.disabled=test.disabled=true;timer=setTimeout(refresh,110);
+  };
+  test.onclick=async()=>{
+   if(working)return;
+   refresh();if(!proof)return;
+   const sheet=proof,ticket=LastExport.session(),tip=status.textContent;
+   const currentSheet=()=>sheet===proof&&source===s&&test.isConnected&&$('dialog').open;
+   working=apply.disabled=test.disabled=true;
+   test.setAttribute('aria-busy','true');status.textContent='Gerando o molde em PDF…';
+   try{
+    const blob=await makePDF(sheet);
+    if(!currentSheet())return;
+    download(blob,fileName()+'-molde.pdf',ticket);
+    status.textContent='PDF gerado. '+tip;
+   }catch{
+    if(currentSheet())status.textContent='Falha ao gerar o molde. Confira os dados e tente novamente.';
+   }finally{
+    working=false;test.removeAttribute('aria-busy');
+    test.disabled=!proof;apply.disabled=!preview;
+   }
   };
   apply.onclick=()=>{
+   if(working)return;
    refresh();if(!preview)return;
    $('dialog').close();update(preview);
    notify('Rótulo ajustado. Use Desfazer para voltar.');
   };
   refresh();
  }
- return {measure,plan,open};
+ return {measure,plan,proofSheet,open};
+})();
+</script>
+<script>'use strict';
+// A sessão identifica o projeto, mesmo quando uma exportação termina depois de abrir outro.
+const LastExport=(()=>{
+ const lifetime=120000;
+ let generation=0,last=null,panel=null;
+ const session=()=>generation;
+ function release(expired=false){
+  if(last){
+   clearTimeout(last.timeout);
+   if(last.url)URL.revokeObjectURL(last.url);
+   last=null;
+  }
+  $('lastExport').hidden=true;
+  if(panel){
+   const {box,dispose}=panel;
+   const visible=box.isConnected&&$('dialog').open;
+   dispose();
+   if(visible){
+    if(expired){
+     const message=document.createElement('p');
+     message.setAttribute('role','status');
+     message.textContent='A cópia temporária expirou. Gere o arquivo de novo para usar estas opções.';
+     $('body').append(message);$('close').focus();
+    }else $('dialog').close();
+   }
+  }
+ }
+ function clear(){generation++;release()}
+ window.addEventListener('pagehide',clear);
+ function current(){
+  if(last&&Date.now()>=last.expires)release(true);
+  return last;
+ }
+ function remember(blob,name,ticket){
+  if(ticket!==generation||!(blob instanceof Blob)||!blob.size||typeof name!=='string'||/[/\\\0\r\n]/.test(name))return false;
+  const pdf=blob.type==='application/pdf'&&/\.pdf$/i.test(name);
+  if(!pdf&&!(blob.type==='image/png'&&/\.png$/i.test(name)))return false;
+  release();
+  last={blob,name,pdf,expires:Date.now()+lifetime,timeout:setTimeout(()=>release(true),lifetime)};
+  $('lastExport').hidden=false;
+  return true;
+ }
+ function shareData(item){
+  try{
+   if(typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return;
+   const file=new File([item.blob],item.name,{type:item.blob.type});
+   const data={files:[file]};
+   if(navigator.canShare(data))return data;
+  }catch{} // A cópia local continua disponível quando o aparelho não oferece compartilhamento.
+ }
+ function fileSize(bytes){
+  if(bytes<1024)return bytes+' B';
+  const mb=bytes>=1048576;
+  return (bytes/(mb?1048576:1024)).toLocaleString('pt-BR',{maximumFractionDigits:1})+(mb?' MB':' KB');
+ }
+ async function share(item){
+  const data=shareData(item);
+  if(!data){
+   $('lastShare').hidden=true;
+   txt('lastNotice','Este navegador não permite compartilhar o arquivo. Use Baixar novamente.');
+   return;
+  }
+  item.sharing=true;$('lastShare').disabled=true;
+  let message;
+  try{
+   // O toque deve chegar diretamente ao seletor do aparelho.
+   await navigator.share(data);
+   message='Arquivo entregue ao compartilhamento do aparelho.';
+  }catch(e){
+   message=e?.name==='AbortError'?'Compartilhamento cancelado.':
+    'Não foi possível compartilhar. Baixe o arquivo e abra pelo aparelho.';
+  }finally{
+   item.sharing=false;
+   if(current()===item&&panel?.box.isConnected&&$('dialog').open){
+    $('lastShare').disabled=false;
+    txt('lastNotice',message);
+   }
+  }
+ }
+ function open(){
+  if($('dialog').open)return false;
+  panel?.dispose();
+  const item=current();
+  if(!item){notify('Gere um PDF ou PNG para acessar as opções por dois minutos.');return false}
+  modal('Último PDF ou PNG','<div id="lastPanel">'+
+   '<div class="lastDetails"><strong id="lastName"></strong><p id="lastSize"></p></div>'+
+   '<p>Esta cópia fica disponível por mais <strong id="lastTime" role="timer"></strong> nesta aba. Edições posteriores ficam de fora.</p>'+
+   '<button class="primary" id="lastSave" type="button">Baixar novamente</button>'+
+   '<a class="outline" id="lastOpen" target="_blank" rel="noopener noreferrer" hidden>Abrir PDF</a>'+
+   '<button class="outline" id="lastShare" type="button" hidden>Compartilhar</button>'+
+   '<p role="status" id="lastNotice"></p></div>');
+  const box=$('lastPanel'),link=$('lastOpen'),send=$('lastShare'),dialog=$('dialog');
+  txt('lastName',item.name);
+  txt('lastSize',(item.pdf?'PDF':'PNG')+' · '+fileSize(item.blob.size));
+  const active=()=>current()===item&&box.isConnected&&dialog.open;
+  $('lastSave').onclick=()=>{
+   if(!active())return;
+   try{download(item.blob,item.name);txt('lastNotice','Download solicitado. Confira os arquivos baixados no aparelho.')}
+   catch{txt('lastNotice','Não foi possível baixar. Confira as permissões do navegador.')}
+  };
+  if(item.pdf){
+   try{
+    item.url??=URL.createObjectURL(item.blob);
+    link.href=item.url;link.hidden=false;
+    link.onclick=event=>{if(!active())event.preventDefault()};
+   }catch{} // O download e o compartilhamento são independentes da visualização.
+  }
+  send.hidden=!shareData(item);
+  send.disabled=!!item.sharing;
+  send.onclick=()=>{if(active()&&!send.hidden&&!item.sharing)return share(item)};
+  function tick(){
+   if(!active())return;
+   const seconds=Math.ceil((item.expires-Date.now())/1000);
+   txt('lastTime',Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s');
+  }
+  const timer=setInterval(tick,1000);
+  // O evento close da janela compartilhada pode chegar após a próxima abertura.
+  function closed(){if(!dialog.open||!box.isConnected)dispose()}
+  function dispose(){
+   clearInterval(timer);
+   dialog.removeEventListener('close',closed);
+   link.removeAttribute('href');box.remove();
+   if(panel?.box===box)panel=null;
+  }
+  panel={box,dispose};
+  dialog.addEventListener('close',closed);
+  tick();
+  return true;
+ }
+ return {session,remember,clear,open};
 })();
 </script>
 <script>'use strict';
@@ -13457,7 +13720,27 @@ $('moveUp').onclick=()=>{
 $('counts').onclick=()=>s.batch?Batch.open(true):changeTab('image');
 const back=[],forward=[];
 const active=(b,v)=>{b.classList.toggle('active',v);b.setAttribute('aria-pressed',v)};
-function notify(msg){clearTimeout(msgTimer);txt('toast',msg);$('toast').hidden=false;msgTimer=setTimeout(()=>$('toast').hidden=true,3600)}
+function notify(msg,showFile=false){
+ const toast=$('toast');
+ clearTimeout(msgTimer);toast.textContent=msg;toast.hidden=false;
+ if(showFile){
+  const action=document.createElement('button');
+  action.type='button';action.textContent='Ver arquivo';
+  action.setAttribute('aria-haspopup','dialog');
+  action.onclick=()=>{
+   toast.hidden=true;
+   $('menu').focus({preventScroll:true});LastExport.open();
+  };
+  toast.append(action);
+ }
+ const dismiss=()=>{
+  if(showFile&&toast.contains(document.activeElement)){
+   msgTimer=setTimeout(dismiss,1200);return;
+  }
+  toast.hidden=true;
+ };
+ msgTimer=setTimeout(dismiss,showFile?7500:3600);
+}
 let sliderGesture=null;
 document.addEventListener('pointerdown',e=>{
  if(e.target.matches('input[type="range"]'))sliderGesture={id:e.pointerId,control:e.target};
@@ -13813,8 +14096,10 @@ window.addEventListener('paste',e=>{
  if(files.length)importImages(files);
 });
 function fileName(){return s.name.replace(/[^\p{L}\p{N}_-]+/gu,'-')||'Matriz'}
-function download(blob,name){
+function download(blob,name,ticket){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000);
+ // Baixar cópias, planilhas e backups nunca substitui a última exportação.
+ return ticket!==undefined&&LastExport.remember(blob,name,ticket);
 }
 const closeMenu=()=>{$('options').hidden=true;$('menu').setAttribute('aria-expanded','false')};
 $('menu').onclick=()=>{$('options').hidden=!$('options').hidden;$('menu').setAttribute('aria-expanded',!$('options').hidden)};
@@ -13864,6 +14149,8 @@ async function activateProject(next,canApply=()=>true){
  if(!canApply())return false;
  pointers.clear();gesture=null;
  back.length=forward.length=0;historyKey='';
+ LastExport.clear();
+ if($('toast').querySelector('button'))$('toast').hidden=true;
  s=next;page=0;
  for(const [src,im] of decoded){images.set(src,im);failed.delete(src)}
  changeTab('image');
@@ -13891,6 +14178,7 @@ async function exportPDF(indices,job){
 }
 async function printRun(s,L,indices,reprint){
  if(busy||L.error||!ready()||importing)return;
+ const ticket=LastExport.session();
  busy=true;$('rangeOpen').disabled=$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
  const artworks=new Map();
  let batchCanvas,progress;
@@ -13933,7 +14221,8 @@ async function printRun(s,L,indices,reprint){
   const marks=s.edgeMarks?pages.map(cells=>Extras.cropLines(s,L,cells)):null;
   const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;
-  download(blob,name);notify('PDF gerado. Imprima em tamanho real (100%).');
+  const held=download(blob,name,ticket);
+  notify('PDF gerado. Imprima a 100%.',held);
  }catch(e){notify(e.message||'Não foi possível gerar o PDF. Tente uma imagem menor.')}
  finally{
   if(progress?.isConnected&&$('dialog').open)$('dialog').close();
@@ -13957,6 +14246,9 @@ TextReplace.init();
 Contrast.init();
 Inspect.init();
 $('reviewLabels').onclick=Records.open;
+$('lastExport').onclick=()=>{
+ closeMenu();$('menu').focus({preventScroll:true});LastExport.open();
+};
 Finder.init();
 $('fillOpen').onclick=Fill.open;
 $('partyEdit').onclick=PartyEdit.open;

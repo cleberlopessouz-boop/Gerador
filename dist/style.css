@@ -141,6 +141,9 @@ footer b{color:var(--ink)}
 #warning,#toast{padding:11px 15px;font-size:.9rem;border-radius:12px;box-shadow:var(--shadow);text-align:center;z-index:5}
 #warning{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);background:#fff3df;color:#894700;width:max-content;max-width:95%;border:1px solid #f7d595}
 #toast{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);background:#252331;color:white;max-width:90vw;width:max-content;z-index:20}
+#toast:has(button){display:flex;gap:10px;align-items:center;padding:6px 8px 6px 14px;text-align:left}
+#toast button{pointer-events:auto;background:#f0edff;color:#4627ab;min-height:44px}
+#toast button:focus-visible{outline-offset:1px;outline-color:white}
 dialog{border:none;border-radius:19px;box-shadow:0 12px 58px #1d123732;width:min(420px,92vw);padding:23px;color:inherit}
 dialog::backdrop{background:#1d193949}
 dialog h2{font-size:1.25rem}

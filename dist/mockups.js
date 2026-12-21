@@ -256,7 +256,7 @@ const Mockups=(()=>{
    controls.forEach(input=>input.value=input.defaultValue);refresh();
   };
   save.onclick=async()=>{
-   const current={...state};
+   const current={...state},ticket=LastExport.session();
    save.disabled=true;
    const out=surface(W*2,H*2),overlay=surface(W*2,H*2);
    try{
@@ -264,7 +264,7 @@ const Mockups=(()=>{
     const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
     if(!blob)throw Error();
     if(dialog.open){
-     download(blob,name+'-'+objects[current.id].name.toLowerCase()+'.png');
+     download(blob,name+'-'+objects[current.id].name.toLowerCase()+'.png',ticket);
      get('[role=status]').textContent='Simulação gerada em 1.800 × 1.360 pixels.';
     }
    }catch{get('[role=status]').textContent='Não foi possível gerar a imagem. Feche outras abas e tente de novo.'}

@@ -1,0 +1,15 @@
+#dialog:has(#lastPanel){width:min(94vw,400px);max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+#lastPanel{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+#lastPanel .lastDetails{padding:13px 14px;background:var(--pale);border-radius:12px;overflow-wrap:anywhere}
+#lastName{display:block;color:var(--ink);line-height:1.35}
+#body #lastPanel p{font-size:.92rem;line-height:1.4;margin:0;overflow-wrap:anywhere}
+#lastPanel #lastTime{display:inline-block;color:var(--brand);font-variant-numeric:tabular-nums}
+#body #lastSize{margin-top:5px;font-size:.84rem;color:var(--muted)}
+#body #lastPanel :is(a,button){margin:0;white-space:normal;height:auto;min-height:45px;padding:8px}
+#lastOpen{display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;color:var(--brand);text-decoration:none}
+#lastOpen:hover{background:var(--soft)}
+#lastNotice:empty{display:none}
+@media(max-width:375px){
+ #dialog:has(#lastPanel){padding:15px}
+ #dialog:has(#lastPanel) h2{font-size:1.08rem}
+}

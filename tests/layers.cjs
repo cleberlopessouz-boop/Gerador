@@ -16,6 +16,23 @@ const base = {type:'base',hidden:true};
 const text = {type:'text',hidden:false,x:0,y:-2.15,angle:25,size:3.2,text:'Açaí',color:'#efddbb',bold:true,arc:'straight',radius:10.5};
 const image = {type:'image',hidden:false,x:1,y:2,angle:-5,size:6,file:'Logo.png',src:blankImage};
 
+test('A revisão abre a camada original mesmo com a base oculta e recusa camadas de outra arte',()=>{
+  const art={layers:[base,text,image]},actions=[];
+  const local=vm.createContext({tab:'layers',selected:()=>art,changeMode:m=>actions.push(m),
+    $:()=>({getBoundingClientRect:()=>({top:0,bottom:500,height:150})})});
+  const api=vm.runInContext(fs.readFileSync('dist/layers.js','utf8')+'\nLayers',local);
+  assert.equal(api.selectLayer(image),true);
+  assert.equal(api.current(),image);
+  assert.equal(api.selectLayer(text),true);
+  assert.equal(api.current(),text);
+  assert.equal(api.selectLayer(base),false);
+  assert.equal(api.selectLayer({...text}),false);
+  local.tab='cut';
+  assert.equal(api.selectLayer(image),false);
+  assert.deepEqual(actions,['one','one']);
+  assert.equal(api.current(),text);
+});
+
 test('Projetos v3 preservam a arte, as camadas ocultas, sua ordem e suas posições', () => {
   const p = example();
   p.arts[0].layers = [base,text,image,{...text,arc:'bottom',hidden:true}];

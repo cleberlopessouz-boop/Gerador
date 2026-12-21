@@ -12,11 +12,20 @@
 .wrapResult{background:var(--pale);padding:12px 14px;border-radius:12px}
 .wrapResult strong{display:block;color:var(--brand);font-size:1.12rem;line-height:1.25;margin-bottom:4px}
 #body #wrapFit{color:var(--ink)}
-#body #wrapApply{margin:0}
+.wrapActions{display:grid;grid-template-columns:1.17fr 1fr;gap:8px}
+#body .wrapActions button{margin:0;min-width:0;padding:5px 7px;white-space:normal;line-height:1.22;height:auto;min-height:46px}
+#body #wrapProof{color:var(--brand);border-color:var(--brand)}
+#body #wrapProofStatus{font-size:.83rem;color:var(--ink)}
+@media(max-height:790px){
+ #dialog:has(.wrapForm){scroll-padding-bottom:76px;padding-block:13px}
+ .wrapActions{position:sticky;bottom:-10px;z-index:1;padding:9px 0 5px;background:var(--panel,#fff);border-top:1px solid var(--edge)}
+}
 @media(max-width:400px){
  #dialog:has(.wrapForm){padding:14px}
  #dialog:has(.wrapForm) h2{font-size:1.06rem}
- .wrapForm{gap:8px}
+ .wrapForm{gap:6px;margin-top:5px}
+ .wrapRow:not(.wrapSplit){grid-template-columns:1.44fr 1fr}
+ #body .wrapActions button{font-size:.84rem}
  .wrapForm input,.wrapForm select{padding:0 5px}
  .wrapGuide svg{width:61px;height:62px}
  #body .wrapForm p,.wrapForm label{font-size:.83rem}

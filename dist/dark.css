@@ -25,3 +25,4 @@
 .dark .launch #openModels,.dark .launch #openModels:hover{color:#fff;background:#6038d4}
 .dark .selected .choose small,.dark #autoStatus[data-state=ok]{color:#83e2bf}
 .dark #autoStatus[data-state=error]{color:#ffd1d5;background:#512933}
+.dark #toast button:hover{background:#ded6ff;color:#4125ad}

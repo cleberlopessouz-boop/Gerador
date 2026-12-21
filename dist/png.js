@@ -265,7 +265,7 @@ const PNGExport=(()=>{
     status.textContent='Gerando ZIP · '+done+' de '+count;
    };
    try{
-    const opts=choice(),base=fileName();
+    const opts=choice(),base=fileName(),ticket=many?undefined:LastExport.session();
     const name=base+(many?(batch?'-registros-':'-artes-')+opts.first+'-'+opts.last+'.zip':
      (batch?'-registro-':'-arte-')+(opts.index+1)+'.png');
     if(many){
@@ -277,8 +277,9 @@ const PNGExport=(()=>{
      await renderPNG(project,baseGrid,opts);
     if(!active())return;
     if(!sameProject())throw Error('O projeto mudou. Feche e reabra a exportação.');
-    download(blob,name);
+    const held=download(blob,name,ticket);
     dialog.close();
+    if(held)notify('PNG gerado.',true);
    }catch(e){
     if(active())error.textContent=e.message||'Não foi possível gerar os arquivos. Tente uma resolução menor.';
    }finally{

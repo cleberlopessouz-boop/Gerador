@@ -6,6 +6,8 @@
 #printCheck li{padding:12px 2px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere;color:var(--muted)}
 #printCheck li+li{border-top:1px solid var(--edge)}
 #printCheck li strong{display:block;margin-bottom:4px;color:var(--ink)}
+#printCheck .print-jump{display:flex;margin-top:8px;background:var(--pale);color:var(--brand);border:1px solid var(--edge);padding:6px 12px}
+#printCheck .print-jump:focus-visible{outline-offset:-3px}
 #printCheck .print-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 #printCheck button{flex:auto;min-height:44px;white-space:normal}
 @media(max-width:480px){#printCheck{padding:18px}#printCheck button{width:100%}}

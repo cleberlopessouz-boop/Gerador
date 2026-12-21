@@ -152,7 +152,27 @@ $('moveUp').onclick=()=>{
 $('counts').onclick=()=>s.batch?Batch.open(true):changeTab('image');
 const back=[],forward=[];
 const active=(b,v)=>{b.classList.toggle('active',v);b.setAttribute('aria-pressed',v)};
-function notify(msg){clearTimeout(msgTimer);txt('toast',msg);$('toast').hidden=false;msgTimer=setTimeout(()=>$('toast').hidden=true,3600)}
+function notify(msg,showFile=false){
+ const toast=$('toast');
+ clearTimeout(msgTimer);toast.textContent=msg;toast.hidden=false;
+ if(showFile){
+  const action=document.createElement('button');
+  action.type='button';action.textContent='Ver arquivo';
+  action.setAttribute('aria-haspopup','dialog');
+  action.onclick=()=>{
+   toast.hidden=true;
+   $('menu').focus({preventScroll:true});LastExport.open();
+  };
+  toast.append(action);
+ }
+ const dismiss=()=>{
+  if(showFile&&toast.contains(document.activeElement)){
+   msgTimer=setTimeout(dismiss,1200);return;
+  }
+  toast.hidden=true;
+ };
+ msgTimer=setTimeout(dismiss,showFile?7500:3600);
+}
 let sliderGesture=null;
 document.addEventListener('pointerdown',e=>{
  if(e.target.matches('input[type="range"]'))sliderGesture={id:e.pointerId,control:e.target};
@@ -508,8 +528,10 @@ window.addEventListener('paste',e=>{
  if(files.length)importImages(files);
 });
 function fileName(){return s.name.replace(/[^\p{L}\p{N}_-]+/gu,'-')||'Matriz'}
-function download(blob,name){
+function download(blob,name,ticket){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000);
+ // Baixar cópias, planilhas e backups nunca substitui a última exportação.
+ return ticket!==undefined&&LastExport.remember(blob,name,ticket);
 }
 const closeMenu=()=>{$('options').hidden=true;$('menu').setAttribute('aria-expanded','false')};
 $('menu').onclick=()=>{$('options').hidden=!$('options').hidden;$('menu').setAttribute('aria-expanded',!$('options').hidden)};
@@ -559,6 +581,8 @@ async function activateProject(next,canApply=()=>true){
  if(!canApply())return false;
  pointers.clear();gesture=null;
  back.length=forward.length=0;historyKey='';
+ LastExport.clear();
+ if($('toast').querySelector('button'))$('toast').hidden=true;
  s=next;page=0;
  for(const [src,im] of decoded){images.set(src,im);failed.delete(src)}
  changeTab('image');
@@ -586,6 +610,7 @@ async function exportPDF(indices,job){
 }
 async function printRun(s,L,indices,reprint){
  if(busy||L.error||!ready()||importing)return;
+ const ticket=LastExport.session();
  busy=true;$('rangeOpen').disabled=$('pdf').disabled=true;$('pdf').querySelector('span').textContent='Gerando…';
  const artworks=new Map();
  let batchCanvas,progress;
@@ -628,7 +653,8 @@ async function printRun(s,L,indices,reprint){
   const marks=s.edgeMarks?pages.map(cells=>Extras.cropLines(s,L,cells)):null;
   const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;
-  download(blob,name);notify('PDF gerado. Imprima em tamanho real (100%).');
+  const held=download(blob,name,ticket);
+  notify('PDF gerado. Imprima a 100%.',held);
  }catch(e){notify(e.message||'Não foi possível gerar o PDF. Tente uma imagem menor.')}
  finally{
   if(progress?.isConnected&&$('dialog').open)$('dialog').close();
@@ -652,6 +678,9 @@ TextReplace.init();
 Contrast.init();
 Inspect.init();
 $('reviewLabels').onclick=Records.open;
+$('lastExport').onclick=()=>{
+ closeMenu();$('menu').focus({preventScroll:true});LastExport.open();
+};
 Finder.init();
 $('fillOpen').onclick=Fill.open;
 $('partyEdit').onclick=PartyEdit.open;

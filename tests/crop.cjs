@@ -134,11 +134,12 @@ test('O botão econômico exporta só a página escolhida com contorno, espelham
  let saved;
  Object.assign(env,{s:p,L:g,page:1,busy:false,importing:false,ready:()=>true,fontsLoaded:Promise.resolve(),
   $,all:()=>[],makePDF:env.window.makePDF,fileName:()=> 'Teste',sync(){},notify:m=>assert.fail(m),
-  download:(blob,name)=>{saved={blob,name}}});
+  LastExport:{session:()=>5},download:(blob,name,ticket)=>{saved={blob,name,ticket}}});
  Extras.init();
  await $('economy').onclick();
  assert.equal(env.busy,false);
  assert.equal(saved.name,'Teste-contornos-2.pdf');
+ assert.equal(saved.ticket,5);
  const pdf=await saved.blob.text();
  assert.match(pdf,/\/Count 1\b/);
  assert.doesNotMatch(pdf,/\/Subtype \/Image/);

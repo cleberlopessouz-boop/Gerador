@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const vm = require('node:vm'), path = require('node:path'), fs = require('node:fs');
 
 const env = vm.createContext({artName:a=>a.file,window:{}});
-for (const file of ['samples','qr','codes','layers','engine','batch','preflight']) {
+for (const file of ['samples','qr','codes','layers','engine','batch','extras','preflight']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/'+file+'.js'),'utf8'),env,{filename:file+'.js'});
 }
 const {Preflight,blankProject,layout,example} =
@@ -166,12 +166,15 @@ test('Alerta se a própria rasterização do PDF em lote limita a resolução',(
   assert.equal(inspect(state).length,0);
 });
 
-test('Só interrompe o PDF com avisos. Voltar e Esc cancelam, prosseguir autoriza uma exportação',async()=>{
+function editor(s) {
   let active;
+  const result={events:[],notices:[]},panel={};
   function element(tag){
     const fields = new Map();
     return {
-      tag,children:[],
+      tag,children:[],classList:{add(){}},tabIndex:-1,
+      focus(){result.events.push('focus '+tag)},
+      scrollIntoView(){result.events.push('scroll '+tag)},
       append(...children){this.children.push(...children)},
       setAttribute(){},
       querySelector(key){
@@ -183,21 +186,113 @@ test('Só interrompe o PDF com avisos. Voltar e Esc cancelam, prosseguir autoriz
       remove(){active=null}
     };
   }
-  const s=project([text]);
-  Object.assign(env,{s,L:layout(s),ready:()=>true,fontsLoaded:Promise.resolve(),
+  const {Layers,Batch}=vm.runInContext('({Layers,Batch})',env);
+  Layers.selectLayer=layer=>{result.selected=layer;result.events.push('layer');return true};
+  Object.assign(env,{s,L:layout(s),ready:()=>true,fontsLoaded:Promise.resolve(),page:0,historyKey:'previous',
+    $:id=>panel[id]??=element(id),notify:message=>result.notices.push(message),
+    changeTab:tab=>result.events.push('tab '+tab),changeMode:mode=>result.events.push('mode '+mode),
     images:loaded,getArt:a=>loaded.get(a.src),document:{createElement:element,body:element('body')}});
+  Preflight.init();
+  return {result,Batch,get active(){return active},review:()=>panel.preflight.querySelector('button').onclick(),
+    jumps:()=>active.querySelector('ul').children.flatMap(li=>li.children.filter(item=>item.className==='print-jump'))};
+}
+
+test('Só interrompe o PDF com avisos. Voltar e Esc cancelam, prosseguir autoriza uma exportação',async()=>{
+  const s=project([text]), ui=editor(s);
   assert.equal(await Preflight.confirm(),true);
-  assert.equal(active,undefined);
+  assert.equal(ui.active,undefined);
   s.arts[0].layers[0]={...text,text:'<img src=x>',y:11};
   for (const choice of ['.outline','escape','.primary']) {
     const answer=Preflight.confirm();
     await new Promise(resolve=>setImmediate(resolve));
+    const active=ui.active;
     assert.equal(active.tag,'dialog');
     assert.ok(!active.innerHTML.includes('<img'));
     assert.match(active.querySelector('ul').children[0].children[0].textContent,/<img src=x>/);
     if (choice==='escape') active.close();
     else active.querySelector(choice).onclick();
     assert.equal(await answer,choice==='.primary');
-    assert.equal(active,null);
+    assert.equal(ui.active,null);
+  }
+  assert.deepEqual(ui.result.events,[]);
+});
+
+test('O atalho cancela o PDF, abre a camada original e o primeiro registro com falha da seleção',async()=>{
+  const rows=['A','Texto muito longo','B','Nome muito comprido'].map(name=>({values:[name],qty:2}));
+  const layer={...text,text:'{Nome}',angle:90},base={type:'base',hidden:true};
+  const s=project([base,layer,text],{batch:{fields:['Nome'],rows}});
+  s.arts[0].qty=8;
+  const ui=editor(s),before=JSON.stringify(s);
+  for(const [chosen,n] of [[undefined,2],[new Set([2,3]),4]]) {
+    const answer=Preflight.confirm(chosen);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(ui.jumps().length,1);
+    const [button]=ui.jumps();
+    assert.equal(button.textContent,'Ajustar camada · Registro '+n);
+    button.onclick();
+    assert.equal(await answer,false);
+    assert.equal(ui.active,null);
+    assert.equal(ui.Batch.index,n-1);
+    assert.equal(ui.result.selected,layer);
+    assert.deepEqual(ui.result.events.splice(0),['mode one','tab layers','layer','focus ly-heading','scroll ly-heading']);
+    assert.equal(JSON.stringify(s),before);
+    assert.equal(env.historyKey,'');
+  }
+});
+
+test('A revisão em Corte abre a arte certa da folha mista e não altera seus dados',async()=>{
+  const s=project([],{mixed:true});
+  s.arts[0].qty=1;
+  const code={...qr,size:5,locked:true};
+  s.arts.push({...s.arts[0],src:'tiny',layers:[code],format:{shape:'rect',w:32,h:18}});
+  const ui=editor(s),before=JSON.stringify(s.arts);
+  for(const [number,label,events] of [
+    [0,'Ajustar imagem',['tab image','mode one','focus editing','scroll editing']],
+    [1,'Ajustar camada',['tab layers','layer','focus ly-heading','scroll ly-heading']]
+  ]) {
+    s.active=0;
+    const answer=ui.review();
+    await new Promise(resolve=>setImmediate(resolve));
+    const button=ui.jumps()[number];
+    assert.equal(button.textContent,label);
+    button.onclick();
+    assert.equal(await answer,false);
+    assert.equal(s.active,1);
+    assert.deepEqual(ui.result.events.splice(0),events);
+  }
+  assert.equal(ui.result.selected,code);
+  assert.equal(JSON.stringify(s.arts),before);
+});
+
+test('Uma reimpressão temporária ou uma troca de projeto não permite saltar para outra arte',async()=>{
+  const s=project([{...text,y:12}]),ui=editor(s);
+  const temporary={...s,arts:s.arts.map(a=>({...a,qty:1}))};
+  const answer=Preflight.confirm(new Set([0]),temporary,layout(temporary));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ui.jumps().length,0);
+  ui.active.querySelector('.outline').onclick();
+  assert.equal(await answer,false);
+  const pending=Preflight.confirm();
+  await new Promise(resolve=>setImmediate(resolve));
+  env.s=project([text]);
+  ui.jumps()[0].onclick();
+  assert.equal(await pending,false);
+  assert.deepEqual(ui.result.events,[]);
+  assert.match(ui.result.notices[0],/mudou/);
+});
+
+test('Avisos gerais apontam para o formato ou para as marcas nas margens',async()=>{
+  const s=project([],{shape:'oval',w:280,h:160,size:'A3',edgeMarks:true,
+    batch:{fields:['Nome'],rows:[{values:['Lia'],qty:1}]}});
+  s.arts[0].qty=1;
+  const ui=editor(s);
+  for(const [n,label,focus] of [[0,'Ver marcas','edgeMarks'],[1,'Ajustar formato','shapeSize']]){
+    const pending=ui.review();
+    await new Promise(resolve=>setImmediate(resolve));
+    const button=ui.jumps()[n];
+    assert.equal(button.textContent,label);
+    button.onclick();
+    assert.equal(await pending,false);
+    assert.deepEqual(ui.result.events.slice(-2),['focus '+focus,'scroll '+focus]);
   }
 });

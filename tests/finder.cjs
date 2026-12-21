@@ -88,7 +88,8 @@ test('Busca local por finalidade e sinônimos, sem acentos, sem executar nada ao
     ['codigo de barras','Criar código de barras'],['mudar cor de fundo','Escolher cor de fundo'],
     ['colar linhas','Colar várias linhas de texto'],['comparar pacotes','Calcular custos'],
     ['estrela','Adicionar formas'],['mudar idade','Personalizar kit de festa'],
-    ['preços','Calcular custos'],['salvar pdf','Baixar PDF para imprimir']
+    ['preços','Calcular custos'],['salvar pdf','Baixar PDF para imprimir'],
+    ['compartilhar png','Último PDF ou PNG'],['baixar molde','Medir pote ou garrafa']
   ])assert.equal(h.query(term)[0],title,term);
   assert.equal(h.query('nadaencontrado').length,0);
   assert.match(h.$('finderStatus').textContent,/Sem resultados/);
@@ -156,7 +157,7 @@ test('Todas as rotas têm destino no editor e só janelas seguras são acionadas
   }
   const allowed=new Set(['menu','modelsMenu','openData','seriesMenu','eraseImage','costOpen','reprintOpen','partyEdit','ly-shapes',
     'offlineHelp','ly-qr','ly-barcode','ly-paste','editImage','copyStyle','reviewLabels','batchExport','paletteOpen',
-    'framesOpen','wrapOpen','presetOpen','firstCell','compare','checkQuality','adjustByProof','rangeOpen','pngMenu',
+    'framesOpen','wrapOpen','lastExport','presetOpen','firstCell','compare','checkQuality','adjustByProof','rangeOpen','pngMenu',
     'svgMenu','previewMenu','partyMenu','replaceMenu','libraryMenu','rename','licenseInfo','help','fillOpen']);
   for(const id of h.calls)assert.ok(allowed.has(id),'Ação inesperada: '+id);
   for(const id of allowed)assert.ok(h.calls.includes(id),'Janela não alcançada: '+id);
