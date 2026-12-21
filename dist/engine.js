@@ -251,6 +251,20 @@ function drawGuide(ctx,L,s,min=0){
  if(s.stroke==='dash')ctx.setLineDash([1,.7]);
  ctx.stroke();ctx.restore();
 }
+// Projetos anteriores preservam a escala original até o usuário girar ou reenquadrar.
+function imageRatio(g,art,img,pad=0){
+ const radians=art.fitRotated?art.angle*Math.PI/180:0;
+ const cos=Math.abs(Math.cos(radians)),sin=Math.abs(Math.sin(radians));
+ const w=img.width,h=img.height;
+ const ratio=art.fit==='cover'?
+  Math.max(((g.w+2*pad)*cos+(g.h+2*pad)*sin)/w,((g.w+2*pad)*sin+(g.h+2*pad)*cos)/h):
+  Math.min(g.w/(w*cos+h*sin),g.h/(w*sin+h*cos));
+ return ratio*art.scale/100;
+}
+function quarterTurn(art,turn){
+ const value=art.angle+turn;
+ return {angle:value>180?value-360:value< -180?value+360:value,fitRotated:true};
+}
 function paintLabel(c,L,s,img,forPDF=false,pad=0){
  if(s.sticker>0)return Stickers.paint(c,L,s,img,forPDF);
  c.cutPaths=null;
@@ -260,8 +274,9 @@ function paintLabel(c,L,s,img,forPDF=false,pad=0){
  const w=L.w+pad*2,h=L.h+pad*2;
  ctx.save();ctx.scale(c.width/w,c.height/h);ctx.translate(pad,pad);
  outline(ctx,L,-pad);ctx.clip();ctx.fillStyle=s.bg;ctx.fillRect(-pad,-pad,w,h);
- const ratio=(s.fit==='cover'?Math.max(w/img.width,h/img.height):Math.min(L.w/img.width,L.h/img.height))*s.scale/100;
+ const ratio=imageRatio(L,s,img,pad);
  ctx.save();ctx.translate(L.w/2+s.dx,L.h/2+s.dy);ctx.rotate(s.angle*Math.PI/180);
+ if(s.flipX||s.flipY)ctx.scale(s.flipX?-1:1,s.flipY?-1:1);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(!s.layers?.length||Layers.baseVisible(s.layers)){
   if(s.fx?.shadow){ctx.shadowOffsetY=.45*c.height/h;ctx.shadowBlur=.85*c.width/w;ctx.shadowColor='rgba(0,0,0,'+s.fx.shadow/100+')'}
@@ -273,8 +288,10 @@ function paintLabel(c,L,s,img,forPDF=false,pad=0){
  ctx.restore();
 }
 
-const artKeys=['file','src','fit','scale','angle','dx','dy','remove','tolerance','layers'];
-const artDefaults={...Object.fromEntries(artKeys.map(k=>[k,initial[k]])),layers:[]};
+const requiredArtKeys=['file','src','fit','scale','angle','dx','dy','remove','tolerance','layers'];
+const frameFlags=['flipX','flipY','fitRotated'];
+const artKeys=[...requiredArtKeys,...frameFlags];
+const artDefaults={...Object.fromEntries(requiredArtKeys.map(k=>[k,initial[k]])),layers:[]};
 const pageDefaults={...Object.fromEntries(Object.entries(initial).filter(([k])=>!artKeys.includes(k)&&!['full','total'].includes(k))),
  order:'group',shiftX:0,shiftY:0,skip:0};
 const samples=Samples.images.map(a=>a.src);
@@ -340,6 +357,10 @@ function readSaved({matriz,project:p}){
  next.active=p.active;
  next.arts=p.arts.map(item=>{
   const a=validate({...item,layers:[]},artDefaults);
+  if(matriz===3)for(const k of frameFlags){
+   if(item[k]!==undefined&&typeof item[k]!=='boolean')throw Error();
+   if(item[k]!==undefined)a[k]=item[k];
+  }
   if(matriz===3)a.layers=Layers.validate(item.layers);
   if(matriz===3&&item.label!=null){
    if(typeof item.label!=='string'||!item.label.trim()||item.label.length>60)throw Error();

@@ -7,7 +7,7 @@ const Welcome=(()=>{
   const choices=[
     ['photos','image','Usar minhas imagens','Fotos, logos ou ilustrações'],
     ['openData','table','Importar planilha','Excel, CSV ou uma lista colada'],
-    ['openSeries','numbers','Numerar etiquetas','Em sequência, como 001 a 050'],
+    ['openSeries','numbers','Numerar ou criar datas','De 001 a 050, dias da semana ou meses'],
     ['new','pen','Começar do zero','Adicione textos, imagens e códigos']
   ];
   function option([dest,key,title,copy]){

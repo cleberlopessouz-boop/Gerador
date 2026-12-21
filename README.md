@@ -29,7 +29,10 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 | Camadas → Copiar para outras artes | Selecione uma camada e escolha as artes de destino nas miniaturas. Mantenha as medidas em milímetros ou adapte proporcionalmente. Um único **Desfazer** reverte todas as cópias. |
 | Camadas → QR Code | Escolha texto, site, contato, telefone ou e-mail. Para contatos, preencha o nome e pelo menos um canal de contato. Quem ler o QR terá acesso aos dados. **Baixar só o código em PNG** também funciona com código de barras. |
 | Camadas → QR Code ou Barras | Informe um valor ou use uma coluna de uma lista. Há QR Code com cores, Code 128 e EAN-13. Deixe livre a margem branca e teste a leitura na prova impressa. |
-| Imagens → Numerar | Crie uma série em branco, adicione um número sobre a arte selecionada ou substitua um texto. Ajuste a camada em Camadas e os valores em Editar lista. |
+| Imagens → Nº e datas | Crie uma sequência, adicione uma camada sobre a arte ou substitua um texto. Use números, dias, dias de segunda a sexta, semanas ou meses. Ajuste a camada em Camadas e os valores em Editar lista. |
+| Imagens ou Formato → Ajustar | Gire a imagem de base em passos de 90° ou inverta os seus eixos. **Ajustar** e **Preencher** consideram o ângulo após o novo enquadramento. Textos e códigos ficam na orientação original. |
+| Camadas → Verificar contraste | Veja uma prévia de texto preto ou branco sobre o fundo atual. A referência de [4,5 para 1 da WCAG](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) se aplica ao texto comum em tela. Faça uma prova em papel para conferir a impressão. |
+| Nome do projeto → Localizar e substituir | Selecione as camadas de texto na prévia antes de trocar palavras. Os marcadores da lista e os códigos ficam protegidos. Um único **Desfazer** reverte as alterações. |
 | Folha → Gabaritos de folha | Procure pelo código da cartela, marca ou medida. Confira a [lista de medidas e fontes](./docs/gabaritos.md). O gabarito preserva as artes e a calibração, reinicia as posições e desativa as linhas de corte. |
 | Folha → Meus gabaritos | Guarde até 50 conjuntos de medidas em grades uniformes. Exporte os gabaritos em um arquivo separado do backup e importe no outro aparelho. Confira os nomes e as medidas antes de confirmar. O arquivo exclui imagens, dados das etiquetas e calibração da impressora. |
 | Folha → Folha mista | Combine medidas e formatos em papel sem pré-corte. Edite cada arte em **Formato**. Use **Comparar encaixes** para ver o total de folhas e a disposição em retrato e paisagem. As alternativas podem mudar a ordem, mantendo as medidas e a rotação das artes. Listas, posições usadas e repetição proporcional exigem medidas uniformes. |
@@ -53,7 +56,9 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 
 ### Numerar e reaproveitar uma cartela
 
-Para gerar **001 a 1000**, toque em **Numerar**, informe início 1, fim 1000 e 3 dígitos mínimos. O prefixo `A-` gera `A-001`, `A-002` e assim por diante. Você pode usar uma ordem decrescente, ajustar o intervalo entre os números e imprimir várias cópias de cada um. O novo projeto usa uma lista com até 1.000 números. Mantenha `{Número}` no texto da camada para mostrar o valor de cada registro.
+Para gerar **001 a 1000**, toque em **Nº e datas → Números**, informe início 1, fim 1000 e 3 dígitos mínimos. O prefixo `A-` gera `A-001`, `A-002` e assim por diante. Você pode usar uma ordem decrescente, ajustar o intervalo e imprimir cópias de cada registro. Mantenha `{Número}` no texto da camada.
+
+Em **Nº e datas → Datas**, informe as datas como `DD/MM/AAAA`. A série mensal iniciada em 31/01/2028 continua em 29/02 e volta ao dia 31 em março. A opção **Segunda a sexta** pula os fins de semana e inclui feriados em dias úteis. Mantenha `{Data}` no texto. Cada sequência aceita até 1.000 registros e 10.000 etiquetas, respeitando o limite de 250 folhas.
 
 Escolha primeiro o gabarito da cartela. Se só restarem livres os espaços 2, 6 e 11, toque em **Escolher posições → Limpar seleção** e marque esses três números. A prévia e o PDF preenchem os lugares da esquerda para a direita, de cima para baixo. A quantidade total é preservada. As etiquetas que sobrarem começam na posição 1 de uma folha nova. Para imprimir só nessa cartela, ajuste a quantidade para três. Se mudar o número de linhas ou colunas, revise a seleção antes de imprimir.
 

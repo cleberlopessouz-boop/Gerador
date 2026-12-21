@@ -79,7 +79,7 @@ const ArtThumbs=(()=>{
    }
    const g=tileGrid(project,grid,index),format=formatOf(project,art);
    const identity=[key(art.layers),...assets.map(key)].join(':');
-   const id=[identity,key(art.fx),art.remove,art.tolerance,art.fit,art.scale,art.angle,art.dx,art.dy,
+   const id=[identity,key(art.fx),art.remove,art.tolerance,art.fit,art.scale,art.angle,art.dx,art.dy,art.flipX,art.flipY,art.fitRotated,
     art.sticker,g.shape,g.radius,g.w,g.h,format.bg,project.guide,project.color,project.line,project.stroke].join('|');
    const old=stamps.get(canvas);
    if(old===id)return;

@@ -1,0 +1,14 @@
+#seriesKinds{margin-top:12px}
+#seriesKinds button{min-height:40px}
+#seriesDateFields .seriesInterval{grid-template-columns:minmax(0,.75fr) minmax(0,1fr)}
+#body #seriesDateHelp{font-size:.82rem;color:var(--muted);line-height:1.4}
+#seriesDateFields:not([hidden])~#seriesSample{margin-top:12px}
+#seriesSample>div{min-width:0}
+#seriesDateStart,#seriesDateEnd{font-variant-numeric:tabular-nums}
+@media(max-width:390px){
+ #seriesDateFields .seriesFields{gap:8px}
+ #seriesDateFields input,#seriesDateFields select,#seriesWeekday{padding-inline:6px}
+}
+@media(max-width:305px){
+ #seriesDateFields .seriesFields{grid-template-columns:minmax(0,1fr)}
+}

@@ -41,3 +41,7 @@
 #targets input{width:19px;height:19px;accent-color:var(--brand)}
 #preview.checker{background:repeating-conic-gradient(#dedfe6 0 25%,#fafafa 0 50%) 0 0/20px 20px}
 @media(max-width:365px),(min-width:761px) and (max-height:500px){.launch{padding-inline:12px;gap:6px}.launch button{font-size:.81rem;padding:0 7px;gap:4px}.launch svg:last-child{display:none}.toolsRow button{font-size:.8rem}#options button{font-size:.86rem}#options{left:-20px}}
+#photoTurns{display:grid;grid-template-columns:1.24fr 1.24fr 1fr 1fr;gap:6px;margin-top:12px}
+#photoTurns .outline{padding:0 4px;font-size:.92rem;min-width:0}
+#photoTurns .outline[aria-pressed=true]{background:var(--pale);color:var(--brand);border-color:var(--brand)}
+.dark #photoTurns .outline[aria-pressed=true]{background:#3a315d;color:#d6caff;border-color:#ac93ff}

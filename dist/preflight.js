@@ -94,7 +94,7 @@ const Preflight = (() => {
       };
       if (art.src!==blankImage && Layers.baseVisible(art.layers)) {
         const im = baseImage(art);
-        const ratio = (art.fit==='cover'?Math.max((grid.w+2*pad)/im.width,(grid.h+2*pad)/im.height):Math.min(grid.w/im.width,grid.h/im.height))*art.scale/100;
+        const ratio = imageRatio(grid,art,im,pad);
         resolution(-1,'Imagem de fundo',1/ratio);
         // O fundo pode preencher a etiqueta de propósito. Só destaque deslocamentos graves.
         if (outside(grid,art.dx,art.dy,margin))

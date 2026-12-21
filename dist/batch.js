@@ -560,7 +560,7 @@ const Batch=(()=>{
   txt('flowHint',s.flow==='stack'?
    'Coloque a folha 1 por cima e corte o bloco. Descarte os espaços vazios. Junte as pilhas por linha, '+(s.mirror?'da direita para a esquerda.':'da esquerda para a direita.'):
    (s.flow==='column'?'Preenche cada coluna de cima para baixo.':'Preenche uma linha por vez.')+
-   (!s.batch?' Para cortar e empilhar, use Numerar ou Planilha.':''));
+   (!s.batch?' Para cortar e empilhar, use Nº e datas ou Planilha.':''));
   $('firstReset').hidden=!L.skip;
   $('firstCell').disabled=!L.per;
   txt('firstLabel',!L.per?'Ajustar medidas':invalid?'Revisar posições':individual?(L.per-L.skip)+' de '+L.per+' posições':'Posição '+(s.skip+1)+' de '+L.per);

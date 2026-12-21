@@ -731,6 +731,7 @@ const Layers = (() => {
             <div id="ly-colors"></div>
             <input id="ly-color" type="color" aria-label="Cor personalizada do texto" title="Cor personalizada">
           </div>
+          <button class="outline" id="ly-contrast" aria-haspopup="dialog">Verificar contraste</button>
           <div class="segments" id="ly-arc">
             <button>Reto</button><button>Arco superior</button><button>Arco inferior</button>
           </div>
@@ -1087,5 +1088,5 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,copyToArts};
+  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,copyToArts};
 })();

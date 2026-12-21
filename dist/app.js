@@ -62,6 +62,7 @@ const ready=()=>s.arts.every(a=>sourcesOf(a).every(src=>images.has(src)));
 const artName=a=>a.label||a.file.replace(/\.[^.]+$/,'')||'Imagem';
 function applyPatch(patch){
  let piece=null;
+ if(patch.angle!==undefined&&patch.fitRotated===undefined)patch={...patch,fitRotated:true};
  for(const [k,v] of Object.entries(patch)){
   if(s.mixed&&patch.mixed===undefined&&formatKeys.includes(k)){
    if(!piece)piece={...selected()};
@@ -195,6 +196,8 @@ function sync(){
  for(const b of all('[data-val]'))active(b,setting(b.parentElement.dataset.options)===b.dataset.val);
  for(const b of all('[data-mode]'))active(b,b.dataset.mode===mode);
  for(const b of all('[data-key]'))b.checked=setting(b.dataset.key);
+ $('photoTurns').hidden=selected().src===blankImage||!Layers.baseVisible(selected().layers);
+ for(const b of all('[data-flip]'))active(b,!!setting(b.dataset.flip));
  for(const b of all('[data-range]')){
   const k=b.dataset.range;
   if(k==='radius')b.max=Math.min(100,L.w/2,L.h/2);
@@ -315,7 +318,7 @@ for(const b of all('[data-val]'))b.onclick=()=>{
  const k=b.parentElement.dataset.options,v=b.dataset.val;
  const patch={[k]:v};
  if(k==='order'){mode='sheet';zoom=1;page=0;offset={x:0,y:0};if(s.mixed)patch.packing=''}
- if(k==='fit')Object.assign(patch,{scale:100,dx:0,dy:0});
+ if(k==='fit')Object.assign(patch,{scale:100,dx:0,dy:0,fitRotated:true});
  if(k==='shape'&&setting('shape')==='circle'&&v!=='circle')patch.h=bounded('h',L.w*.72);
  if(k==='grid'&&v==='manual'&&s.grid==='auto')Object.assign(patch,{cols:Math.max(1,L.maxC),rows:Math.max(1,L.maxR)});
  update(patch);
@@ -345,7 +348,9 @@ for(const el of all('[data-swatch]')){
 }
 $('size').onchange=e=>update(paperChange(e.target.value,L));
 $('center').onclick=()=>update({dx:0,dy:0});
-$('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain'});
+$('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain',flipX:false,flipY:false,fitRotated:true});
+for(const b of all('[data-flip]'))b.onclick=()=>update({[b.dataset.flip]:!setting(b.dataset.flip)});
+for(const b of all('[data-turn]'))b.onclick=()=>update(quarterTurn(selected(),Number(b.dataset.turn)));
 $('prev').onclick=()=>{page--;sync()};$('next').onclick=()=>{page++;sync()};
 $('less').onclick=()=>{zoom=clamp(zoom-.25,.5,3);sync()};
 $('more').onclick=()=>{zoom=clamp(zoom+.25,.5,3);sync()};
@@ -626,6 +631,8 @@ Preflight.init();
 Extras.init();
 Photo.init();
 Palette.init();
+TextReplace.init();
+Contrast.init();
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

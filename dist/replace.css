@@ -1,0 +1,41 @@
+#dialog:has(#replaceBox){width:min(510px,94vw);padding:20px;max-height:92dvh}
+#replaceBox{display:grid;gap:10px;min-width:0}
+#body #replaceBox p{font-size:.88rem;line-height:1.4;color:var(--muted);margin:0}
+#replaceBox>p:first-child{margin-top:9px}
+#replaceBox label{font-size:.88rem;min-width:0}
+#replaceBox input[type=text],#replaceBox select{display:block;margin-top:5px;background:var(--panel,#fff);font-size:1rem;min-height:41px;padding:0 10px;border-radius:9px;border:1px solid var(--edge);color:var(--ink);width:100%;text-overflow:ellipsis}
+.replaceFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.replaceChecks,.replaceNav,#replacePages,.replaceChecks label,.replaceNav label{display:flex;align-items:center}
+.replaceChecks,.replaceNav{flex-wrap:wrap;gap:0 13px}
+#replaceBox .replaceChecks label,#replaceBox .replaceNav label{min-height:38px;gap:6px;cursor:pointer;font-size:.83rem}
+#replaceBox input[type=checkbox]{accent-color:var(--brand);cursor:pointer;width:18px;height:18px;flex:none;margin:0}
+#replaceBox input:disabled{cursor:default}
+#replaceChoices{border-top:1px solid var(--edge);min-width:0}
+.replaceNav{justify-content:space-between;margin:3px 0 6px}
+.replaceNav label{font-weight:700}
+#replacePages{font-size:.81rem;gap:5px}
+#body #replacePages button{padding:0;margin:0;width:35px;height:38px;min-height:38px;color:var(--brand);font-size:1.4rem}
+#replaceRows{display:grid;gap:6px;max-height:min(34vh,320px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#replaceRows label{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid var(--edge);border-radius:10px;cursor:pointer}
+#replaceRows label:has(:checked){background:var(--pale);border-color:var(--brand)}
+#replaceRows label:has(:disabled){cursor:default}
+#replaceRows span{display:block;overflow-wrap:anywhere;min-width:0}
+#replaceRows .replaceBefore,#replaceRows .replaceAfter{margin-top:4px;white-space:pre-wrap}
+#replaceRows .replaceBefore{color:var(--muted)}
+#replaceRows mark{color:#542b03;background:#ffe19c;border-radius:2px}
+#replaceRows .replaceAfter mark{background:#b6f3d7;color:#093d2a}
+#replaceRows .replaceIssue{color:#964900}
+.dark #replaceRows .replaceIssue{color:#ffcb8b}
+#body #replaceBox #replaceApply{margin:0}
+@media(max-width:480px){
+ #dialog:has(#replaceBox){padding:15px}
+ #dialog:has(#replaceBox) h2{font-size:1.06rem}
+ #replaceBox{gap:7px}
+ #replaceBox .replaceChecks label,#replaceBox .replaceNav label{min-height:40px}
+ #replaceRows label{padding:9px}
+ #replaceRows{max-height:30dvh}
+}
+@media(max-width:390px){
+ .replaceFields{grid-template-columns:minmax(0,1fr);gap:7px}
+ #replacePages{margin-left:auto}
+}

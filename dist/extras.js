@@ -109,7 +109,7 @@ const Extras=(()=>{
   $('applyCopy').onclick=()=>{
    const ids=new Set(targets.filter(([,el])=>el.checked).map(([i])=>i));
    if(!ids.size)return notify('Marque pelo menos uma arte.');
-   const keys=['scale','angle','dx','dy','fit','remove','tolerance','fx'];
+   const keys=['scale','angle','dx','dy','fit','remove','tolerance','fx',...frameFlags];
    const settings=Object.fromEntries(keys.map(k=>[k,art[k]]));
    $('dialog').close();update({arts:s.arts.map((a,i)=>ids.has(i)?{...a,...settings}:a)});notify('Ajustes copiados. Use Desfazer para voltar.');
   };

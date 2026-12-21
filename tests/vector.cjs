@@ -49,6 +49,14 @@ function project(portable=false) {
   return {state:{...p,...p.arts[0],line:.2,stroke:'dash'},env,requests,Batch,build:Vector.build};
 }
 
+test('SVG gira e inverte a imagem de base sem espelhar o texto nem alterar o recorte',async()=>{
+ const {build,state,env}=project();
+ const im={width:100,height:40,src:'cafe.png'};
+ Object.assign(state,{src:im.src,scale:100,angle:90,flipX:true,fitRotated:true,layers:[text]});
+ const svg=await build(state,grid,im,env.images);
+ assert.match(svg,/id="base" transform="translate\(15 10\) rotate\(90\) scale\(-1 1\)"><image x="-10" y="-4" width="20" height="8"/);
+ assert.match(svg,/id="camada1" transform="translate\(15 11\) rotate\(12\)"/);
+});
 test('SVG usa medidas físicas, corte interno opcional, imagens locais e ignora camadas ocultas',async()=>{
   const {build,state,env,requests} = project();
   const im = {width:100,height:40,src:'cafe.png'};

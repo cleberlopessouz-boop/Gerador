@@ -822,6 +822,93 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 }
 #flowTitle{margin-top:18px}
 </style>
+<style>#seriesKinds{margin-top:12px}
+#seriesKinds button{min-height:40px}
+#seriesDateFields .seriesInterval{grid-template-columns:minmax(0,.75fr) minmax(0,1fr)}
+#body #seriesDateHelp{font-size:.82rem;color:var(--muted);line-height:1.4}
+#seriesDateFields:not([hidden])~#seriesSample{margin-top:12px}
+#seriesSample>div{min-width:0}
+#seriesDateStart,#seriesDateEnd{font-variant-numeric:tabular-nums}
+@media(max-width:390px){
+ #seriesDateFields .seriesFields{gap:8px}
+ #seriesDateFields input,#seriesDateFields select,#seriesWeekday{padding-inline:6px}
+}
+@media(max-width:305px){
+ #seriesDateFields .seriesFields{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<style>#dialog:has(#replaceBox){width:min(510px,94vw);padding:20px;max-height:92dvh}
+#replaceBox{display:grid;gap:10px;min-width:0}
+#body #replaceBox p{font-size:.88rem;line-height:1.4;color:var(--muted);margin:0}
+#replaceBox>p:first-child{margin-top:9px}
+#replaceBox label{font-size:.88rem;min-width:0}
+#replaceBox input[type=text],#replaceBox select{display:block;margin-top:5px;background:var(--panel,#fff);font-size:1rem;min-height:41px;padding:0 10px;border-radius:9px;border:1px solid var(--edge);color:var(--ink);width:100%;text-overflow:ellipsis}
+.replaceFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.replaceChecks,.replaceNav,#replacePages,.replaceChecks label,.replaceNav label{display:flex;align-items:center}
+.replaceChecks,.replaceNav{flex-wrap:wrap;gap:0 13px}
+#replaceBox .replaceChecks label,#replaceBox .replaceNav label{min-height:38px;gap:6px;cursor:pointer;font-size:.83rem}
+#replaceBox input[type=checkbox]{accent-color:var(--brand);cursor:pointer;width:18px;height:18px;flex:none;margin:0}
+#replaceBox input:disabled{cursor:default}
+#replaceChoices{border-top:1px solid var(--edge);min-width:0}
+.replaceNav{justify-content:space-between;margin:3px 0 6px}
+.replaceNav label{font-weight:700}
+#replacePages{font-size:.81rem;gap:5px}
+#body #replacePages button{padding:0;margin:0;width:35px;height:38px;min-height:38px;color:var(--brand);font-size:1.4rem}
+#replaceRows{display:grid;gap:6px;max-height:min(34vh,320px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#replaceRows label{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid var(--edge);border-radius:10px;cursor:pointer}
+#replaceRows label:has(:checked){background:var(--pale);border-color:var(--brand)}
+#replaceRows label:has(:disabled){cursor:default}
+#replaceRows span{display:block;overflow-wrap:anywhere;min-width:0}
+#replaceRows .replaceBefore,#replaceRows .replaceAfter{margin-top:4px;white-space:pre-wrap}
+#replaceRows .replaceBefore{color:var(--muted)}
+#replaceRows mark{color:#542b03;background:#ffe19c;border-radius:2px}
+#replaceRows .replaceAfter mark{background:#b6f3d7;color:#093d2a}
+#replaceRows .replaceIssue{color:#964900}
+.dark #replaceRows .replaceIssue{color:#ffcb8b}
+#body #replaceBox #replaceApply{margin:0}
+@media(max-width:480px){
+ #dialog:has(#replaceBox){padding:15px}
+ #dialog:has(#replaceBox) h2{font-size:1.06rem}
+ #replaceBox{gap:7px}
+ #replaceBox .replaceChecks label,#replaceBox .replaceNav label{min-height:40px}
+ #replaceRows label{padding:9px}
+ #replaceRows{max-height:30dvh}
+}
+@media(max-width:390px){
+ .replaceFields{grid-template-columns:minmax(0,1fr);gap:7px}
+ #replacePages{margin-left:auto}
+}
+</style>
+<style>#ly-contrast{margin-top:13px;width:100%;color:var(--brand);white-space:normal}
+#ly-contrast:before,#contrastBox .segments button:before{content:"";width:16px;height:16px;border:1px solid #888;border-radius:50%;flex:none;background:linear-gradient(90deg,#131318 50%,#fff 50%)}
+#dialog:has(#contrastBox){width:min(475px,94vw)}
+#body #contrastBox p{font-size:.88rem;line-height:1.43;margin:12px 0;color:var(--muted)}
+#body #contrastBox #contrastNote{font-size:.8rem;margin-bottom:0}
+#body #contrastBox #contrastAdvice{background:var(--pale);color:var(--ink);padding:9px 12px;border-radius:10px}
+#contrastBox .contrastPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#contrastBox figure{margin:0;display:flex;align-items:center;flex-direction:column;text-align:center;font-size:.87rem;gap:5px}
+#contrastBox figcaption{font-weight:700}
+#contrastBox figure>div{background:var(--soft);border:1px solid var(--edge);width:100%;height:clamp(106px,24vh,178px);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:7px}
+#contrastBox canvas{display:block;max-height:100%;max-width:100%;filter:drop-shadow(0 1px 2px #10101e22)}
+#contrastBox figure small{font-size:.8rem;color:var(--muted)}
+#contrastBox figure strong{font-size:1.16rem;line-height:1.1;color:#aa3a1a;margin-top:3px}
+#contrastBox figure strong.contrastGood{color:#08644a}
+.dark #contrastBox figure strong{color:#ffb899}
+.dark #contrastBox figure strong.contrastGood{color:#87e3c9}
+#body #contrastBox button{margin:0;height:auto;min-height:40px}
+#body #contrastBox .primary{min-height:44px}
+#contrastBox .segments #contrastBlack:before{background:#000}
+#contrastBox .segments #contrastWhite:before{background:#fff}
+#contrastBox .segments .active{box-shadow:0 0 0 1px var(--brand)}
+@media(max-width:365px){
+ #contrastBox .contrastPair{gap:6px}
+ #contrastBox figure>div{height:128px;padding:3px}
+ #body #contrastBox p{font-size:.82rem}
+}
+@media(max-height:520px){
+ #contrastBox figure>div{height:118px}
+}
+</style>
 <style>#templateGallery[open]{display:flex;flex-direction:column;width:min(900px,94vw);max-height:90vh;max-height:90dvh;padding:21px 21px 16px}
 #templateGallery .title{justify-content:space-between;padding-left:5px}
 #templateGallery .title button{font-size:1.5rem;font-weight:400;color:var(--muted);width:38px;flex:none}
@@ -1130,6 +1217,10 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #targets input{width:19px;height:19px;accent-color:var(--brand)}
 #preview.checker{background:repeating-conic-gradient(#dedfe6 0 25%,#fafafa 0 50%) 0 0/20px 20px}
 @media(max-width:365px),(min-width:761px) and (max-height:500px){.launch{padding-inline:12px;gap:6px}.launch button{font-size:.81rem;padding:0 7px;gap:4px}.launch svg:last-child{display:none}.toolsRow button{font-size:.8rem}#options button{font-size:.86rem}#options{left:-20px}}
+#photoTurns{display:grid;grid-template-columns:1.24fr 1.24fr 1fr 1fr;gap:6px;margin-top:12px}
+#photoTurns .outline{padding:0 4px;font-size:.92rem;min-width:0}
+#photoTurns .outline[aria-pressed=true]{background:var(--pale);color:var(--brand);border-color:var(--brand)}
+.dark #photoTurns .outline[aria-pressed=true]{background:#3a315d;color:#d6caff;border-color:#ac93ff}
 </style>
 <style>#welcomeDialog{
  --wc-bg:#fff;--wc-hero:#5732c8;--wc-tint:#8054dd;
@@ -1520,7 +1611,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button id="modelsMenu"><i data-i="collection"></i>Modelos prontos</button>
   <button id="partyMenu"><i data-i="magic"></i>Kit de festa</button>
   <button id="dataMenu"><i data-i="table"></i>Importar planilha</button>
-  <button id="seriesMenu"><i data-i="numbers"></i>Numeração automática</button>
+  <button id="seriesMenu"><i data-i="numbers"></i>Números e datas</button>
+  <button id="replaceMenu"><i data-i="pen"></i>Localizar e substituir</button>
   <button id="pngMenu"><i data-i="image"></i>Exportar PNG</button>
   <button id="svgMenu"><i data-i="pen"></i>Exportar SVG</button>
   <button id="previewMenu"><i data-i="tag"></i>Simular aplicação</button>
@@ -1558,7 +1650,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="quickCreate">
      <button id="quickPhoto"><i data-i="image"></i>Imagem</button>
      <button id="openData"><i data-i="table"></i>Planilha</button>
-     <button id="openSeries"><i data-i="numbers"></i>Numerar</button>
+     <button id="openSeries" title="Criar uma série de números ou datas">Nº e datas</button>
     </div>
     <div class="group" id="batchSummary" hidden>
      <div class="title"><h2>Lista de etiquetas</h2><button class="link" id="editBatch">Editar lista</button></div>
@@ -1593,6 +1685,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      <p>Ajustar mostra a imagem inteira. Preencher pode cortar as bordas.</p>
      <div data-slider="scale" data-label="Escala" data-unit="%"></div>
      <div data-slider="angle" data-label="Rotação" data-unit="°"></div>
+     <div id="photoTurns" role="group" aria-label="Girar ou inverter só a imagem de base">
+      <button class="outline" data-turn="-90" aria-label="Girar imagem 90 graus à esquerda" title="Girar imagem à esquerda">↶ 90°</button>
+      <button class="outline" data-turn="90" aria-label="Girar imagem 90 graus à direita" title="Girar imagem à direita">↷ 90°</button>
+      <button class="outline" data-flip="flipX" aria-label="Inverter imagem na horizontal" title="Inverter imagem na horizontal" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5 2 19h7ZM15 5l7 14h-7Z"/></svg></button>
+      <button class="outline" data-flip="flipY" aria-label="Inverter imagem na vertical" title="Inverter imagem na vertical" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M5 9 19 2v7ZM5 15l14 7v-7Z"/></svg></button>
+     </div>
      <div class="position"><span>Posição</span><button class="link" id="center"><i data-i="center"></i>Centralizar</button></div>
      <div class="pair"><div data-num="dx" data-label="X"></div><div data-num="dy" data-label="Y"></div></div>
      <div class="toolsRow"><button id="editImage" class="outline">Editar imagem</button><button class="outline" id="copyStyle">Copiar ajustes</button></div>
@@ -3944,6 +4042,7 @@ const Layers = (() => {
             <div id="ly-colors"></div>
             <input id="ly-color" type="color" aria-label="Cor personalizada do texto" title="Cor personalizada">
           </div>
+          <button class="outline" id="ly-contrast" aria-haspopup="dialog">Verificar contraste</button>
           <div class="segments" id="ly-arc">
             <button>Reto</button><button>Arco superior</button><button>Arco inferior</button>
           </div>
@@ -4300,7 +4399,7 @@ const Layers = (() => {
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,copyToArts};
+  return {init,sync:syncUI,current,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment,copyToArts};
 })();
 </script>
 <script>'use strict';
@@ -4556,6 +4655,20 @@ function drawGuide(ctx,L,s,min=0){
  if(s.stroke==='dash')ctx.setLineDash([1,.7]);
  ctx.stroke();ctx.restore();
 }
+// Projetos anteriores preservam a escala original até o usuário girar ou reenquadrar.
+function imageRatio(g,art,img,pad=0){
+ const radians=art.fitRotated?art.angle*Math.PI/180:0;
+ const cos=Math.abs(Math.cos(radians)),sin=Math.abs(Math.sin(radians));
+ const w=img.width,h=img.height;
+ const ratio=art.fit==='cover'?
+  Math.max(((g.w+2*pad)*cos+(g.h+2*pad)*sin)/w,((g.w+2*pad)*sin+(g.h+2*pad)*cos)/h):
+  Math.min(g.w/(w*cos+h*sin),g.h/(w*sin+h*cos));
+ return ratio*art.scale/100;
+}
+function quarterTurn(art,turn){
+ const value=art.angle+turn;
+ return {angle:value>180?value-360:value< -180?value+360:value,fitRotated:true};
+}
 function paintLabel(c,L,s,img,forPDF=false,pad=0){
  if(s.sticker>0)return Stickers.paint(c,L,s,img,forPDF);
  c.cutPaths=null;
@@ -4565,8 +4678,9 @@ function paintLabel(c,L,s,img,forPDF=false,pad=0){
  const w=L.w+pad*2,h=L.h+pad*2;
  ctx.save();ctx.scale(c.width/w,c.height/h);ctx.translate(pad,pad);
  outline(ctx,L,-pad);ctx.clip();ctx.fillStyle=s.bg;ctx.fillRect(-pad,-pad,w,h);
- const ratio=(s.fit==='cover'?Math.max(w/img.width,h/img.height):Math.min(L.w/img.width,L.h/img.height))*s.scale/100;
+ const ratio=imageRatio(L,s,img,pad);
  ctx.save();ctx.translate(L.w/2+s.dx,L.h/2+s.dy);ctx.rotate(s.angle*Math.PI/180);
+ if(s.flipX||s.flipY)ctx.scale(s.flipX?-1:1,s.flipY?-1:1);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(!s.layers?.length||Layers.baseVisible(s.layers)){
   if(s.fx?.shadow){ctx.shadowOffsetY=.45*c.height/h;ctx.shadowBlur=.85*c.width/w;ctx.shadowColor='rgba(0,0,0,'+s.fx.shadow/100+')'}
@@ -4578,8 +4692,10 @@ function paintLabel(c,L,s,img,forPDF=false,pad=0){
  ctx.restore();
 }
 
-const artKeys=['file','src','fit','scale','angle','dx','dy','remove','tolerance','layers'];
-const artDefaults={...Object.fromEntries(artKeys.map(k=>[k,initial[k]])),layers:[]};
+const requiredArtKeys=['file','src','fit','scale','angle','dx','dy','remove','tolerance','layers'];
+const frameFlags=['flipX','flipY','fitRotated'];
+const artKeys=[...requiredArtKeys,...frameFlags];
+const artDefaults={...Object.fromEntries(requiredArtKeys.map(k=>[k,initial[k]])),layers:[]};
 const pageDefaults={...Object.fromEntries(Object.entries(initial).filter(([k])=>!artKeys.includes(k)&&!['full','total'].includes(k))),
  order:'group',shiftX:0,shiftY:0,skip:0};
 const samples=Samples.images.map(a=>a.src);
@@ -4645,6 +4761,10 @@ function readSaved({matriz,project:p}){
  next.active=p.active;
  next.arts=p.arts.map(item=>{
   const a=validate({...item,layers:[]},artDefaults);
+  if(matriz===3)for(const k of frameFlags){
+   if(item[k]!==undefined&&typeof item[k]!=='boolean')throw Error();
+   if(item[k]!==undefined)a[k]=item[k];
+  }
   if(matriz===3)a.layers=Layers.validate(item.layers);
   if(matriz===3&&item.label!=null){
    if(typeof item.label!=='string'||!item.label.trim()||item.label.length>60)throw Error();
@@ -5571,7 +5691,8 @@ const Studio=(()=>{
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
    '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
    '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir dados e marcar as linhas que deseja imprimir.</p>'+
-   '<p><strong>Numeração.</strong> Em Imagens, toque em Numerar. Defina o intervalo e as cópias. Escolha se quer começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
+   '<p><strong>Números e datas.</strong> Em Imagens, toque em Nº e datas e escolha o tipo de sequência. Defina o intervalo e as cópias. Você pode começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
+   '<p><strong>Revisar textos.</strong> No menu do nome do projeto, use Localizar e substituir para alterar várias artes com prévia. Em Camadas, use Verificar contraste para experimentar texto preto ou branco sobre o fundo atual.</p>'+
    '<p><strong>Camadas.</strong> Coloque textos, códigos ou fotos sobre a arte. Arraste para mover, use a pinça para redimensionar e toque no olho para ocultar. Após alinhar, use Travar posição para evitar movimentos acidentais.</p>'+
    '<p><strong>Fotos.</strong> Em Imagens, escolha Editar imagem ou Recorte com IA e borracha. Em Formato, ative Figurinha para seguir a silhueta ou use Simular aplicação.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
@@ -6240,7 +6361,7 @@ const Batch=(()=>{
   txt('flowHint',s.flow==='stack'?
    'Coloque a folha 1 por cima e corte o bloco. Descarte os espaços vazios. Junte as pilhas por linha, '+(s.mirror?'da direita para a esquerda.':'da esquerda para a direita.'):
    (s.flow==='column'?'Preenche cada coluna de cima para baixo.':'Preenche uma linha por vez.')+
-   (!s.batch?' Para cortar e empilhar, use Numerar ou Planilha.':''));
+   (!s.batch?' Para cortar e empilhar, use Nº e datas ou Planilha.':''));
   $('firstReset').hidden=!L.skip;
   $('firstCell').disabled=!L.per;
   txt('firstLabel',!L.per?'Ajustar medidas':invalid?'Revisar posições':individual?(L.per-L.skip)+' de '+L.per+' posições':'Posição '+(s.skip+1)+' de '+L.per);
@@ -6992,12 +7113,12 @@ const Templates = (() => {
 <script>'use strict';
 // Uma série é uma lista comum. A biblioteca, o PDF e o PNG usam os mesmos registros.
 const Series=(()=>{
+ function integer(value,min,max){
+  if(!/^\d{1,10}$/.test(String(value))||+value<min||+value>max)
+   throw Error('Use números inteiros de '+min+' a '+max+'.');
+  return Number(value);
+ }
  function generate({start,end,digits=3,step=1,copies=1,prefix='',suffix=''}){
-  function integer(value,min,max){
-   if(!/^\d{1,10}$/.test(String(value))||+value<min||+value>max)
-    throw Error('Use números inteiros de '+min+' a '+max+'.');
-   return Number(value);
-  }
   const first=integer(start,0,999999999),last=integer(end,0,999999999);
   const delta=integer(step,1,999999999)*(first>last?-1:1);
   const qty=integer(copies,1,10000);
@@ -7010,9 +7131,58 @@ const Series=(()=>{
   }));
   return Batch.validate({fields:['Número'],rows});
  }
+ // Trabalhe sempre com o dia civil em UTC. Dias que começam ou terminam em
+ // horário de verão continuam tendo uma posição na série.
+ const dayMs=86400000;
+ const weekdays=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+ const two=n=>String(n).padStart(2,'0');
+ function dateText(date){
+  return two(date.getUTCDate())+'/'+two(date.getUTCMonth()+1)+'/'+String(date.getUTCFullYear()).padStart(4,'0');
+ }
+ function parseDate(value,label){
+  const raw=String(value).trim().replace(/^(\d{2})(\d{2})(\d{4})$/,'$1/$2/$3');
+  const match=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw);
+  if(match&&Number(match[3])){
+   const date=new Date(0);
+   date.setUTCFullYear(+match[3],+match[2]-1,+match[1]);
+   if(dateText(date)===raw)return date;
+  }
+  throw Error('Confira a data '+label+'. Use DD/MM/AAAA ou os oito algarismos da data.');
+ }
+ function generateDates({start,end,step=1,unit='days',weekday='',copies=1,prefix='',suffix=''}){
+  const first=parseDate(start,'inicial'),last=parseDate(end,'final');
+  const direction=first<=last?1:-1;
+  if(!['days','weekdays','weeks','months'].includes(unit))throw Error('Escolha uma unidade para o intervalo.');
+  if(!['','short','long'].includes(weekday))throw Error('Escolha como mostrar o dia da semana.');
+  const every=integer(step,1,9999999),qty=integer(copies,1,10000);
+  const date=new Date(first),rows=[];
+  if(unit==='weekdays'){
+   // Se a série começar no fim de semana, avance para a segunda (ou volte à sexta).
+   while(date.getUTCDay()===0||date.getUTCDay()===6)date.setTime(+date+direction*dayMs);
+  }
+  while(direction*(last-date)>=0){
+   if(rows.length>=1000)throw Error('Use até 1.000 datas por série. Divida a sequência ou aumente o passo.');
+   if((rows.length+1)*qty>10000)throw Error('Reduza as cópias para ficar em até 10.000 etiquetas.');
+   const day=date.getUTCDay(),name=weekdays[day];
+   const text=weekday==='long'?name+' · ':weekday==='short'?name.slice(0,3)+'. · ':'';
+   rows.push({values:[prefix+text+dateText(date)+suffix],qty});
+   if(unit==='months'){
+    // O dia vem sempre do início, inclusive depois do mês mais curto.
+    const month=first.getUTCMonth()+direction*every*rows.length;
+    date.setUTCFullYear(first.getUTCFullYear(),month+1,0);
+    date.setUTCDate(Math.min(first.getUTCDate(),date.getUTCDate()));
+   }else{
+    const offset=direction>0?day-1:5-day;
+    const days=unit==='weeks'?7*every:unit==='weekdays'?every+2*Math.floor((offset+every)/5):every;
+    date.setTime(+date+direction*days*dayMs);
+   }
+  }
+  if(!rows.length)throw Error('O intervalo não contém dias de segunda a sexta.');
+  return Batch.validate({fields:['Data'],rows});
+ }
  function makeArt(batch,grid,base=null,target='new'){
   const blank=Batch.makeArt(batch,null,grid);
-  if(!base)return {...blank,file:'Numeração'};
+  if(!base)return {...blank,file:batch.fields[0]==='Data'?'Datas':'Numeração'};
   const layers=base.layers.slice();
   if(target==='new'){
    if(layers.filter(l=>l.type!=='base').length>=16)throw Error('Escolha um texto existente ou libere uma camada.');
@@ -7020,49 +7190,100 @@ const Series=(()=>{
   }else{
    const layer=layers[target];
    if(layer?.type!=='text'||layer.hidden)throw Error('Selecione um texto visível.');
-   layers[target]={...layer,text:'{Número}'};
+   layers[target]={...layer,text:blank.layers[0].text};
   }
   return {...base,layers,qty:blank.qty};
  }
  function open(){
   if(importing||busy||!ready())return notify('Aguarde o carregamento e tente novamente.');
-  modal('Numeração automática',
-   '<div class="seriesBox"><p>Crie uma sequência em um novo projeto. O original fica guardado.</p>'+
-   '<div class="seriesFields">'+
+  modal('Série de etiquetas',
+   '<div class="seriesBox">'+
+   '<div id="seriesKinds" class="segments" role="group" aria-label="Tipo de sequência">'+
+    '<button id="seriesNumbers" class="active" aria-pressed="true">Números</button>'+
+    '<button id="seriesDates" aria-pressed="false">Datas</button></div>'+
+   '<p>A sequência será criada em um novo projeto.</p>'+
+   '<div class="seriesFields" id="seriesNumberFields">'+
     '<label>Início<input id="seriesStart" inputmode="numeric" maxlength="10" value="1"></label>'+
     '<label>Fim<input id="seriesEnd" inputmode="numeric" maxlength="10" value="50"></label>'+
-    '<label>Dígitos mínimos<input id="seriesDigits" inputmode="numeric" maxlength="2" value="3"></label>'+
-    '<label>Cópias por número<input id="seriesCopies" inputmode="numeric" maxlength="5" value="1"></label>'+
+   '</div><div id="seriesDateFields" hidden>'+
+    '<div class="seriesFields">'+
+     '<label>Data inicial<input id="seriesDateStart" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA"></label>'+
+     '<label>Data final<input id="seriesDateEnd" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA"></label>'+
+    '</div><div class="seriesFields seriesInterval">'+
+     '<label>Repetir a cada<input id="seriesDateStep" inputmode="numeric" maxlength="7" value="1"></label>'+
+     '<label>Unidade<select id="seriesUnit"><option value="days">Dias</option><option value="weekdays">Segunda a sexta</option>'+
+      '<option value="weeks">Semanas</option><option value="months">Meses</option></select></label>'+
+    '</div><p id="seriesDateHelp"></p></div>'+
+   '<div class="seriesFields">'+
+    '<label id="seriesDigitsLabel">Dígitos mínimos<input id="seriesDigits" inputmode="numeric" maxlength="2" value="3"></label>'+
+    '<label id="seriesDayLabel" hidden>Dia da semana<select id="seriesWeekday"><option value="">Ocultar</option>'+
+     '<option value="short">Abreviado</option><option value="long">Por extenso</option></select></label>'+
+    '<label><span id="seriesCopyLabel">Cópias por número</span><input id="seriesCopies" inputmode="numeric" maxlength="5" value="1"></label>'+
     '<label>Prefixo<input id="seriesPrefix" maxlength="40" placeholder="Ex. A-"></label>'+
     '<label>Sufixo<input id="seriesSuffix" maxlength="40" placeholder="Opcional"></label>'+
-   '</div><label>Onde inserir o número<select id="seriesTarget"></select></label>'+
-   '<details><summary>Intervalo entre números</summary><label>Passo<input id="seriesStep" inputmode="numeric" maxlength="9" value="1"></label></details>'+
+   '</div><label><span id="seriesTargetLabel">Onde inserir o número</span><select id="seriesTarget"></select></label>'+
+   '<details id="seriesNumberInterval"><summary>Intervalo entre números</summary><label>Passo<input id="seriesStep" inputmode="numeric" maxlength="9" value="1"></label></details>'+
    '<div id="seriesSample"><canvas id="seriesCanvas" aria-label="Primeira etiqueta da série"></canvas>'+
     '<div><strong id="seriesValues"></strong><p id="seriesSummary" role="status"></p></div></div>'+
    '<p role="alert" id="seriesError" hidden></p><button class="primary" id="seriesCreate" disabled>Criar projeto numerado</button></div>');
   const pick=$('seriesTarget'),base=selected(),submit=$('seriesCreate'),error=$('seriesError');
   const sample=$('seriesSample'),canvas=$('seriesCanvas');
-  pick.add(new Option('Etiqueta em branco','blank'));
-  // Uma lista anterior só pode ser reutilizada quando já usa exclusivamente a numeração.
-  const numbered=s.batch?.fields.length===1&&s.batch.fields[0]==='Número';
-  if(!s.batch||numbered){
-   if(!numbered)pick.add(new Option('Nova camada na arte selecionada','new'));
-   let existing=false;
-   for(let i=base.layers.length-1;i>=0;i--){
-    const layer=base.layers[i];
-    if(layer.type!=='text'||layer.hidden)continue;
-    if(numbered&&!layer.text.includes('{Número}'))continue;
-    pick.add(new Option('Substituir “'+layer.text.slice(0,45)+'”',String(i)));
-    if(!existing&&layer.text.includes('{Número}')){pick.value=String(i);existing=true}
-   }
+  const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  $('seriesDateStart').value=dateText(new Date(today));
+  $('seriesDateEnd').value=dateText(new Date(today+6*dayMs));
+  for(const input of [$('seriesDateStart'),$('seriesDateEnd')]){
+   input.onblur=()=>{input.value=input.value.replace(/^(\d{2})(\d{2})(\d{4})$/,'$1/$2/$3')};
   }
-  let prepared;
+  const lastChoice=new Map();
+  const copies=$('seriesCopies'),prefix=$('seriesPrefix'),suffix=$('seriesSuffix');
+  let prepared,dates;
+  function switchKind(useDates){
+   if(dates===useDates)return;
+   if(dates!==undefined)lastChoice.set(dates,{target:pick.value,copies:copies.value,prefix:prefix.value,suffix:suffix.value});
+   dates=useDates;
+   const saved=lastChoice.get(dates);
+   copies.value=saved?.copies??'1';prefix.value=saved?.prefix??'';suffix.value=saved?.suffix??'';
+   for(const id of ['seriesNumberFields','seriesNumberInterval','seriesDigitsLabel'])$(id).hidden=dates;
+   $('seriesDateFields').hidden=$('seriesDayLabel').hidden=!dates;
+   for(const button of [$('seriesNumbers'),$('seriesDates')]){
+    const current=dates===(button===$('seriesDates'));
+    button.classList.toggle('active',current);
+    button.setAttribute('aria-pressed',String(current));
+   }
+   txt('seriesCopyLabel',dates?'Cópias por data':'Cópias por número');
+   txt('seriesTargetLabel',dates?'Onde inserir a data':'Onde inserir o número');
+   txt('seriesCreate',dates?'Criar projeto com datas':'Criar projeto numerado');
+   const field=dates?'Data':'Número',token='{'+field+'}';
+   pick.replaceChildren();
+   pick.add(new Option('Etiqueta em branco','blank'));
+   // Uma lista anterior só pode ser reutilizada quando usa o mesmo campo.
+   const compatible=s.batch?.fields.length===1&&s.batch.fields[0]===field;
+   if(!s.batch||compatible){
+    if(!compatible)pick.add(new Option('Nova camada na arte selecionada','new'));
+    let existing=false;
+    for(let i=base.layers.length-1;i>=0;i--){
+     const layer=base.layers[i];
+     if(layer.type!=='text'||layer.hidden)continue;
+     if(compatible&&!layer.text.includes(token))continue;
+     pick.add(new Option('Substituir “'+layer.text.slice(0,45)+'”',String(i)));
+     if(!existing&&layer.text.includes(token)){pick.value=String(i);existing=true}
+    }
+   }
+   if(saved)pick.value=saved.target;
+   refresh();
+  }
   function refresh(){
    prepared=null;submit.disabled=true;
    try{
-    const batch=generate({start:$('seriesStart').value,end:$('seriesEnd').value,
-     digits:$('seriesDigits').value,step:$('seriesStep').value,copies:$('seriesCopies').value,
-     prefix:$('seriesPrefix').value,suffix:$('seriesSuffix').value});
+    const common={copies:copies.value,prefix:prefix.value,suffix:suffix.value};
+    const unit=$('seriesUnit').value;
+    txt('seriesDateHelp',unit==='weekdays'?'Pula sábados e domingos. Feriados em dias de semana entram na série.':
+     unit==='months'?'Mantém o dia inicial ou usa o último dia do mês quando necessário.':
+     'Digite DD/MM/AAAA ou 8 algarismos. Inverta as datas para contar para trás.');
+    const batch=dates?generateDates({...common,start:$('seriesDateStart').value,end:$('seriesDateEnd').value,
+     step:$('seriesDateStep').value,unit,weekday:$('seriesWeekday').value}):
+     generate({...common,start:$('seriesStart').value,end:$('seriesEnd').value,
+      digits:$('seriesDigits').value,step:$('seriesStep').value});
     const rows=batch.rows,first=rows[0].values[0],last=rows.at(-1).values[0];
     const use=pick.value!=='blank';
     const art=makeArt(batch,L,use?base:null,pick.value);
@@ -7074,24 +7295,27 @@ const Series=(()=>{
     canvas.width=Math.round(g.w*q);canvas.height=Math.round(g.h*q);
     paintLabel(canvas,g,{...next,...Batch.forRow(art,batch,0,g)},use?getArt(art):surface(1,1));
     txt('seriesValues',rows.length>1?first+' → '+last:first);
-    txt('seriesSummary',g.total+(g.total===1?' etiqueta em ':' etiquetas em ')+g.pages+(g.pages===1?' folha':' folhas'));
+    txt('seriesSummary',(dates?rows.length+(rows.length===1?' data · ':' datas · '):'')+
+     g.total+(g.total===1?' etiqueta em ':' etiquetas em ')+g.pages+(g.pages===1?' folha':' folhas'));
     sample.hidden=false;error.hidden=true;prepared=next;submit.disabled=false;
    }catch(e){sample.hidden=true;error.hidden=false;error.textContent=e.message}
   }
-  $('body').querySelector('.seriesBox').oninput=refresh;
-  pick.onchange=refresh;
+  $('body').querySelector('.seriesBox').oninput=e=>{if(e.target.tagName!=='SELECT')refresh()};
+  pick.onchange=$('seriesUnit').onchange=$('seriesWeekday').onchange=refresh;
+  $('seriesNumbers').onclick=()=>switchKind(false);
+  $('seriesDates').onclick=()=>switchKind(true);
   submit.onclick=async()=>{
    if(!prepared||submit.disabled)return;
    submit.disabled=true;
    try{
     if(!await Library.start(readSaved({matriz:3,project:prepared}))){submit.disabled=false;return}
     $('dialog').close();changeMode('sheet');
-    notify('Série pronta. Ajuste o texto em Camadas ou altere os números em Editar lista.');
+    notify('Série pronta. Ajuste o texto em Camadas ou altere os dados em Editar lista.');
    }catch(e){error.hidden=false;error.textContent=e.message||'Revise a série e tente de novo.';submit.disabled=false}
   };
-  refresh();
+  switchKind(s.batch?.fields.length===1&&s.batch.fields[0]==='Data');
  }
- return {generate,makeArt,open};
+ return {generate,generateDates,makeArt,open};
 })();
 </script>
 <script>'use strict';
@@ -7528,7 +7752,7 @@ const Preflight = (() => {
       };
       if (art.src!==blankImage && Layers.baseVisible(art.layers)) {
         const im = baseImage(art);
-        const ratio = (art.fit==='cover'?Math.max((grid.w+2*pad)/im.width,(grid.h+2*pad)/im.height):Math.min(grid.w/im.width,grid.h/im.height))*art.scale/100;
+        const ratio = imageRatio(grid,art,im,pad);
         resolution(-1,'Imagem de fundo',1/ratio);
         // O fundo pode preencher a etiqueta de propósito. Só destaque deslocamentos graves.
         if (outside(grid,art.dx,art.dy,margin))
@@ -8615,10 +8839,11 @@ const Vector = (() => {
     const sticker = state.sticker > 0;
     let content = '';
     if (Layers.baseVisible(state.layers) && state.src !== blankImage) {
-      const scale = (state.fit === 'cover'?Math.max:Math.min)(w/im.width,h/im.height) * state.scale/100;
+      const scale = imageRatio(g,state,im);
       if (state.fx?.shadow) defs.push('<filter id="sombra" x="-100%" y="-100%" width="300%" height="300%">'+
         '<feDropShadow dx="0" dy=".45" stdDeviation=".425" flood-opacity="'+n(state.fx.shadow/100)+'"/></filter>');
-      const base = '<g id="base" transform="'+move(w/2+state.dx,h/2+state.dy,state.angle)+'">'+imageTag(im,scale)+'</g>';
+      const flip = state.flipX||state.flipY?' scale('+(state.flipX?-1:1)+' '+(state.flipY?-1:1)+')':'';
+      const base = '<g id="base" transform="'+move(w/2+state.dx,h/2+state.dy,state.angle)+flip+'">'+imageTag(im,scale)+'</g>';
       content += state.fx?.shadow ? '<g filter="url(#sombra)">'+base+'</g>' : base;
     }
     for (const [i,l] of (state.layers || []).entries()) {
@@ -9092,7 +9317,7 @@ const Extras=(()=>{
   $('applyCopy').onclick=()=>{
    const ids=new Set(targets.filter(([,el])=>el.checked).map(([i])=>i));
    if(!ids.size)return notify('Marque pelo menos uma arte.');
-   const keys=['scale','angle','dx','dy','fit','remove','tolerance','fx'];
+   const keys=['scale','angle','dx','dy','fit','remove','tolerance','fx',...frameFlags];
    const settings=Object.fromEntries(keys.map(k=>[k,art[k]]));
    $('dialog').close();update({arts:s.arts.map((a,i)=>ids.has(i)?{...a,...settings}:a)});notify('Ajustes copiados. Use Desfazer para voltar.');
   };
@@ -9241,7 +9466,7 @@ const Welcome=(()=>{
   const choices=[
     ['photos','image','Usar minhas imagens','Fotos, logos ou ilustrações'],
     ['openData','table','Importar planilha','Excel, CSV ou uma lista colada'],
-    ['openSeries','numbers','Numerar etiquetas','Em sequência, como 001 a 050'],
+    ['openSeries','numbers','Numerar ou criar datas','De 001 a 050, dias da semana ou meses'],
     ['new','pen','Começar do zero','Adicione textos, imagens e códigos']
   ];
   function option([dest,key,title,copy]){
@@ -9586,7 +9811,7 @@ const ArtThumbs=(()=>{
    }
    const g=tileGrid(project,grid,index),format=formatOf(project,art);
    const identity=[key(art.layers),...assets.map(key)].join(':');
-   const id=[identity,key(art.fx),art.remove,art.tolerance,art.fit,art.scale,art.angle,art.dx,art.dy,
+   const id=[identity,key(art.fx),art.remove,art.tolerance,art.fit,art.scale,art.angle,art.dx,art.dy,art.flipX,art.flipY,art.fitRotated,
     art.sticker,g.shape,g.radius,g.w,g.h,format.bg,project.guide,project.color,project.line,project.stroke].join('|');
    const old=stamps.get(canvas);
    if(old===id)return;
@@ -9796,6 +10021,378 @@ const Palette=(()=>{
 })();
 </script>
 <script>'use strict';
+const TextReplace=(()=>{
+ const max=180,perPage=5;
+ const segmenter=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('pt-BR'):null;
+ const word=/[\p{L}\p{M}\p{N}\p{Pc}]/u;
+ function fold(text,{caseSensitive,ignoreAccents}){
+  let value=text.normalize('NFC');
+  if(!caseSensitive)value=value.toLowerCase();
+  return ignoreAccents?value.normalize('NFD').replace(/[\u0300-\u036f]/gu,''):value;
+ }
+ // Conserve as posições no texto original mesmo quando o acento ocupa outro caractere.
+ function units(text){
+  if(segmenter)return Array.from(segmenter.segment(text),g=>g.segment);
+  return text.match(/.\p{M}*/gsu)||[];
+ }
+ function markers(text,fields){
+  if(!fields)return [];
+  return Array.from(text.matchAll(/\{([^{}]+)\}/gu)).filter(m=>fields.includes(m[1]));
+ }
+ function findRanges(text,query,options,protectedFields){
+  const ranges=[];
+  function scan(from,to){
+   if(from>=to)return;
+   const chars=units(text.slice(from,to)),positions=[from];
+   const normalized=chars.map(c=>fold(c,options));
+   for(const c of chars)positions.push(positions.at(-1)+c.length);
+   for(let i=0;i<=chars.length-query.length;){
+    const end=i+query.length;
+    if(options.whole&&(word.test(chars[i-1]||'')||word.test(chars[end]||''))||
+      !query.every((value,k)=>normalized[i+k]===value)){i++;continue}
+    ranges.push([positions[i],positions[end]]);
+    i=end;
+   }
+  }
+  let from=0;
+  for(const field of protectedFields){
+   scan(from,field.index);
+   from=field.index+field[0].length;
+  }
+  scan(from,text.length);
+  return ranges;
+ }
+ function chunks(row,substitute){
+  const parts=[];
+  let start=0;
+  for(const [a,b] of row.ranges){
+   parts.push(row.before.slice(start,a),substitute??row.before.slice(a,b));
+   start=b;
+  }
+  parts.push(row.before.slice(start));
+  return parts;
+ }
+ function search(project,options){
+  const {find,replace,scope='all'}=options;
+  if(typeof find!=='string'||typeof replace!=='string'||find.length>max||replace.length>max)
+   throw Error('Use até '+max+' caracteres em cada campo.');
+  const query=units(find).map(c=>fold(c,options));
+  if(!query.length||query.some(c=>!c))return [];
+  const rows=[],fields=project.batch?.fields;
+  project.arts.forEach((art,id)=>{
+   if(scope!=='all'&&scope!==id)return;
+   // A primeira camada no editor fica no fim da pilha de desenho.
+   for(let index=art.layers.length-1;index>=0;index--){
+    const layer=art.layers[index];
+    if(layer.type!=='text')continue;
+    const before=layer.text, protectedFields=markers(before,fields);
+    const ranges=findRanges(before,query,options,protectedFields);
+    if(!ranges.length)continue;
+    const row={key:id+'-'+index,id,index,before,ranges,hidden:layer.hidden,locked:layer.locked};
+    const length=ranges.reduce((n,[a,b])=>n+replace.length-(b-a),before.length);
+    if(length>max)row.error='A troca resultaria em '+length+' caracteres. O limite é '+max+'.';
+    else{
+     row.after=chunks(row,replace).join('');
+     if(row.after===before)row.error='O texto já está assim.';
+     // Impede criar campos por acidente, até juntando chaves que já existiam.
+     const after=markers(row.after,fields);
+     if(after.length!==protectedFields.length||after.some((m,i)=>m[0]!==protectedFields[i][0]))
+      row.error='A troca mudaria os campos da lista. Altere somente o texto comum.';
+    }
+    rows.push(row);
+   }
+  });
+  return rows;
+ }
+ function changedArts(project,options,keys){
+  const selected=new Set(keys),arts=project.arts.slice();
+  if(!selected.size)throw Error('Marque pelo menos uma camada.');
+  for(const row of search(project,options)){
+   if(!selected.delete(row.key))continue;
+   if(row.error)throw Error(row.error);
+   const {id,index}=row;
+   if(arts[id]===project.arts[id])arts[id]={...arts[id],layers:arts[id].layers.slice()};
+   arts[id].layers[index]={...arts[id].layers[index],text:row.after};
+  }
+  if(selected.size)throw Error('Confira novamente as camadas escolhidas.');
+  return arts;
+ }
+ function preview(line,row,substitute){
+  const parts=chunks(row,substitute);
+  if(!parts.join('').length){line.append('Texto vazio');return}
+  parts.forEach((text,i)=>{
+   if(!text)return;
+   if(i%2){
+    const mark=document.createElement('mark');
+    mark.textContent=text;
+    line.append(mark);
+   }else line.append(text);
+  });
+ }
+ function open(){
+  if(busy||importing)return notify('Aguarde a operação atual e tente de novo.');
+  const original={...s};
+  modal('Localizar e substituir',
+   '<div id="replaceBox">'+
+   '<p>Somente camadas de texto. Imagens e códigos ficam de fora.'+
+   (s.batch?' Campos entre chaves e dados da lista são preservados.':'')+'</p>'+
+   '<div class="replaceFields">'+
+   '<label>Localizar<input type="text" id="replaceFind" maxlength="180" autocomplete="off" spellcheck="false"></label>'+
+   '<label>Substituir por<input type="text" id="replaceWith" maxlength="180" autocomplete="off" placeholder="Vazio para apagar"></label></div>'+
+   '<label id="replaceWhere">Pesquisar em<select id="replaceScope"></select></label>'+
+   '<div class="replaceChecks">'+
+   '<label><input id="replaceCase" type="checkbox">Diferenciar maiúsculas</label>'+
+   '<label><input id="replaceWhole" type="checkbox">Palavra inteira</label>'+
+   '<label><input id="replaceAccents" type="checkbox">Ignorar acentos</label></div>'+
+   '<div id="replaceChoices" hidden><div class="replaceNav">'+
+   '<label><input id="replaceAll" type="checkbox">Selecionar todas</label>'+
+   '<div id="replacePages"><button id="replacePrev" aria-label="Anteriores">‹</button>'+
+   '<span id="replaceRange"></span><button id="replaceNext" aria-label="Próximas">›</button></div></div>'+
+   '<div role="group" aria-label="Prévia das alterações" id="replaceRows"></div></div>'+
+   '<p id="replaceStatus" role="status"></p><button class="primary" id="replaceApply" disabled>Aplicar alterações</button></div>');
+  const box=$('replaceBox'),find=$('replaceFind'),replacement=$('replaceWith'),scope=$('replaceScope');
+  const all=$('replaceAll'),list=$('replaceRows'),apply=$('replaceApply');
+  const hasText=s.arts.some(art=>art.layers.some(l=>l.type==='text'));
+  $('replaceWhere').hidden=s.arts.length===1;
+  scope.add(new Option('Todas as artes','all'));
+  s.arts.forEach((art,i)=>scope.add(new Option((i+1)+' · '+artName(art),String(i))));
+  const choices=new Map();
+  let rows=[],page=0;
+  const options=()=>({find:find.value,replace:replacement.value,scope:scope.value==='all'?'all':Number(scope.value),
+   caseSensitive:$('replaceCase').checked,whole:$('replaceWhole').checked,ignoreAccents:$('replaceAccents').checked});
+  const selected=row=>!row.error&&(choices.get(row.key)??!row.hidden);
+  function status(){
+   const usable=rows.filter(row=>!row.error).length;
+   const chosen=rows.filter(selected),count=chosen.reduce((n,row)=>n+row.ranges.length,0);
+   all.checked=!!usable&&chosen.length===usable;
+   all.disabled=!usable;
+   all.indeterminate=!!chosen.length&&!all.checked;
+   apply.disabled=!chosen.length;
+   apply.textContent=find.value&&!replacement.value?'Remover trechos':'Aplicar alterações';
+   txt('replaceStatus',!hasText?'Adicione texto em Camadas para usar a busca.':
+    !find.value?'Digite o texto que deseja localizar.':
+    !rows.length?'Nenhuma ocorrência encontrada.':
+    !usable?'Nenhuma alteração disponível. Confira os avisos na prévia.':
+    !chosen.length?'Marque as camadas que deseja alterar.':
+    count+(count===1?' ocorrência em ':' ocorrências em ')+chosen.length+(chosen.length===1?' camada.':' camadas.')+
+     (rows.length>usable?' Confira os itens ignorados.':''));
+  }
+  function showPage(){
+   const start=page*perPage, visible=rows.slice(start,start+perPage);
+   $('replaceChoices').hidden=!rows.length;
+   $('replacePages').hidden=rows.length<=perPage;
+   $('replacePrev').disabled=page===0;
+   $('replaceNext').disabled=start+perPage>=rows.length;
+   txt('replaceRange',(start+1)+'–'+(start+visible.length)+' de '+rows.length);
+   list.replaceChildren();
+   for(const row of visible){
+    const card=document.createElement('label');
+    card.innerHTML='<input type="checkbox"><span><strong></strong><span class="replaceBefore"></span><span class="replaceAfter"></span></span>';
+    const input=card.querySelector('input'),title=card.querySelector('strong'),after=card.querySelector('.replaceAfter');
+    const art=original.arts[row.id];
+    title.textContent=artName(art)+' · Camada '+(art.layers.length-row.index)+
+     (row.hidden?' · Oculta':'')+(row.locked?' · Posição travada':'');
+    input.checked=selected(row);input.disabled=!!row.error;
+    input.onchange=()=>{choices.set(row.key,input.checked);status()};
+    const before=card.querySelector('.replaceBefore');
+    before.append('Antes · ');preview(before,row);
+    if(row.error){after.classList.add('replaceIssue');after.textContent=row.error}
+    else{after.append('Depois · ');preview(after,row,replacement.value)}
+    list.append(card);
+   }
+   list.scrollTop=0;
+   status();
+  }
+  function refresh(e){
+   if(e?.target!==replacement){choices.clear();page=0}
+   rows=search(original,options());
+   showPage();
+  }
+  find.oninput=replacement.oninput=refresh;
+  scope.onchange=$('replaceCase').onchange=$('replaceWhole').onchange=$('replaceAccents').onchange=refresh;
+  $('replacePrev').onclick=()=>{if(page>0){page--;showPage()}};
+  $('replaceNext').onclick=()=>{if((page+1)*perPage<rows.length){page++;showPage()}};
+  all.onchange=()=>{for(const row of rows)if(!row.error)choices.set(row.key,all.checked);showPage()};
+  apply.onclick=()=>{
+   let arts;
+   try{
+    if(busy||importing||s.arts!==original.arts||s.batch!==original.batch)throw Error('O projeto mudou. Abra a busca novamente.');
+    arts=changedArts(original,options(),rows.filter(selected).map(row=>row.key));
+   }catch(error){txt('replaceStatus',error.message);return}
+   $('dialog').close();
+   update({arts});
+   notify('Textos atualizados. Use Desfazer para voltar.');
+  };
+  $('dialog').addEventListener('close',()=>box.remove(),{once:true});
+  refresh();
+  find.focus({preventScroll:true});
+ }
+ function init(){$('replaceMenu').onclick=open}
+ return {init,search,changedArts};
+})();
+</script>
+<script>'use strict';
+const Contrast=(()=>{
+ // https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+ const target=4.5,inks={black:'#000000',white:'#ffffff'},names={black:'Preto',white:'Branco'};
+ const linear=Array.from({length:256},(_,n)=>{
+  const c=n/255;
+  return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;
+ });
+ const light=(p,i)=>.2126*linear[p[i]]+.7152*linear[p[i+1]]+.0722*linear[p[i+2]];
+ const ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+ function analyze(background,ink,front){
+  const stats=()=>({min:21,pass:0,total:0});
+  const current=stats(),black=stats(),white=stats();
+  let covered=0;
+  function count(score,n){
+   score.min=Math.min(score.min,n);
+   if(n>=target)score.pass++;
+   score.total++;
+  }
+  for(let i=0;i<ink.length;i+=4){
+   // Exclui as bordas suavizadas das letras, o recorte e as sobreposições.
+   if(ink[i+3]<128||background[i+3]<250)continue;
+   if(front&&front[i+3]>16){covered++;continue}
+   const bg=light(background,i);
+   count(current,ratio(light(ink,i),bg));
+   count(black,ratio(0,bg));
+   count(white,ratio(1,bg));
+  }
+  const best=black.pass!==white.pass?black.pass>white.pass:black.min>=white.min;
+  return {current,black,white,covered,best:current.total?(best?'black':'white'):null};
+ }
+ function inspect(grid,settings,im,index){
+  const q=512/Math.max(grid.w,grid.h);
+  const c=surface(grid.w*q,grid.h*q),ctx=c.getContext('2d',{willReadFrequently:true});
+  const pixels=()=>ctx.getImageData(0,0,c.width,c.height).data;
+  function draw(layers){
+   ctx.clearRect(0,0,c.width,c.height);
+   ctx.save();
+   ctx.scale(c.width/grid.w,c.height/grid.h);
+   outline(ctx,grid);ctx.clip();
+   Layers.paint(ctx,grid,layers,images);
+   ctx.restore();
+   return pixels();
+  }
+  const {layers}=settings;
+  // A borda da figurinha é branca. O encolhimento da figura afeta igualmente
+  // a posição do texto e da foto, então medimos antes de aplicar essa escala.
+  paintLabel(c,grid,{...settings,layers:layers.slice(0,index),sticker:0,
+   bg:settings.sticker?'#ffffff':settings.bg,guide:false},im);
+  const background=pixels();
+  const ink=draw([{...layers[index],hidden:false,shadow:'',outline:''}]);
+  const above=layers.slice(index+1).filter(l=>!l.hidden);
+  const result=analyze(background,ink,above.length?draw(above):null);
+  c.width=c.height=1;
+  return result;
+ }
+ function recolor(layers,index,choice){
+  if(!Object.hasOwn(inks,choice)||layers[index]?.type!=='text')throw Error('Selecione um texto.');
+  const list=layers.slice();
+  list[index]={...list[index],color:inks[choice]};
+  delete list[index].gradient;
+  return list;
+ }
+ function scene(project,art,layer,grid,row){
+  const index=art.layers.indexOf(layer);
+  if(index===-1||layer.type!=='text')throw Error('Selecione um texto para comparar as cores.');
+  const resolved=Batch.forRow(art,project.batch,row,grid);
+  const layers=resolved.layers.slice();
+  // Só a prévia local exibe temporariamente uma camada que estava oculta.
+  layers[index]={...layers[index],hidden:false};
+  return {index,settings:{...project,...formatOf(project,art),...resolved,layers,guide:false}};
+ }
+ function describe(score){
+  // O valor mostrado também não deve arredondar 4,499 para 4,5.
+  const min=Math.floor(score.min*100+1e-9)/100;
+  return fmt(min)+':1';
+ }
+ function summary(score){
+  if(!score.pass)return 'Abaixo da referência';
+  if(score.pass===score.total)return 'Atinge a referência';
+  const n=Math.floor(score.pass*100/score.total);
+  return (n?n+'%':'Menos de 1%')+' das amostras atingem a referência';
+ }
+ function init(){$('ly-contrast').onclick=open}
+ async function open(){
+  const layer=Layers.current(),project=s,art=selected(),row=Batch.index;
+  const valid=()=>s===project&&selected()===art&&layer===Layers.current()&&row===Batch.index;
+  if(layer?.type!=='text')return notify('Selecione um texto.');
+  if(!ready()||importing||busy)return notify('Aguarde o carregamento para verificar o contraste.');
+  await fontsLoaded;
+  if(!valid()||$('dialog').open)return;
+  const grid=tileGrid(project,L,project.active);
+  try{
+   const {index,settings}=scene(project,art,layer,grid,row),im=getArt(art);
+   const scores=inspect(grid,settings,im,index);
+   if(!scores.best){
+    modal('Contraste do texto',scores.covered?
+     '<p>Outros elementos cobrem as letras. Traga o texto para a frente ou mova as camadas e confira novamente.</p>':
+     '<p>Não encontrei letras visíveis para medir. Confira o texto, o tamanho e a posição na etiqueta.</p>');
+    return;
+   }
+   const view=(id,title)=>'<figure><figcaption id="'+id+'Title">'+title+'</figcaption>'+
+    '<div><canvas id="'+id+'Canvas"></canvas></div><strong id="'+id+'Ratio"></strong><small id="'+id+'Result"></small></figure>';
+   modal('Contraste do texto','<div id="contrastBox">'+
+    '<p id="contrastTarget">Menor contraste sob as letras. A referência para texto comum na tela é 4,5:1 (WCAG).</p>'+
+    '<div class="contrastPair">'+view('contrastBefore','Atual')+view('contrastAfter','Teste')+'</div>'+
+    '<div class="segments" role="group" aria-label="Experimentar cor">'+
+    '<button id="contrastBlack">Preto</button><button id="contrastWhite">Branco</button></div>'+
+    '<p id="contrastAdvice" role="status"></p><button class="primary" id="contrastApply"></button>'+
+    '<p id="contrastNote"></p></div>');
+   const box=$('contrastBox'),apply=$('contrastApply'),dialog=$('dialog');
+   const buttons={black:$('contrastBlack'),white:$('contrastWhite')};
+   const notes=[];
+   if(s.batch)notes.push('Prévia do registro '+(row+1)+'. A alteração vale para todos os registros.');
+   if(layer.hidden)notes.push('O texto continua oculto fora desta comparação.');
+   if(layer.gradient)notes.push('Aplicar uma cor sólida substitui o degradê.');
+   if(layer.shadow||layer.outline)notes.push('A medição exclui sombra e contorno. Os dois efeitos são preservados.');
+   if(scores.covered)notes.push('Outras camadas cobrem parte do texto. A medição ignora esses trechos.');
+   if(art.sticker)notes.push('A medição considera a borda branca da figurinha.');
+   notes.push('Fotos e efeitos podem mudar a leitura. A estimativa para tela não garante o resultado impresso.');
+   txt('contrastNote',notes.join(' '));
+   function paint(id,title,settings,score){
+    const c=$(id+'Canvas'),q=416/Math.max(grid.w,grid.h);
+    c.width=Math.max(1,Math.round(grid.w*q));c.height=Math.max(1,Math.round(grid.h*q));
+    c.setAttribute('aria-label','Prévia · '+title);
+    paintLabel(c,grid,settings,im);
+    txt(id+'Title',title);txt(id+'Ratio',describe(score));txt(id+'Result',summary(score));
+    $(id+'Ratio').classList.toggle('contrastGood',score.pass===score.total);
+   }
+   let chosen;
+   function choose(choice){
+    chosen=choice;
+    for(const [key,b] of Object.entries(buttons)){
+     b.classList.toggle('active',key===choice);
+     b.setAttribute('aria-pressed',String(key===choice));
+    }
+    const changed={...settings,layers:recolor(settings.layers,index,choice)};
+    paint('contrastAfter',names[choice],changed,scores[choice]);
+    const same=!layer.gradient&&layer.color.toLowerCase()===inks[choice];
+    apply.textContent=same?'Cor já aplicada':'Aplicar '+names[choice].toLowerCase();
+    apply.disabled=same;
+    const best=scores[scores.best],current=scores.current;
+    const message=current.pass===current.total?'A cor atual já atinge a referência em toda a área medida.':
+     best.pass===best.total?'Experimente '+names[scores.best].toLowerCase()+' para melhorar a leitura.':
+     'Há trechos com pouco contraste nas duas opções. Experimente mover o texto ou mudar o fundo.';
+    txt('contrastAdvice',message);
+   }
+   paint('contrastBefore','Atual',settings,scores.current);
+   for(const [name,b] of Object.entries(buttons))b.onclick=()=>choose(name);
+   choose(scores.best);
+   apply.onclick=()=>{
+    if(apply.disabled)return;
+    if(!valid()||busy||importing){dialog.close();notify('A arte mudou. Confira o contraste novamente.');return}
+    dialog.close();update({layers:recolor(art.layers,index,chosen)});
+   };
+   dialog.addEventListener('close',()=>box.remove(),{once:true});
+  }catch{notify('Não foi possível medir o contraste. Confira as imagens e o texto da etiqueta.')}
+ }
+ return {init,analyze,inspect,recolor,scene,describe};
+})();
+</script>
+<script>'use strict';
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],txt=(id,t)=>$(id).textContent=t;
 const icons={
  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
@@ -9859,6 +10456,7 @@ const ready=()=>s.arts.every(a=>sourcesOf(a).every(src=>images.has(src)));
 const artName=a=>a.label||a.file.replace(/\.[^.]+$/,'')||'Imagem';
 function applyPatch(patch){
  let piece=null;
+ if(patch.angle!==undefined&&patch.fitRotated===undefined)patch={...patch,fitRotated:true};
  for(const [k,v] of Object.entries(patch)){
   if(s.mixed&&patch.mixed===undefined&&formatKeys.includes(k)){
    if(!piece)piece={...selected()};
@@ -9992,6 +10590,8 @@ function sync(){
  for(const b of all('[data-val]'))active(b,setting(b.parentElement.dataset.options)===b.dataset.val);
  for(const b of all('[data-mode]'))active(b,b.dataset.mode===mode);
  for(const b of all('[data-key]'))b.checked=setting(b.dataset.key);
+ $('photoTurns').hidden=selected().src===blankImage||!Layers.baseVisible(selected().layers);
+ for(const b of all('[data-flip]'))active(b,!!setting(b.dataset.flip));
  for(const b of all('[data-range]')){
   const k=b.dataset.range;
   if(k==='radius')b.max=Math.min(100,L.w/2,L.h/2);
@@ -10112,7 +10712,7 @@ for(const b of all('[data-val]'))b.onclick=()=>{
  const k=b.parentElement.dataset.options,v=b.dataset.val;
  const patch={[k]:v};
  if(k==='order'){mode='sheet';zoom=1;page=0;offset={x:0,y:0};if(s.mixed)patch.packing=''}
- if(k==='fit')Object.assign(patch,{scale:100,dx:0,dy:0});
+ if(k==='fit')Object.assign(patch,{scale:100,dx:0,dy:0,fitRotated:true});
  if(k==='shape'&&setting('shape')==='circle'&&v!=='circle')patch.h=bounded('h',L.w*.72);
  if(k==='grid'&&v==='manual'&&s.grid==='auto')Object.assign(patch,{cols:Math.max(1,L.maxC),rows:Math.max(1,L.maxR)});
  update(patch);
@@ -10142,7 +10742,9 @@ for(const el of all('[data-swatch]')){
 }
 $('size').onchange=e=>update(paperChange(e.target.value,L));
 $('center').onclick=()=>update({dx:0,dy:0});
-$('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain'});
+$('reset').onclick=()=>update({dx:0,dy:0,scale:100,angle:0,fit:'contain',flipX:false,flipY:false,fitRotated:true});
+for(const b of all('[data-flip]'))b.onclick=()=>update({[b.dataset.flip]:!setting(b.dataset.flip)});
+for(const b of all('[data-turn]'))b.onclick=()=>update(quarterTurn(selected(),Number(b.dataset.turn)));
 $('prev').onclick=()=>{page--;sync()};$('next').onclick=()=>{page++;sync()};
 $('less').onclick=()=>{zoom=clamp(zoom-.25,.5,3);sync()};
 $('more').onclick=()=>{zoom=clamp(zoom+.25,.5,3);sync()};
@@ -10423,6 +11025,8 @@ Preflight.init();
 Extras.init();
 Photo.init();
 Palette.init();
+TextReplace.init();
+Contrast.init();
 Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();

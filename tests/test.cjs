@@ -16,6 +16,35 @@ const { example, layout, initial, portion, readSaved } = vm.runInContext(
 const { makePDF } = ctx.window;
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.00001,
   'Esperado ' + expected + ', recebido ' + actual);
+test('Reenquadramento girado respeita a caixa para Ajustar e não deixa cantos vazios em Preencher',()=>{
+ const im={width:600,height:240},g={w:40,h:20};
+ const old={angle:90,scale:100,fit:'contain'};
+ near(ctx.imageRatio(g,old,im),40/600);
+ near(ctx.imageRatio(g,{...old,fitRotated:true},im),20/600);
+ for(let angle=-180;angle<=180;angle+=5){
+  const rotated={angle,fitRotated:true,scale:100};
+  const co=Math.abs(Math.cos(angle*Math.PI/180)),si=Math.abs(Math.sin(angle*Math.PI/180));
+  const fit=ctx.imageRatio(g,{...rotated,fit:'contain'},im);
+  assert.ok((im.width*co+im.height*si)*fit<=g.w+1e-6);
+  assert.ok((im.width*si+im.height*co)*fit<=g.h+1e-6);
+  const fill=ctx.imageRatio(g,{...rotated,fit:'cover'},im,1);
+  assert.ok(im.width*fill>=(g.w+2)*co+(g.h+2)*si-1e-6);
+  assert.ok(im.height*fill>=(g.w+2)*si+(g.h+2)*co-1e-6);
+ }
+});
+test('Giros de 90 graus completam uma volta, as inversões são independentes por arte e persistem',()=>{
+ const p=example(),item=p.arts[0];
+ item.angle=52;item.flipX=true;item.flipY=false;
+ for(let i=0;i<4;i++)Object.assign(item,ctx.quarterTurn(item,-90));
+ assert.equal(item.angle,52);assert.equal(item.fitRotated,true);
+ const restored=readSaved({matriz:3,project:p});
+ assert.equal(restored.arts[0].flipX,true);
+ assert.equal(restored.arts[0].flipY,false);
+ assert.equal(restored.arts[1].flipX,undefined);
+ for(const key of ['flipX','flipY','fitRotated']){
+  const v=item[key];item[key]='sim';assert.throws(()=>readSaved({matriz:3,project:p}));item[key]=v;
+ }
+});
 function project(qtys, extra = {}) {
   const p = example();
   p.arts = qtys.map((qty, i) => ({ ...p.arts[i % p.arts.length], qty }));

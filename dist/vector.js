@@ -120,10 +120,11 @@ const Vector = (() => {
     const sticker = state.sticker > 0;
     let content = '';
     if (Layers.baseVisible(state.layers) && state.src !== blankImage) {
-      const scale = (state.fit === 'cover'?Math.max:Math.min)(w/im.width,h/im.height) * state.scale/100;
+      const scale = imageRatio(g,state,im);
       if (state.fx?.shadow) defs.push('<filter id="sombra" x="-100%" y="-100%" width="300%" height="300%">'+
         '<feDropShadow dx="0" dy=".45" stdDeviation=".425" flood-opacity="'+n(state.fx.shadow/100)+'"/></filter>');
-      const base = '<g id="base" transform="'+move(w/2+state.dx,h/2+state.dy,state.angle)+'">'+imageTag(im,scale)+'</g>';
+      const flip = state.flipX||state.flipY?' scale('+(state.flipX?-1:1)+' '+(state.flipY?-1:1)+')':'';
+      const base = '<g id="base" transform="'+move(w/2+state.dx,h/2+state.dy,state.angle)+flip+'">'+imageTag(im,scale)+'</g>';
       content += state.fx?.shadow ? '<g filter="url(#sombra)">'+base+'</g>' : base;
     }
     for (const [i,l] of (state.layers || []).entries()) {

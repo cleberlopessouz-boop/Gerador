@@ -18,6 +18,9 @@
 <link rel="stylesheet" href="./library.css">
 <link rel="stylesheet" href="./studio.css">
 <link rel="stylesheet" href="./batch.css">
+<link rel="stylesheet" href="./dates.css">
+<link rel="stylesheet" href="./replace.css">
+<link rel="stylesheet" href="./contrast.css">
 <link rel="stylesheet" href="./templates.css">
 <link rel="stylesheet" href="./presets.css">
 <link rel="stylesheet" href="./preflight.css">
@@ -41,7 +44,8 @@
   <button id="modelsMenu"><i data-i="collection"></i>Modelos prontos</button>
   <button id="partyMenu"><i data-i="magic"></i>Kit de festa</button>
   <button id="dataMenu"><i data-i="table"></i>Importar planilha</button>
-  <button id="seriesMenu"><i data-i="numbers"></i>Numeração automática</button>
+  <button id="seriesMenu"><i data-i="numbers"></i>Números e datas</button>
+  <button id="replaceMenu"><i data-i="pen"></i>Localizar e substituir</button>
   <button id="pngMenu"><i data-i="image"></i>Exportar PNG</button>
   <button id="svgMenu"><i data-i="pen"></i>Exportar SVG</button>
   <button id="previewMenu"><i data-i="tag"></i>Simular aplicação</button>
@@ -79,7 +83,7 @@
     <div class="quickCreate">
      <button id="quickPhoto"><i data-i="image"></i>Imagem</button>
      <button id="openData"><i data-i="table"></i>Planilha</button>
-     <button id="openSeries"><i data-i="numbers"></i>Numerar</button>
+     <button id="openSeries" title="Criar uma série de números ou datas">Nº e datas</button>
     </div>
     <div class="group" id="batchSummary" hidden>
      <div class="title"><h2>Lista de etiquetas</h2><button class="link" id="editBatch">Editar lista</button></div>
@@ -114,6 +118,12 @@
      <p>Ajustar mostra a imagem inteira. Preencher pode cortar as bordas.</p>
      <div data-slider="scale" data-label="Escala" data-unit="%"></div>
      <div data-slider="angle" data-label="Rotação" data-unit="°"></div>
+     <div id="photoTurns" role="group" aria-label="Girar ou inverter só a imagem de base">
+      <button class="outline" data-turn="-90" aria-label="Girar imagem 90 graus à esquerda" title="Girar imagem à esquerda">↶ 90°</button>
+      <button class="outline" data-turn="90" aria-label="Girar imagem 90 graus à direita" title="Girar imagem à direita">↷ 90°</button>
+      <button class="outline" data-flip="flipX" aria-label="Inverter imagem na horizontal" title="Inverter imagem na horizontal" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5 2 19h7ZM15 5l7 14h-7Z"/></svg></button>
+      <button class="outline" data-flip="flipY" aria-label="Inverter imagem na vertical" title="Inverter imagem na vertical" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M5 9 19 2v7ZM5 15l14 7v-7Z"/></svg></button>
+     </div>
      <div class="position"><span>Posição</span><button class="link" id="center"><i data-i="center"></i>Centralizar</button></div>
      <div class="pair"><div data-num="dx" data-label="X"></div><div data-num="dy" data-label="Y"></div></div>
      <div class="toolsRow"><button id="editImage" class="outline">Editar imagem</button><button class="outline" id="copyStyle">Copiar ajustes</button></div>
@@ -280,5 +290,7 @@
 <script src="./variants.js"></script>
 <script src="./artthumbs.js"></script>
 <script src="./palette.js"></script>
+<script src="./replace.js"></script>
+<script src="./contrast.js"></script>
 <script src="./app.js"></script>
 </body></html>
