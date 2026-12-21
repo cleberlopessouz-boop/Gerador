@@ -1,0 +1,6 @@
+/* A cor do contorno acompanha o indicador de quantidades. */
+#items .artThumb{display:block;flex:none;width:44px;height:44px;object-fit:contain;padding:2px;border-radius:5px;outline:2px solid #9a87ed;outline-offset:1px;background:var(--soft)}
+#items .artThumb.round{border-radius:50%}
+#items .piece:nth-child(3n+2) .artThumb{outline-color:#f2aa66}
+#items .piece:nth-child(3n) .artThumb{outline-color:#58b6aa}
+@media(max-width:359px){#items .artThumb{width:36px;height:36px}}

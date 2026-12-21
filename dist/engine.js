@@ -58,7 +58,35 @@ function tileGrid(s,grid,id){
  const f=formatOf(s,s.arts[id]),w=f.w,h=f.shape==='circle'?w:f.h;
  return {...grid,w,h,bg:f.bg,shape:f.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,f.radius)};
 }
-// Uma prateleira por linha. As alturas podem variar e as caixas nunca se sobrepõem.
+// Divide o espaço livre em retângulos sem interseção. Cada peça leva consigo
+// uma folga à direita e abaixo, compensada nas duas bordas externas da folha.
+function packMixed(s,boxes,usableW,usableH,pages){
+ const left=s.mx+s.shiftX,top=s.my+s.shiftY;
+ const byHeight=s.packing==='rows',remaining=s.arts.map(a=>a.qty);
+ const ids=boxes.map((_,i)=>i).filter(i=>remaining[i]);
+ ids.sort((i,j)=>byHeight?boxes[j].h-boxes[i].h||boxes[j].w-boxes[i].w:
+  boxes[j].w-boxes[i].w||boxes[j].h-boxes[i].h);
+ for(const id of ids)if(boxes[id].w>usableW+1e-6||boxes[id].h>usableH+1e-6)
+  return 'A arte '+(id+1)+' não cabe no papel. Revise o formato ou as margens.';
+ while(remaining.some(Boolean)){
+  if(pages.length>=250)return 'Limite de 250 folhas por PDF. Reduza a quantidade.';
+  const free=[{x:left,y:top,w:usableW+s.gx,h:usableH+s.gy}],page=[];
+  while(free.length){
+   const slot=free.pop(),{x,y}=slot;
+   const id=ids.find(i=>remaining[i]&&boxes[i].w+s.gx<=slot.w+1e-6&&boxes[i].h+s.gy<=slot.h+1e-6);
+   if(id===undefined)continue;
+   const {w,h,shape,radius}=boxes[id],dw=w+s.gx,dh=h+s.gy;
+   page.push({id,x,y,w,h,shape,radius});remaining[id]--;
+   const below={x,y:y+dh,w:byHeight?slot.w:dw,h:slot.h-dh};
+   const right={x:x+dw,y,w:slot.w-dw,h:byHeight?dh:slot.h};
+   if(byHeight)free.push(below,right);else free.push(right,below);
+  }
+  if(!page.length)return 'Revise as medidas do papel e das etiquetas.';
+  pages.push(page);
+ }
+ return '';
+}
+// A distribuição em linhas na ordem da lista continua sendo o padrão.
 function mixedLayout(s,width,height){
  const total=s.arts.reduce((n,a)=>n+a.qty,0),pages=[];
  const left=s.mx+s.shiftX,top=s.my+s.shiftY;
@@ -70,6 +98,7 @@ function mixedLayout(s,width,height){
  if(!total)error='Escolha pelo menos uma etiqueta em Imagens.';
  else if(s.batch||s.skip||s.omit?.length||s.order==='repeat')error='Desative a grade mista para usar posições, repetição ou lista.';
  else if(Math.min(left,top,result.right,result.bottom)<-1e-6)error='Revise as margens e a calibração da folha mista.';
+ else if(s.packing)error=packMixed(s,boxes,usableW,usableH,pages);
  else for(const id of distribution(s.arts,s.order,total,total)){
   const {w,h,shape,radius}=boxes[id];
   if(w>usableW+1e-6||h>usableH+1e-6){error='A arte '+(id+1)+' não cabe no papel. Revise o formato ou as margens.';break}
@@ -112,19 +141,50 @@ function layout(s){
  else if(!Number.isInteger(skip)||skip<0||skip>=per)error='Escolha outra posição inicial em Folha. A grade tem '+per+' lugares.';
  else if(pages>250)error='Limite de 250 folhas por PDF. Reduza a quantidade.';
  else if(!total)error='Escolha pelo menos uma etiqueta em Imagens.';
+ // As pilhas seguem a posição física. A última folha pode estar incompleta
+ // e a primeira pode já ter posições usadas, sem criar páginas em branco.
+ const stack=s.flow==='stack'&&!!s.batch, column=s.flow==='column';
+ const excluded=i=>i<start||omitted.has(i);
+ let piles;
+ if(stack&&!error){
+  piles=[];
+  const last=pages===1?per:total+skip-(pages-1)*per;
+  let offset=0;
+  for(let i=0;i<per&&offset<total;i++){
+   const from=Number(excluded(i)),until=pages-Number(i>=last);
+   if(from>=until)continue;
+   piles.push({i,from,until,offset});
+   offset+=until-from;
+  }
+ }
+ function pageOf(index){
+  if(error||!Number.isInteger(index)||index<0||index>=total)return 0;
+  if(!stack)return Math.floor((index+skip)/per);
+  for(const pile of piles){
+   const sheet=pile.from+index-pile.offset;
+   if(sheet<pile.until)return sheet;
+  }
+  return 0;
+ }
  let ids;
  const cells=page=>{
   if(error||!Number.isInteger(page)||page<0||page>=pages)return [];
   if(!ids)ids=s.batch?distribution(s.batch.rows,'group',per,total):distribution(s.arts,s.order,per,total,skip);
   const cells=[];
-  let cursor=page?page*per-skip:0;
-  for(let i=page?0:start;i<per&&cursor<total;i++){
-   if(!page&&omitted.has(i))continue;
-   cells.push({id:ids[cursor++],x:x+i%cols*(w+s.gx),y:y+Math.floor(i/cols)*(h+s.gy),w,h});
+  const put=(i,index)=>cells.push({id:ids[index],x:x+i%cols*(w+s.gx),y:y+Math.floor(i/cols)*(h+s.gy),w,h});
+  if(stack){
+   for(const {i,from,until,offset} of piles)if(page>=from&&page<until)put(i,offset+page-from);
+  }else{
+   let cursor=page?page*per-skip:0;
+   for(let j=0;j<per&&cursor<total;j++){
+    const i=column?(j%rows)*cols+Math.floor(j/rows):j;
+    if(!page&&excluded(i))continue;
+    put(i,cursor++);
+   }
   }
   return cells;
  };
- return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,skip,staleSlots,total,pages,error,cells,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
+ return {width,height,w,h,x,y,right,bottom,maxC,maxR,cols,rows,per,skip,staleSlots,total,pages,error,cells,pageOf,shape:s.shape==='rect'?'rect':'circle',radius:Math.min(w/2,h/2,s.radius)};
 }
 function compareSheets(s,gap){
  const choices=[];
@@ -246,7 +306,11 @@ function readSaved({matriz,project:p}){
  }
  const next=validate({skip:0,...p},pageDefaults);
  if(matriz===3){
-  for(const k of ['mixed','mirror']){
+  if(p.mixed&&p.packing!=null){
+   if(!['','rows','columns'].includes(p.packing))throw Error();
+   if(p.packing)next.packing=p.packing;
+  }
+  for(const k of ['mixed','mirror','edgeMarks']){
    if(p[k]!==undefined&&typeof p[k]!=='boolean')throw Error();
    if(p[k])next[k]=true;
   }
@@ -277,6 +341,10 @@ function readSaved({matriz,project:p}){
  next.arts=p.arts.map(item=>{
   const a=validate({...item,layers:[]},artDefaults);
   if(matriz===3)a.layers=Layers.validate(item.layers);
+  if(matriz===3&&item.label!=null){
+   if(typeof item.label!=='string'||!item.label.trim()||item.label.length>60)throw Error();
+   a.label=item.label.trim();
+  }
   if(next.mixed){
    const f=validate(item.format,{shape:'rect',w:0,h:0,radius:0});
    if(!allowed.shape.includes(f.shape))throw Error();
@@ -300,6 +368,10 @@ function readSaved({matriz,project:p}){
   if(next.arts.length!==1)throw Error();
   next.batch=Batch.validate(p.batch);
   if(next.arts[0].qty!==Batch.total(next.batch))throw Error();
+ }
+ if(matriz===3&&p.flow!==undefined){
+  if(!['','column','stack'].includes(p.flow)||(p.flow&&next.mixed)||(p.flow==='stack'&&!next.batch))throw Error();
+  if(p.flow)next.flow=p.flow;
  }
  if(next.mixed&&(next.batch||next.skip||next.omit?.length||next.order==='repeat'))throw Error();
  if(typeof Codes!=='undefined')Codes.validateProject(next);

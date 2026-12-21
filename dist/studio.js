@@ -5,11 +5,13 @@ const Studio=(()=>{
   mix:'Alterna uma etiqueta de cada arte até completar todas as quantidades.',
   repeat:'Repete a proporção das artes nas folhas cheias. Ajusta as sobras sem mudar os totais.'
  };
- const portable=location.protocol==='file:';
+ const portable=location.protocol==='file:'||!!globalThis.matrizAssets;
  const webApp=!!document.querySelector('link[rel="manifest"]');
- let gap=.8,installEvent,offlineReady=portable;
+ let gap=.8,installEvent,offlineReady=portable,upgrade=false;
  function sync(){
-  txt('orderHelp',orderHelp[s.order]);
+  const packed=s.mixed&&s.packing;
+  document.querySelector('[data-options="order"]').hidden=!!packed;
+  txt('orderHelp',packed?'A ordem segue o encaixe da folha mista. Em Folha → Comparar encaixes, use “Ordem da lista” para voltar.':orderHelp[s.order]);
   $('startHere').hidden=!(Samples.public&&s.name===Samples.title&&s.arts.length===2&&
    s.arts.every((a,i)=>a.src===samples[i]&&!a.layers.length));
   $('repeatGroup').hidden=!!L.error||!!s.batch||!!L.skip||s.order!=='repeat'||L.total!==L.per;
@@ -77,14 +79,16 @@ const Studio=(()=>{
  }
  function help(){
   modal('Matriz 3.0','<p><strong>Comece uma etiqueta.</strong> No menu do nome, escolha Novo projeto. Para usar uma arte pronta, abra Imagens e toque em Trocar. Use Adicionar para misturar até 12 artes.</p>'+
-   '<p><strong>Criar por categoria.</strong> Em Imagens, comece por um modelo ou monte um kit de festa. Em Planilha, escolha uma aba do Excel ou um CSV para gerar os textos e códigos de cada registro.</p>'+
+   '<p><strong>Artes.</strong> Toque em uma etiqueta na folha para abrir a arte. Em Imagens, use Duplicar arte para criar uma variação, troque o nome ou mude a posição na lista.</p>'+
+   '<p><strong>Modelos e listas.</strong> Em Imagens, escolha uma categoria ou monte um kit de festa. Em Planilha, abra um Excel ou CSV. Use Revisar registros para corrigir dados e marcar as linhas que deseja imprimir.</p>'+
    '<p><strong>Numeração.</strong> Em Imagens, toque em Numerar. Defina o intervalo e as cópias. Escolha se quer começar em branco, adicionar uma camada ou substituir um texto da arte.</p>'+
-   '<p><strong>Camadas.</strong> Adicione textos com efeitos, códigos, fotos e molduras. As guias ajudam a alinhar durante o arraste. Use a pinça para mudar o tamanho. O olho alterna a visibilidade.</p>'+
+   '<p><strong>Camadas.</strong> Coloque textos, códigos ou fotos sobre a arte. Arraste para mover, use a pinça para redimensionar e toque no olho para ocultar. Após alinhar, use Travar posição para evitar movimentos acidentais.</p>'+
    '<p><strong>Fotos.</strong> Em Imagens, escolha Editar imagem ou Recorte com IA e borracha. Em Formato, ative Figurinha para seguir a silhueta ou use Simular aplicação.</p>'+
    '<p><strong>Quantidade e ordem.</strong> Em Imagens, informe o total de cada arte. Agrupe, intercale ou repita a proporção por folha. Dividir igualmente substitui os totais para preencher uma folha.</p>'+
-   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. Para combinar medidas diferentes em papel liso, ative Folha mista e edite cada arte em Formato.</p>'+
-   '<p><strong>Impressão.</strong> Em Corte, verifique os avisos, baixe uma prova e salve a correção da sua impressora. Imprima em tamanho real (100%).</p>'+
-   '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Em Corte, confira a área segura, a sangria e o espelhamento, teste só os contornos ou estime os gastos. O menu do projeto oferece o modo escuro.</p>'+
+   '<p><strong>Papel.</strong> Em Folha, escolha o gabarito antes de marcar os espaços livres da primeira página. Meus gabaritos permite levar as medidas para outro aparelho. Para combinar formatos em papel liso, ative Folha mista e use Comparar encaixes.</p>'+
+   '<p><strong>Sequências.</strong> Em Folha, escolha a ordem por linhas ou por colunas. Para listas e números, Cortar e empilhar mantém a sequência ao cortar várias folhas juntas. Deixe a primeira folha em cima e siga a ordem indicada na tela.</p>'+
+   '<p><strong>Impressão.</strong> Em Corte, confira a área segura, a sangria, o espelhamento e os avisos. Para cortar retângulos com régua, ative Marcas nas margens. Baixe uma prova e salve a correção da impressora. Imprima em tamanho real (100%).</p>'+
+   '<p><strong>Saída.</strong> Em Formato, exporte PNG ou SVG. Lote (ZIP) gera um PNG por arte ou registro. Em Corte, use Só contornos para testes ou calcule o gasto de material. O menu do projeto oferece o modo escuro.</p>'+
    '<p><strong>Privacidade.</strong> A edição e o PDF ficam no aparelho. Limpar os dados do navegador pode apagar a biblioteca. Em Meus projetos, use Baixar backup para guardar todos os projetos em um único arquivo.</p>'+
    '<button class="outline" id="showTerms">Licença de uso não comercial</button>');
   $('showTerms').onclick=licenseInfo;
@@ -100,17 +104,50 @@ const Studio=(()=>{
  function badge(){
   const button=$('offlineBadge');
   button.classList.toggle('available',offlineReady);
-  button.querySelector('span').textContent=offlineReady?'Offline pronto':'Usar offline';
-  button.title=offlineReady?'Pronto para usar sem internet':'Como usar sem internet';
+  button.classList.toggle('upgrade',upgrade);
+  button.querySelector('span').textContent=upgrade?'Nova versão':offlineReady?'Offline pronto':'Usar offline';
+  button.title=upgrade?'Nova versão disponível. Abrir opções de atualização':offlineReady?'Pronto para usar sem internet':'Como usar sem internet';
   button.setAttribute('aria-label',button.title);
   if($('offlineState'))txt('offlineState',offlineReady?'Pronto para usar sem internet neste navegador.':'Aguarde a preparação online. Se necessário, recarregue com internet e verifique se o navegador permite guardar dados.');
+  if($('upgradePanel'))$('upgradePanel').hidden=!upgrade;
+ }
+ function watchUpdates(service){
+  let previous=service.controller;
+  service.addEventListener('controllerchange',()=>{
+   const next=service.controller;
+   const changed=!!next&&!!previous&&next!==previous;
+   previous=next;
+   if(!changed)return;
+   offlineReady=true;
+   upgrade=true;
+   badge();
+  });
+ }
+ async function reloadEditor(){
+  const button=$('applyUpdate'),status=$('updateStatus');
+  if(!upgrade||button.disabled)return;
+  if(busy||importing){
+   status.textContent='Aguarde a conclusão da operação atual e tente novamente.';
+   return;
+  }
+  button.disabled=true;
+  status.textContent='Conferindo o salvamento no navegador…';
+  try{
+   const saved=await Library.prepareReload();
+   if(!button.isConnected||!$('dialog').open)return;
+   if(saved&&!busy&&!importing){location.reload();return}
+  }catch{}
+  status.textContent='A atualização ficou para depois. Confira o salvamento e use Baixar cópia para guardar seu trabalho.';
+  button.disabled=false;
  }
  function offline(){
   modal('Usar sem internet',portable?
    '<p>Esta cópia portátil já inclui o editor, as fontes e as artes de exemplo. Abra o mesmo arquivo no navegador para continuar.</p>':
-   webApp?'<p id="offlineState"></p><p>No Android ou computador, abra o menu do navegador e escolha instalar ou adicionar à tela inicial. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Abra o aplicativo uma vez com internet e confira o aviso “Offline pronto”.</p>':
+   webApp?'<div id="upgradePanel" hidden><p role="status" id="updateStatus">A nova versão já está no aparelho. Atualizar salva o projeto e recarrega a página. O histórico de desfazer será limpo. Para continuar editando, feche este aviso.</p><button class="primary" id="applyUpdate">Salvar e atualizar</button></div>'+
+    '<p id="offlineState"></p><p>No Android ou computador, abra o menu do navegador e escolha instalar ou adicionar à tela inicial. No iPhone, use Compartilhar no Safari e Adicionar à Tela de Início. Abra o aplicativo uma vez com internet e confira o aviso “Offline pronto”.</p>':
    '<p>Esta é a prévia local de desenvolvimento. Para trabalhar offline, abra Matriz.html ou use a versão instalável do site.</p>');
   $('body').insertAdjacentHTML('beforeend','<p>A biblioteca é local. Para mudar de navegador ou de aparelho, use Baixar cópia e depois Abrir projeto. Guarde uma cópia antes de limpar os dados.</p>');
+  if($('applyUpdate'))$('applyUpdate').onclick=reloadEditor;
   badge();
   if(installEvent){
    const button=document.createElement('button');
@@ -141,6 +178,7 @@ const Studio=(()=>{
   badge();
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
   if(webApp&&'serviceWorker' in navigator){
+   watchUpdates(navigator.serviceWorker);
    navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
     offlineReady=true;badge();
    }).catch(()=>notify('O modo offline não carregou. Verifique o armazenamento do navegador.'));

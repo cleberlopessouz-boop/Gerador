@@ -12,6 +12,7 @@
 <!-- app-manifest -->
 <link rel="icon" href="./mark.svg">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./artthumbs.css">
 <link rel="stylesheet" href="./layers.css">
 <link rel="stylesheet" href="./printer.css">
 <link rel="stylesheet" href="./library.css">
@@ -92,6 +93,7 @@
      <div class="summary"><span id="sum"></span><button id="divide" class="link">Dividir igualmente</button></div>
      <div id="meter" aria-hidden="true"></div>
      <div class="title actions"><button id="swap"><i data-i="swap"></i>Trocar</button><button id="moveUp" title="Mover para o início"><i data-i="first"></i>Primeira</button><button id="remove"><i data-i="bin"></i>Remover</button></div>
+     <div class="toolsRow" id="artVariants"><button class="outline" id="cloneArt" aria-haspopup="dialog">Duplicar arte</button><button class="outline" id="nameArt" aria-haspopup="dialog">Nome e posição</button></div>
     </div>
     <div class="group arrangement" id="artOrder">
      <h2>Ordem das etiquetas</h2>
@@ -152,6 +154,7 @@
    <div id="mixedGroup" class="group">
     <label class="toggle"><span>Folha mista</span><input type="checkbox" id="mixed"></label>
     <p id="mixedHint"></p>
+    <button class="compareSummary" id="packOpen" aria-haspopup="dialog" hidden><i data-i="grid"></i>Comparar encaixes<i data-i="next"></i></button>
     <button class="outline" id="mixedFormat" hidden>Editar tamanhos e formatos</button>
    </div>
    <div class="group" id="presets"></div>
@@ -159,6 +162,9 @@
     <div class="title"><h2>Posições da primeira folha</h2><button class="link" id="firstReset" hidden>Reiniciar</button></div>
     <button id="firstCell" class="compareSummary"><i data-i="grid"></i><span id="firstLabel"></span><i data-i="next"></i></button>
     <p id="skipHint"></p>
+    <h2 id="flowTitle">Ordem na folha</h2>
+    <div class="select"><select id="printFlow" aria-labelledby="flowTitle" aria-describedby="flowHint"><option value="">Por linhas</option><option value="column">Por colunas</option><option id="stackFlow" value="stack" hidden disabled>Cortar e empilhar</option></select><i data-i="down"></i></div>
+    <p id="flowHint"></p>
    </div>
    <div class="group">
     <h2>Papel</h2>
@@ -201,6 +207,8 @@
    <div class="group">
     <label class="toggle"><span><i data-i="cut"></i>Linha de corte</span><input data-key="guide" type="checkbox"></label>
     <p>O contorno acompanha o formato e sai no PDF quando ativado.</p>
+    <label class="toggle" id="edgeToggle"><span>Marcas nas margens</span><input type="checkbox" id="edgeMarks" aria-describedby="edgeInfo"></label>
+    <p id="edgeInfo"></p>
    </div>
    <div id="guides">
     <div class="group">
@@ -266,5 +274,7 @@
 <script src="./mockups.js"></script>
 <script src="./extras.js"></script>
 <script src="./welcome.js"></script>
+<script src="./variants.js"></script>
+<script src="./artthumbs.js"></script>
 <script src="./app.js"></script>
 </body></html>

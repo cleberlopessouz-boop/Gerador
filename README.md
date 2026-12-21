@@ -20,24 +20,31 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 | --- | --- |
 | Imagens → Criar por categoria | Escolha entre 20 modelos para etiquetas, adesivos, escola, festas, cartões e organização. Edite os textos em Camadas. Em **Kit de festa**, personalize o tema, o nome e as quantidades das peças. |
 | Imagens → Editar imagem | Ajuste brilho, contraste, saturação, nitidez e sombra. **Copiar ajustes** aplica as configurações às artes escolhidas. **Trocar** mantém o tamanho e a posição. |
+| Imagens → Duplicar arte | Crie uma variação com camadas, efeitos e formato independentes. Edite a quantidade. Use **Nome e posição** para renomear ou reordenar. Cada projeto aceita até 12 artes. |
+| Prévia da folha | Toque em uma etiqueta para abrir a arte ou o registro correspondente. Arraste para mover a folha. Em **Imagens**, as miniaturas mostram os textos e os ajustes de cada arte. |
 | Imagens → Recorte com IA e borracha | O recorte aprende as cores da própria imagem no aparelho. Marque exemplos do fundo e do objeto se as cores forem parecidas. Use a borracha ou restaure trechos à mão. Aplicar substitui a imagem pela versão recortada. Baixe uma cópia antes de alterar o original. |
-| Imagens → Planilha | Escolha uma aba do Excel, um CSV ou cole células com os cabeçalhos. Crie textos ou um código por registro. Confira a prévia e as quantidades. |
+| Imagens → Planilha | Abra uma aba do Excel, um CSV ou cole células com os cabeçalhos. Em **Revisar registros**, corrija as células e marque as linhas desejadas. A busca apenas filtra a tela. Para imprimir só os resultados encontrados, use **Marcar só os resultados**. |
 | Camadas → Texto | Use cinco famílias de fontes locais, texto reto ou curvado, contorno, sombra e degradê. Ao arrastar, as guias ajudam a alinhar com outros elementos. Confira os avisos de sobreposição e corte. |
+| Camadas → Travar posição | Alinhe a camada à esquerda, ao centro ou à direita, no topo, no meio ou na base. A trava mantém posição, rotação e tamanho enquanto você edita o conteúdo. |
 | Camadas → QR Code ou Barras | Informe um valor ou use uma coluna de uma lista. Há QR Code com cores, Code 128 e EAN-13. Deixe livre a margem branca e teste a leitura na prova impressa. |
 | Imagens → Numerar | Crie uma série em branco, adicione um número sobre a arte selecionada ou substitua um texto. Ajuste a camada em Camadas e os valores em Editar lista. |
 | Folha → Gabaritos de folha | Procure pelo código da cartela, marca ou medida. Confira a [lista de medidas e fontes](./docs/gabaritos.md). O gabarito preserva as artes e a calibração, reinicia as posições e desativa as linhas de corte. |
-| Folha → Meus gabaritos | Salve até 50 conjuntos de medidas no navegador. Eles ficam separados da biblioteca e do backup. A opção aparece em folhas de tamanho uniforme. |
-| Folha → Folha mista | Combine medidas e formatos. Em **Formato**, selecione a arte que quer ajustar. Use papel sem pré-corte. A montagem segue a ordem das imagens em linhas. Listas, posições usadas e repetição proporcional exigem medidas uniformes. |
+| Folha → Meus gabaritos | Guarde até 50 conjuntos de medidas em grades uniformes. Exporte os gabaritos em um arquivo separado do backup e importe no outro aparelho. Confira os nomes e as medidas antes de confirmar. O arquivo exclui imagens, dados das etiquetas e calibração da impressora. |
+| Folha → Folha mista | Combine medidas e formatos em papel sem pré-corte. Edite cada arte em **Formato**. Use **Comparar encaixes** para ver o total de folhas e a disposição em retrato e paisagem. As alternativas podem mudar a ordem, mantendo as medidas e a rotação das artes. Listas, posições usadas e repetição proporcional exigem medidas uniformes. |
+| Folha → Ordem na folha | Preencha por linhas ou colunas. Para listas e numeração, escolha **Cortar e empilhar** quando for cortar várias folhas de uma vez. |
 | Folha → Posições da primeira folha | Use **Começar em** para pular o início da folha ou **Escolher posições** para marcar os espaços disponíveis. **Reiniciar** libera todos os lugares. |
 | Corte → Verificar impressão | Confira os avisos de baixa resolução, proximidade do corte e tamanho dos QR Codes. O Gerador também verifica o projeto antes de gerar o PDF. |
+| Corte → Marcas nas margens | Em grades uniformes de retângulos, alinhe a régua ou guilhotina às marcas externas. Reserve 2,5 mm além da sangria em cada margem. Se quiser manter também o contorno de cada etiqueta, reative **Linha de corte**. |
 | Corte → Escolher páginas do PDF | Em projetos de várias folhas, escolha a folha atual ou digite, por exemplo, `1, 3-5`. Os números e as posições são preservados. **Baixar PDF** continua gerando todas as páginas. |
 | Corte → Acabamento | Deixe os textos dentro da área segura indicada na prévia. A sangria estende o fundo para evitar bordas brancas. A aplicação depende das margens e dos espaços livres. Para 3 mm por lado reserve 6 mm entre etiquetas. |
 | Corte → Só contornos | Imprima uma prova econômica da página atual. A impressão espelhada serve para transferência. Use **Calcular custos** para estimar o gasto de material por folha, etiqueta e pedido. |
 | Formato → Figurinha | Adicione uma borda branca que acompanha a silhueta de uma imagem transparente. Partes separadas podem gerar vários contornos. Esse modo substitui a sangria na folha. |
 | Formato → Molduras ou Simular aplicação | Decore a arte ou visualize a etiqueta em um pote, uma garrafa ou uma caixa. Os ajustes da simulação afetam apenas a prévia e o PNG da simulação. |
 | Formato → Exportar PNG | Escolha uma arte ou registro e baixe uma única etiqueta. Opções de 150, 300 e 600 dpi, com fundo transparente e contorno independentes. O painel avisa quando precisa reduzir a resolução para poupar memória. |
+| Formato → Exportar PNG → Lote (ZIP) | Baixe um PNG por arte ou registro no intervalo, inclusive artes com quantidade zero. Por padrão, os nomes são numerados. Se acrescentar o nome da arte ou uma coluna da planilha, confira os dados antes de compartilhar. Se o ZIP passar de 50 MB, divida o intervalo ou reduza a resolução. |
 | Formato → Exportar SVG | Exporte texto e códigos vetoriais com imagens incorporadas. O SVG pode conservar partes ocultas pelo recorte. Para compartilhar apenas a parte visível, prefira PNG. |
 | Nome do projeto → Modo escuro | Alterne o tema da interface. As cores de impressão permanecem iguais. |
+| Meus projetos → Favoritos | Toque na estrela para destacar um projeto. Filtre pelos favoritos, pesquise sem digitar acentos ou ordene por nome e data. O backup da biblioteca conserva as estrelas. |
 | Meus projetos → Baixar backup | Guarde a biblioteca em um arquivo `.matriz-backup.json`. Em outro aparelho, use **Restaurar backup**. O editor cria cópias sem substituir projetos existentes. Em telas pequenas, abra **Meus projetos** pelo nome do projeto. |
 
 ### Numerar e reaproveitar uma cartela
@@ -45,6 +52,12 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 Para gerar **001 a 1000**, toque em **Numerar**, informe início 1, fim 1000 e 3 dígitos mínimos. O prefixo `A-` gera `A-001`, `A-002` e assim por diante. Você pode usar uma ordem decrescente, ajustar o intervalo entre os números e imprimir várias cópias de cada um. O novo projeto usa uma lista com até 1.000 números. Mantenha `{Número}` no texto da camada para mostrar o valor de cada registro.
 
 Escolha primeiro o gabarito da cartela. Se só restarem livres os espaços 2, 6 e 11, toque em **Escolher posições → Limpar seleção** e marque esses três números. A prévia e o PDF preenchem os lugares da esquerda para a direita, de cima para baixo. A quantidade total é preservada. As etiquetas que sobrarem começam na posição 1 de uma folha nova. Para imprimir só nessa cartela, ajuste a quantidade para três. Se mudar o número de linhas ou colunas, revise a seleção antes de imprimir.
+
+### Cortar várias folhas de uma vez
+
+Em **Folha → Ordem na folha**, escolha **Cortar e empilhar**. Para dez números numa grade de duas linhas e duas colunas, a primeira folha traz 1, 4, 7 e 9. A segunda traz 2, 5, 8 e 10. A terceira traz 3 e 6.
+
+Empilhe as folhas na ordem, com a primeira por cima. Corte o bloco, descarte os espaços vazios e reúna as pilhas por linha, da esquerda para a direita. Na impressão espelhada, comece pela direita. A primeira pilha contém 1, 2 e 3. A seguinte contém 4, 5 e 6. Para repor uma página, use **Corte → Escolher páginas do PDF** e devolva a folha à posição original antes de cortar.
 
 ### Exemplo de planilha
 
@@ -98,8 +111,12 @@ O recorte usa apenas cálculos locais de cor. Não exige chave de API, créditos
 
 Aguarde “Offline pronto” no primeiro acesso com internet. O menu do navegador permite instalar o editor nos dispositivos compatíveis. Em um app recém-instalado, abra o editor online uma vez antes de sair da rede.
 
+Se o indicador mudar para **Nova versão**, você pode continuar editando ou tocar em **Salvar e atualizar**. O editor confere o salvamento local antes de recarregar. O histórico de desfazer é limpo ao recarregar. O aviso acompanha a troca da versão offline pelo navegador, conforme o [ciclo de vida do service worker](https://web.dev/articles/service-worker-lifecycle).
+
 A biblioteca fica no navegador. **Salvo no navegador** indica que o trabalho foi guardado só ali. Use **Baixar cópia** para transferir o projeto editável e **Abrir projeto** para recuperá-lo. Em telas pequenas, toque no nome do projeto para encontrar essas ações. Os projetos podem incluir imagens pessoais, por isso guarde-os fora do repositório.
 
 Em **Corte**, a verificação estima a resolução no tamanho impresso e alerta abaixo de 150 ppp. Ela considera a distância das camadas até a borda e o tamanho dos módulos do QR Code. A análise é local e os avisos permitem continuar. A leitura do código e o alinhamento dependem da impressão. Baixe uma prova sem imagens e imprima a 100% em papel comum. Confira a régua e ajuste a posição antes de imprimir em adesivo. Teste o QR Code com o celular.
 
 Os fluxos de gabaritos e impressão parcial têm como referências o [formato personalizado do LibreOffice](https://help.libreoffice.org/latest/pt-BR/text/shared/01/01010202.html) e as [orientações da Avery sobre páginas específicas](https://www.avery.com/help/article/Print-certain-pages-from-project).
+
+A organização para corte segue o princípio de [corte e empilhamento da Fiery](https://help.fiery.com/jobmaster/FieryImposePlus/7.0/en-us/GUID-3390F348-B04B-493F-BA02-658E55BE8CE8.html). Para entender como as marcas se relacionam com a sangria, consulte as [opções de PDF da Adobe](https://helpx.adobe.com/br/illustrator/using/pdf-options.html).

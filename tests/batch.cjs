@@ -78,21 +78,134 @@ test('O primeiro campo ocupa o título do modelo e editar a lista mantém textos
  assert.equal(updated.layers.at(-1).text,'Aluno · {Aluno}');
 });
 // Exercite o botão da janela de importação com o próprio exemplo incluído no aplicativo.
-function importDialog(p){
+function importDialog(p,{editing=false,raw}={}){
  const ids={},projects=[],previews=[];
- const node=()=>({isConnected:true,value:'',children:[],firstChild:{},setAttribute(){},add(){},close(){},
-  replaceChildren(){this.children=[]},append(child){child.parentElement=this;this.children.push(child)}});
+ const node=()=>({isConnected:true,value:'',children:[],firstChild:{},setAttribute(k,v){this[k]=v},add(){},close(){},
+  replaceChildren(){this.children=[]},append(...nodes){for(const child of nodes){child.parentElement=this;this.children.push(child)}}});
  const $=id=>ids[id]??=node();
  const ui=vm.createContext({s:p,L:layout(p),selected:()=>p.arts[p.active],$,document:{createElement:node},Option:class{},
-  clearTimeout,modal(){},notify(){},images:new Map(p.arts.map(a=>[a.src,{}])),getArt:()=>({}),
+  clearTimeout,setTimeout:fn=>fn(),modal(){},notify(){},images:new Map(p.arts.map(a=>[a.src,{}])),getArt:()=>({}),
+  page:0,changeTab(){},update:patch=>projects.push({...p,...patch}),
   Library:{start:async next=>{projects.push(next);return true}},txt:(id,text)=>{$(id).textContent=text}});
  for(const name of ['samples','qr','layers','codes','engine','batch'])
   vm.runInContext(fs.readFileSync('dist/'+name+'.js','utf8'),ui);
  ui.paintLabel=(_canvas,_g,state)=>previews.push(state);
- vm.runInContext('Batch.open()',ui);
- $('demoCSV').onclick();
- return {ids,projects,previews};
+ vm.runInContext('Batch.open('+editing+')',ui);
+ if(raw){$('rawCSV').value=raw;$('rawCSV').oninput()}
+ else if(!editing)$('demoCSV').onclick();
+ function review(){
+  $('batchReview').open=true;$('batchReview').ontoggle();
+  const row=n=>$('reviewRows').children[n];
+  const cell=(r,c)=>row(r).children[c+1].children[0];
+  const set=(r,c,text)=>{const el=cell(r,c);el.value=text;el.oninput();el.onchange()};
+  const filter=(id,text)=>{const el=$(id);el.value=text;(el.oninput||el.onchange)()};
+  const check=(r,value)=>{const el=row(r).children[0].children[0].children[0];el.checked=value;el.onchange()};
+  return {cell,set,filter,check};
+ }
+ return {ids,projects,previews,review};
 }
+test('Buscar só muda a visualização. Marcar resultados mantém a ordem, cópias e campos originais',async()=>{
+ const {ids,projects,previews,review}=importDialog(example());
+ const {cell,filter,check}=review();
+ assert.equal(ids.reviewCount.textContent,'3 de 3');
+ filter('batchSearch','JOAO costa');
+ assert.equal(ids.reviewRows.children.length,1);
+ assert.equal(cell(0,0).value,'João Costa');
+ assert.equal(previews.at(-1).batch.rows.length,3);
+ ids.batchOnly.onclick();
+ assert.equal(ids.reviewCount.textContent,'1 de 3');
+ assert.deepEqual(copy(previews.at(-1).batch.rows),[{values:['João Costa','4º B'],qty:1}]);
+ filter('batchSearch','');filter('batchFilter','no');
+ assert.equal(ids.reviewRows.children.length,2);
+ check(0,true);assert.equal(ids.reviewRows.children.length,1);
+ filter('batchFilter','yes');
+ assert.equal(cell(0,0).value,'Ana Lima');assert.equal(cell(1,0).value,'João Costa');
+ await ids.makeBatch.onclick();
+ assert.deepEqual(copy(projects[0].batch.fields),['Nome','Turma']);
+ assert.equal(layout(projects[0]).total,3);
+});
+test('Prévia corrige quantidades, valores com aspas e cabeçalhos sem injetar marcação',async()=>{
+ const {ids,projects,review}=importDialog(blankProject(),{raw:'<b>Nome</b>;Qtd;Código\nAna;1;0001\nBia;x;0002'});
+ const {cell,set,check}=review();
+ assert.equal(ids.reviewHead.children[1].textContent,'<b>Nome</b>');
+ assert.equal(ids.makeBatch.disabled,true);
+ check(0,false);
+ assert.match(ids.batchError.textContent,/registro 2/);
+ set(1,1,'4');
+ set(1,0,'Bia "Café"; <b>ABC</b>');
+ assert.equal(ids.batchError.hidden,true);
+ assert.equal(cell(1,2).value,'0002');
+ const reread=Batch.parseCSV(ids.rawCSV.value);
+ assert.deepEqual(copy(reread.rows[1]),['Bia "Café"; <b>ABC</b>','4','0002']);
+ assert.equal(reread.rows.length,2);
+ await ids.makeBatch.onclick();
+ assert.deepEqual(copy(projects[0].batch.rows),[{values:['Bia "Café"; <b>ABC</b>','0002'],qty:4}]);
+});
+test('Corrigir o nome pesquisado não perde o registro durante a seleção dos resultados visíveis',async()=>{
+ const {ids,projects,review}=importDialog(blankProject());
+ const {set,filter}=review();
+ filter('batchSearch','joao');
+ set(0,0,'José Costa');
+ ids.batchOnly.onclick();
+ await ids.makeBatch.onclick();
+ assert.deepEqual(copy(projects[0].batch.rows),[{values:['José Costa','4º B'],qty:1}]);
+});
+test('A marcação pode excluir barras inválidas ou corrigi-las e preserva o EAN em cada registro',async()=>{
+ const {ids,projects,review}=importDialog(blankProject(),{raw:'EAN;Quantidade\n400638133393;3\nsem código;2\n0036000291452;1'});
+ const {set,filter,check}=review();
+ filter('batchOutput','ean13');
+ check(0,false);
+ assert.match(ids.batchError.textContent,/Registro 2 · EAN/);
+ check(1,false);assert.equal(ids.makeBatch.disabled,false);
+ set(1,0,'7891234567895');
+ ids.batchNone.onclick();assert.equal(ids.makeBatch.disabled,true);
+ assert.match(ids.batchError.textContent,/Marque/);
+ ids.batchAll.onclick();check(0,false);
+ await ids.makeBatch.onclick();
+ const p=projects[0],l=p.arts[0].layers[0];
+ assert.equal(l.field,'EAN');assert.equal(l.kind,'ean13');assert.equal(l.text,'');
+ assert.deepEqual(copy(p.batch.rows),[{values:['7891234567895'],qty:2},{values:['0036000291452'],qty:1}]);
+});
+test('As páginas preservam duplicados e a seleção de um registro entre mil. Outras listas reiniciam a seleção',()=>{
+ const raw='Série;Qtd\n'+Array.from({length:1000},(_,i)=>'Igual;'+(i%2+1)).join('\n');
+ const {ids,previews,review}=importDialog(blankProject(),{raw});
+ const {check,filter}=review();
+ ids.batchNone.onclick();
+ ids.reviewNext.onclick();
+ assert.equal(ids.reviewRange.textContent,'9–16 de 1000');
+ check(1,true);
+ assert.deepEqual(copy(previews.at(-1).batch.rows),[{values:['Igual'],qty:2}]);
+ ids.reviewPrev.onclick();
+ filter('batchFilter','yes');
+ assert.equal(ids.reviewRange.textContent,'1–1 de 1');
+ filter('batchSearch','ausente');assert.equal(ids.batchOnly.disabled,true);
+ assert.equal(ids.reviewRows.children.length,0);assert.equal(ids.makeBatch.disabled,false);
+ ids.demoCSV.onclick();
+ assert.equal(ids.reviewCount.textContent,'3 de 3');
+ assert.equal(ids.reviewReset.hidden,false);
+});
+test('Editar lista avisa antes de remover desmarcados e só grava os dados corrigidos ao atualizar',async()=>{
+ const p=project(),before=copy(p);
+ const {ids,projects,review}=importDialog(p,{editing:true});
+ const {set,check}=review();
+ check(0,false);set(1,0,'Joana');
+ assert.equal(ids.reviewNotice.hidden,false);assert.match(ids.reviewNotice.textContent,/sairão deste projeto/);
+ assert.deepEqual(copy(p),before);
+ await ids.makeBatch.onclick();
+ assert.deepEqual(copy(projects[0].batch.rows[0]),{values:['Joana','4º A'],qty:1});
+ assert.equal(projects[0].arts[0].qty,4);assert.equal(projects[0].batch.rows.length,2);
+ assert.deepEqual(copy(p),before);
+});
+test('Tocar em um registro repetido na folha mantém a página. Navegar pelo seletor vai à primeira cópia',()=>{
+ const p=project(copy(list));p.batch.rows[0].qty=120;p.arts[0].qty=124;
+ const modes=[],state=vm.createContext({s:p,L:layout(p),page:2,changeMode:value=>modes.push(value)});
+ for(const name of ['samples','engine','batch'])vm.runInContext(fs.readFileSync('dist/'+name+'.js','utf8'),state);
+ const api=vm.runInContext('Batch',state);
+ api.selectRecord(0,true);assert.equal(state.page,2);assert.equal(api.index,0);
+ api.selectRecord(0);assert.equal(state.page,0);
+ api.selectRecord(1);assert.equal(state.page,2);assert.equal(api.index,1);
+ assert.deepEqual(modes,['one','one','one']);
+});
 test('Usar exemplo cria duas linhas e seis etiquetas mesmo sem textos visíveis suficientes',async()=>{
  const base=project().arts[0].layers;
  for(const layers of [[],[base[0]],[base[0],{...base[1],hidden:true}]]){
@@ -141,6 +254,23 @@ test('Adicionar uma coluna redistribui as linhas automáticas e preserva os ajus
  assert.throws(()=>Batch.makeArt(list,base,grid,one),/Falta espaço/);
  base.layers.push({...base.layers[0],y:6,text:'{Turma}'});
  assert.equal(Batch.makeArt(list,base,grid,one).layers[0].x,3);
+});
+test('Mudanças de coluna preservam travas, estilos e campos posicionados pelo usuário',()=>{
+ const one=Batch.mapData(data,[0],2),grid=layout(project()),base=Batch.makeArt(one,null,grid);
+ base.layers[0].locked=true;
+ assert.throws(()=>Batch.makeArt(list,base,grid,one),/travada/);
+ base.layers[0].locked=false;
+ const two=Batch.makeArt(list,base,grid,one);
+ two.layers[1].locked=true;
+ const fewer=Batch.makeArt(one,two,grid,list);
+ assert.equal(fewer.layers[1].locked,true);
+ assert.equal(fewer.layers[1].y,two.layers[1].y);
+ base.layers[0].shadow='#000000';
+ assert.throws(()=>Batch.makeArt(list,base,grid,one),/Falta espaço/);
+ delete base.layers[0].shadow;
+ base.layers.push({...base.layers[0],text:'{Turma}',locked:true,y:6});
+ const custom=Batch.makeArt(list,base,grid,one);
+ assert.equal(custom.layers.length,2);assert.equal(custom.layers[1].y,6);assert.equal(custom.layers[1].locked,true);
 });
 test('Backup restaura lista, QR e posição na mesma arte',async()=>{
  const p=project();p.skip=48;

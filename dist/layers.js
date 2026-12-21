@@ -72,6 +72,10 @@ const Layers = (() => {
       }
       for (const k of ['size','x','y','angle']) check(Number.isFinite(l[k]) && limit(k,l[k]) === l[k]);
       const props = {type,hidden,size,x,y,angle};
+      if (l.locked !== undefined) {
+        check(typeof l.locked === 'boolean');
+        props.locked = l.locked;
+      }
       if (type === 'code') return Codes.validate(l,props);
       if (type === 'image') {
         const {file,src} = l;
@@ -200,6 +204,11 @@ const Layers = (() => {
   }
   function patch(values,key) {
     const list = editable(), layer = list[index];
+    if (layer?.locked) {
+      // Mudar o texto ou o conteúdo de um código continua permitido.
+      values = {...values};
+      for (const k of Object.keys(bounds)) delete values[k];
+    }
     if (!layer || Object.keys(values).every(k => values[k] === layer[k])) return;
     list[index] = {...layer,...values};
     commit(list,key);
@@ -263,12 +272,6 @@ const Layers = (() => {
     return {x:(w*c+h*sn)/2,y:(h*c+w*sn)/2};
   }
 
-  // O teste segue a geometria de corte, inclusive elipses e cantos arredondados.
-  function beyond(g,x,y) {
-    const w = g.w/2, h = g.h/2, r = g.radius || 0;
-    if (g.shape === 'circle') return (x/w)**2 + (y/h)**2 > 1+1e-7;
-    return Math.hypot(Math.max(0,Math.abs(x)-w+r),Math.max(0,Math.abs(y)-h+r)) > r+1e-7;
-  }
   const alphaEdges = new WeakMap();
   // Desconsidere cantos transparentes (especialmente de molduras). Leia uma vez por imagem.
   function edges(image) {
@@ -287,10 +290,11 @@ const Layers = (() => {
     return points;
   }
   let ruler;
-  function clipped(l,g,loaded) {
+  // Coordenadas locais já giradas. O alerta e o alinhamento usam a mesma tinta.
+  function visitEdges(l,loaded,test,precise=false) {
     if (!l || l.hidden || l.type === 'base') return false;
     const angle = l.angle*Math.PI/180, c = Math.cos(angle), sn = Math.sin(angle);
-    const out = (x,y) => beyond(g,l.x+c*x-sn*y,l.y+sn*x+c*y);
+    const out = (x,y) => test(c*x-sn*y,sn*x+c*y);
     if (l.type === 'text') {
       if (!l.text.trim()) return false;
       // A pintura fornece a posição de cada letra nos dois arcos e o ajuste da lista.
@@ -318,12 +322,62 @@ const Layers = (() => {
     if (l.type === 'image' && !image) return false;
     const scale = image ? l.size/Math.max(image.width,image.height) : 1;
     const w = image ? image.width*scale : l.size, h = image ? image.height*scale : Codes.height(l);
+    if (precise && image && !l.qrText) return edges(image).some(([u,v]) => out(u*w,v*h));
     for (const x of [-w/2,w/2]) for (const y of [-h/2,h/2]) {
       if (!out(x,y)) continue;
       if (!image || l.qrText) return true;
       return edges(image).some(([u,v]) => out(u*w,v*h));
     }
     return false;
+  }
+  function clipped(l,g,loaded) {
+    return visitEdges(l,loaded,(x,y) => outsideLabel(g,l.x+x,l.y+y));
+  }
+
+  // O outro eixo fica fixo. Para cada ponto, calcule o intervalo permitido no
+  // eixo escolhido. A interseção respeita os cantos, a área segura e a figurinha.
+  function alignment(l,g,loaded,axis,direction,margin=0,factor=1) {
+    if (!l || l.locked) return null;
+    const horizontal = axis === 'x', fixed = horizontal ? l.y : l.x;
+    const a = (horizontal ? g.w : g.h)/2, b = (horizontal ? g.h : g.w)/2;
+    const span = (q,inset,scale) => {
+      const w = a-inset, h = b-inset, y = Math.abs(q*scale);
+      if (w<=0 || h<=0 || y>h+1e-8) return -Infinity;
+      if (g.shape === 'circle') return w*Math.sqrt(Math.max(0,1-(y/h)**2))/scale;
+      const r = Math.max(0,(g.radius || 0)-inset);
+      return (w-r+Math.sqrt(Math.max(0,r*r-Math.max(0,y-h+r)**2)))/scale;
+    };
+    let low = -500, high = 500, min = Infinity, max = -Infinity;
+    visitEdges(l,loaded,(x,y) => {
+      const u = horizontal ? x : y, v = fixed + (horizontal ? y : x);
+      const bound = Math.min(span(v,0,1),span(v,margin,factor));
+      min = Math.min(min,u); max = Math.max(max,u);
+      low = Math.max(low,-bound-u);
+      high = Math.min(high,bound-u);
+      return low>high+1e-8;
+    },true);
+    // Arredonde para dentro. Os campos de posição aceitam centésimos de mm.
+    low = Math.ceil(low*100-1e-6)/100;
+    high = Math.floor(high*100+1e-6)/100;
+    if (low>high || !Number.isFinite(min)) return null;
+    const center = Math.max(low,Math.min(high,-(min+max)/2));
+    return limit(axis,direction<0?low:direction>0?high:center);
+  }
+  const safeInset = () => (s.safe || Math.min(1,Math.min(L.w,L.h)*.04)) + (s.guide ? s.line : 0);
+  const resolved = l => s.batch ? Batch.forRow({layers:[l]},s.batch,Batch.index,L).layers[0] : l;
+  function align(axis,direction) {
+    const layer = current();
+    if (!layer || layer.locked || layer.hidden) return;
+    const inset = safeInset(), factor = stickerScale(L,selected().sticker);
+    const value = alignment(resolved(layer),L,images,axis,direction,inset,factor);
+    // A troca de posição pode alterar a largura de um campo da lista.
+    const next = value===null ? null : resolved({...layer,[axis]:value});
+    if (!next || visitEdges(next,images,(x,y) =>
+      outsideLabel(L,next.x+x,next.y+y) || outsideLabel(L,(next.x+x)*factor,(next.y+y)*factor,inset))) {
+      notify('Não cabe na área segura nessa posição. Centralize ou diminua a camada e tente novamente.');
+      return;
+    }
+    patch({[axis]:value});
   }
 
   // Uma pequena máscara transparente e sua soma acumulada permitem consultar
@@ -377,7 +431,7 @@ const Layers = (() => {
       const dx = Math.max(0,g.w/2-w-pad)/12, dy = Math.max(0,g.h/2-h-pad)/12;
       for (let j=-12;j<=12;j++) for (let i=-12;i<=12;i++) {
         const x = limit('x',i*dx), y = limit('y',j*dy);
-        if (beyond(g,Math.abs(x)+w,Math.abs(y)+h)) continue;
+        if (outsideLabel(g,Math.abs(x)+w,Math.abs(y)+h)) continue;
         const a = occupied(x,y,w+pad,h+pad), b = background(x,y,w+pad,h+pad);
         const score = (a?1000+a*100:0)+(b?50+b*20:0)+step+Math.hypot(x/g.w,y/g.h);
         if (score<cost) {
@@ -422,6 +476,10 @@ const Layers = (() => {
   function start(previous) {
     const item = current();
     if (!item || item.hidden) return null;
+    if (item.locked) {
+      if (pointer !== null) notify('Posição travada. Toque em Destravar posição em Camadas.');
+      return null;
+    }
     const origin = {item,index,owner,gesture:previous?.gesture ?? performance.now()};
     if (pointer !== null && selected().sticker) {
       // A figurinha reserva uma faixa branca antes de desenhar as camadas.
@@ -436,7 +494,7 @@ const Layers = (() => {
     return origin;
   }
   function drag(origin,dx,dy,scale = 1) {
-    if (!origin || origin.owner !== owner || origin.index !== index) return;
+    if (!origin || origin.owner !== owner || origin.index !== index || current()?.locked) return;
     const l = origin.item;
     const factor = origin.factor || 1;
     const position = {x:l.x + dx/factor,y:l.y + dy/factor};
@@ -457,6 +515,14 @@ const Layers = (() => {
   }
 
   const paths = {
+    lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+    unlock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0M12 14v3',
+    left:'M4 3v18M8 6h12v4H8zM8 14h7v4H8z',
+    middleX:'M12 2v4m0 4v4m0 4v4M3 6h18v4H3zM7 14h10v4H7z',
+    right:'M20 3v18M4 6h12v4H4zM9 14h7v4H9z',
+    top:'M3 4h18M6 8h4v12H6zM14 8h4v7h-4z',
+    middleY:'M2 12h4m4 0h4m4 0h4M6 3h4v18H6zM14 7h4v10h-4z',
+    bottom:'M3 20h18M6 4h4v12H6zM14 9h4v7h-4z',
     code:'M3 5v14M6 5v14M10 5v14M12 5v14M16 5v14M21 5v14',
     frame:'M3 3h18v18H3zM7 7h10v10H7zM3 3l4 4M17 17l4 4M3 21l4-4M17 7l4-4',
     text:'M4 6V4h16v2M12 4v16m-4 0h8',
@@ -468,6 +534,10 @@ const Layers = (() => {
     copy:'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2M4 16H3V5q0-2 2-2h11v1'
   };
   const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
+  const alignTools = [
+    ['left','Esquerda','x',-1],['middleX','Centro','x',0],['right','Direita','x',1],
+    ['top','Topo','y',-1],['middleY','Meio','y',0],['bottom','Base','y',1]
+  ];
   const numberInput = (k,title,unit = 'mm') =>
     '<label class="input"><input aria-label="'+title+'" data-layer-number="'+k+
     '" type="text" maxlength="8" autocomplete="off" inputmode="'+
@@ -506,6 +576,7 @@ const Layers = (() => {
         <details id="ly-tips"><summary>Como usar as camadas</summary>
           <p>Toque no nome para editar. A primeira camada da lista fica na frente. Use as setas para mudar a ordem ou o olho para ocultar.</p>
           <p>Arraste na etiqueta para mover e use dois dedos para redimensionar. Se a camada sair da etiqueta, toque em Centralizar. Para posicionar livremente, desative o encaixe.</p>
+          <p>Use os atalhos para alinhar na área segura sem mudar o outro eixo. Trave a posição para proteger tamanho, rotação e localização. Você ainda pode editar o conteúdo.</p>
         </details>
         <label id="ly-snap-line" class="ly-check"><input type="checkbox" id="ly-snap" checked>Guias de alinhamento e encaixe</label>
       </div>
@@ -536,7 +607,14 @@ const Layers = (() => {
         ${slider('size','Tamanho')}
         ${slider('radius','Raio')}
         ${slider('angle','Rotação','°')}
-        <div class="position"><span>Posição</span><button class="link" id="ly-center">Centralizar</button></div>
+        <div class="position" id="ly-position">
+          <button class="link" id="ly-lock" aria-pressed="false">${icon('unlock')}Travar posição</button>
+          <button class="link" id="ly-center">Centralizar</button>
+        </div>
+        <div id="ly-align" role="group" aria-label="Alinhar a camada na etiqueta">
+          ${alignTools.map(([id,label]) => '<button id="ly-'+id+'" title="Alinhar · '+label+'">'+icon(id)+label+'</button>').join('')}
+        </div>
+        <small id="ly-inset"></small>
         <div class="pair">
           <div><span class="numberLabel">Horizontal</span>${numberInput('x','Posição horizontal da camada')}</div>
           <div><span class="numberLabel">Vertical</span>${numberInput('y','Posição vertical da camada')}</div>
@@ -562,7 +640,7 @@ const Layers = (() => {
     initGuides();
     $('ly-copy').onclick = () => {
       const l = current();
-      if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false},false);
+      if (l) add({...l,x:limit('x',l.x + 1),y:limit('y',l.y + 1),hidden:false,locked:false},false);
     };
     $('ly-delete').onclick = () => {
       const list = editable();
@@ -573,6 +651,12 @@ const Layers = (() => {
       notify('Camada excluída. Use Desfazer para recuperar.');
     };
     $('ly-center').onclick = () => patch({x:0,y:0});
+    $('ly-lock').onclick = () => {
+      if (!current()) return;
+      hideGuides();
+      patch({locked:!current().locked});
+    };
+    for (const [id,,axis,direction] of alignTools) $('ly-'+id).onclick = () => align(axis,direction);
     $('ly-text').oninput = e => patch({text:e.target.value},'text');
     $('ly-text').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
     $('ly-bold').onclick = () => patch({bold:!current().bold});
@@ -751,11 +835,12 @@ const Layers = (() => {
         const title = l.type === 'text' ? l.text || 'Texto vazio' : l.file;
         label.lastChild.textContent = title;
         label.title = title;
-        label.setAttribute('aria-label','Editar '+title);
+        label.setAttribute('aria-label','Editar '+title+(l.locked?' · Posição travada':''));
         const type = l.qrText || l.kind === 'qr' ? 'qr' : l.type;
-        if (label.dataset.type !== type) {
-          label.dataset.type = type;
-          label.firstChild.innerHTML = icon(type);
+        const symbol = type+(l.locked?'-locked':'');
+        if (label.dataset.type !== symbol) {
+          label.dataset.type = symbol;
+          label.firstChild.innerHTML = icon(type)+(l.locked?icon('lock'):'');
         }
         row.children[1].disabled = i === list.length-1;
         row.children[2].disabled = i === 0;
@@ -801,11 +886,22 @@ const Layers = (() => {
     $('ly-qr-change').hidden = !l.qrText && l.type !== 'code';
     if (!$('ly-qr-change').hidden) $('ly-qr-change').innerHTML =
       icon(l.qrText || l.kind === 'qr' ? 'qr' : 'code')+'Editar conteúdo';
-    const actual = s.batch ? Batch.forRow(selected(),s.batch,Batch.index,L).layers.filter(a=>a.type!=='base')[index] : l;
+    const locked = !!l.locked, lock = $('ly-lock');
+    if (lock.dataset.locked !== String(locked)) {
+      lock.dataset.locked = String(locked);
+      lock.innerHTML = locked ? icon('lock')+'Destravar posição' : icon('unlock')+'Travar posição';
+      setPressed(lock,locked);
+    }
+    $('ly-center').disabled = locked;
+    for (const [id] of alignTools) $('ly-'+id).disabled = locked || l.hidden;
+    txt('ly-inset',locked ? 'Posição, rotação e tamanho travados.' :
+      'Alinhar na área segura · '+fmt(safeInset())+' mm da borda');
+    const actual = resolved(l);
     const outside = !l.hidden && clipped(actual,L,images);
     $('ly-boundary').hidden = !outside || mode !== 'one';
     $('ly-warning').hidden = !l.hidden && !outside;
     txt('ly-warning',l.hidden ? 'Camada oculta na prévia e na impressão. Toque no olho para exibir.' :
+      locked ? 'Parte da camada sai da etiqueta. Destrave a posição para corrigir.' :
       'Parte da camada sai da etiqueta. Arraste para dentro, reduza o tamanho ou toque em Centralizar.');
     $('ly-text-tools').hidden = !isText;
     $('ly-radius-row').hidden = !curved;
@@ -837,19 +933,22 @@ const Layers = (() => {
     for (const k of ['angle','size','radius']) {
       if (k === 'radius' && !curved) continue;
       const range = $('ly-'+k);
+      range.disabled = locked;
       if (k !== 'angle') range.max = Math.max(l[k],Math.ceil(d*(k === 'radius' ? .6 : isText ? .5 : 1.5)));
       range.value = l[k];
       range.style.setProperty('--p',100*(l[k] - range.min)/(range.max - range.min)+'%');
     }
     for (const input of $('layers').querySelectorAll('[data-layer-number]')) {
       const k = input.dataset.layerNumber;
+      input.disabled = locked;
       if (k in l && input !== document.activeElement) input.value = fmt(l[k]);
     }
     txt('ly-help',l.type === 'code' ? Codes.hint(l,L) : l.qrText ? QRLabel.hint(l,L,images.get(l.src),stickerScale(L,selected().sticker)) :
+      locked ? 'Destrave a posição para mover ou redimensionar esta camada.' :
       'Na prévia da etiqueta, arraste a camada selecionada ou use dois dedos para mudar o tamanho.'+
       (curved ? ' O raio ajusta a curva. Textos longos diminuem para caber em uma volta.' :
       isText ? '' : ' O tamanho indica o maior lado.'));
   }
   const fontName = id => fonts.find(([key]) => key === id)?.[1];
-  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped};
+  return {init,sync:syncUI,validate,sources,paint,paintText,baseVisible,start,drag,add,loadFonts,fontName,placement,clipped,alignment};
 })();

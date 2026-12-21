@@ -5,6 +5,35 @@ const Extras=(()=>{
   return Math.max(0,Math.min(p.bleed,g.x,g.y,g.right,g.bottom,
    g.mixed||g.cols>1?p.gx/2:Infinity,g.mixed||g.rows>1?p.gy/2:Infinity));
  }
+ // Marcas de guilhotina para as extremidades da grade. Devem ficar fora da sangria.
+ function markStatus(p,g){
+  if(p.mixed||p.shape!=='rect'||p.arts.some(a=>a.sticker&&a.qty))
+   return 'As marcas para régua ou guilhotina exigem uma grade uniforme de etiquetas retangulares sem figurinha.';
+  if(g.error)return 'Revise as medidas da folha para usar as marcas.';
+  if(Math.min(g.x,g.y,g.right,g.bottom)<bleed(p,g)+2.5)
+   return 'Reserve no mínimo 2,5 mm além da sangria nas quatro margens. Aumente as margens ou reduza a grade.';
+  return '';
+ }
+ function cropLines(p,g,cells){
+  if(!p.edgeMarks||markStatus(p,g))return [];
+  const xs=new Set(),ys=new Set(),segments=[];
+  for(const {x,y,w,h} of cells){
+   xs.add(+x.toFixed(5));xs.add(+(x+w).toFixed(5));
+   ys.add(+y.toFixed(5));ys.add(+(y+h).toFixed(5));
+  }
+  const inset=bleed(p,g)+.5;
+  const l=g.x-inset,r=g.width-g.right+inset,t=g.y-inset,b=g.height-g.bottom+inset;
+  const before=n=>Math.max(.5,n-3),after=(n,limit)=>Math.min(limit-.5,n+3);
+  for(const x of xs)segments.push([x,before(t),x,t],[x,b,x,after(b,g.height)]);
+  for(const y of ys)segments.push([before(l),y,l,y],[r,y,after(r,g.width),y]);
+  return segments;
+ }
+ function markPreview(ctx,lines,q){
+  if(!lines.length)return;
+  ctx.save();ctx.beginPath();ctx.lineWidth=Math.max(.15,1/q);ctx.strokeStyle='#333';
+  for(const [x1,y1,x2,y2] of lines){ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)}
+  ctx.stroke();ctx.restore();
+ }
  function safe(c,g,inset){
   if(!inset)return;
   const b=Math.min(inset,Math.min(g.w,g.h)*.48);
@@ -25,7 +54,7 @@ const Extras=(()=>{
   if(!mixed&&!confirm('Usar as medidas e o fundo da arte selecionada em todas as etiquetas?')){$('mixed').checked=true;return}
   const arts=s.arts.map(a=>{const copy={...a};if(mixed)copy.format={...f};else delete copy.format;return copy});
   page=0;mode='sheet';zoom=1;offset={x:0,y:0};
-  update({mixed,arts,...f,grid:'auto',order:s.order==='repeat'?'group':s.order,skip:0,omit:[],slotCols:0,slotRows:0});
+  update({mixed,packing:'',flow:'',arts,...f,grid:'auto',order:s.order==='repeat'?'group':s.order,skip:0,omit:[],slotCols:0,slotRows:0});
  }
  const fmtCash=(value,digits=2)=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:digits,maximumFractionDigits:digits});
  function estimate(values,pages,total){
@@ -99,7 +128,7 @@ const Extras=(()=>{
     paintLabel(tile,g,{...project,...Batch.forRow(a,project.batch,cell.id,g),guide:false},getArt(a));
     contours.set(cell.id,tile.cutPaths);tile.width=1;
    }
-   const blob=await makePDF({width:grid.width,height:grid.height,pages:[cells],shape:grid.shape,radius:grid.radius,line:.1,color:'#777777',mirror:project.mirror,contours,outlinesOnly:true});
+   const blob=await makePDF({width:grid.width,height:grid.height,pages:[cells],shape:grid.shape,radius:grid.radius,line:.1,color:'#777777',mirror:project.mirror,contours,outlinesOnly:true,marks:[cropLines(project,grid,cells)]});
    download(blob,fileName()+'-contornos-'+(index+1)+'.pdf');
   }catch(e){notify(e.message||'Falha ao gerar os contornos.')}
   finally{busy=false;sync()}
@@ -129,7 +158,8 @@ const Extras=(()=>{
    try{
     const indices=pagesFor(field.value,L.pages);
     const n=indices.reduce((sum,i)=>sum+L.cells(i).length,0);
-    txt('rangeSummary',indices.length+' de '+L.pages+' folhas · '+n+' etiqueta'+(n===1?'':'s')+'.');
+    txt('rangeSummary',indices.length+' de '+L.pages+' folhas · '+n+' etiqueta'+(n===1?'':'s')+'.'+
+     (s.flow==='stack'&&indices.length<L.pages?' Para manter a sequência ao empilhar, reúna estas folhas com as demais na ordem original.':''));
     submit.disabled=false;
     return indices;
    }catch(e){txt('rangeSummary',e.message);submit.disabled=true}
@@ -162,6 +192,11 @@ const Extras=(()=>{
   $('mixedFormat').onclick=()=>changeTab('shape');
   $('formatPick').onchange=e=>{s.active=+e.target.value;changeMode('one')};
   $('mirror').onchange=e=>{update({mirror:e.target.checked});changeMode('sheet')};
+  $('edgeMarks').onchange=e=>{
+   const edgeMarks=e.target.checked;
+   update(edgeMarks?{edgeMarks,guide:false}:{edgeMarks});changeMode('sheet');
+   if(edgeMarks)notify('Marcas ativadas. Para incluir também o contorno, ative Linha de corte.');
+  };
   $('stickerToggle').onclick=()=>update({sticker:selected().sticker?0:1.5});
   for(const key of ['safe','bleed']){
    for(const b of all('[data-range='+key+'],[data-number='+key+']'))b.addEventListener('input',()=>{
@@ -172,7 +207,10 @@ const Extras=(()=>{
  function syncUI(){
   const mixed=!!s.mixed;
   $('mixed').disabled=!!s.batch;$('mixed').checked=mixed;
-  txt('mixedHint',s.batch?'Uma lista usa a mesma medida para todos os registros.':mixed?'Cada arte tem seu formato. A folha é preenchida em linhas, na ordem das imagens.':'Combine tamanhos e formatos no mesmo papel sem pré-corte.');
+  $('packOpen').hidden=!mixed;
+  txt('mixedHint',s.batch?'Uma lista usa a mesma medida para todos os registros.':mixed?
+   (s.packing?'Encaixe por '+(s.packing==='rows'?'altura':'largura')+'. A ordem muda para aproveitar as sobras.':'Cada arte tem seu formato. A folha é preenchida em linhas, na ordem das imagens.'):
+   'Combine tamanhos e formatos no mesmo papel sem pré-corte.');
   for(const id of ['presets','positionGroup','compare','optimize','gridHint','repeatGroup','divide']){
    if(id==='repeatGroup'){if(mixed)$(id).hidden=true;continue}
    $(id).hidden=mixed;
@@ -191,6 +229,11 @@ const Extras=(()=>{
    choice.value=s.active;
   }
   $('mirror').checked=!!s.mirror;
+  const unavailable=markStatus(s,L);
+  $('edgeMarks').checked=!!s.edgeMarks;
+  $('edgeMarks').disabled=!!unavailable&&!s.edgeMarks;
+  txt('edgeInfo',unavailable?(s.edgeMarks?'Marcas suspensas. ':'')+unavailable:
+   'Para cortar com régua ou guilhotina. Ativar desliga o contorno de cada etiqueta. Faça uma prova para conferir as margens da impressora.');
   $('copyStyle').disabled=s.arts.length<2;
   $('economy').disabled=!!L.error||!ready()||busy||importing;
   $('costOpen').disabled=!!L.error;
@@ -203,5 +246,5 @@ const Extras=(()=>{
   document.querySelector('[data-slider="sticker"]').hidden=!stick;
   $('preview').classList.toggle('checker',!!stick&&mode==='one');
  }
- return {bleed,estimate,safe,init,sync:syncUI,pagesFor,pickPages};
+ return {bleed,estimate,safe,init,sync:syncUI,pagesFor,pickPages,cropLines,markPreview,markStatus};
 })();

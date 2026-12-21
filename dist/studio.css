@@ -10,6 +10,10 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #offlineBadge.available{color:#19735c}
 #offlineBadge.available:before{content:"";height:7px;width:7px;border-radius:50%;background:#26a379}
 #offlineBadge.available svg{display:none}
+#offlineBadge.available.upgrade{color:var(--accent,#5932d5);font-weight:700}
+#offlineBadge.available.upgrade:before{background:currentColor}
+.dark #offlineBadge.available.upgrade{color:#cfbdff}
+#upgradePanel .primary{width:100%}
 .arrangement{padding:17px 20px}
 .arrangement .segments{margin-top:12px}
 .arrangement p{font-size:.84rem;margin-top:10px}

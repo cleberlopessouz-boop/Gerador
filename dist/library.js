@@ -1,14 +1,15 @@
 'use strict';
 
-// O arquivo não carrega identificadores, histórico ou preferências do navegador.
+// A estrela acompanha o backup da biblioteca, sem alterar o projeto compartilhável.
 // Cada projeto passa pela mesma validação usada para abrir um arquivo individual.
 const LibraryArchive = (() => {
   function builder() {
     const parts = ['{"matrizBackup":1,"projetos":['];
     let count = 0;
     return {
-      add(file,thumb) {
+      add(file,thumb,favorite=false) {
         const record = {matriz:3,project:readSaved(file),thumb:thumb || ''};
+        if (favorite === true) record.favorite = true;
         if (count) parts.push(',');
         // Evita gerar uma única string com todas as imagens da biblioteca.
         parts.push(new Blob([JSON.stringify(record)]));
@@ -32,6 +33,7 @@ const LibraryArchive = (() => {
       const thumb = typeof entry.thumb === 'string' && entry.thumb.length <= 100000 &&
         /^data:image\/png;base64,[a-z0-9+/]+=*$/i.test(entry.thumb) ? entry.thumb : '';
       entries[i] = {project,thumb};
+      if (entry.favorite === true) entries[i].favorite = true;
     }
     return entries;
   }
@@ -128,8 +130,8 @@ const Library = (() => {
   function snapshot() {
     return {slot:current, data:{...s}, thumb:preview(), writer:session, version:session+'-'+edits, updated:Date.now()};
   }
-  function metadata(id,data,thumb,version,writer,updated) {
-    return {id,version,writer,name:data.name,updated,thumb,
+  function metadata(id,data,thumb,version,writer,updated,favorite=false) {
+    return {id,version,writer,name:data.name,updated,thumb,...(favorite===true ? {favorite:true} : {}),
       count:data.arts.reduce((sum,a) => sum + a.qty,0), paper:data.size};
   }
   function storeRecord(store, {slot,data,thumb,writer,version,updated}, done) {
@@ -140,7 +142,9 @@ const Library = (() => {
       // Se outra aba atualizou ou apagou este projeto, preserve o trabalho das duas.
       const fork = (old?.version || null) !== slot.version && old?.writer !== writer;
       const id = fork ? key() : slot.id;
-      list.put(metadata(id,data,thumb,version,writer,updated),id);
+      // Leia a estrela no momento do salvamento. Outra aba pode tê-la alterado
+      // depois que esta edição entrou na fila ou virou um rascunho.
+      list.put(metadata(id,data,thumb,version,writer,updated,old?.favorite),id);
       store('data').put({matriz:3,project:data},id);
       store('settings').put(id,'recent');
       done({id,fork});
@@ -273,7 +277,7 @@ const Library = (() => {
     report('Preparando o backup…','progress');
     const savedHere = await flush();
     const archive = LibraryArchive.builder();
-    let count = 0;
+    let count = 0, activeFavorite = false;
     try {
       // A leitura usa uma única transação, mesmo se outra aba editar a biblioteca.
       if (db) await transaction(['list','data'],false,store => {
@@ -283,7 +287,8 @@ const Library = (() => {
           if (!cursor) return;
           const item = store('list').get(cursor.key);
           item.onsuccess = () => {
-            count = archive.add(cursor.value,item.result?.thumb);
+            if (cursor.key === current.id) activeFavorite = item.result?.favorite;
+            count = archive.add(cursor.value,item.result?.thumb,item.result?.favorite);
             report('Preparando o backup · ' + quantity(count),'progress');
             cursor.continue();
           };
@@ -291,7 +296,7 @@ const Library = (() => {
       });
       // Em caso de cota cheia, preserve também a edição que ficou só na memória.
       const onlyCurrent = !count;
-      if (onlyCurrent || !savedHere) count = archive.add({matriz:3,project:s},preview());
+      if (onlyCurrent || !savedHere) count = archive.add({matriz:3,project:s},preview(),activeFavorite);
       const date = new Date().toISOString().slice(0,10);
       download(archive.finish(),'Gerador-' + date + '.matriz-backup.json');
       report(onlyCurrent ? 'Backup do projeto aberto. Nenhum outro projeto disponível neste navegador.' :
@@ -317,10 +322,10 @@ const Library = (() => {
         const list = store('list'), data = store('data'), request = list.getAll();
         request.onsuccess = () => {
           const used = new Set(request.result.map(item => item.name));
-          for (const {project,thumb} of entries) {
+          for (const {project,thumb,favorite} of entries) {
             project.name = LibraryArchive.copyName(project.name,used);
             const id = key();
-            list.add(metadata(id,project,thumb,key(),session,Date.now()),id);
+            list.add(metadata(id,project,thumb,key(),session,Date.now(),favorite),id);
             data.add({matriz:3,project},id);
           }
         };
@@ -329,7 +334,7 @@ const Library = (() => {
       return report((error?.name === 'QuotaExceededError' ? 'Espaço insuficiente.' :
         'Não foi possível gravar o backup neste navegador.') + ' Nenhum projeto foi importado.');
     }
-    $('libraryFilter').value = '';
+    resetFilters();
     await refresh();
     rows.scrollTop = 0;
     report(entries.length === 1 ? '1 projeto restaurado como cópia.' : quantity(entries.length) + ' restaurados como cópias.','ok');
@@ -365,16 +370,59 @@ const Library = (() => {
   }
 
   const stamp = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const byName = new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+  const plain = value => value.trim().normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR');
+  const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7L12 18l-6.2 3.3 1.2-7-5.1-5 7-.9Z"/></svg>';
+  function resetFilters() {
+    $('libraryFilter').value = '';
+    $('libraryFavorites').setAttribute('aria-pressed','false');
+  }
+  async function toggleFavorite(item) {
+    // A preferência muda só a lista. A data, a versão e as imagens não mudam,
+    // evitando criar uma cópia quando outra aba estiver editando o projeto.
+    const ok = await transaction(['list'],true,(store,done) => {
+      const list = store('list'), request = list.get(item.id);
+      request.onsuccess = () => {
+        const latest = request.result;
+        if (!latest || latest.version !== item.version) return done(false);
+        // Aplique a ação exibida no botão, mesmo se outra aba já a executou.
+        if (item.favorite) delete latest.favorite;
+        else latest.favorite = true;
+        list.put(latest,item.id);
+        done(true);
+      };
+    });
+    await refresh();
+    if (!ok) report('O projeto mudou em outra aba. A lista foi atualizada. Confira antes de marcar.');
+  }
   function showRows() {
-    const query = $('libraryFilter').value.trim().toLocaleLowerCase('pt-BR');
+    const query = plain($('libraryFilter').value);
+    const favorites = $('libraryFavorites').getAttribute('aria-pressed') === 'true';
+    const alphabetical = $('librarySort').value === 'name';
+    const shown = listing.filter(item => (!favorites || item.favorite) && plain(item.name).includes(query));
+    shown.sort((a,b) => (alphabetical && byName.compare(a.name,b.name)) ||
+      b.updated-a.updated || Number(isCurrent(b))-Number(isCurrent(a)));
     rows.replaceChildren();
-    for (const item of listing) {
-      if (!item.name.toLocaleLowerCase('pt-BR').includes(query)) continue;
+    for (const item of shown) {
       const card = document.createElement('article');
       const here = isCurrent(item);
+      card.dataset.id = item.id;
       card.className = 'lib-card' + (here ? ' lib-current' : '');
-      card.innerHTML = '<button class="lib-open"><span class="lib-thumb"></span><span class="lib-meta"><strong></strong><small></small><small></small></span></button><div class="lib-actions"><button>Duplicar</button><button>Excluir</button></div>';
-      const [open,duplicate,erase] = card.querySelectorAll('button');
+      card.innerHTML = '<button class="lib-open"><span class="lib-thumb"></span><span class="lib-meta"><strong></strong><small></small><small></small></span></button>'+
+        '<button class="lib-star">'+starIcon+'</button><div class="lib-actions"><button>Duplicar</button><button>Excluir</button></div>';
+      const [open,star,duplicate,erase] = card.querySelectorAll('button');
+      star.title = item.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos';
+      star.setAttribute('aria-label','Favorito · '+item.name);
+      star.setAttribute('aria-pressed',String(!!item.favorite));
+      star.onclick = async () => {
+        const pos = [...rows.children].indexOf(card), scroll = rows.scrollTop;
+        await action(() => toggleFavorite(item));
+        if (!dialog.open) return;
+        rows.scrollTop = scroll;
+        const replacement = [...rows.children].find(el => el.dataset.id === item.id) ||
+          rows.children[Math.min(pos,rows.children.length-1)];
+        (replacement?.querySelector('.lib-star') || $('libraryFavorites')).focus({preventScroll:true});
+      };
       const [count,date] = card.querySelectorAll('small');
       card.querySelector('strong').textContent = item.name;
       count.textContent = (here ? 'Aberto · ' : '') + item.count + (item.count === 1 ? ' etiqueta' : ' etiquetas') + (item.paper === 'custom' ? '' : ' · ' + item.paper);
@@ -402,16 +450,17 @@ const Library = (() => {
       });
       rows.append(card);
     }
-    if (!rows.children.length) rows.textContent = query ? 'Nenhum projeto encontrado.' : 'Seus projetos aparecerão aqui assim que começar a editar.';
+    if (!shown.length) rows.textContent = query ? 'Nenhum projeto encontrado com esse nome.' :
+      favorites ? 'Marque a estrela de um projeto para vê-lo nos favoritos.' :
+      'Seus projetos aparecerão aqui assim que começar a editar.';
   }
   async function refresh() {
     await connection;
     listing = await transaction(['list'],false,(store,done) => {
       const request = store('list').getAll();
-      request.onsuccess = () => done(request.result.sort((a,b) => b.updated-a.updated || Number(isCurrent(b))-Number(isCurrent(a))));
+      request.onsuccess = () => done(request.result);
     });
-    $('libraryFilter').hidden = listing.length < 5;
-    if ($('libraryFilter').hidden) $('libraryFilter').value = '';
+    $('librarySearch').hidden = !listing.length;
     $('libraryKeep').hidden = listing.some(isCurrent) && !lastFailure;
     $('libraryKeep').textContent = lastFailure ? 'Tentar salvar novamente' : 'Guardar projeto atual';
     report(lastFailure || '');
@@ -421,7 +470,7 @@ const Library = (() => {
     if (dialog.getAttribute('aria-busy') === 'true') return;
     dialog.setAttribute('aria-busy','true');
     rows.inert = true;
-    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#libraryFilter');
+    const buttons = dialog.querySelectorAll('.lib-end button,.lib-tools button,#libraryClose,#librarySearch > *');
     for (const button of buttons) button.disabled = true;
     try { await fn() }
     catch {
@@ -437,7 +486,7 @@ const Library = (() => {
   function openLibrary(backup) {
     if (dialog.open) return;
     ++generation;
-    $('libraryFilter').value = '';
+    resetFilters();
     rows.textContent = 'Carregando projetos…';
     report('');
     $('libraryKeep').hidden = true;
@@ -458,14 +507,22 @@ const Library = (() => {
       '<button id="libraryExport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.download+'"/></svg>Baixar backup</button>' +
       '<button id="libraryImport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons.upload+'"/></svg>Restaurar backup</button>' +
       '<input id="libraryFile" type="file" accept=".json,application/json" hidden></div>' +
-      '<input id="libraryFilter" type="search" aria-label="Pesquisar projetos" placeholder="Pesquisar projetos" hidden>' +
+      '<div id="librarySearch" hidden><input id="libraryFilter" type="search" aria-label="Pesquisar pelo nome do projeto" placeholder="Pesquisar por nome">' +
+      '<button id="libraryFavorites" aria-pressed="false" aria-label="Mostrar apenas favoritos">'+starIcon+'Favoritos</button>'+
+      '<select id="librarySort" aria-label="Ordenar projetos"><option value="recent">Recentes</option><option value="name">Nome A–Z</option></select></div>' +
       '<p class="lib-message" role="status"></p><div class="lib-rows"></div>' +
       '<div class="lib-end"><button id="libraryBackup" class="outline">Baixar só este projeto</button><button class="primary" id="libraryKeep" hidden>Guardar projeto atual</button></div>';
     document.body.append(dialog);
     rows = dialog.querySelector('.lib-rows');
     message = dialog.querySelector('.lib-message');
     $('libraryClose').onclick = () => dialog.close();
-    $('libraryFilter').oninput = showRows;
+    const filter = () => { showRows(); rows.scrollTop = 0 };
+    $('libraryFilter').oninput = $('librarySort').onchange = filter;
+    $('libraryFavorites').onclick = () => {
+      const button = $('libraryFavorites');
+      button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed') !== 'true'));
+      filter();
+    };
     $('libraryKeep').onclick = () => action(async () => { mark(); await flush(); await refresh() });
     $('libraryBackup').onclick = () => { dialog.close(); $('save').click() };
     $('libraryExport').onclick = () => action(exportBackup);
@@ -483,5 +540,10 @@ const Library = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden) flush() });
     window.addEventListener('pagehide',emergency);
   }
-  return {init, mark, start:project => switchTo(project,null), restoreBackup};
+  async function prepareReload() {
+    const token = generation;
+    if (opening || !await flush()) return false;
+    return !opening && token === generation && saved === edits && !lastFailure;
+  }
+  return {init, mark, start:project => switchTo(project,null), restoreBackup, prepareReload};
 })();

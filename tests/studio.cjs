@@ -12,6 +12,31 @@ function setup(values,extra={}){
  return Object.assign(p,extra);
 }
 const ids=(g,i)=>Array.from(g.cells(i),c=>c.id);
+test('Atualização distingue a instalação inicial e só recarrega após ação explícita e gravação',async()=>{
+ let change,reloads=0,saved=false;
+ const service={controller:null,addEventListener(k,fn){assert.equal(k,'controllerchange');change=fn}};
+ const nodes={
+  offlineBadge:{classList:{toggle(){}},querySelector:()=>({}),setAttribute(){}},
+  upgradePanel:{hidden:true},applyUpdate:{isConnected:true},dialog:{open:true},updateStatus:{}
+ };
+ const scope=vm.createContext({location:{protocol:'https:',reload(){reloads++}},
+  document:{querySelector:()=>({})},$:key=>nodes[key],Library:{prepareReload:async()=>saved},busy:false,importing:false});
+ const src=fs.readFileSync('dist/studio.js','utf8').replace('return {sync,init,help};','return {watchUpdates,reloadEditor};');
+ const api=vm.runInContext(src+'\nStudio',scope);
+ api.watchUpdates(service);
+ service.controller={};change();
+ assert.equal(nodes.upgradePanel.hidden,true);
+ change();assert.equal(nodes.upgradePanel.hidden,true);
+ service.controller={};change();
+ assert.equal(nodes.upgradePanel.hidden,false);assert.equal(reloads,0);
+ await api.reloadEditor();assert.equal(reloads,0);assert.match(nodes.updateStatus.textContent,/Baixar cópia/);
+ saved=true;scope.busy=true;
+ await api.reloadEditor();assert.equal(reloads,0);
+ scope.busy=false;nodes.dialog.open=false;
+ await api.reloadEditor();assert.equal(reloads,0);
+ nodes.dialog.open=true;nodes.applyUpdate.disabled=false;
+ await api.reloadEditor();assert.equal(reloads,1);
+});
 test('A composição de 90 + 60 se repete como 30 + 20 em cada folha',()=>{
  const g=layout(setup([90,60],{order:'repeat'}));
  assert.equal(g.pages,3);

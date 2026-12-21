@@ -44,9 +44,9 @@ const Presets=(()=>{
   });
  }
  function patchFor(item){
-  return {...item.grid,mixed:false,guide:false,skip:0,omit:[],slotCols:0,slotRows:0};
+  return {...item.grid,mixed:false,guide:false,edgeMarks:false,skip:0,omit:[],slotCols:0,slotRows:0};
  }
- const storageKey='matriz.gabaritos.v1';
+ const storageKey='matriz.gabaritos.v1',maxGrids=50,maxBytes=64*1024;
  // Só ficam as medidas do papel e das etiquetas. Exclui arte, dados, posições usadas e calibração.
  function customGrid(p){
   if(p.mixed)throw Error('Para salvar um gabarito, use uma única medida de etiqueta.');
@@ -59,23 +59,87 @@ const Presets=(()=>{
   if(layout(checked).error)throw Error('Confira as medidas da folha antes de salvar.');
   return grid;
  }
+ function gridName(value){
+  if(typeof value!=='string'||!value.trim()||value.length>48||/[\u0000-\u001f\u007f-\u009f]/.test(value))
+   throw Error('Use um nome de até 48 caracteres, em uma linha.');
+  return value.trim();
+ }
+ const nameKey=name=>name.normalize('NFC').replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
+ const entry=item=>({name:gridName(item?.name),grid:customGrid(item.grid)});
  function savedGrids(){
   try{
    const list=JSON.parse(localStorage.getItem(storageKey)||'[]');
    if(!Array.isArray(list))return [];
    const result=[];
-   for(const entry of list.slice(0,50))try{
-    if(typeof entry.name==='string'&&entry.name.trim()&&entry.name.length<=48)
-     result.push({name:entry.name.trim(),grid:customGrid(entry.grid)});
-   }catch{}
+   for(const item of list.slice(0,maxGrids))try{result.push(entry(item))}catch{}
    return result;
   }catch{return []}
  }
- function manage(){
-  modal('Meus gabaritos','<div class="presetPanel"><p>Guarde as medidas atuais neste navegador para outros projetos. Fotos, textos, posições usadas e calibração ficam de fora.</p>'+
+ // O arquivo é independente dos projetos. A lista de campos de customGrid
+ // vale também para arquivos gerados ou alterados fora do editor.
+ function gridFile(items){
+  if(!items.length||items.length>maxGrids)throw Error('Confira os gabaritos salvos.');
+  const data={matrizGabaritos:1,gabaritos:items.map(entry)};
+  const file=new Blob([JSON.stringify(data)],{type:'application/json'});
+  if(file.size>maxBytes)throw Error('O arquivo ultrapassa 64 KB.');
+  return file;
+ }
+ async function readFile(file){
+  if(file.size>maxBytes)throw Error('O arquivo de gabaritos pode ter até 64 KB.');
+  try{
+   const data=JSON.parse((await file.text()).replace(/^\ufeff/,''));
+   if(data?.matrizGabaritos!==1||!Array.isArray(data.gabaritos)||!data.gabaritos.length)throw Error();
+   return data.gabaritos;
+  }catch{throw Error('Escolha um arquivo .matriz-gabaritos.json exportado em Meus gabaritos.')}
+ }
+ function planImport(incoming,existing){
+  const names=new Set(existing.map(item=>nameKey(item.name)));
+  const plan={add:[],invalid:0,duplicate:0,full:0};
+  for(const raw of incoming){
+   if(typeof raw?.name!=='string'||!raw.grid||typeof raw.grid!=='object'){plan.invalid++;continue}
+   let item;
+   try{item=entry(raw)}catch{plan.invalid++;continue}
+   const key=nameKey(item.name);
+   if(names.has(key)){plan.duplicate++;continue}
+   names.add(key);
+   if(existing.length+plan.add.length>=maxGrids){plan.full++;continue}
+   plan.add.push(item);
+  }
+  plan.ignored=incoming.length-plan.add.length;
+  return plan;
+ }
+ function localSnapshot(){
+  try{
+   const raw=localStorage.getItem(storageKey)||'[]',items=JSON.parse(raw);
+   if(!Array.isArray(items)||items.length>maxGrids)throw Error();
+   return {raw,items:items.map(entry)};
+  }catch{throw Error('Não foi possível conferir os gabaritos salvos neste navegador. Nada foi importado.')}
+ }
+ let reader;
+ function importFile(file){
+  if(!file)return;
+  if(!$('dialog').open)return manage(file);
+  if($('gridHome')&&reader)return reader(file);
+  notify('Feche a janela atual para abrir o arquivo de gabaritos.');
+ }
+ function manage(source){
+  modal('Meus gabaritos','<div class="presetPanel" id="gridManager"><div id="gridHome">'+
+   '<p>Guarde ou transfira as medidas da folha e das etiquetas. Fotos, textos, posições usadas e calibração ficam de fora.</p>'+
    '<form id="saveGrid"><label class="input"><input id="gridName" aria-label="Nome do gabarito" placeholder="Ex. Adesivo redondo 30 mm" required maxlength="48"></label>'+
-   '<button class="outline">Salvar medidas atuais</button></form><p id="gridStatus" role="status"></p><div id="savedGrids"></div></div>');
+   '<button class="outline">Salvar medidas atuais</button></form>'+
+   '<div class="toolsRow"><button class="outline" id="gridExport">'+icon('download')+'Exportar</button>'+
+   '<button class="outline" id="gridImport">'+icon('upload')+'Importar</button></div>'+
+   '<input type="file" hidden id="gridFile" accept=".json,application/json">'+
+   '<small id="gridCapacity"></small></div>'+
+   '<div id="gridReview" hidden><h3 tabindex="-1" id="gridReviewTitle">Conferir gabaritos</h3>'+
+   '<p id="gridSummary" role="status"></p><p id="gridReasons"></p><ul id="gridIncoming" aria-label="Gabaritos a importar"></ul>'+
+   '<p>Os seus gabaritos e o projeto aberto serão mantidos.</p>'+
+   '<div class="toolsRow"><button id="gridCancel" class="outline">Voltar</button>'+
+   '<button id="gridConfirm" class="primary">Confirmar importação</button></div></div>'+
+   '<p id="gridStatus" role="status"></p><div id="savedGrids"></div></div>');
   const list=$('savedGrids'),name=$('gridName');
+  const home=$('gridHome'),review=$('gridReview'),fileInput=$('gridFile'),confirmImport=$('gridConfirm');
+  let pending;
   function store(items){
    try{localStorage.setItem(storageKey,JSON.stringify(items));render();return true}
    catch{txt('gridStatus','O navegador não conseguiu guardar os gabaritos. Confira o espaço disponível.');return false}
@@ -83,6 +147,8 @@ const Presets=(()=>{
   function render(){
    list.replaceChildren();
    const items=savedGrids();
+   $('gridExport').disabled=!items.length;
+   txt('gridCapacity',items.length+' de '+maxGrids+' salvos · Arquivo JSON de até 64 KB');
    if(!items.length)return;
    const info=document.createElement('p');
    info.textContent='Aplicar preserva as artes e a calibração, libera as posições usadas e desativa as linhas de corte.';
@@ -109,15 +175,91 @@ const Presets=(()=>{
   }
   $('saveGrid').onsubmit=e=>{
    e.preventDefault();
-   const label=name.value.trim(),items=savedGrids();
-   if(!label)return txt('gridStatus','Dê um nome ao gabarito.');
-   if(items.some(i=>i.name.toLowerCase()===label.toLowerCase()))return txt('gridStatus','Já existe um gabarito com esse nome. Escolha outro.');
-   if(items.length>=50)return txt('gridStatus','Há 50 gabaritos salvos. Exclua um para guardar outro.');
+   let label;
+   try{label=gridName(name.value)}catch(error){return txt('gridStatus',error.message)}
+   const items=savedGrids();
+   if(items.some(i=>nameKey(i.name)===nameKey(label)))return txt('gridStatus','Já existe um gabarito com esse nome. Escolha outro.');
+   if(items.length>=maxGrids)return txt('gridStatus','Há 50 gabaritos salvos. Exclua um para guardar outro.');
    let grid;
    try{grid=customGrid(s)}catch{return txt('gridStatus','Confira as medidas da folha antes de salvar.')}
    if(store([{name:label,grid},...items])){name.value='';txt('gridStatus','Medidas salvas neste navegador.')}
   };
+  $('gridExport').onclick=()=>{
+   try{
+    const file=gridFile(savedGrids());
+    download(file,'Gerador-'+new Date().toISOString().slice(0,10)+'.matriz-gabaritos.json');
+    txt('gridStatus','Arquivo gerado. No outro aparelho, abra Meus gabaritos e toque em Importar.');
+   }catch{txt('gridStatus','Não foi possível exportar. Confira os gabaritos salvos e tente novamente.')}
+  };
+  function showReview(incoming,previous){
+   const plan=planImport(incoming,previous.items);
+   pending={incoming,previous,plan};
+   home.hidden=list.hidden=true;review.hidden=false;
+   confirmImport.disabled=!plan.add.length;
+   txt('gridSummary',plan.add.length+' de '+incoming.length+' para importar · '+plan.ignored+(plan.ignored===1?' ignorado':' ignorados'));
+   const reasons=[];
+   if(plan.duplicate)reasons.push('Nomes repetidos · '+plan.duplicate);
+   if(plan.invalid)reasons.push('Nomes ou medidas inválidos · '+plan.invalid);
+   if(plan.full)reasons.push('Sem vaga no limite de 50 · '+plan.full);
+   txt('gridReasons',reasons.join(' / '));
+   const preview=$('gridIncoming');
+   preview.hidden=!plan.add.length;
+   preview.replaceChildren();
+   for(const item of plan.add){
+    const li=document.createElement('li'),title=document.createElement('strong'),summary=document.createElement('span');
+    const g=layout({...blankProject(),...item.grid});
+    title.textContent=item.name;
+    const shape={circle:'Redonda',rect:'Retangular',oval:'Oval'}[item.grid.shape];
+    summary.textContent=shape+' · '+fmt(g.w)+' × '+fmt(g.h)+' mm · Grade '+g.cols+' × '+g.rows+
+     ' · Folha '+fmt(g.width)+' × '+fmt(g.height)+' mm';
+    li.append(title,summary);preview.append(li);
+   }
+   preview.scrollTop=0;
+   $('dialog').scrollTop=0;
+   $('gridReviewTitle').focus({preventScroll:true});
+  }
+  function finishReview(text){
+   pending=null;review.hidden=true;home.hidden=list.hidden=false;
+   txt('gridStatus',text);
+   $('gridImport').focus({preventScroll:true});
+  }
+  $('gridImport').onclick=()=>fileInput.click();
+  async function inspectFile(file){
+   if(!file||home.inert)return;
+   if(pending)return txt('gridStatus','Conclua a importação ou toque em Voltar antes de escolher outro arquivo.');
+   home.inert=true;
+   txt('gridStatus','Conferindo gabaritos…');
+   try{
+    const incoming=await readFile(file);
+    if(!review.isConnected||!$('dialog').open)return;
+    showReview(incoming,localSnapshot());
+    txt('gridStatus','');
+   }catch(error){
+    if(review.isConnected&&$('dialog').open)txt('gridStatus',error.message);
+   }finally{home.inert=false}
+  }
+  reader=inspectFile;
+  $('dialog').addEventListener('close',()=>{if(reader===inspectFile)reader=null},{once:true});
+  fileInput.onchange=()=>{
+   const file=fileInput.files[0];
+   fileInput.value='';
+   return inspectFile(file);
+  };
+  $('gridCancel').onclick=()=>{render();finishReview('')};
+  confirmImport.onclick=()=>{
+   if(!pending||!pending.plan.add.length)return;
+   const {incoming,previous,plan}=pending;
+   let latest;
+   try{latest=localSnapshot()}catch(error){return txt('gridStatus',error.message)}
+   if(latest.raw!==previous.raw){
+    showReview(incoming,latest);
+    return txt('gridStatus','A lista mudou em outra aba. Confira a prévia atualizada antes de confirmar.');
+   }
+   if(store([...plan.add,...latest.items]))finishReview(plan.add.length+(plan.add.length===1?' importado':' importados')+
+    ' · '+plan.ignored+(plan.ignored===1?' ignorado':' ignorados'));
+  };
   render();
+  if(source)return inspectFile(source);
  }
  function preview(g,grid){
   let cells='';
@@ -189,7 +331,7 @@ const Presets=(()=>{
    '<p>O gabarito define as medidas e posições das etiquetas. Use o código da embalagem se o papel já vier cortado.</p>'+
    '<button class="link" id="myGrids" aria-haspopup="dialog">Meus gabaritos</button>';
   $('presetOpen').onclick=open;
-  $('myGrids').onclick=manage;
+  $('myGrids').onclick=()=>manage();
  }
- return {init,sync,search,patchFor,customGrid,savedGrids};
+ return {init,sync,search,patchFor,customGrid,savedGrids,gridFile,readFile,planImport,importFile};
 })();

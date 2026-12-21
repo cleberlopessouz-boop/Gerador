@@ -76,7 +76,7 @@
   window.makePDF = async function makePDF({
     width, height, pages, shape = 'circle', radius = 0, line = 0,
     color = '#666666', dash = false, artworks, renderArtwork, proof = false,
-    pad = 0, mirror = false, contours, outlinesOnly = false
+    pad = 0, mirror = false, contours, outlinesOnly = false, marks
   }) {
     if (!(width > 0 && height > 0 && pages.length)) throw new Error('Confira o tamanho e o conteúdo da folha.');
     // Os trechos de sintaxe do PDF contêm somente ASCII. Os bytes das fotos ficam em Blobs.
@@ -133,6 +133,12 @@
       }
       if (outlines) art += rgb + ' RG ' + mm(line) + ' w ' +
         (dash ? '[' + xy(1, 0.7) + '] 0 d' : '[] 0 d') + '\n' + outlines;
+      const lines=marks?.[kids.length];
+      if (lines?.length) {
+        art+='q 0.2 G [] 0 d '+mm(.15)+' w\n';
+        for(const [x1,y1,x2,y2] of lines)art+=xy(x1,height-y1)+' m '+xy(x2,height-y2)+' l S\n';
+        art+='Q\n';
+      }
       if (mirror) art='q -1 0 0 1 '+mm(width)+' 0 cm\n'+art+'Q\n';
       if (proof) art += ruler(width, height, page);
       const contents = stream('', art);

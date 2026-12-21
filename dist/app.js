@@ -59,7 +59,7 @@ const setting=k=>s.mixed&&formatKeys.includes(k)?formatOf(s)[k]:k==='sticker'?se
 const images=new Map(),masks=new Map(),loading=new Set(),failed=new Set();
 const resolveImage=src=>globalThis.matrizAssets?.[src]||src;
 const ready=()=>s.arts.every(a=>sourcesOf(a).every(src=>images.has(src)));
-const artName=a=>a.file.replace(/\.[^.]+$/,'')||'Imagem';
+const artName=a=>a.label||a.file.replace(/\.[^.]+$/,'')||'Imagem';
 function applyPatch(patch){
  let piece=null;
  for(const [k,v] of Object.entries(patch)){
@@ -78,7 +78,7 @@ function setCount(i,n,key=''){
 }
 function makeRow(i){
  const row=document.createElement('div');row.className='piece';
- row.innerHTML='<button class="choose"><img alt=""><span><strong></strong><small></small></span></button><div class="stepper"><button class="dec"><svg viewBox="0 0 24 24"><path d="'+icons.minus+'"/></svg></button><input inputmode="numeric" type="text" maxlength="5" autocomplete="off"><button class="inc"><svg viewBox="0 0 24 24"><path d="'+icons.plus+'"/></svg></button></div>';
+ row.innerHTML='<button class="choose"><canvas class="artThumb" width="1" height="1" aria-hidden="true"></canvas><span><strong></strong><small></small></span></button><div class="stepper"><button class="dec"><svg viewBox="0 0 24 24"><path d="'+icons.minus+'"/></svg></button><input inputmode="numeric" type="text" maxlength="5" autocomplete="off"><button class="inc"><svg viewBox="0 0 24 24"><path d="'+icons.plus+'"/></svg></button></div>';
  row.querySelector('.choose').onclick=()=>{s.active=i;historyKey='';changeMode('one')};
  row.querySelector('.dec').onclick=()=>setCount(i,Math.max(0,s.arts[i].qty-1));
  row.querySelector('.inc').onclick=()=>setCount(i,Math.min(10000,s.arts[i].qty+1));
@@ -102,9 +102,8 @@ function listPieces(){
  while(list.childElementCount<s.arts.length)list.append(makeRow(list.childElementCount));
  const meter=$('meter');meter.replaceChildren();
  s.arts.forEach((a,i)=>{
-  const row=list.children[i],name=artName(a),thumb=row.querySelector('img'),b=row.querySelector('.choose');
+  const row=list.children[i],name=artName(a),b=row.querySelector('.choose');
   const on=i===s.active;
-  if(thumb.getAttribute('src')!==resolveImage(a.src))thumb.src=resolveImage(a.src);
   row.classList.toggle('selected',on);
   b.setAttribute('aria-pressed',on);b.setAttribute('aria-label','Editar '+name);b.title=name;
   row.querySelector('strong').textContent=name;
@@ -118,10 +117,13 @@ function listPieces(){
   const bar=document.createElement('span');meter.append(bar);
   bar.hidden=!a.qty;bar.style.width=(100*a.qty/Math.max(1,L.total,L.per))+'%';
  });
+ ArtThumbs.sync(list,tab==='image'&&!s.batch?s:null,L,fontsLoaded);
  const im=images.get(selected().src);
  txt('editing','Ajustar · '+artName(selected()));
  txt('pixels',im?im.width+' × '+im.height+' px':failed.has(selected().src)?'Erro ao abrir a imagem':'Carregando…');
  $('add').disabled=importing||s.arts.length>=12;
+ $('cloneArt').disabled=busy||importing||s.arts.length>=12;
+ $('nameArt').disabled=busy||importing;
  $('swap').disabled=importing;
  $('remove').disabled=s.arts.length===1;$('moveUp').disabled=!s.active;
  $('divide').disabled=L.staleSlots||L.per<=L.skip||L.cols>L.maxC||L.rows>L.maxR;
@@ -236,8 +238,8 @@ function sync(){
  txt('dimensions',sheet?fmt(L.width)+' × '+fmt(L.height)+' mm':(circle?'Ø '+fmt(L.w):fmt(L.w)+' × '+fmt(L.h))+' mm');
  $('preview').setAttribute('aria-label',sheet?'Prévia da folha':'Prévia da etiqueta');
  document.querySelector('.pager').hidden=!sheet||L.pages<=1||!!L.error;
- document.querySelector('.hint').hidden=sheet||(!framing&&tab!=='layers');
- txt('moveHint',tab==='layers'?'Arraste a camada selecionada':'Arraste a arte para mover');
+ document.querySelector('.hint').hidden=sheet?!!L.error:!framing&&tab!=='layers';
+ txt('moveHint',sheet?'Toque numa etiqueta para abrir':tab==='layers'?'Arraste a camada selecionada':'Arraste a arte para mover');
  txt('page',(page+1)+' / '+L.pages);$('prev').disabled=page===0;$('next').disabled=page>=L.pages-1;
  txt('percent',Math.round(zoom*100)+'%');$('less').disabled=zoom<=.5;$('more').disabled=zoom>=3;
  loadPieces();
@@ -273,7 +275,7 @@ function render(){
  const density=Math.min(2.8,Math.max(2,devicePixelRatio),2850/Math.max(w,h));
  canvas.width=Math.max(1,Math.round(w*density));canvas.height=Math.max(1,Math.round(h*density));
  canvas.style.borderRadius=sheet?'0':L.shape==='circle'?'50%':L.radius*ratio+'px';
- canvas.style.cursor=sheet?(zoom>1?'grab':'default'):'move';
+ canvas.style.cursor=sheet?(zoom>1?'grab':'pointer'):'move';
  if(!sheet){
   paintLabel(canvas,L,{...s,...formatOf(s),...Batch.forRow(selected(),s.batch,Batch.index,L)},getArt(selected()));
   Extras.safe(canvas,L,s.safe);
@@ -285,7 +287,8 @@ function render(){
  ctx.scale(q,canvas.height/H);
  if(s.mirror){ctx.translate(W,0);ctx.scale(-1,1)}
  const pad=Extras.bleed(s,L);
- for(const cell of L.cells(page)){
+ const cells=L.cells(page);
+ for(const cell of cells){
   if(!tiles.has(cell.id)){
    const a=s.arts[s.batch?0:cell.id],grid=tileGrid(s,L,cell.id);
    const tile=surface((grid.w+2*pad)*q,(grid.h+2*pad)*q);
@@ -294,6 +297,7 @@ function render(){
   }
   ctx.drawImage(tiles.get(cell.id),cell.x-pad,cell.y-pad,cell.w+2*pad,cell.h+2*pad);
  }
+ Extras.markPreview(ctx,Extras.cropLines(s,L,cells),q);
 }
 function changeMode(m){mode=m;zoom=1;offset={x:0,y:0};sync()}
 function changeTab(t){
@@ -310,7 +314,7 @@ for(const b of all('[data-tab]'))b.onclick=()=>changeTab(b.dataset.tab);
 for(const b of all('[data-val]'))b.onclick=()=>{
  const k=b.parentElement.dataset.options,v=b.dataset.val;
  const patch={[k]:v};
- if(k==='order'){mode='sheet';zoom=1;page=0;offset={x:0,y:0}}
+ if(k==='order'){mode='sheet';zoom=1;page=0;offset={x:0,y:0};if(s.mixed)patch.packing=''}
  if(k==='fit')Object.assign(patch,{scale:100,dx:0,dy:0});
  if(k==='shape'&&setting('shape')==='circle'&&v!=='circle')patch.h=bounded('h',L.w*.72);
  if(k==='grid'&&v==='manual'&&s.grid==='auto')Object.assign(patch,{cols:Math.max(1,L.maxC),rows:Math.max(1,L.maxR)});
@@ -370,6 +374,8 @@ target.onpointermove=e=>{
  const x=p.x-g.x,y=p.y-g.y;
  if(g.pinch&&pointers.size!==2)return;
  if(g.pan){
+  if(!g.pinch&&!g.moved&&Math.hypot(x,y)<6)return;
+  g.moved=true;
   if(g.pinch)zoom=clamp(g.zoom*distance()/g.distance,.5,3);
   else offset={x:g.offset.x+x,y:g.offset.y+y};
   sync();return;
@@ -384,7 +390,13 @@ target.onpointermove=e=>{
  else applyPatch({dx:bounded('dx',g.dx+x*g.ratio),dy:bounded('dy',g.dy+y*g.ratio)});
  Library.mark();sync();
 };
-target.onpointerup=target.onpointercancel=target.onlostpointercapture=e=>{pointers.delete(e.pointerId);if(!pointers.size)gesture=null};
+target.onpointerup=target.onpointercancel=target.onlostpointercapture=e=>{
+ const g=gesture;
+ if(!pointers.delete(e.pointerId)||pointers.size)return;
+ gesture=null;
+ if(e.type==='pointerup'&&g?.pan&&!g.pinch&&!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)
+  Variants.tap(e);
+};
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeMenu();
  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
@@ -538,6 +550,7 @@ async function activateProject(next,canApply=()=>true){
 }
 async function openProject(file){
  if(!file||importing)return;
+ if(/\.matriz-gabaritos(?: \(\d+\))?\.json$/i.test(file.name))return Presets.importFile(file);
  if(/\.matriz-backup(?: \(\d+\))?\.json$/i.test(file.name))return Library.restoreBackup(file);
  importing=true;sync();
  try{
@@ -590,7 +603,8 @@ async function exportPDF(indices){
    artworks.set(id,c);
   });
   const name=fileName()+'-'+count+(count!==L.total?'-parcial':'')+'.pdf';
-  const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours});
+  const marks=s.edgeMarks?pages.map(cells=>Extras.cropLines(s,L,cells)):null;
+  const blob=await makePDF({width:L.width,height:L.height,pages,shape:L.shape,radius:L.radius,line:s.guide?s.line:0,color:s.color,dash:s.stroke==='dash',artworks,renderArtwork,mirror:s.mirror,pad,contours,marks});
   if(progress&&(!$('dialog').open||!progress.isConnected))return;
   download(blob,name);notify('PDF gerado. Imprima em tamanho real (100%).');
  }catch(e){notify(e.message||'Não foi possível gerar o PDF. Tente uma imagem menor.')}
@@ -611,6 +625,7 @@ Presets.init();
 Preflight.init();
 Extras.init();
 Photo.init();
+Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();
 $('openSeries').onclick=$('seriesMenu').onclick=()=>Series.open();

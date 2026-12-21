@@ -60,6 +60,10 @@ const Preflight = (() => {
 
   function inspect(state, sheet, loaded, baseImage, ctx=surface(1,1).getContext('2d'),chosen) {
     const issues = new Map();
+    if (state.edgeMarks) {
+      const reason=Extras.markStatus(state,sheet);
+      if(reason)issues.set('marks',{title:'Marcas nas margens suspensas',message:reason});
+    }
     const n = chosen&&!state.batch?chosen.size:state.arts.filter(a=>a.qty).length;
     const pad=state.bleed?Extras.bleed(state,sheet):0;
     const ppi = density => Math.max(1,Math.floor(density*25.4+1e-6));

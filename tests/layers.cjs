@@ -179,6 +179,27 @@ test('Guias alinham centro, outras camadas e bordas giradas. Pinça, setas e aju
   assert.deepEqual(pos(),[4,3]);
   assert.equal(x.style.left,'66%');assert.equal(y.style.top,'62%');
   assert.equal(layers.start(origin).gesture,origin.gesture);
+  subject.pointerup();
+  const before=art.layers, gesture=layers.start();
+  $('ly-lock').onclick();
+  assert.equal(layers.start(),null);
+  assert.equal(art.layers[2].locked,true);
+  assert.equal(before[2].locked,undefined,'o histórico deve preservar a camada anterior');
+  const frozen=art.layers;
+  layers.drag(gesture,-7,-7,2);
+  $('ly-center').onclick();
+  $('ly-right').onclick();
+  $('ly-size').oninput({target:{value:100}});
+  assert.equal(art.layers,frozen,'arraste, atalhos e campos não podem mover a camada travada');
+  $('ly-lock').onclick();
+  $('ly-center').onclick();
+  assert.deepEqual(pos(),[0,0]);
+  assert.ok(layers.start());
+  art.layers=frozen; // desfazer até o estado travado
+  assert.equal(layers.start(),null);
+  $('ly-copy').onclick();
+  assert.ok(!art.layers[3].locked && art.layers[2].locked);
+  assert.ok(layers.start());
 });
 
 // Canvas mínimo para exercitar posicionamento e aviso sem navegadores nem pacotes.
@@ -216,7 +237,7 @@ function placementFixture() {
     };
     return {getContext:()=>ctx};
   };
-  return vm.runInContext('({Layers,Codes,images})',state);
+  return vm.runInContext('({Layers,Codes,images,readSaved,blankProject,outsideLabel})',state);
 }
 
 test('Texto e QR usam espaços diferentes nos dois sentidos e preservam o conteúdo existente',()=>{
@@ -273,4 +294,54 @@ test('Aviso de corte acompanha movimento, rotação, efeitos, limite variável, 
   images.set(image.src,{width:100,height:100,transparent:true});
   assert.equal(Layers.clipped({...image,x:0,y:0,size:18},oval,images),false);
   assert.equal(Layers.clipped({...image,x:0,y:8,size:18},oval,images),true);
+});
+
+test('A trava persiste em texto, imagem, QR antigo e atual, sem alterar projetos anteriores',()=>{
+  const {Layers,Codes,readSaved,blankProject}=placementFixture();
+  const p=blankProject(), qr=Codes.create('qr',{w:30,h:30,shape:'circle'},'Olá');
+  p.arts[0].layers=[text,{...text,locked:true},{...image,locked:true},
+    {...image,qrText:'Anterior',locked:false},{...qr,locked:true}];
+  assert.deepEqual(copy(readSaved(copy({matriz:3,project:p}))),copy(p));
+  for (const locked of ['true',1,0,null,{}]) {
+    for (const layer of [text,image,qr]) assert.throws(()=>Layers.validate([{...layer,locked}]));
+  }
+});
+
+test('Seis atalhos respeitam o eixo, milímetros e margem de segurança de imagens giradas e códigos',()=>{
+  const {Layers,Codes,images} = placementFixture();
+  const g={shape:'rect',w:40,h:20,radius:0};
+  const qr={...Codes.create('qr',g,'A'),size:8,x:2,y:-3};
+  const positions=(l,axis,m=1.5)=>[-1,0,1].map(d=>Layers.alignment(l,g,images,axis,d,m));
+  assert.deepEqual(positions(qr,'x'),[-14.5,0,14.5]);
+  assert.deepEqual(positions(qr,'y'),[-4.5,0,4.5]);
+  assert.deepEqual(positions({...qr,locked:true},'x'),[null,null,null]);
+  assert.deepEqual(positions({...qr,size:18},'x'),[null,null,null]);
+  assert.deepEqual(positions({...qr,y:9},'x'),[null,null,null]);
+  images.set(image.src,{width:200,height:100});
+  const logo={...image,x:0,y:0,angle:90,size:10};
+  assert.deepEqual(positions(logo,'x',1),[-16.5,0,16.5]);
+  assert.deepEqual(positions(logo,'y',1),[-4,0,4]);
+  images.set(image.src,{width:200,height:100,transparent:true});
+  assert.deepEqual(positions(logo,'x',1),[-17.75,0,17.75]);
+});
+
+test('Alinhamento calcula o espaço em elipses, cantos, figurinhas e texto com sombra ou arco',()=>{
+  const {Layers,Codes,images,outsideLabel}=placementFixture();
+  const g={shape:'circle',w:40,h:20,radius:6};
+  const qr={...Codes.create('qr',g,'A'),size:8,x:0,y:2};
+  const right=Layers.alignment(qr,g,images,'x',1,1);
+  assert.equal(right,10.16);
+  assert.equal(outsideLabel(g,right+4,6,1),false);
+  assert.equal(outsideLabel(g,right+4+.01,6,1),true);
+  const rect={...g,shape:'rect'};
+  assert.equal(Layers.alignment({...qr,y:4},rect,images,'x',1,1),13);
+  assert.equal(Layers.alignment({...qr,y:0},rect,images,'x',1,1,.7),16);
+  const title={...text,text:'ABCD',size:4,angle:0,x:0,y:0,shadow:'#101010'};
+  assert.equal(Layers.alignment(title,rect,images,'x',1,1),14.6);
+  for (const arc of ['top','bottom']) {
+    const l={...title,arc,radius:6};
+    const y=Layers.alignment(l,g,images,'y',0,1);
+    assert.ok(arc==='top'?y>0:y<0);
+    assert.equal(Layers.clipped({...l,y},g,images),false);
+  }
 });

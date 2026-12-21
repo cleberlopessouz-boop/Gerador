@@ -3,17 +3,17 @@
 const Batch=(()=>{
  const MAX_ROWS=1000, MAX_SIZE=2000000;
  const total=batch=>batch.rows.reduce((n,row)=>n+row.qty,0);
- function validate(batch){
+ function validate(batch,source){
   const {fields,rows}=batch;
   if(!Array.isArray(fields)||!fields.length||fields.length>3||
     fields.some(h=>typeof h!=='string'||!h.trim()||/[{}\r\n\t]/.test(h)||h.length>40)||
     new Set(fields).size!==fields.length)throw Error('Escolha até três colunas diferentes com títulos de até 40 caracteres, sem chaves.');
   if(!Array.isArray(rows)||!rows.length||rows.length>MAX_ROWS)throw Error('Use de 1 a 1.000 registros.');
   const checked=rows.map((row,i)=>{
-   const {values,qty}=row;
+   const {values,qty}=row,where='registro '+((source?.[i]??i)+1);
    if(!Array.isArray(values)||values.length!==fields.length||!values.every(v=>typeof v==='string'&&v.length<=180)||
-      !values.some(v=>v.trim()))throw Error('Confira a linha '+(i+2)+'. Preencha algum campo e use até 180 caracteres por célula.');
-   if(!Number.isInteger(qty)||qty<1||qty>10000)throw Error('Use uma quantidade inteira de 1 a 10.000 na linha '+(i+2)+'.');
+      !values.some(v=>v.trim()))throw Error('Confira o '+where+'. Preencha algum campo e use até 180 caracteres por célula.');
+   if(!Number.isInteger(qty)||qty<1||qty>10000)throw Error('Use uma quantidade inteira de 1 a 10.000 no '+where+'.');
    return {values:[...values],qty};
   });
   if(total(batch)>10000)throw Error('O limite é de 10.000 etiquetas por lista.');
@@ -55,11 +55,13 @@ const Batch=(()=>{
   if(bad!==-1)throw Error('A linha '+(bad+2)+' deve ter '+headers.length+' colunas. Confira o separador e as aspas.');
   return {headers,rows};
  }
- function mapData(data,cols,amount){
+ function mapData(data,cols,amount,source){
   const fields=cols.map(c=>data.headers[c]);
   if(cols.includes(amount))throw Error('Use uma coluna separada para a quantidade.');
-  const rows=data.rows.map(r=>({values:cols.map(c=>r[c]),qty:amount<0?1:/^\d+$/.test(r[amount])?Number(r[amount]):NaN}));
-  return validate({fields,rows});
+  const picked=source?source.map(i=>data.rows[i]):data.rows;
+  if(!picked.length)throw Error('Marque pelo menos um registro em “Revisar registros”.');
+  const rows=picked.map(r=>({values:cols.map(c=>r[c]),qty:amount<0?1:/^\d+$/.test(r[amount])?Number(r[amount]):NaN}));
+  return validate({fields,rows},source);
  }
  function tokens(batch){return batch.fields.map(h=>'{'+h+'}')}
  function forRow(art,batch,index,grid){
@@ -90,7 +92,12 @@ const Batch=(()=>{
    for(const [i,l] of layers.entries())if(l.type==='code')layers[i]=Codes.remap(l,previous,batch);
    if(values.length!==previous.fields.length&&art.src===blankImage){
     const original=makeArt(previous,null,grid).layers;
-    const intact=original.every((l,i)=>Object.keys(l).every(k=>l[k]===layers[i]?.[k]));
+    // Uma trava ou um estilo aplicado depois da geração também conta como edição.
+    const intact=original.every((l,i)=>{
+     const current=layers[i];
+     return current&&Object.keys(l).every(k=>l[k]===current[k])&&
+      Object.keys(current).every(k=>Object.hasOwn(l,k)||(k==='locked'&&current.locked===false));
+    })&&!layers.slice(original.length).some(l=>l.type==='text'&&values.some(field=>l.text.includes(field)));
     if(intact){
      layers.splice(0,original.length,...makeArt(batch,null,grid).layers);
      if(layers.length>16)throw Error('Remova uma camada antes de adicionar outra linha.');
@@ -109,7 +116,8 @@ const Batch=(()=>{
    }
    for(const field of values.slice(previous.fields.length)){
     if(!layers.some(l=>l.type==='text'&&!l.hidden&&l.text.includes(field))){
-     throw Error('Falta espaço para '+field+'. Em Camadas, posicione um texto com esse campo ou escolha “Não usar” para a linha extra.');
+     const note=layers.some(l=>l.type==='text'&&l.locked)?' Há texto com posição travada. Para redistribuir as linhas originais, destrave-o.':'';
+     throw Error('Falta espaço para '+field+'.'+note+' Em Camadas, posicione um texto com esse campo ou escolha “Não usar” para a linha extra.');
     }
    }
    next=values.length;
@@ -139,11 +147,102 @@ const Batch=(()=>{
   Codes.validateProject({arts:[art],batch});
   return art;
  }
+ const csvLine=row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(';');
  function serialize(batch){
   const head=[...batch.fields];
   let title='Cópias';while(head.includes(title))title+=' 2';
   const matrix=[[...head,title],...batch.rows.map(row=>[...row.values,row.qty])];
-  return matrix.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(';')).join('\n');
+  return matrix.map(csvLine).join('\n');
+ }
+ // O filtro só muda a visualização. A seleção usa índices da planilha original,
+ // inclusive quando dois registros têm os mesmos valores.
+ function reviewRows(area,previous,configure){
+  const box=$('batchReview'),search=$('batchSearch'),mode=$('batchFilter'),list=$('reviewRows');
+  const all=$('batchAll'),none=$('batchNone'),only=$('batchOnly'),notice=$('reviewNotice');
+  const pageSize=8,fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  let data,indices,marked,encoded,hits=[],offset=0;
+  function load(parsed){
+   const lost=marked&&marked.size<indices.length;
+   data=parsed;indices=data.rows.map((_,i)=>i);marked=new Set(indices);
+   encoded=null;offset=0;mode.value=search.value='';
+   $('reviewReset').hidden=!lost;
+   draw();
+  }
+  function matches(){
+   const terms=fold(search.value.trim()).split(/\s+/);
+   return indices.filter(i=>{
+    if(mode.value&&marked.has(i)!==(mode.value==='yes'))return false;
+    if(!terms[0])return true;
+    const text=fold(data.rows[i].join(' '));
+    return terms.every(word=>text.includes(word));
+   });
+  }
+  function selectedRows(){
+   const count=marked.size,total=indices.length;
+   txt('reviewCount',count+' de '+total);
+   all.disabled=count===total;none.disabled=!count;
+   notice.hidden=!previous;
+   if(previous)notice.textContent=count<total?'Ao atualizar, os registros desmarcados sairão deste projeto. O arquivo original não muda.':
+    count<previous.rows.length?'A nova lista tem menos registros. Ao atualizar, ela substituirá a lista deste projeto. O arquivo original não muda.':
+    'As alterações serão aplicadas a esta lista quando você clicar em “Atualizar lista”. O arquivo original não muda.';
+   return indices.filter(i=>marked.has(i));
+  }
+  function changeCell(input,i,j){
+   if(!encoded)encoded=[csvLine(data.headers),...data.rows.map(csvLine)];
+   data.rows[i][j]=input.value.trim().replace(/[\n\t]+/g,' ');
+   encoded[i+1]=csvLine(data.rows[i]);
+   area.value=encoded.join('\n');
+   configure();
+  }
+  function draw(){
+   if(!data||!box.open)return;
+   hits=matches();
+   const n=hits.length;
+   offset=Math.min(Math.max(0,offset),Math.max(0,Math.floor((n-1)/pageSize)*pageSize));
+   const end=Math.min(n,offset+pageSize);
+   only.hidden=!search.value.trim()&&!mode.value;only.disabled=!n;
+   txt('reviewRange',n?(offset+1)+'–'+end+' de '+n:'Nenhum resultado');
+   $('reviewPrev').disabled=!offset;$('reviewNext').disabled=end===n;
+   $('reviewTable').hidden=!n;
+   const head=$('reviewHead');head.replaceChildren();list.replaceChildren();
+   for(const title of ['Incluir',...data.headers]){
+    const h=document.createElement('th');h.scope='col';h.textContent=title;head.append(h);
+   }
+   for(const i of hits.slice(offset,end)){
+    const tr=document.createElement('tr'),th=document.createElement('th'),label=document.createElement('label');
+    const check=document.createElement('input'),number=document.createElement('span');
+    th.scope='row';check.type='checkbox';check.checked=marked.has(i);number.textContent=i+1;
+    check.setAttribute('aria-label','Incluir registro '+(i+1));
+    check.onchange=()=>{
+     if(check.checked)marked.add(i);else marked.delete(i);
+     if(mode.value)draw();
+     configure();
+    };
+    label.append(check,number);th.append(label);tr.append(th);
+    for(const [j,value] of data.rows[i].entries()){
+     const cell=document.createElement('td'),input=document.createElement('input');
+     input.type='text';input.value=value;input.spellcheck=false;
+     input.setAttribute('aria-label',data.headers[j]+' do registro '+(i+1));
+     input.oninput=()=>changeCell(input,i,j);
+     input.onchange=()=>{input.value=data.rows[i][j]};
+     cell.append(input);tr.append(cell);
+    }
+    list.append(tr);
+   }
+   $('reviewScroll').scrollTop=0;
+  }
+  function choose(rows){
+   marked=new Set(rows);offset=0;draw();configure();
+  }
+  box.ontoggle=draw;
+  all.onclick=()=>choose(indices);none.onclick=()=>choose([]);
+  // Uma correção pode mudar a palavra pesquisada. Mantenha os resultados
+  // exibidos até a ação da pessoa, sem remover o campo enquanto ela digita.
+  only.onclick=()=>{if(hits.length){mode.value=search.value='';choose(hits)}};
+  search.oninput=mode.onchange=()=>{offset=0;draw()};
+  $('reviewPrev').onclick=()=>{offset-=pageSize;draw()};
+  $('reviewNext').onclick=()=>{offset+=pageSize;draw()};
+  return {load,selectedRows};
  }
  const demo='Nome;Turma;Quantidade\nAna Lima;3º A;2\nJoão Costa;4º B;1\nLia Silva;2º C;3';
  function open(edit=false,file=null){
@@ -155,16 +254,27 @@ const Batch=(()=>{
    '<label class="batchSelect" id="sheetLine" hidden>Aba do Excel<select id="sheetChoice"></select></label>'+
    '<p id="sheetNote" hidden>Fórmulas usam os resultados salvos no arquivo. Confira datas, valores e zeros à esquerda.</p>'+
    '<textarea id="rawCSV" spellcheck="false" maxlength="2000000" aria-label="Dados da planilha" placeholder="Nome;Turma;Quantidade&#10;Ana Lima;3º A;2"></textarea>'+
-   '<div id="mapBatch" hidden><h3>Dados das etiquetas</h3>'+
+   '<div id="mapBatch" hidden><details id="batchReview"><summary>Revisar registros <strong id="reviewCount"></strong></summary>'+
+   '<div class="reviewFind"><input type="search" id="batchSearch" maxlength="120" placeholder="Buscar na lista" aria-label="Buscar em todas as colunas">'+
+   '<select id="batchFilter" aria-label="Mostrar registros"><option value="">Todos</option><option value="yes">Marcados</option><option value="no">Desmarcados</option></select></div>'+
+   '<div class="reviewActions"><button id="batchAll" class="link">Marcar todos</button><button id="batchNone" class="link">Limpar seleção</button>'+
+   '<button id="batchOnly" class="outline" hidden>Marcar só os resultados</button></div>'+
+   '<p>Toque para editar e deslize a tabela para ver outras colunas. A busca só filtra a tela. Todos os marcados entram no projeto.</p>'+
+   '<div id="reviewScroll"><table id="reviewTable" aria-label="Registros da planilha"><thead><tr id="reviewHead"></tr></thead><tbody id="reviewRows"></tbody></table></div>'+
+   '<div class="reviewNav"><button id="reviewPrev" class="outline" aria-label="Registros anteriores">‹</button>'+
+   '<span id="reviewRange" role="status"></span><button id="reviewNext" class="outline" aria-label="Próximos registros">›</button></div></details>'+
+   '<p id="reviewReset" role="status" hidden>Os dados da planilha mudaram. Todos os registros voltaram a ficar marcados.</p>'+
+   '<h3>Dados das etiquetas</h3>'+
    '<label class="batchSelect" id="outputLine">Criar com<select id="batchOutput"><option value="">Textos da lista</option><option value="qr">QR Code por registro</option>'+
    '<option value="code128">Code 128 por registro</option><option value="ean13">EAN-13 por registro</option></select></label><div id="fieldMap"></div>'+
    '<label class="toggle" id="useLabelLine"><span>Usar a arte selecionada</span><input type="checkbox" id="useLabel" aria-describedby="artInfo"></label>'+
    '<p id="artInfo"></p><div id="sampleBatch"><canvas id="batchCanvas" aria-label="Exemplo da primeira etiqueta"></canvas>'+
-   '<div><strong id="rowTitle"></strong><p id="previewBatch"></p></div></div></div>'+
+   '<div><strong id="rowTitle"></strong><p id="previewBatch"></p></div></div><p id="reviewNotice" role="status" hidden></p></div>'+
    '<p role="alert" id="batchError" hidden></p>'+
    '<button id="makeBatch" class="primary" disabled>'+(previous?'Atualizar lista':'Criar projeto com a lista')+'</button></div>');
   const area=$('rawCSV'),error=$('batchError'),button=$('makeBatch'),controls=$('fieldMap'),use=$('useLabel');
   const editingArt=selected(),output=$('batchOutput'),sheet=$('sheetChoice');
+  const review=reviewRows(area,previous,configure);
   const slots=editingArt.layers.filter(l=>l.type==='text'&&!l.hidden).length;
   let wantsArt=!s.batch;
   $('outputLine').hidden=!!previous;
@@ -177,7 +287,10 @@ const Batch=(()=>{
   }
   function configure(){
    if(!area.isConnected||!inputs||$('mapBatch').hidden)return;
+   const source=review.selectedRows();
+   txt('artInfo','');
    try{
+    if(area.value.length>MAX_SIZE)throw Error('A planilha ultrapassa 2 MB após a edição. Encurte os valores ou divida a lista.');
     const kind=output.value;
     $('useLabelLine').hidden=!!previous||!!s.batch||!!kind;
     for(let i=1;i<=2;i++)inputs[i].parentElement.hidden=!!kind;
@@ -191,7 +304,7 @@ const Batch=(()=>{
     use.disabled=short;
     use.checked=!!previous||(wantsArt&&!short&&!kind);
     const custom=use.checked;
-    const batch=mapData(parsed,cols,+inputs[3].value);
+    const batch=mapData(parsed,cols,+inputs[3].value,source);
     const art=kind?codeArt(batch,kind,L):makeArt(batch,custom?editingArt:null,L,previous);
     delete art.format;
     const next={...s,...formatOf(s),mixed:false,arts:[art],batch,active:0,order:'group',bg:custom?formatOf(s).bg:'#ffffff',name:previous?s.name:sourceName};
@@ -212,13 +325,17 @@ const Batch=(()=>{
     txt('rowTitle',batch.rows.length+(batch.rows.length===1?' registro':' registros'));
     txt('previewBatch',g.total+(g.total===1?' etiqueta em ':' etiquetas em ')+g.pages+(g.pages===1?' folha':' folhas'));
     $('sampleBatch').hidden=false;error.hidden=true;button.disabled=false;prepared=next;
-   }catch(e){fail(e.message)}
+   }catch(e){
+    // Os códigos são validados na lista já filtrada. Mostre o número da tabela de origem.
+    fail(e.message.replace(/^Registro (\d+) · /,(_,id)=>'Registro '+(source[+id-1]+1)+' · '));
+   }
   }
   function loadData(){
    clearTimeout(timer);$('mapBatch').hidden=true;
    if(!area.value.trim()){error.hidden=true;button.disabled=true;return}
    try{
     const data=parseCSV(area.value);
+    review.load(data);
     if(inputs&&data.headers.length===parsed.headers.length&&data.headers.every((h,i)=>h===parsed.headers[i])){
      parsed=data;$('mapBatch').hidden=false;configure();return;
     }
@@ -304,11 +421,13 @@ const Batch=(()=>{
   if(file)read(file);
  }
  let recordIndex=0,currentBatch;
- function selectRecord(idx){
+ function selectRecord(idx,keepPage=false){
   recordIndex=clamp(idx,0,s.batch.rows.length-1);
-  let offset=L.skip;
-  for(let i=0;i<recordIndex;i++)offset+=s.batch.rows[i].qty;
-  page=Math.floor(offset/(L.per||1));
+  if(!keepPage){
+   let offset=0;
+   for(let i=0;i<recordIndex;i++)offset+=s.batch.rows[i].qty;
+   page=L.pageOf(offset);
+  }
   changeMode('one');
  }
  function syncBatch(){
@@ -436,11 +555,18 @@ const Batch=(()=>{
    return;
   }
   const individual=!!s.omit?.length,invalid=L.staleSlots||L.skip>=L.per;
+  $('stackFlow').disabled=$('stackFlow').hidden=!s.batch;
+  $('printFlow').value=s.flow||'';
+  txt('flowHint',s.flow==='stack'?
+   'Coloque a folha 1 por cima e corte o bloco. Descarte os espaços vazios. Junte as pilhas por linha, '+(s.mirror?'da direita para a esquerda.':'da esquerda para a direita.'):
+   (s.flow==='column'?'Preenche cada coluna de cima para baixo.':'Preenche uma linha por vez.')+
+   (!s.batch?' Para cortar e empilhar, use Numerar ou Planilha.':''));
   $('firstReset').hidden=!L.skip;
   $('firstCell').disabled=!L.per;
   txt('firstLabel',!L.per?'Ajustar medidas':invalid?'Revisar posições':individual?(L.per-L.skip)+' de '+L.per+' posições':'Posição '+(s.skip+1)+' de '+L.per);
   txt('skipHint',invalid&&L.skip?'A grade mudou. Escolha outras posições ou reinicie.':
    individual?'Somente as posições marcadas serão usadas na primeira folha. As demais folhas começam na posição 1.':
+   s.flow==='column'&&s.skip?(s.skip===1?'A posição 1 fica vazia.':'As primeiras '+s.skip+' posições, contadas por linha, ficam vazias.')+' A impressão segue por coluna nos espaços livres.':
    !s.skip?'Escolha onde começar ou marque os espaços livres de uma folha já usada.':
    'A primeira folha começa na linha '+(Math.floor(s.skip/L.cols)+1)+', coluna '+(s.skip%L.cols+1)+'. Sobram '+(L.per-s.skip)+' lugares.');
  }
@@ -452,7 +578,10 @@ const Batch=(()=>{
   $('prevRow').onclick=()=>selectRecord(recordIndex-1);
   $('rowPick').onchange=e=>selectRecord(+e.target.value);
   $('firstCell').onclick=position;
+  $('printFlow').onchange=e=>{
+   page=0;update({flow:e.target.value});changeMode('sheet');
+  };
   $('firstReset').onclick=()=>setSlots(0);
  }
- return {validate,total,parseCSV,mapData,serialize,makeArt,codeArt,forRow,open,init,sync:syncUI,get index(){return recordIndex}};
+ return {validate,total,parseCSV,mapData,serialize,makeArt,codeArt,forRow,open,init,selectRecord,sync:syncUI,get index(){return recordIndex}};
 })();

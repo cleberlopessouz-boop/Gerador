@@ -10,7 +10,20 @@
 .lib-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lib-tools button{padding:5px 8px;color:var(--brand);background:var(--pale);min-height:42px;white-space:normal;line-height:1.25}
 .lib-tools svg{width:17px;height:17px}
-#libraryFilter{width:100%;min-height:42px;padding:0 12px;border-radius:9px;border:1px solid var(--edge);font-size:1rem}
+#librarySearch{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;flex:none}
+#librarySearch>*{min-width:0;min-height:42px;border-radius:9px;border:1px solid var(--edge);padding:0 10px;color:var(--ink);font-size:.9rem}
+#librarySearch #libraryFilter{font-size:1rem;width:100%}
+#librarySearch #librarySort{cursor:pointer}
+#librarySearch #libraryFavorites{gap:5px}
+#libraryFavorites svg,#libraryDialog .lib-star svg{width:20px;height:20px;flex:none}
+#librarySearch #libraryFavorites[aria-pressed=true]{background:var(--pale);color:var(--brand);border-color:var(--brand)}
+#libraryDialog button[aria-pressed=true] svg{fill:currentColor}
+#libraryDialog .lib-star{flex:none;color:var(--muted);padding:0;width:42px;min-height:42px}
+#libraryDialog .lib-star[aria-pressed=true]{color:#975400;background:#fff6df}
+.dark #libraryDialog .lib-star[aria-pressed=true]{color:#ffcf66;background:#463821}
+.dark #libraryDialog .lib-card.lib-current{background:var(--pale);border-color:#8c77d2}
+.dark #libraryDialog .lib-actions button:last-child{color:#ffafb8}
+.dark #libraryDialog .lib-actions button:first-child{color:var(--brand)}
 #libraryDialog .lib-message{color:#844600;background:#fff6e8;padding:9px 12px;border-radius:9px}
 #libraryDialog .lib-message[data-state=progress]{background:var(--soft);color:var(--ink)}
 #libraryDialog .lib-message[data-state=ok]{background:#eaf8f2;color:#126146}
@@ -40,6 +53,14 @@
   .lib-actions button{padding:0 6px;min-height:40px}
   .lib-end button{min-height:43px;white-space:normal;line-height:1.25}
   .lib-tools button{gap:5px;padding:5px;font-size:.84rem}
+  #librarySearch{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #librarySearch #libraryFilter{grid-column:1/-1}
+  #librarySearch #librarySort{font-size:1rem}
+}
+@media(max-width:440px){
+  .lib-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}
+  .lib-actions{grid-column:1/-1;grid-template-columns:1fr 1fr;border-top:1px solid var(--edge)}
+  .lib-actions button{min-height:37px}
 }
 @media(max-width:380px){.lib-tools svg{display:none}}
 @media(max-width:350px){.lib-thumb{width:34px;height:34px}.lib-meta small{font-size:.75rem}}

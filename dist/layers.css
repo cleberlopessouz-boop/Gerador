@@ -38,6 +38,8 @@
 .ly-row button:hover:not(:disabled){color:var(--brand);background:#6743ed0a}
 .ly-row .ly-label{display:flex;flex:1;min-width:0;justify-content:flex-start;gap:8px;padding:0 6px;font-weight:400;color:var(--ink);font-size:.875rem}
 .ly-row .ly-label span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly-row .ly-label span:first-child{display:flex;gap:3px;align-items:center}
+.ly-row .ly-label svg+svg{width:14px;color:var(--brand)}
 .ly-row .ly-label:disabled{opacity:1;color:var(--muted)}
 .ly-row.active{background:#f8f7ff;border-color:#9a82ef}
 .ly-row.active .ly-label{color:#5633c8;font-weight:700}
@@ -47,6 +49,16 @@
 #ly-editor .title{margin-bottom:13px}
 #ly-editor h2{flex:1}
 #ly-editor .link{margin-right:0}
+#ly-position{gap:4px;margin-top:15px}
+#ly-position button{font-size:.86rem;min-height:36px;gap:5px;padding:0 4px;margin:0}
+#ly-position #ly-lock[aria-pressed=true]{background:var(--pale);color:var(--brand)}
+#ly-position svg{width:17px}
+#ly-align{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+#ly-align button{min-height:37px;gap:5px;padding:0 2px;font-size:.8rem;color:var(--ink);border:1px solid var(--edge);font-weight:500}
+#ly-align button:not(:disabled):hover{color:var(--brand);background:var(--pale)}
+#ly-align svg{width:16px;height:16px;color:var(--brand)}
+#ly-inset{display:block;color:var(--muted);margin:7px 0 12px;font-size:.79rem}
+#ly-editor input[type=range]:disabled{opacity:.48;cursor:default}
 #ly-editor #ly-delete{color:#af3737}
 #ly-editor #ly-warning{margin-bottom:12px;color:#97580a}
 .dark #ly-editor #ly-warning{color:#ffcd8e}
@@ -77,6 +89,7 @@
 #vectorError:not(:empty){padding:10px;background:#fff3f5;color:#ad3543;border-radius:8px;font-size:.9rem}
 .dark #vectorError:not(:empty){color:#ffd1d5;background:#512933}
 @media(max-width:760px){
+ #ly-align button,#ly-position button{min-height:40px}
  #layers .group{padding:16px 18px}
  .ly-row button{width:38px;min-height:38px}
  #ly-list{max-height:154px}
@@ -86,6 +99,8 @@
  #ly-bold{width:39px;min-height:38px}
 }
 @media(max-width:370px),(max-height:500px) and (orientation:landscape) and (min-width:600px){
+ #ly-align button{gap:3px;font-size:.77rem}
+ #ly-position button{font-size:.8rem}
  #layers .group{padding:14px 12px}
  #ly-color,#ly-colors button{width:26px;height:26px}
  .ly-style{gap:6px}

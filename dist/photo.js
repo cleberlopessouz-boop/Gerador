@@ -34,9 +34,15 @@ const Photo=(()=>{
   adjust(data.data,c.width,c.height,fx);ctx.putImageData(data,0,0);
   return c;
  }
+ const filterKey=a=>JSON.stringify([a.remove,a.tolerance,a.fx]);
+ function cached(a,im){
+  const old=cache.get(im);
+  return old&&old.key===filterKey(a)?old.c:null;
+ }
  function filter(a,im){
-  const old=cache.get(im),key=JSON.stringify([a.remove,a.tolerance,a.fx]);
-  if(old?.key===key)return old.c;
+  const existing=cached(a,im);
+  if(existing)return existing;
+  const key=filterKey(a);
   const c=process(a.remove?transparentEdge(im,a.tolerance):im,a.fx);
   cache.set(im,{key,c});return c;
  }
@@ -228,5 +234,5 @@ const Photo=(()=>{
   chooseTool(0);draw();
  }
  function init(){$('editImage').onclick=edit;$('eraseImage').onclick=cut}
- return {init,validate,filter,segment,adjust};
+ return {init,validate,filter,cached,segment,adjust};
 })();
