@@ -88,6 +88,7 @@ test('Busca local por finalidade e sinônimos, sem acentos, sem executar nada ao
     ['codigo de barras','Criar código de barras'],['mudar cor de fundo','Escolher cor de fundo'],
     ['colar linhas','Colar várias linhas de texto'],['comparar pacotes','Calcular custos'],
     ['estrela','Adicionar formas'],['mudar idade','Personalizar kit de festa'],
+    ['almentar etiqueta','Aumentar tamanho da etiqueta'],['tamanho automático','Aumentar tamanho da etiqueta'],
     ['encaixar lista','Encaixar na lista toda'],['amostra real','Testar uma etiqueta'],
     ['só com avisos','Conferir lista em galeria'],['kit com foto','Criar kit de festa'],
     ['usar como modelo','Usar favorito como modelo'],['comparar encaixes','Aproveitar melhor a folha'],
@@ -161,7 +162,7 @@ test('Todas as rotas têm destino no editor e só janelas seguras são acionadas
   const allowed=new Set(['menu','modelsMenu','openData','seriesMenu','eraseImage','costOpen','reprintOpen','partyEdit','ly-shapes',
     'offlineHelp','ly-qr','ly-barcode','ly-paste','editImage','copyStyle','reviewLabels','batchExport','paletteOpen',
     'framesOpen','wrapOpen','lastExport','presetOpen','firstCell','packOpen','checkQuality','adjustByProof','rangeOpen','pngMenu',
-    'samplePrint','ly-fit-list',
+    'samplePrint','ly-fit-list','growShape',
     'svgMenu','previewMenu','partyMenu','replaceMenu','libraryMenu','rename','licenseInfo','help','fillOpen']);
   for(const id of h.calls)assert.ok(allowed.has(id),'Ação inesperada: '+id);
   for(const id of allowed)assert.ok(h.calls.includes(id),'Janela não alcançada: '+id);

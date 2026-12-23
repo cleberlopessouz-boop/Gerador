@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="./lastexport.css">
 <link rel="stylesheet" href="./amostra.css">
 <link rel="stylesheet" href="./listfit.css">
+<link rel="stylesheet" href="./grow.css">
 </head>
 <body>
 <header>
@@ -98,6 +99,7 @@
      <button id="quickPhoto"><i data-i="image"></i>Imagem</button>
      <button id="openData"><i data-i="table"></i>Planilha</button>
      <button id="openSeries" title="Criar uma série de números ou datas">Nº e datas</button>
+     <button type="button" class="growOpen" aria-haspopup="dialog"><i data-i="expand"></i>Aumentar tamanho da etiqueta<i data-i="next"></i></button>
     </div>
     <div class="group" id="batchSummary" hidden>
      <div class="title"><h2>Lista de etiquetas</h2><button class="link" id="editBatch">Editar lista</button></div>
@@ -153,6 +155,7 @@
   </section>
   <section id="layers" hidden></section>
   <section id="shape" hidden>
+   <div class="growEntry"><button type="button" id="growShape" class="growOpen" aria-haspopup="dialog"><i data-i="expand"></i>Aumentar tamanho da etiqueta<i data-i="next"></i></button></div>
    <div class="group" id="shapeSize">
     <div class="title"><h2>Formato da etiqueta</h2><button id="framesOpen" class="link">Molduras</button></div>
     <select id="formatPick" aria-label="Arte para ajustar" hidden></select>
@@ -181,6 +184,7 @@
    </div>
   </section>
   <section id="paper" hidden>
+   <div class="growEntry"><button type="button" class="growOpen" aria-haspopup="dialog"><i data-i="expand"></i>Aumentar tamanho da etiqueta<i data-i="next"></i></button></div>
    <div id="mixedGroup" class="group">
     <label class="toggle"><span>Folha mista</span><input type="checkbox" id="mixed"></label>
     <p id="mixedHint"></p>
@@ -326,6 +330,9 @@
 <script src="./lastexport.js"></script>
 <script src="./amostra.js"></script>
 <script src="./listfit.js"></script>
+<script src="./grow.js"></script>
+<script src="./growart.js"></script>
+<script src="./growpanel.js"></script>
 <script src="./uso.js"></script>
 <script src="./app.js"></script>
 </body></html>

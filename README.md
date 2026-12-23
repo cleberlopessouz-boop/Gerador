@@ -20,6 +20,7 @@ No menu do nome do projeto, abra **Buscar ferramentas** ou use **Ctrl+K** (⌘+K
 
 | Onde encontrar | O que fazer |
 | --- | --- |
+| Imagens, Formato ou Folha → Aumentar tamanho da etiqueta | Informe as cópias da imagem e confira a sugestão para o papel, as margens e a grade atuais. Deslize para ajustar ou toque em **Usar máximo**. Se a tiragem ocupa várias folhas, marque **Caber em uma folha** para tentar reuni-la. **Aplicar tamanho** confirma as medidas e as cópias em um passo. |
 | Imagens → Criar por categoria | Escolha entre 20 modelos para etiquetas, adesivos, escola, festas, cartões e organização. Edite os textos em Camadas. Em **Kit de festa**, personalize o tema, o nome e as quantidades das peças. |
 | Imagens → Kit de festa | Escolha um dos oito temas e mostre a idade em anos, em meses ou deixe a peça sem idade. Para incluir uma foto, toque em **Adicionar foto**, ajuste o zoom e arraste o recorte. Confira as três prévias. Só o recorte entra no projeto, em uma camada de cada peça. Use quantidade zero para omitir um tipo de peça. |
 | Imagens → Personalizar kit | Troque o nome e a idade nas peças marcadas. Confira a prévia e confirme. Quantidades, ilustrações e posições são mantidas. O comando aparece em kits com as camadas reconhecíveis de nome e idade. Se você já mudou a estrutura, edite os textos em **Camadas**. |
@@ -121,6 +122,12 @@ O Matriz está disponível sob a [PolyForm Noncommercial License 1.0.0](./LICENS
 A restrição abrange o uso comercial do próprio editor, inclusive para produzir etiquetas destinadas à venda. Para esse tipo de uso, obtenha autorização separada do titular dos direitos. Consulte a licença completa para as finalidades permitidas, inclusive as regras específicas para instituições. A fonte DM Sans segue a [SIL Open Font License 1.1](./dist/OFL.txt).
 
 As fontes Dancing Script, Fredoka, Cormorant Garamond e Limelight também seguem a [SIL Open Font License 1.1](./dist/Fonts.txt). Os QR Codes usam uma cópia local do [uqr 0.1.3](./dist/qr.js), com a licença MIT de Project Nayuki e Anthony Fu incluída no código e na edição portátil.
+
+### Duas etiquetas grandes em A4
+
+Em um projeto com uma única imagem, escolha **Formato → Redonda**. Abra **Aumentar tamanho da etiqueta**, digite **2** em **Cópias da imagem** e confira a prévia. Com a A4 em retrato, a distribuição automática e as margens e os espaços iniciais, o diâmetro sugerido é **144,6 mm**. Para manter uma etiqueta oval, conserve o formato oval. O controle mantém a proporção entre largura e altura.
+
+O tamanho se aplica à arte inteira, inclusive às camadas travadas. Em uma grade uniforme, todas as imagens mudam de tamanho e as demais quantidades ficam iguais. Em uma lista, edite as quantidades na planilha. Em **Folha mista**, a sugestão vale para a imagem selecionada e depende do encaixe das outras peças. Em papel pré-cortado, preserve as medidas do gabarito. As posições reservadas precisam ser reiniciadas antes de trocar as medidas. Use **Cancelar** para descartar a prévia ou **Desfazer** para reverter uma aplicação.
 
 ## Privacidade e estatísticas
 

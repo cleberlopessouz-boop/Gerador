@@ -3,7 +3,12 @@
 // Reconheça apenas pares inequívocos. Nunca substitua o fundo ao personalizar.
 const PartyEdit=(()=>{
  const pieces=['Topo de bolo.png','Adesivo.png','Tag de lembrança.png'];
- const sizes=[14,5.32,5.8],widths=[73,27.74,30],ageWidths=[29,11,29];
+ // Medidas de referência das peças geradas por Templates.partyParts.
+ const models=[
+  {w:100,h:100,title:[73,14],age:[29,8]},
+  {w:38,h:38,title:[27.74,5.32],age:[11.02,3.04]},
+  {w:55,h:32,title:[30,5.8],age:[29,2.95]}
+ ];
  function identify(art,index){
   const piece=pieces.indexOf(art.file);
   if(piece<0)return;
@@ -19,13 +24,17 @@ const PartyEdit=(()=>{
  }
  const items=p=>p.batch?[]:p.arts.map(identify).filter(Boolean);
  const wording=Templates.ageLabel;
- function resize(layer,text,maxWidth,standard,measure){
+ function resize(layer,text,[maxWidth,standard],scale,measure){
   if(text===layer.text)return layer;
-  const fit=str=>Math.max(.1,Math.min(standard,maxWidth/Math.max(.01,measure(layer,str))));
-  const auto=+fit(layer.text).toFixed(2);
-  // Respeite a trava e mantenha reduções feitas à mão.
-  const limit=Math.abs(auto-layer.size)<.011?standard:layer.size;
-  const size=layer.locked?layer.size:+Math.min(limit,fit(text)).toFixed(2);
+  if(layer.locked)return {...layer,text};
+  const fit=str=>Math.min(standard,maxWidth/Math.max(.01,measure(layer,str)));
+  const scaled=value=>+Math.max(.1,value*scale).toFixed(2);
+  // GrowArt amplia uma medida já arredondada. Reconheça também essa medida
+  // automática para recuperar o tamanho ao encurtar um nome comprido.
+  const previous=fit(layer.text);
+  const auto=Math.abs(scaled(previous)-layer.size)<.011||scaled(+previous.toFixed(2))===layer.size;
+  const next=scaled(fit(text));
+  const size=auto?next:Math.min(layer.size,next);
   return {...layer,text,size};
  }
  function change(source,options,selected,measure){
@@ -36,12 +45,14 @@ const PartyEdit=(()=>{
   for(const {index,piece,title,age} of targets){
    if(!selected.has(index))continue;
    const art=arts[index],layers=art.layers.slice(),old=layers[age.i];
-   layers[title]=resize(layers[title],name,widths[piece],sizes[piece],measure);
+   const model=models[piece],f=formatOf(source,art);
+   const scale=Math.min(f.w/model.w,(f.shape==='circle'?f.w:f.h)/model.h);
+   layers[title]=resize(layers[title],name,model.title,scale,measure);
    if(options.hide){
     if(!old.hidden)layers[age.i]={...old,hidden:true};
    }else{
     const text=wording(options.age,options.months);
-    const next=resize(old,text,ageWidths[piece],[8,3.04,2.95][piece],measure);
+    const next=resize(old,text,model.age,scale,measure);
     layers[age.i]=next.hidden?{...next,hidden:false}:next;
    }
    if(layers[title]===art.layers[title]&&layers[age.i]===old)continue;

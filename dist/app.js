@@ -271,6 +271,7 @@ function sync(){
  $('reviewLabels').disabled=busy||importing||!s.batch||!ready();
  $('reprintOpen').disabled=busy||importing||!ready();
  $('samplePrint').disabled=busy||importing||!ready();
+ for(const button of growButtons)button.disabled=busy||importing||!ready();
  $('fillOpen').hidden=!s.mixed;
  $('editKitBar').hidden=!PartyEdit.items(s).length;
  $('partyEdit').disabled=busy||importing||!ready();
@@ -315,6 +316,11 @@ function render(){
   if(!wide)Extras.safe(canvas,L,s.safe);
   return;
  }
+ paintSheet(canvas,s,L,page);
+}
+// A janela de tamanho desenha o rascunho pela mesma rotina da folha do editor.
+function paintSheet(canvas,s,L,page){
+ const W=L.width,H=L.height;
  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
  if(L.error)return;
  const q=canvas.width/W,tiles=new Map();
@@ -606,6 +612,8 @@ $('pdf').onclick=()=>exportPDF();
 $('rangeOpen').onclick=()=>Extras.pickPages(exportPDF);
 $('reprintOpen').onclick=()=>Reprint.open(exportPDF);
 $('samplePrint').onclick=()=>Amostra.open();
+const growButtons=all('.growOpen');
+for(const button of growButtons)button.onclick=GrowPanel.open;
 async function exportPDF(indices,job){
  const project=job?.project||s,sheet=job?.sheet||L;
  return printRun(project,sheet,indices,!!job,job?.sample);

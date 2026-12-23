@@ -34,6 +34,7 @@ const Finder=(()=>{
     ['Conferir lista em galeria','image','Ver etiquetas','reviewLabels','registros planilha prévia verificar nomes só com avisos','open'],
     ['Exportar lista em CSV','image','Exportar CSV','batchExport','baixar dados excel planilha registros','open'],
     ['Alterar tamanho da etiqueta','shape','Formato da etiqueta','shapeSize','formato medida diâmetro largura altura redonda circular retangular oval mm'],
+    ['Aumentar tamanho da etiqueta','shape','Aumentar tamanho da etiqueta','growShape','almentar ampliar reduzir diminuir redimensionar máximo deslizar controle deslizante tamanho automático maior caber folha duas cópias','open'],
     ['Medir pote ou garrafa','shape','Medir pote ou garrafa','wrapOpen','rótulo embalagem cilíndrica frasco diâmetro circunferência volta emenda sobrepor cm baixar molde teste régua','open'],
     ['Último PDF ou PNG','menu','Último PDF ou PNG','lastExport','compartilhar enviar arquivo abrir baixar novamente download recuperar reabrir último','open'],
     ['Escolher cor de fundo','shape','Escolher cor','paletteOpen','cores mudar fundo etiqueta paleta conta gotas','open'],

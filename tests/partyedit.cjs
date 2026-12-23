@@ -2,12 +2,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs');
 const env=vm.createContext({window:{},document:{createElement:()=>({getContext:()=>({measureText:str=>({width:str.length*50})})})}});
-for(const f of ['samples','layers','engine','templates','partyedit']){
+for(const f of ['samples','layers','engine','templates','partyedit','growart']){
  vm.runInContext(fs.readFileSync('dist/'+f+'.js','utf8'),env,{filename:f+'.js'});
 }
 const {layout,Templates,PartyEdit,readSaved,example}=vm.runInContext('({layout,Templates,PartyEdit,readSaved,example})',env);
 const clone=p=>JSON.parse(JSON.stringify(p));
 const restore=p=>readSaved({matriz:3,project:clone(p)});
+const GrowArt=vm.runInContext('GrowArt',env);
+const resized=(p,w,h=w)=>restore({...p,...GrowArt.resize(p,{w,h})});
 function kit(qty=[1,6,12],theme=0){
  const options={theme,name:'Helena',age:5,qty};
  return restore(Templates.kitProject(Templates.partyParts(options),options.name,false));
@@ -76,6 +78,39 @@ test('Um nome comprido encolhe sem mexer em tamanhos travados nem desfazer redu�
  assert.ok(after[2].layers[2].size<old.size);
  const back=apply({...p,arts:after},{name:'Ana'}).patch;
  assert.equal(back.arts[2].layers[2].size,5.8);
+});
+test('Personalizar uma peça ampliada respeita a escala do topo, da etiqueta e da tag',()=>{
+ for(const [qty,w,h,ageSize,nameSize] of [
+  [[1,0,0],200,200,16,28],[[0,1,0],185,185,14.8,25.9],[[0,0,1],110,64,5.9,11.6]
+ ]){
+  const enlarged=resized(kit(qty),w,h);
+  const next=restore({...enlarged,...apply(enlarged,{age:6,months:false}).patch});
+  const [age,name]=next.arts[0].layers.slice(-2);
+  assert.deepEqual([age.text,age.size,name.text,name.size],['6 anos',ageSize,'Miguel',nameSize]);
+  const long=apply(next,{name:'Maria Carolina de Oliveira'}).patch;
+  assert.ok(long.arts[0].layers.at(-1).size<nameSize);
+  const shorter=apply({...next,...long},{name:'Ana'}).patch;
+  assert.equal(shorter.arts[0].layers.at(-1).size,nameSize);
+ }
+});
+test('Em kit misto a personalização usa o tamanho de cada peça e mantém travas e reduções',()=>{
+ const p=kit([1,1,1]);p.active=1;
+ const enlarged=resized(p,185);enlarged.active=0;
+ const updated=apply(enlarged,{age:6,months:false}).patch.arts;
+ assert.deepEqual(clone(updated.map(a=>a.layers.slice(-2).map(l=>l.size))),[[8,14],[14.8,25.9],[2.95,5.8]]);
+ enlarged.arts[1].layers[0].locked=true;
+ enlarged.arts[1].layers[1].size=13;
+ const locked=apply(enlarged,{age:120,months:true,name:'Ana'}).patch.arts[1];
+ assert.equal(locked.layers[0].size,14.8);
+ assert.equal(locked.layers[1].size,13);
+});
+test('O adesivo ampliado recupera o tamanho de um nome antes ajustado e arredondado',()=>{
+ const p=kit([0,1,0]);
+ const long=apply(p,{name:'Ana Carolina'}).patch;
+ const big=resized({...p,...long},185);
+ assert.equal(big.arts[0].layers.at(-1).size,22.49);
+ const next=apply(big,{name:'Ana'}).patch;
+ assert.equal(next.arts[0].layers.at(-1).size,25.9);
 });
 test('Ignora outras artes, planilhas e pares ambíguos. Bloqueia entrada inválida e reconhece edição vazia',()=>{
  assert.equal(PartyEdit.items(example()).length,0);
