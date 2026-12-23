@@ -11,7 +11,14 @@ const Grow=(()=>{
   const f=formatOf(s),x=Math.round(f.w*100),y=f.shape==='circle'?x:Math.round(f.h*100);
   const now=Math.max(x,y),min=Math.ceil(499.5*now/Math.min(x,y));
   // Se a tiragem ultrapassa o limite do PDF, ainda podemos reduzir as peças.
-  const pages=oneSheet?1:before.error?(before.pages>250||before.error.includes('250 folhas')?250:1):before.pages;
+  // A quantidade de páginas da grade manual independe do tamanho da arte.
+  // A medida de partida pode não caber nas novas linhas e colunas.
+  const manual=!s.mixed&&s.grid==='manual';
+  const pages=oneSheet?1:manual?Math.min(250,before.pages):
+   before.error?(before.pages>250||before.error.includes('250 folhas')?250:1):before.pages;
+  if(manual&&before.pages>pages)return {error:oneSheet?
+   'Aumente as linhas ou colunas para caber em uma folha.':
+   'A grade ultrapassa 250 folhas. Aumente as linhas ou colunas ou reduza as cópias.'};
   const at=n=>({w:Math.round(n*x/now)/100,h:Math.round(n*y/now)/100});
   function fits(n){
    const size=at(n);

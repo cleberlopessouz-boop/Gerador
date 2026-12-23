@@ -43,6 +43,18 @@ for(const el of all('[data-slider]')){
 for(const el of all('[data-num]')){
  const {num:k,label}=el.dataset,axis=k==='dx'||k==='dy';
  el.innerHTML=(axis?'':'<span class="numberLabel">'+label+'</span>')+field(k,label,['cols','rows','total'].includes(k)?'':'mm',axis);
+ if(k==='cols'||k==='rows'){
+  const box=document.createElement('div');
+  box.className='gridCount';
+  const step=delta=>{
+   const b=document.createElement('button');
+   b.type='button';b.textContent=delta<0?'−':'+';
+   b.setAttribute('aria-label',(delta<0?'Diminuir ':'Aumentar ')+label.toLowerCase());
+   b.onclick=()=>update({[k]:bounded(k,setting(k)+delta)});
+   return b;
+  };
+  box.append(step(-1),el.querySelector('.input'),step(1));el.append(box);
+ }
 }
 for(const el of all('[data-swatch]')){
  const k=el.dataset.swatch;
@@ -229,6 +241,11 @@ function sync(){
   const k=b.dataset.number,auto=(k==='cols'||k==='rows')&&s.grid==='auto';
   b.disabled=auto;
   if(document.activeElement!==b)b.value=fmt(auto?L[k]:k==='radius'?L.radius:setting(k));
+  if(k==='cols'||k==='rows'){
+   const box=b.closest('.gridCount');
+   box.firstChild.disabled=auto||s[k]<=1;
+   box.lastChild.disabled=auto||s[k]>=Math.min(limits[k][1],k==='cols'?L.maxC:L.maxR);
+  }
  }
  for(const x of all('[data-swatch]')){
   const k=x.dataset.swatch;
@@ -280,6 +297,8 @@ function sync(){
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
  $('rangeOpen').hidden=L.pages<2||!!L.error;
+ MobileEditor.sync();
+ NumberSliders.sync();
  requestDraw();
 }
 function requestDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}
@@ -300,9 +319,10 @@ function render(){
  const W=sheet?L.width:L.w,H=sheet?L.height:L.h;
  const vw=view.clientWidth,vh=view.clientHeight;
  if(!vw||!vh)return;
- const small=matchMedia('(max-width:760px)').matches;
+ const small=MobileEditor.compact();
  const wide=Inspect.opened();
- const ratio=zoom*Math.min(Math.max(1,vw-(wide?28:small?54:86))/W,Math.max(1,vh-(wide?24:small?20:36))/H,(wide?1400:sheet?790:565)/Math.max(W,H));
+ const inset=sheet?0:30;
+ const ratio=zoom*Math.min(Math.max(1,vw-(wide?28:small?inset:86))/W,Math.max(1,vh-(wide?24:small?inset:36))/H,(wide?1400:sheet?790:565)/Math.max(W,H));
  const w=W*ratio,h=H*ratio;
  const maxX=Math.max(0,(w-vw)/2+15),maxY=Math.max(0,(h-vh)/2+15);
  offset.x=clamp(offset.x,-maxX,maxX);offset.y=clamp(offset.y,-maxY,maxY);
@@ -342,6 +362,7 @@ function paintSheet(canvas,s,L,page){
 function changeMode(m){mode=m;zoom=1;offset={x:0,y:0};sync()}
 function changeTab(t){
  tab=t;
+ MobileEditor.reveal();
  // As duas abas compartilham os controles e os eventos da arte selecionada.
  if(tab==='shape')$('shapeSize').after($('cropping'));
  if(tab==='image')$('artOrder').after($('cropping'));
@@ -350,7 +371,9 @@ function changeTab(t){
  changeMode(tab==='paper'||tab==='image'?'sheet':tab==='cut'?mode:'one');
 }
 for(const b of all('[data-mode]'))b.onclick=()=>changeMode(b.dataset.mode);
-for(const b of all('[data-tab]'))b.onclick=()=>changeTab(b.dataset.tab);
+for(const b of all('[data-tab]'))b.onclick=()=>{
+ if(!MobileEditor.toggleTab(b.dataset.tab))changeTab(b.dataset.tab);
+};
 for(const b of all('[data-val]'))b.onclick=()=>{
  const k=b.parentElement.dataset.options,v=b.dataset.val;
  const patch={[k]:v};
@@ -541,7 +564,10 @@ function download(blob,name,ticket){
  return ticket!==undefined&&LastExport.remember(blob,name,ticket);
 }
 const closeMenu=()=>{$('options').hidden=true;$('menu').setAttribute('aria-expanded','false')};
-$('menu').onclick=()=>{$('options').hidden=!$('options').hidden;$('menu').setAttribute('aria-expanded',!$('options').hidden)};
+$('menu').onclick=()=>{
+ MobileEditor.showFiles();
+ $('options').hidden=!$('options').hidden;$('menu').setAttribute('aria-expanded',!$('options').hidden);
+};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))closeMenu()});
 function modal(title,html){txt('dialogTitle',title);$('body').innerHTML=html;$('dialog').showModal()}
 $('close').onclick=()=>$('dialog').close();
@@ -701,6 +727,8 @@ Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();
 $('openSeries').onclick=$('seriesMenu').onclick=()=>Series.open();
+MobileEditor.init();
+NumberSliders.init();
 changeTab('image');
 Library.init();
 fontsLoaded.then(requestDraw);

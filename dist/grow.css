@@ -2,61 +2,97 @@
 #scroll .growOpen{display:flex;grid-column:1/-1;align-items:center;justify-content:flex-start;flex-direction:row;width:100%;min-height:46px;padding:8px 12px;gap:9px;font-size:.88rem;line-height:1.2;background:var(--pale);color:var(--brand);border:1px solid #9679fc54;white-space:normal;text-align:left}
 #scroll .growOpen svg{width:18px}
 #scroll .growOpen svg:last-child{margin-left:auto;width:15px}
-#scroll .growOpen:hover{border-color:var(--brand)}
-#dialog:has(#growBox){width:min(95vw,710px);max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
-#growBox{display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,1.2fr);align-items:stretch;gap:24px;margin-top:15px}
-#growBox figure{display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--soft);border-radius:15px;margin:0;padding:18px 12px 14px}
-#growStage{height:clamp(170px,36vh,280px);min-width:0;display:flex;align-items:center;justify-content:center}
+#dialog[open]:has(#growBox){display:flex;flex-direction:column;width:min(95vw,746px);height:min(625px,94vh);height:min(625px,94dvh);padding:21px;overflow:hidden;overscroll-behavior:contain}
+#dialog:has(#growBox)>.title{flex:none}
+#dialog:has(#growBox)>#body{min-height:0;flex:1;display:flex;padding-top:14px}
+#growBox{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.23fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:22px;width:100%}
+#growBox figure{display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--soft);border-radius:15px;margin:0;padding:18px 12px;min-height:0;min-width:0}
+#growStage{min-width:0;min-height:0;flex:1;display:flex;align-items:center;justify-content:center}
 #growCanvas{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #0d142624)}
 #growBox figcaption{display:grid;gap:3px;text-align:center}
 #growBox figcaption strong{font-size:.97rem}
 #growBox figcaption span,#growName{font-size:.82rem;color:var(--muted);font-weight:400}
-.growControls{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4px 0}
+#growBox figcaption #growLive{color:var(--brand);font-variant-numeric:tabular-nums}
+.growControls{display:flex;flex-direction:column;min-width:0;min-height:0}
+#growScroll{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:6px;margin:4px -6px 0;scrollbar-width:thin}
 #growCountRow,.growMeasure,.growShortcuts,.growActions{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#growCountRow{border-bottom:1px solid var(--edge);padding-bottom:15px;margin-bottom:15px}
+#growCountBlock{border-bottom:1px solid var(--edge);margin:4px 0 12px}
 #growCountRow label{min-width:0;font-size:.92rem;font-weight:700}
 #growName{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:2px}
-#growOneRow{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.91rem;margin-bottom:12px}
+#growOneRow{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.91rem;min-height:36px}
 #growOne{height:19px;width:19px;margin:0;accent-color:var(--brand)}
 #body #growBox button{margin:0;width:auto;white-space:normal;line-height:1.2}
-#body #growCountRow button{width:42px;height:42px;font-size:1.28rem;color:var(--brand)}
-#growCount{height:42px;width:54px}
+#body #growBox .stepper button{width:40px;height:42px;min-height:38px;flex:none;font-size:1.2rem;color:var(--brand)}
+#body #growBox .stepper input{height:42px;width:56px;min-width:0;font-size:16px}
+#growBox .growSwitch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:11px;padding:4px}
+#body #growBox .growSwitch button{height:auto;min-height:40px;color:var(--muted);padding:6px 3px}
+#body #growBox .growSwitch button[aria-pressed=true]{background:var(--panel,#fff);box-shadow:var(--shadow);color:var(--brand)}
+#body #growBox #growTabs button[aria-pressed=true]{background:var(--pale)}
+#growDistribution h3{margin:13px 0 4px;font-size:.93rem;letter-spacing:-.22px}
+#growDistribution .growPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#growGridFields{margin-top:9px}
+#growDistribution .growField label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 5px}
+#body #growDistribution .stepper input{flex:1}
+#growDistribution .stepper{justify-content:space-between}
 .growMeasure{flex-wrap:wrap;gap:3px 8px;min-height:30px;font-size:.88rem;color:var(--muted)}
 #growSize{font-size:1.13rem;color:var(--ink);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-#growRange{width:100%;height:44px;flex:none;touch-action:pan-y;background:linear-gradient(to right,var(--brand) 0 var(--p,0%),var(--edge) var(--p,0%) 100%) center/100% 7px no-repeat}
-#growRange::-webkit-slider-thumb{width:24px;height:24px;border-width:3px;box-shadow:0 2px 5px #21124826}
-#growRange::-moz-range-thumb{width:18px;height:18px;border-width:3px}
+#growBox input[type=range]{display:block;width:100%;height:42px;flex:none;touch-action:pan-y;background:linear-gradient(to right,var(--brand) 0 var(--p,0%),var(--edge) var(--p,0%) 100%) center/100% 6px no-repeat}
+#growBox input[type=range]::-webkit-slider-thumb{width:22px;height:22px;border-width:3px;box-shadow:0 2px 5px #21124826}
+#growBox input[type=range]::-moz-range-thumb{width:16px;height:16px;border-width:3px}
 #growRange:disabled{opacity:.45}
 #body .growShortcuts button{min-height:40px;height:auto;padding:8px 10px;font-size:.85rem;color:var(--ink);background:var(--soft)}
 #body .growShortcuts #growMax{color:var(--brand);background:var(--pale)}
 #growMax[aria-pressed=true]::before{content:"✓"}
-#body #growBox p{margin:12px 0 0;line-height:1.4;font-size:.87rem;color:var(--muted)}
-#body #growBox #growNote{color:var(--ink);border-left:3px solid #e9a33e;padding-left:9px}
-.growActions{margin-top:auto;padding-top:18px}
+#body #growBox p{margin:8px 0 0;line-height:1.4;font-size:.87rem;color:var(--muted)}
+#body #growBox #growNote{color:var(--ink);border-left:3px solid #e9a33e;padding-left:9px;max-height:min(6rem,14dvh);overflow:auto;flex:none}
+.growActions{padding-top:12px;border-top:1px solid var(--edge);margin-top:8px}
 #body .growActions button{padding-inline:13px}
 #body .growActions #growApply{flex:1}
 @media(max-width:680px){
- #dialog:has(#growBox){width:min(95vw,445px);padding:16px;max-height:96dvh}
- #dialog:has(#growBox) h2{font-size:1.1rem}
- #growBox{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:9px}
- #growBox figure{padding:11px;gap:10px}
- #growStage{height:clamp(126px,26dvh,225px)}
- #growBox figcaption{gap:0}
- #growCountRow{padding-bottom:11px;margin-bottom:10px}
- #growOneRow{margin-bottom:8px}
- .growActions{padding-top:13px}
- .growControls{padding:0}
-}
-@media(max-height:680px) and (max-width:680px){
- #growBox figure{display:grid;grid-template-columns:1fr 1fr;align-items:center}
- #growStage{height:20dvh;min-height:85px}
+ #dialog[open]:has(#growBox){width:min(95vw,445px);height:min(800px,96dvh);max-height:96dvh;padding:14px}
+ #dialog:has(#growBox) h2{font-size:1.07rem}
+ #dialog:has(#growBox)>#body{padding-top:8px}
+ #growBox{grid-template-columns:minmax(0,1fr);grid-template-rows:min(27dvh,232px) minmax(0,1fr);gap:10px}
+ #growBox figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;padding:10px;gap:10px}
+ #growStage{height:100%}
  #growBox figcaption{gap:5px;text-align:left}
- #growBox{gap:9px}
+ #growCountBlock{margin:0 0 8px}
+ .growActions{padding-top:8px;margin-top:6px}
+ #growDistribution h3{margin-top:7px}
+}
+@media(max-width:680px) and (max-height:680px){
+ #growBox{grid-template-rows:20dvh minmax(0,1fr);gap:7px}
+ #growBox figcaption{gap:1px}
+ #growBox figcaption strong{font-size:.87rem}
+ #growBox figcaption span{font-size:.77rem}
+ #growBox figure{padding:6px}
+ #body #growBox #growNote{font-size:.8rem;margin-top:4px}
 }
 @media(max-width:360px){
- #body #growCountRow button{width:36px}
- #growCount{width:48px}
+ #body #growBox .stepper button{width:33px}
+ #body #growBox .stepper input{width:49px}
  #growSize{font-size:1rem}
  #body .growShortcuts button,#body .growActions button{padding-inline:8px;font-size:.82rem}
- #growBox{gap:9px}
+ #growDistribution .growPair{gap:7px}
+ #growDistribution .growField label{font-size:.82rem}
+}
+@media(max-height:470px){
+ #dialog[open]:has(#growBox){height:98dvh;max-height:98dvh;padding:8px 12px}
+ #dialog:has(#growBox)>#body{padding-top:4px}
+ #growBox figure{padding:6px}
+ #growBox figcaption span{font-size:.73rem}
+ #body #growBox .growSwitch button{min-height:32px}
+ #growOneRow{min-height:26px}
+ #body #growBox #growNote{max-height:10dvh}
+ .growActions{padding-top:4px;margin-top:3px}
+}
+@media(max-height:470px) and (min-width:520px){
+ #dialog[open]:has(#growBox){width:min(95vw,746px)}
+ #growBox{grid-template-columns:minmax(0,1fr) minmax(264px,1.4fr);grid-template-rows:minmax(0,1fr);gap:10px}
+ #growBox figure{display:flex}
+ #body #growBox .stepper button{width:33px}
+}
+@media(max-height:470px) and (max-width:519px){
+ #growBox figcaption{gap:0;line-height:1.1}
+ #growBox figcaption #growPaper{display:none}
 }

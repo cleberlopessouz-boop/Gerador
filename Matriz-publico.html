@@ -1898,63 +1898,258 @@ nav#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 7px}
 #scroll .growOpen{display:flex;grid-column:1/-1;align-items:center;justify-content:flex-start;flex-direction:row;width:100%;min-height:46px;padding:8px 12px;gap:9px;font-size:.88rem;line-height:1.2;background:var(--pale);color:var(--brand);border:1px solid #9679fc54;white-space:normal;text-align:left}
 #scroll .growOpen svg{width:18px}
 #scroll .growOpen svg:last-child{margin-left:auto;width:15px}
-#scroll .growOpen:hover{border-color:var(--brand)}
-#dialog:has(#growBox){width:min(95vw,710px);max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
-#growBox{display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,1.2fr);align-items:stretch;gap:24px;margin-top:15px}
-#growBox figure{display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--soft);border-radius:15px;margin:0;padding:18px 12px 14px}
-#growStage{height:clamp(170px,36vh,280px);min-width:0;display:flex;align-items:center;justify-content:center}
+#dialog[open]:has(#growBox){display:flex;flex-direction:column;width:min(95vw,746px);height:min(625px,94vh);height:min(625px,94dvh);padding:21px;overflow:hidden;overscroll-behavior:contain}
+#dialog:has(#growBox)>.title{flex:none}
+#dialog:has(#growBox)>#body{min-height:0;flex:1;display:flex;padding-top:14px}
+#growBox{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.23fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:22px;width:100%}
+#growBox figure{display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--soft);border-radius:15px;margin:0;padding:18px 12px;min-height:0;min-width:0}
+#growStage{min-width:0;min-height:0;flex:1;display:flex;align-items:center;justify-content:center}
 #growCanvas{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #0d142624)}
 #growBox figcaption{display:grid;gap:3px;text-align:center}
 #growBox figcaption strong{font-size:.97rem}
 #growBox figcaption span,#growName{font-size:.82rem;color:var(--muted);font-weight:400}
-.growControls{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4px 0}
+#growBox figcaption #growLive{color:var(--brand);font-variant-numeric:tabular-nums}
+.growControls{display:flex;flex-direction:column;min-width:0;min-height:0}
+#growScroll{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:6px;margin:4px -6px 0;scrollbar-width:thin}
 #growCountRow,.growMeasure,.growShortcuts,.growActions{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#growCountRow{border-bottom:1px solid var(--edge);padding-bottom:15px;margin-bottom:15px}
+#growCountBlock{border-bottom:1px solid var(--edge);margin:4px 0 12px}
 #growCountRow label{min-width:0;font-size:.92rem;font-weight:700}
 #growName{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:2px}
-#growOneRow{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.91rem;margin-bottom:12px}
+#growOneRow{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.91rem;min-height:36px}
 #growOne{height:19px;width:19px;margin:0;accent-color:var(--brand)}
 #body #growBox button{margin:0;width:auto;white-space:normal;line-height:1.2}
-#body #growCountRow button{width:42px;height:42px;font-size:1.28rem;color:var(--brand)}
-#growCount{height:42px;width:54px}
+#body #growBox .stepper button{width:40px;height:42px;min-height:38px;flex:none;font-size:1.2rem;color:var(--brand)}
+#body #growBox .stepper input{height:42px;width:56px;min-width:0;font-size:16px}
+#growBox .growSwitch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:11px;padding:4px}
+#body #growBox .growSwitch button{height:auto;min-height:40px;color:var(--muted);padding:6px 3px}
+#body #growBox .growSwitch button[aria-pressed=true]{background:var(--panel,#fff);box-shadow:var(--shadow);color:var(--brand)}
+#body #growBox #growTabs button[aria-pressed=true]{background:var(--pale)}
+#growDistribution h3{margin:13px 0 4px;font-size:.93rem;letter-spacing:-.22px}
+#growDistribution .growPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#growGridFields{margin-top:9px}
+#growDistribution .growField label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 5px}
+#body #growDistribution .stepper input{flex:1}
+#growDistribution .stepper{justify-content:space-between}
 .growMeasure{flex-wrap:wrap;gap:3px 8px;min-height:30px;font-size:.88rem;color:var(--muted)}
 #growSize{font-size:1.13rem;color:var(--ink);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-#growRange{width:100%;height:44px;flex:none;touch-action:pan-y;background:linear-gradient(to right,var(--brand) 0 var(--p,0%),var(--edge) var(--p,0%) 100%) center/100% 7px no-repeat}
-#growRange::-webkit-slider-thumb{width:24px;height:24px;border-width:3px;box-shadow:0 2px 5px #21124826}
-#growRange::-moz-range-thumb{width:18px;height:18px;border-width:3px}
+#growBox input[type=range]{display:block;width:100%;height:42px;flex:none;touch-action:pan-y;background:linear-gradient(to right,var(--brand) 0 var(--p,0%),var(--edge) var(--p,0%) 100%) center/100% 6px no-repeat}
+#growBox input[type=range]::-webkit-slider-thumb{width:22px;height:22px;border-width:3px;box-shadow:0 2px 5px #21124826}
+#growBox input[type=range]::-moz-range-thumb{width:16px;height:16px;border-width:3px}
 #growRange:disabled{opacity:.45}
 #body .growShortcuts button{min-height:40px;height:auto;padding:8px 10px;font-size:.85rem;color:var(--ink);background:var(--soft)}
 #body .growShortcuts #growMax{color:var(--brand);background:var(--pale)}
 #growMax[aria-pressed=true]::before{content:"✓"}
-#body #growBox p{margin:12px 0 0;line-height:1.4;font-size:.87rem;color:var(--muted)}
-#body #growBox #growNote{color:var(--ink);border-left:3px solid #e9a33e;padding-left:9px}
-.growActions{margin-top:auto;padding-top:18px}
+#body #growBox p{margin:8px 0 0;line-height:1.4;font-size:.87rem;color:var(--muted)}
+#body #growBox #growNote{color:var(--ink);border-left:3px solid #e9a33e;padding-left:9px;max-height:min(6rem,14dvh);overflow:auto;flex:none}
+.growActions{padding-top:12px;border-top:1px solid var(--edge);margin-top:8px}
 #body .growActions button{padding-inline:13px}
 #body .growActions #growApply{flex:1}
 @media(max-width:680px){
- #dialog:has(#growBox){width:min(95vw,445px);padding:16px;max-height:96dvh}
- #dialog:has(#growBox) h2{font-size:1.1rem}
- #growBox{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:9px}
- #growBox figure{padding:11px;gap:10px}
- #growStage{height:clamp(126px,26dvh,225px)}
- #growBox figcaption{gap:0}
- #growCountRow{padding-bottom:11px;margin-bottom:10px}
- #growOneRow{margin-bottom:8px}
- .growActions{padding-top:13px}
- .growControls{padding:0}
-}
-@media(max-height:680px) and (max-width:680px){
- #growBox figure{display:grid;grid-template-columns:1fr 1fr;align-items:center}
- #growStage{height:20dvh;min-height:85px}
+ #dialog[open]:has(#growBox){width:min(95vw,445px);height:min(800px,96dvh);max-height:96dvh;padding:14px}
+ #dialog:has(#growBox) h2{font-size:1.07rem}
+ #dialog:has(#growBox)>#body{padding-top:8px}
+ #growBox{grid-template-columns:minmax(0,1fr);grid-template-rows:min(27dvh,232px) minmax(0,1fr);gap:10px}
+ #growBox figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;padding:10px;gap:10px}
+ #growStage{height:100%}
  #growBox figcaption{gap:5px;text-align:left}
- #growBox{gap:9px}
+ #growCountBlock{margin:0 0 8px}
+ .growActions{padding-top:8px;margin-top:6px}
+ #growDistribution h3{margin-top:7px}
+}
+@media(max-width:680px) and (max-height:680px){
+ #growBox{grid-template-rows:20dvh minmax(0,1fr);gap:7px}
+ #growBox figcaption{gap:1px}
+ #growBox figcaption strong{font-size:.87rem}
+ #growBox figcaption span{font-size:.77rem}
+ #growBox figure{padding:6px}
+ #body #growBox #growNote{font-size:.8rem;margin-top:4px}
 }
 @media(max-width:360px){
- #body #growCountRow button{width:36px}
- #growCount{width:48px}
+ #body #growBox .stepper button{width:33px}
+ #body #growBox .stepper input{width:49px}
  #growSize{font-size:1rem}
  #body .growShortcuts button,#body .growActions button{padding-inline:8px;font-size:.82rem}
- #growBox{gap:9px}
+ #growDistribution .growPair{gap:7px}
+ #growDistribution .growField label{font-size:.82rem}
+}
+@media(max-height:470px){
+ #dialog[open]:has(#growBox){height:98dvh;max-height:98dvh;padding:8px 12px}
+ #dialog:has(#growBox)>#body{padding-top:4px}
+ #growBox figure{padding:6px}
+ #growBox figcaption span{font-size:.73rem}
+ #body #growBox .growSwitch button{min-height:32px}
+ #growOneRow{min-height:26px}
+ #body #growBox #growNote{max-height:10dvh}
+ .growActions{padding-top:4px;margin-top:3px}
+}
+@media(max-height:470px) and (min-width:520px){
+ #dialog[open]:has(#growBox){width:min(95vw,746px)}
+ #growBox{grid-template-columns:minmax(0,1fr) minmax(264px,1.4fr);grid-template-rows:minmax(0,1fr);gap:10px}
+ #growBox figure{display:flex}
+ #body #growBox .stepper button{width:33px}
+}
+@media(max-height:470px) and (max-width:519px){
+ #growBox figcaption{gap:0;line-height:1.1}
+ #growBox figcaption #growPaper{display:none}
+}
+</style>
+<style>/* Os campos continuam disponíveis para medidas exatas. A barra usa a linha inteira. */
+.numField{display:block;min-width:0}
+.numField:has(>label[hidden]){display:none}
+#items .piece,#repeatGroup,#rpList>div{flex-wrap:wrap;row-gap:0}
+#repeatGroup output{order:2;width:100%;color:var(--muted);font-size:.85rem}
+body input.numRange[type=range],#body input.numRange[type=range],#partyForm input.numRange[type=range],#ly-editor input.numRange[type=range]{
+ display:block;grid-column:1/-1;flex:0 0 100%;width:100%;min-width:0;
+ height:32px;min-height:32px;margin:2px 0 0;padding:0;border:0;border-radius:6px;
+ background:linear-gradient(to right,var(--brand) 0 var(--p),var(--edge) var(--p) 100%) center/100% 5px no-repeat;
+ touch-action:pan-y
+}
+input.numRange[type=range]:disabled{opacity:.45;cursor:default}
+input.numRange[type=range]:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+#items .piece input.numRange[type=range]{flex-basis:calc(100% - 10px);width:calc(100% - 10px);margin-inline:5px}
+#body .printAxis .numRange,#body .numField :is(.gapInput,#slotLabel){margin-block-end:0}
+#body .slotPicker .numField{margin-bottom:10px}
+#body #reviewTable .numRange{width:calc(100% - 14px);margin:0 7px}
+#body .fillInputs #fillSuggest{align-self:center}
+@media(pointer:coarse){
+ body input.numRange[type=range],#body input.numRange[type=range],#ly-editor input.numRange[type=range]{height:38px}
+ input.numRange[type=range]::-webkit-slider-thumb{width:21px;height:21px}
+ input.numRange[type=range]::-moz-range-thumb{width:18px;height:18px}
+}
+</style>
+<style>/* Os mesmos controles do editor mudam de lugar no telefone. */
+#fileToggle,#fileShade,#drawerGrip,#drawerTotal,#expandedPreview .history{display:none}
+.gridCount{display:flex;align-items:center;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--panel,#fff)}
+.gridCount .input{height:42px;flex:1;border:none;padding:0;box-shadow:none}
+.gridCount .input input{text-align:center;font-weight:700;min-width:30px}
+.gridCount button{flex:none;min-height:42px;width:34px;padding:0;font-size:1.25rem;color:var(--brand);border-radius:0}
+.gridCount button:first-child{border-right:1px solid var(--edge)}
+.gridCount button:last-child{border-left:1px solid var(--edge)}
+.gridCount:focus-within{outline:2px solid var(--brand);outline-offset:1px}
+.gridCount button:focus-visible{outline-offset:-3px}
+.phone{--rail:46px;--bar:54px;--tap:40px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
+.phone body{background:var(--panel,#fff)}
+.phone main{flex-direction:column-reverse;min-height:0;position:relative;background:#f4f5f8}
+.phone.dark main{background:#111420}
+.dark #startHere{background:var(--soft);color:var(--ink);border-color:var(--edge)}
+.phone main>#work{flex:1 1 0;height:auto;width:100%;min-height:0;background-size:16px 16px}
+.phone main #view{margin:calc(14px + var(--safe-t)) calc(var(--rail) + var(--safe-r)) var(--bar) calc(var(--rail) + var(--safe-l))}
+.phone main #measure,.phone main .hint,.phone main .zoombar .divider,.phone main #fit{display:none}
+.phone main #top{position:absolute;inset:calc(4px + var(--safe-t)) var(--safe-r) var(--bar) var(--safe-l);display:grid;height:auto;grid-template-columns:1fr;grid-template-rows:calc(var(--tap) + 3px) var(--tap) minmax(0,1fr);pointer-events:none;z-index:3}
+.phone main #top .history,.phone main #top .modes{pointer-events:none;display:flex;align-items:center;justify-content:space-between;align-self:stretch;margin:0;padding:0 3px;background:none;border:none;box-shadow:none}
+.phone main #top button{pointer-events:auto;min-width:0;width:var(--tap);padding:0;box-shadow:var(--shadow);border:1px solid var(--edge);color:var(--muted);background:var(--panel,#fff)}
+.phone main #top button:disabled{opacity:.5}
+.phone main #top .history{grid-row:2}
+.phone main #top .history button{min-height:var(--tap)}
+.phone main #top .modes{grid-row:3;padding-bottom:min(5dvh,10%)}
+.phone.trayTall main #top .modes{padding-top:5px;padding-bottom:3px}
+.phone main #top .modes button{writing-mode:vertical-rl;min-height:0;max-height:100%;height:98px;font-size:.85rem;font-weight:700;gap:6px;border-radius:11px}
+.phone main #top .modes button[data-mode=one]{transform:rotate(180deg)}
+.phone main #top .modes svg{width:15px;height:15px;transform:rotate(90deg)}
+.phone main #top .modes b{display:none}
+.phone main #top .modes button.active{color:var(--brand);background:var(--pale);border-color:#9275ef77;box-shadow:inset -3px 0 var(--brand)}
+.phone main #lower,.phone main #lower:has(.pager:not([hidden])){display:flex;position:absolute;bottom:5px;left:calc(var(--safe-l) + 6px);right:calc(var(--safe-r) + 6px);height:44px;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 44px;z-index:3}
+.phone main #lower .zoombar,.phone main #lower .pager{display:flex;position:static;flex-direction:row;align-items:center;justify-content:space-between;border:1px solid var(--edge);background:var(--panel,#fff);padding:1px;gap:0;min-width:0;height:44px;box-shadow:var(--shadow);border-radius:12px}
+.phone main #lower button{width:40px;min-height:40px;padding:0;flex:none}
+.phone main #lower #percent{flex:1 1 auto;width:auto;font-size:.84rem;letter-spacing:-.3px;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 5px;font-weight:700}
+.phone main #lower:has(.pager:not([hidden])){padding-left:0;justify-content:space-evenly}
+.phone main #lower .pager{order:-1;font-size:.8rem;font-variant-numeric:tabular-nums}
+.phone main #lower .pager span{white-space:nowrap}
+.phone main #work footer{position:absolute;bottom:5px;right:calc(var(--safe-r) + 6px);height:44px;width:42px;padding:0;background:none;border:0}
+.phone main #work footer>:not(#expandWork),.phone #expandWork span{display:none}
+.phone main #expandWork{padding:0;min-height:44px;min-width:42px;border:1px solid var(--edge);background:var(--panel,#fff);box-shadow:var(--shadow);border-radius:12px}
+.phone main #expandWork svg{width:20px;height:20px}
+.phone main #warning{bottom:var(--bar);width:calc(100% - 2*var(--rail) - 12px);max-height:55%;overflow:auto;font-size:.82rem;padding:8px}
+.phone #toast{top:calc(5px + var(--safe-t));bottom:auto;max-width:calc(100vw - 99px);font-size:.83rem;padding:9px 11px}
+/* Gaveta e navegação inferior, mantendo a régua fora do conteúdo rolável. */
+.phone main>aside{display:flex;flex-direction:column;flex:none;min-height:0;width:100%;border:1px solid var(--edge);border-width:1px 0 0;background:var(--panel,#fff);border-radius:18px 18px 0 0;box-shadow:0 -4px 16px #19112f0a;overflow:hidden}
+.phone #drawerGrip{display:flex;align-self:stretch;justify-content:center;min-height:25px;flex:none;touch-action:none;cursor:ns-resize;user-select:none;background:transparent}
+.phone #drawerGrip span{display:block;pointer-events:none;width:40px;border-radius:5px;background:var(--sub);opacity:.56;height:4px}
+.phone #drawerGrip:focus-visible{outline-offset:-3px}
+.phone main #scroll{order:1;min-height:0;flex:1;overflow-x:hidden;padding:0 var(--safe-r) 20px var(--safe-l);overscroll-behavior:contain;scroll-padding:10px 0}
+.phone #tabs{order:2;z-index:2;flex:none;width:100%;padding:4px calc(6px + var(--safe-r)) calc(4px + var(--safe-b)) calc(6px + var(--safe-l));gap:2px;border:0;border-top:1px solid var(--edge);background:var(--panel,#fff)}
+.phone #tabs button{border-radius:10px;height:54px;gap:3px;min-width:0;font-weight:500;font-size:clamp(.71rem,3.1vw,.83rem);letter-spacing:-.22px;color:var(--muted)}
+.phone #tabs svg{width:20px;height:20px}
+.phone #tabs button.active{background:var(--pale);color:var(--brand);font-weight:700}
+.phone #tabs button.active:after{display:none}
+.phone.trayClosed main>aside{border-radius:0;border:0}
+.phone.trayClosed main #tabs{margin-top:auto}
+.phone.trayClosed main #scroll,.phone.trayClosed #drawerGrip{display:none}
+.phone main .launch,.phone main .growEntry{padding-top:1px}
+.phone main #layers>.group:first-child,.phone main #cut #preflight>.group:first-child{padding-top:4px}
+.phone main #paper{display:flex;flex-direction:column}
+.phone main #distribution:not(.mixedLayout){order:-2;display:flex;flex-direction:column;padding:0 16px 12px}
+.phone main #distribution:not(.mixedLayout) #drawerTotal{display:inline}
+.phone main #distribution:not(.mixedLayout) .title h2 span:first-child{display:none}
+.phone main #distribution:not(.mixedLayout) #compare{order:3;margin-top:8px}
+.phone main #distribution .pair,.phone main #distribution .segments{margin-top:11px}
+.phone main #distribution .numberLabel{margin-bottom:5px;font-size:.88rem}
+.phone main #distribution .title{min-height:29px}
+.phone main #distribution .link{margin-right:0}
+.phone main #distribution .gridCount .input{padding:0}
+.phone main #distribution .gridCount button{width:clamp(34px,10vw,45px)}
+.phone main #distribution .gridCount .input input{font-size:1rem}
+.phone main #distribution .gridCount+.numRange{margin-top:8px}
+.phone main #paper .growEntry{padding-top:14px}
+.phone main #paper #sheetMargins{padding-top:14px}
+.phone main #paper #distribution.mixedLayout{padding-top:15px}
+.phone main #paper #mixedGroup{padding-top:16px}
+/* Menu de projeto lateral. O botão permanece fora da prévia ampliada. */
+.phone #fileToggle{display:flex;position:fixed;right:var(--safe-r);top:calc(5px + var(--safe-t));z-index:14;color:white;background:#6743ed;box-shadow:0 2px 7px #32188430;width:42px;min-height:40px;padding:0;border-radius:12px 0 0 12px}
+.phone #fileToggle svg{width:25px;height:25px;stroke-width:2.1}
+.phone.filesOpen #fileToggle svg{transform:rotate(180deg)}
+.phone #fileShade{display:block;position:fixed;inset:0;z-index:11;background:#15112d66}
+.phone #filePanel{position:fixed;display:none;inset:0 0 0 auto;z-index:12;flex-direction:column;align-items:stretch;width:min(340px,91vw);height:100%;max-height:100dvh;padding:calc(9px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) 16px;gap:10px;overflow:auto;overscroll-behavior:contain;box-shadow:-8px 0 24px #10093020;border:0;border-left:1px solid var(--edge)}
+.phone.filesOpen #filePanel{display:flex}
+.phone #filePanel>*{flex:none}
+.phone #filePanel .logo{align-self:start;min-height:34px;display:flex;font-size:1.3rem}
+.phone #filePanel .logo b{display:inline}
+.phone #filePanel .logo img{width:28px}
+.phone #filePanel .divider,.phone #filePanel .spacer,.phone #filePanel .version{display:none}
+.phone #filePanel #autoStatus{display:block;position:static;color:var(--muted);font-size:.8rem;text-align:center}
+.phone #filePanel #autoStatus[data-state=error]{background:var(--pale);color:var(--ink);padding:7px}
+.phone:has(#autoStatus[data-state=error]) #fileToggle:after{content:"!";position:absolute;left:-6px;bottom:-2px;border-radius:50%;width:18px;background:#a32822;font-size:.82rem}
+.phone #filePanel #menu{width:100%;justify-content:space-between;margin-top:3px;border:1px solid var(--edge);min-height:45px;border-radius:10px;background:var(--soft);padding:4px 12px;gap:8px;font-size:1rem;font-weight:700}
+.phone #filePanel #name{max-width:100%}
+.phone #filePanel #options{position:static;max-height:unset;width:100%;padding:2px;margin-top:6px;border-radius:10px;box-shadow:none}
+.phone #filePanel #options button{height:auto;min-height:44px;white-space:normal;text-align:left;gap:8px;padding-block:4px}
+.phone #filePanel :is(#pdf,#save,#library,#offlineBadge,#info){position:static;display:flex;justify-content:flex-start;width:100%;min-height:46px;font-size:.94rem;gap:11px;padding:4px 12px;box-shadow:none;border:1px solid var(--edge);border-radius:10px}
+.phone #filePanel #pdf{justify-content:center;border:none;font-size:1rem}
+.phone #filePanel :is(#pdf,#library) :is(svg,span),.phone #filePanel #offlineBadge span{display:block;max-width:100%}
+.phone #filePanel #info:after{content:"Como usar"}
+.phone #filePanel #offlineBadge.available:before{display:block}
+.phone #filePanel #offlineBadge.available svg{display:none}
+.phone #filePanel #offlineBadge.available{color:#12684e}
+.phone.dark #filePanel #offlineBadge.available{color:#83e2bf}
+.phone #expandedPreview .history{display:none}
+.phoneWide main{flex-direction:row;padding-bottom:calc(63px + var(--safe-b))}
+.phoneWide main>aside{width:min(44vw,365px);border-width:0 1px 0 0;border-radius:0}
+.phoneWide main #tabs{position:absolute;inset:auto 0 0;z-index:5}
+.phoneWide #drawerGrip{display:none}
+.phoneWide main #scroll{padding:10px 0 14px var(--safe-l)}
+.phoneWide main #view{margin-left:var(--rail)}
+.phoneWide main #top,.phoneWide main #lower{left:0}
+.phoneWide.trayClosed main>aside{width:0}
+@media(max-width:360px),(max-height:510px){
+ .phone{--tap:36px;--rail:42px;--bar:48px}
+ .phone main #top .modes button{font-size:.78rem;gap:3px;height:86px}
+ .phone main #lower button{width:34px}
+ .phone main #lower #percent{font-size:.76rem}
+ .phone main #lower .pager{font-size:.75rem}
+ .phone main #lower,.phone main #work footer{bottom:2px}
+ .phone #fileToggle{min-height:36px;width:38px}
+}
+@media(max-height:540px){
+ .phone main #top .modes{padding-bottom:0;padding-top:4px}
+}
+@media(max-height:440px) and (max-width:559px),(max-height:300px){
+ .phone main #top .modes button{font-size:0;gap:0;height:36px;min-height:32px}
+ .phone main #top .modes svg{width:18px;height:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .phone main>aside:not(.dragging){transition:height .18s ease-out}
+ .phone.filesOpen #filePanel{animation:filesIn .17s ease-out}
+ @keyframes filesIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 }
 </style>
 <script type="text/plain" id="font-license">Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -2169,7 +2364,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </script>
 </head>
 <body>
-<header>
+<button type="button" id="fileToggle" aria-controls="filePanel" aria-expanded="false" aria-label="Abrir projeto e baixar PDF" title="Projeto e PDF"><i data-i="prev"></i></button>
+<div id="fileShade" hidden></div>
+<header id="filePanel">
  <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0iIzY3NDNlZCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDIwIDIwKSI+PHBhdGggZD0iTTMgMTJhNSA1IDAgMCAxIDUtNWgydjIwYTUgNSAwIDAgMCA1IDVoMTR2MWE0IDQgMCAwIDEtNCA0SDhhNSA1IDAgMCAxLTUtNXoiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMyA4YTUgNSAwIDAgMSA1LTVoMTBsOSA5djEyYTUgNSAwIDAgMS01IDVIMThhNSA1IDAgMCAxLTUtNXptMTQgNGEyLjYgMi42IDAgMSAwIDUuMiAwIDIuNiAyLjYgMCAxIDAtNS4yIDAiLz48L2c+PC9zdmc+Cg==" alt=""><b>Matriz</b><span class="version">3.0</span></div><span class="divider"></span>
  <div class="project"><button id="menu" aria-haspopup="true" aria-expanded="false"><span id="name">Projeto</span><i data-i="down"></i></button>
  <div id="options" hidden>
@@ -2207,6 +2404,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </header>
 <main>
  <aside>
+  <button type="button" id="drawerGrip" aria-controls="scroll" aria-label="Ampliar painel de edição"><span></span></button>
   <nav id="tabs" aria-label="Controles">
    <button data-tab="image" class="active"><i data-i="image"></i>Imagens</button>
    <button data-tab="layers"><i data-i="layers"></i>Camadas</button>
@@ -2251,6 +2449,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <label for="repeatCount">Folhas iguais</label>
       <label class="input"><input id="repeatCount" type="text" inputmode="numeric" maxlength="3" value="2" aria-label="Número de folhas iguais"></label>
       <button id="repeatApply" class="outline">Repetir</button>
+      <output id="repeatPreview" for="repeatCount"></output>
      </div>
     </div>
     <div class="group" id="cropping">
@@ -2329,15 +2528,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="pair" id="custom"><div data-num="pw" data-label="Largura"></div><div data-num="ph" data-label="Altura"></div></div>
     <div class="segments" data-options="orientation"><button data-val="portrait"><i data-i="paper"></i>Retrato</button><button data-val="landscape"><i data-i="land"></i>Paisagem</button></div>
    </div>
-   <div class="group">
-    <div class="title"><h2>Distribuição</h2><button id="optimize" class="link"><i data-i="grid"></i>Comparar</button></div>
+   <div class="group" id="distribution">
+    <div class="title"><h2><span>Distribuição</span><span id="drawerTotal"></span></h2><button id="optimize" class="link"><i data-i="grid"></i>Comparar</button></div>
     <button id="compare" class="compareSummary"><span id="compareHint"></span><i data-i="next"></i></button>
     <div class="segments" data-options="grid"><button data-val="auto">Automática</button><button data-val="manual">Manual</button></div>
     <div class="pair"><div data-num="cols" data-label="Colunas"></div><div data-num="rows" data-label="Linhas"></div></div>
     <div class="pair"><div data-num="gx" data-label="Entre colunas"></div><div data-num="gy" data-label="Entre linhas"></div></div>
     <p id="gridHint">A grade parte do centro da folha. Para corrigir a impressão, use Corte.</p>
    </div>
-   <div class="group">
+   <div class="group" id="sheetMargins">
     <h2>Margens mínimas</h2>
     <div class="pair"><div data-num="mx" data-label="Laterais"></div><div data-num="my" data-label="Topo e base"></div></div>
     <p id="margins"></p>
@@ -7302,6 +7501,12 @@ const Studio=(()=>{
  const portable=location.protocol==='file:'||!!globalThis.matrizAssets;
  const webApp=!!document.querySelector('link[rel="manifest"]');
  let gap=.8,installEvent,offlineReady=portable,upgrade=false;
+ function repeatPreview(){
+  const n=Number($('repeatCount').value);
+  txt('repeatPreview',!Number.isInteger(n)||n<2||n>250?'Escolha de 2 a 250 folhas.':
+   s.arts.some(a=>a.qty*n>10000)?'Limite de 10.000 etiquetas por imagem.':
+   (n*L.total).toLocaleString('pt-BR')+' etiquetas em '+n+' folhas após repetir.');
+ }
  function sync(){
   const packed=s.mixed&&s.packing;
   $('packAutoBox').hidden=!s.mixed;
@@ -7311,6 +7516,7 @@ const Studio=(()=>{
   $('startHere').hidden=!(Samples.public&&s.name===Samples.title&&s.arts.length===2&&
    s.arts.every((a,i)=>a.src===samples[i]&&!a.layers.length));
   $('repeatGroup').hidden=!!L.error||!!s.batch||!!L.skip||s.order!=='repeat'||L.total!==L.per;
+  if(!$('repeatGroup').hidden)repeatPreview();
   const detail=$('breakdown');
   detail.hidden=!!L.error||L.pages<=1;
   if(!s.batch&&!detail.hidden&&tab==='image'){
@@ -7570,6 +7776,7 @@ const Studio=(()=>{
    notify('Composição repetida em '+n+' folhas. Os campos mostram os totais.');
   };
   $('repeatCount').onfocus=e=>e.target.select();
+  $('repeatCount').oninput=repeatPreview;
   $('repeatCount').onkeydown=e=>{if(e.key==='Enter')$('repeatApply').click()};
   $('optimize').onclick=$('compare').onclick=compare;
   $('offlineBadge').onclick=$('offlineHelp').onclick=offline;
@@ -8391,7 +8598,13 @@ const Batch=(()=>{
    const i=+input.value-1;
    if(Number.isInteger(i)&&i>=0&&i<per){
     showBlock(Math.floor(i/chunk));
-    buttons.get(i)?.scrollIntoView({block:'nearest',inline:'nearest'});
+    // Ao deslizar, role apenas a grade, mantendo a barra sob o dedo.
+    const cell=buttons.get(i);
+    if(cell&&document.activeElement!==input){
+     const rect=cell.getBoundingClientRect(),area=map.getBoundingClientRect();
+     if(rect.top<area.top)map.scrollTop+=rect.top-area.top;
+     else if(rect.bottom>area.bottom)map.scrollTop+=rect.bottom-area.bottom;
+    }else cell?.scrollIntoView({block:'nearest',inline:'nearest'});
    }
    refresh();
   };
@@ -9242,8 +9455,10 @@ const Templates = (() => {
     const list=field('#partyParts'),form=field('#partyForm'),status=field('#partyStatus'),apply=field('#partyCreate');
     themes.forEach((t,i)=>theme.add(new Option(t.name,i)));
     const defaults=partyParts({name:'Helena',age:5,theme:0,qty:[1,6,6]});
+    const cards=[];
     const qty=defaults.map((d,i)=>{
       const card=document.createElement('label');
+      cards.push(card);
       card.innerHTML='<span class="tpl-art"></span><strong></strong><small></small>'+
         '<input type="number" inputmode="numeric" min="0" max="100" required>';
       card.querySelector('strong').textContent=d.name;
@@ -9269,7 +9484,7 @@ const Templates = (() => {
         if(grid.error)throw Error(grid.error);
         const signature=JSON.stringify([values.name,values.age,values.theme,values.unit,photo.revision]);
         current.forEach((d,i)=>{
-          const card=list.children[i];
+          const card=cards[i];
           if(last!==signature)card.firstChild.replaceChildren(preview(d));
           card.classList.toggle('off',d.qty===0);
         });
@@ -13464,6 +13679,7 @@ const Finder=(()=>{
     }
     const panel=area!=='menu'&&area!=='top';
     if(panel)changeTab(area);
+    if(area==='top'&&typeof MobileEditor!=='undefined')MobileEditor.showFiles();
     const target=id.startsWith('[')?document.querySelector(id):$(id);
     if(area==='menu'&&!action&&$('options').hidden)$('menu').click();
     if(!target||target.disabled||(area!=='menu'&&target.closest('[hidden]'))){
@@ -14393,7 +14609,14 @@ const Grow=(()=>{
   const f=formatOf(s),x=Math.round(f.w*100),y=f.shape==='circle'?x:Math.round(f.h*100);
   const now=Math.max(x,y),min=Math.ceil(499.5*now/Math.min(x,y));
   // Se a tiragem ultrapassa o limite do PDF, ainda podemos reduzir as peças.
-  const pages=oneSheet?1:before.error?(before.pages>250||before.error.includes('250 folhas')?250:1):before.pages;
+  // A quantidade de páginas da grade manual independe do tamanho da arte.
+  // A medida de partida pode não caber nas novas linhas e colunas.
+  const manual=!s.mixed&&s.grid==='manual';
+  const pages=oneSheet?1:manual?Math.min(250,before.pages):
+   before.error?(before.pages>250||before.error.includes('250 folhas')?250:1):before.pages;
+  if(manual&&before.pages>pages)return {error:oneSheet?
+   'Aumente as linhas ou colunas para caber em uma folha.':
+   'A grade ultrapassa 250 folhas. Aumente as linhas ou colunas ou reduza as cópias.'};
   const at=n=>({w:Math.round(n*x/now)/100,h:Math.round(n*y/now)/100});
   function fits(n){
    const size=at(n);
@@ -14503,6 +14726,27 @@ const GrowArt=(()=>{
 </script>
 <script>'use strict';
 const GrowPanel=(()=>{
+ const labels={cols:'Colunas',rows:'Linhas',gx:'Entre colunas',gy:'Entre linhas',mx:'Laterais',my:'Topo e base'};
+ const spacing=['gx','gy','mx','my'];
+ // Somente o rascunho recebe os novos ajustes, mesmo enquanto a pessoa digita.
+ function distribute(project,values){
+  const {grid,orientation}=values;
+  if(!['portrait','landscape'].includes(orientation))throw Error('Escolha a orientação da folha.');
+  const next={...project,orientation};
+  if(!project.mixed){
+   if(!['auto','manual'].includes(grid))throw Error('Escolha a distribuição.');
+   next.grid=grid;
+  }
+  for(const key of !project.mixed&&grid==='manual'?Object.keys(labels):spacing){
+   const raw=String(values[key]).trim(),n=Number(raw.replace(',','.'));
+   const [lo,hi,step]=limits[key];
+   const valid=step===1?/^\d+$/:/^(?:\d+(?:[,.]\d{0,2})?|[,.]\d{1,2})$/;
+   if(!valid.test(raw)||bounded(key,n)!==n)
+    throw Error('Use '+lo+' a '+hi+(step===1?'':' mm')+' em “'+labels[key]+'”.');
+   next[key]=n;
+  }
+  return next;
+ }
  // Uma nova quantidade afeta apenas a imagem selecionada, como na aba Imagens.
  function count(source,value){
   if(source.batch)return source;
@@ -14515,6 +14759,8 @@ const GrowPanel=(()=>{
  function draft(source,project,plan,n){
   if(!Number.isInteger(n)||n<plan.min||n>plan.max)throw Error('Confira o tamanho escolhido.');
   const size=plan.at(n),warnings=[],patch=GrowArt.resize(project,size,warnings);
+  for(const key of ['grid','orientation',...Object.keys(labels)])
+   if(source[key]!==project[key])patch[key]=project[key];
   if(project.arts!==source.arts&&!patch.arts)patch.arts=project.arts;
   const next={...source,...patch},grid=layout(next);
   if(grid.error)throw Error(grid.error);
@@ -14528,6 +14774,27 @@ const GrowPanel=(()=>{
   }
   return {patch,next,grid,index,size,warnings};
  }
+ function control(key){
+  const [lo,hi,step]=limits[key],unit=step===1?'':' em mm';
+  return '<div class="growField">'+
+   '<label for="grow-'+key+'">'+labels[key]+'</label>'+
+   '<div class="stepper"><button aria-label="Diminuir '+labels[key].toLowerCase()+'" id="grow-less-'+key+'">−</button>'+
+   '<input id="grow-'+key+'" type="text" inputmode="'+(step===1?'numeric':'decimal')+'" autocomplete="off" maxlength="6">'+
+   '<button aria-label="Aumentar '+labels[key].toLowerCase()+'" id="grow-more-'+key+'">+</button></div>'+
+   '<input type="range" aria-label="Ajustar '+labels[key].toLowerCase()+unit+'" min="'+lo+'" max="'+hi+'" step="'+step+'" id="grow-slide-'+key+'"></div>';
+ }
+ function distributionPanel(mixed){
+  return '<div id="growDistribution" hidden>'+
+   (mixed?'<p>O encaixe da folha mista distribui as peças de tamanhos diferentes.</p>':
+    '<div class="growSwitch" role="group" aria-label="Distribuição das etiquetas">'+
+    '<button id="growAuto">Automática</button><button id="growManual">Manual</button></div>'+
+    '<div class="growPair" id="growGridFields">'+control('cols')+control('rows')+'</div>')+
+   '<h3>Espaçamento (mm)</h3><div class="growPair">'+control('gx')+control('gy')+'</div>'+
+   '<h3>Margens mínimas (mm)</h3><div class="growPair">'+control('mx')+control('my')+'</div>'+
+   '<h3>Orientação da folha</h3><div class="growSwitch" role="group" aria-label="Orientação da folha">'+
+    '<button id="growPortrait">Retrato</button><button id="growLandscape">Paisagem</button></div>'+
+   '</div>';
+ }
  function open(){
   if(busy||importing||!ready())return;
   const source=s,arts=s.arts,original=L,art=selected(),circle=formatOf(source).shape==='circle';
@@ -14538,19 +14805,26 @@ const GrowPanel=(()=>{
   modal('Aumentar tamanho da etiqueta',
    '<div id="growBox">'+
     '<figure><div id="growStage"><canvas id="growCanvas" role="img" aria-label="Prévia da folha redimensionada"></canvas></div>'+
-     '<figcaption><strong id="growTotal"></strong><span id="growPaper"></span></figcaption></figure>'+
+     '<figcaption><strong id="growTotal"></strong><span id="growPaper"></span><span id="growGrid"></span>'+
+      '<strong id="growLive" hidden></strong></figcaption></figure>'+
     '<div class="growControls">'+
-     '<div id="growCountRow"><label for="growCount">Cópias da imagem<small id="growName"></small></label>'+
+     '<div id="growTabs" class="growSwitch" role="group" aria-label="Ajustes da etiqueta">'+
+      '<button id="growSizeTab" aria-pressed="true" aria-controls="growSizes">Tamanho</button>'+
+      '<button id="growDistTab" aria-pressed="false" aria-controls="growDistribution">Distribuição</button></div>'+
+     '<div id="growScroll"><div id="growSizes">'+
+     '<div id="growCountBlock"><div id="growCountRow"><label for="growCount">Cópias da imagem<small id="growName"></small></label>'+
       '<div class="stepper"><button id="growLess" aria-label="Diminuir cópias">−</button>'+
       '<input type="text" inputmode="numeric" id="growCount" aria-label="Cópias da imagem" autocomplete="off" maxlength="5">'+
       '<button id="growMore" aria-label="Aumentar cópias">+</button></div></div>'+
-     '<label id="growOneRow" hidden><input type="checkbox" id="growOne">Caber em uma folha</label>'+
+     '<input type="range" id="growCountRange" step="1" aria-label="Ajustar cópias da imagem"></div>'+
      '<div class="growMeasure"><label for="growRange">'+(circle?'Diâmetro':'Largura × altura')+'</label>'+
       '<strong id="growSize"></strong></div>'+
-     '<input type="range" id="growRange" step="1" aria-label="Tamanho da etiqueta" aria-describedby="growHint">'+
-     '<div class="growShortcuts"><button id="growOrig">Tamanho atual</button>'+
-      '<button id="growMax">'+(source.mixed?'Usar sugestão':'Usar máximo')+'</button></div>'+
-     '<p id="growHint"></p><p id="growNote" role="status" hidden></p>'+
+     '<input type="range" id="growRange" step="1" aria-label="Tamanho da etiqueta" aria-describedby="growHint" disabled>'+
+     '<div class="growShortcuts"><button id="growOrig" disabled>Tamanho atual</button>'+
+      '<button id="growMax" disabled>'+(source.mixed?'Usar sugestão':'Usar máximo')+'</button></div>'+
+     '<p id="growHint"></p></div>'+distributionPanel(source.mixed)+'</div>'+
+     '<label id="growOneRow" hidden><input type="checkbox" id="growOne">Caber em uma folha</label>'+
+     '<p id="growNote" role="status" hidden></p>'+
      '<div class="growActions"><button class="outline" id="growCancel">Cancelar</button>'+
       '<button class="primary" id="growApply" disabled>Aplicar tamanho</button></div>'+
     '</div></div>');
@@ -14565,27 +14839,34 @@ const GrowPanel=(()=>{
    multi?'Todas as imagens terão o mesmo tamanho.':'A arte acompanha o tamanho da etiqueta.';
   const rest=others?' Outras imagens somam '+others+(others===1?' cópia.':' cópias.'):'';
   txt('growName',artName(art));
-  $('growCountRow').hidden=!!source.batch;
+  $('growCountBlock').hidden=!!source.batch;
   amount.value=art.qty;
   one.checked=!original.error&&original.pages===1;
-  let project,plan,preview,frame=0;
+  let project,plan,preview,frame=0,replan=true,desired=null;
+  let gridMode=source.grid,orientation=source.orientation;
+  const fields=source.mixed?spacing:Object.keys(labels);
   function message(text){
    note.textContent=text;note.hidden=!text;
   }
   function fail(error){
    apply.disabled=true;preview=null;paper.hidden=true;
-   txt('growTotal','Confira os ajustes');txt('growPaper','');
+   txt('growTotal','Confira os ajustes');txt('growPaper','');txt('growGrid','');txt('growLive','');
    message(error.message);
   }
   function draw(){
    frame=0;
-   if(!current()||!plan||plan.error)return;
+   if(!current())return;
    try{
+    if(replan){
+     replan=false;
+     calculate();
+    }
+    if(!plan||plan.error)return;
     const n=+range.value;
     const progress=(n-plan.min)/Math.max(1,plan.max-plan.min);
     range.style.setProperty('--p',progress*100+'%');
     const measure=describe(plan.at(n));
-    txt('growSize',measure);range.setAttribute('aria-valuetext',measure);
+    txt('growSize',measure);txt('growLive',measure);range.setAttribute('aria-valuetext',measure);
     reset.disabled=plan.now>plan.max||plan.now<plan.min||n===plan.now||!!original.error;
     max.setAttribute('aria-pressed',n===plan.max);
     const result=draft(source,project,plan,n);
@@ -14598,12 +14879,13 @@ const GrowPanel=(()=>{
     txt('growTotal',total);
     txt('growPaper',(source.size==='custom'?'Papel':source.size)+' · '+fmt(grid.width)+' × '+fmt(grid.height)+' mm'+
      (grid.pages>1?' · Folha '+(index+1):''));
+    txt('growGrid',source.mixed?'Folha mista':grid.cols+(grid.cols===1?' coluna':' colunas')+' × '+grid.rows+(grid.rows===1?' linha':' linhas'));
     apply.disabled=!Object.keys(result.patch).length;
     const limit=n===plan.max&&n===plan.now;
-    const tip=limit?(source.grid==='manual'&&!source.mixed?'A grade manual limita o tamanho.':
+    const tip=limit?(next.grid==='manual'&&!source.mixed?'A grade manual limita o tamanho.':
      !source.batch&&grid.total>1?'Para ampliar mais, reduza as cópias.':'A etiqueta já está no tamanho sugerido.'):'';
     txt('growHint',(tip||scope)+rest);
-    if(source.grid==='manual'&&!source.mixed)warnings.push('Em papel pré-cortado, mantenha as medidas do gabarito.');
+    if(next.grid==='manual'&&!source.mixed)warnings.push('Em papel pré-cortado, mantenha as medidas do gabarito.');
     message(warnings.join(' '));
     preview=result;
    }catch(e){fail(e)}
@@ -14613,35 +14895,96 @@ const GrowPanel=(()=>{
    if(!frame)frame=requestAnimationFrame(draw);
   }
   function calculate(){
-   if(!current())return;
-   previous.disabled=+amount.value<=minCount;more.disabled=+amount.value>=10000;
    const row=$('growOneRow');
    plan=null;
    try{
-    project=count(source,amount.value);
-    const base=project===source?original:layout(project);
-    row.hidden=base.pages<=1&&!base.error.includes('250 folhas');
+    const values={grid:gridMode,orientation};
+    for(const key of fields)values[key]=$('grow-'+key).value;
+    project=distribute(count(source,amount.value),values);
+    const base=layout(project);
+    row.hidden=(!source.mixed&&gridMode==='manual')||(base.pages<=1&&!base.error.includes('250 folhas'));
     plan=Grow.plan(project,!row.hidden&&one.checked);
     if(plan.error)throw Error(plan.error);
-    range.min=plan.min;range.max=plan.max;range.value=plan.max;
+    range.min=plan.min;range.max=plan.max;range.value=clamp(desired??plan.max,plan.min,plan.max);
     range.disabled=plan.min===plan.max;
     max.disabled=false;
-    schedule();
    }catch(e){
     range.disabled=reset.disabled=max.disabled=true;
     txt('growSize','—');range.setAttribute('aria-valuetext','Indisponível');
     txt('growHint',scope+rest);fail(e);
    }
   }
-  amount.onfocus=()=>amount.select();
-  amount.oninput=one.onchange=calculate;
-  amount.onkeydown=e=>{if(e.key==='Enter')amount.blur()};
-  for(const b of [previous,more])b.onclick=()=>{
-   amount.value=clamp((Number(amount.value)||0)+(b===more?1:-1),minCount,10000);calculate();
-  };
-  range.oninput=schedule;
-  reset.onclick=()=>{range.value=plan.now;schedule()};
-  max.onclick=()=>{range.value=plan.max;schedule()};
+  function refresh(){replan=true;schedule()}
+  // A barra começa na faixa de uso comum. Ao atingir o fim, ela se estende
+  // para chegar também aos limites do editor. A digitação aceita toda a faixa.
+  function bind(field,slide,less,plus,[lo,hi,step],start,changed){
+   slide.min=lo;slide.max=Math.min(hi,Math.max(start,Number(field.value.replace(',','.'))));
+   function sync(){
+    const value=Number(field.value.replace(',','.'));
+    if(Number.isFinite(value)&&value>+slide.max)slide.max=Math.min(hi,value);
+    slide.value=Number.isFinite(value)?value:lo;
+    less.disabled=+slide.value<=lo;
+    plus.disabled=+slide.value>=hi;
+    slide.style.setProperty('--p',100*(+slide.value-lo)/(+slide.max-lo)+'%');
+   }
+   function set(n){
+    field.value=fmt(+clamp(n,lo,hi).toFixed(2));sync();changed();
+   }
+   field.onfocus=()=>field.select();
+   field.onkeydown=e=>{if(e.key==='Enter')field.blur()};
+   field.oninput=()=>{sync();changed()};
+   slide.oninput=()=>set(+slide.value);
+   slide.onchange=()=>{
+    if(+slide.value===+slide.max&&+slide.max<hi){slide.max=Math.min(hi,2*slide.max);sync()}
+   };
+   const delta=step===1?1:.1;
+   less.onclick=()=>set(+slide.value-delta);
+   plus.onclick=()=>set(+slide.value+delta);
+   sync();
+   return set;
+  }
+  const setters={};
+  for(const key of fields){
+   const field=$('grow-'+key);
+   field.value=fmt(source[key]);
+   setters[key]=bind(field,$('grow-slide-'+key),$('grow-less-'+key),$('grow-more-'+key),
+    limits[key],limits[key][2]===1?20:30,refresh);
+  }
+  if(!source.batch)bind(amount,$('growCountRange'),previous,more,[minCount,10000,1],100,()=>{
+   desired=null;refresh();
+  });
+  function switchPair(left,right,second,choose){
+   function show(value){
+    left.setAttribute('aria-pressed',!value);right.setAttribute('aria-pressed',value);
+   }
+   show(second);
+   left.onclick=()=>{show(false);choose(false)};
+   right.onclick=()=>{show(true);choose(true)};
+  }
+  switchPair($('growSizeTab'),$('growDistTab'),false,distribution=>{
+   $('growSizes').hidden=distribution;
+   $('growDistribution').hidden=$('growLive').hidden=!distribution;
+   $('growScroll').scrollTop=0;
+  });
+  switchPair($('growPortrait'),$('growLandscape'),orientation==='landscape',landscape=>{
+   orientation=landscape?'landscape':'portrait';refresh();
+  });
+  if(!source.mixed){
+   $('growGridFields').hidden=gridMode==='auto';
+   switchPair($('growAuto'),$('growManual'),gridMode==='manual',manual=>{
+    const currentGrid=preview?.grid||original;
+    if(manual&&gridMode!=='manual'){
+     setters.cols(Math.max(1,currentGrid.cols));
+     setters.rows(Math.max(1,currentGrid.rows));
+    }
+    $('growGridFields').hidden=!manual;
+    gridMode=manual?'manual':'auto';refresh();
+   });
+  }
+  one.onchange=()=>{desired=null;refresh()};
+  range.oninput=()=>{desired=+range.value===plan.max?null:+range.value;schedule()};
+  reset.onclick=()=>{desired=plan.now;range.value=plan.now;schedule()};
+  max.onclick=()=>{desired=null;range.value=plan.max;schedule()};
   $('growCancel').onclick=()=>dialog.close();
   apply.onclick=()=>{
    if(!current()||!preview||apply.disabled)return;
@@ -14655,10 +14998,330 @@ const GrowPanel=(()=>{
    cancelAnimationFrame(frame);paper.width=paper.height=1;
    preview=plan=project=null;
   },{once:true});
-  calculate();
+  refresh();
   fontsLoaded.then(()=>{if(current()&&plan&&!plan.error)schedule()});
  }
- return {count,draft,open};
+ return {count,distribute,draft,open};
+})();
+</script>
+<script>'use strict';
+// Os campos originais continuam responsáveis por validar, desenhar e registrar o histórico.
+const NumberSliders=(()=>{
+ const linked=new Map();
+ // [mínimo, limite digitável, passo, alcance inicial da barra]. Para faixas enormes,
+ // a barra acompanha números digitados acima do alcance sem perder precisão nos menores.
+ const copies=[1,10000,1,100],price=[0,1000000,.01,100],pack=[1,1000000,1,500];
+ const fixed={
+  repeatCount:[2,250,1],compareGap:[0,200,.01,20],
+  observedX:[0,40,.1],observedY:[0,40,.1],
+  variantCount:copies,partyAge:[1,120,1],keAge:[1,120,1],
+  'ly-shape-w':[.5,500,.1,100],'ly-shape-h':[.5,500,.1,100],
+  seriesStart:[0,999999999,1,100],seriesEnd:[0,999999999,1,100],
+  seriesStep:[1,999999999,1,100],seriesDateStep:[1,9999999,1,31],
+  seriesDigits:[1,10,1],seriesCopies:copies,
+  costPrice:price,costPriceB:price,costCount:pack,costCountB:pack,
+  costInk:[0,1000000,.01,5],costProof:[0,1000000,1,20],costExtra:price,
+  wrapOffset:[0,500,.1,20]
+ };
+ function dimensions(k){
+  const [lo,hi,step]=limits[k];
+  const width=L.width-2*s.mx,height=L.height-2*s.my;
+  switch(k){
+   case 'w':return [lo,hi,step,setting('shape')==='circle'?Math.min(width,height):width];
+   case 'h':return [lo,hi,step,height];
+   case 'cols':return [lo,hi,step,L.maxC];
+   case 'rows':return [lo,hi,step,L.maxR];
+   case 'mx':case 'my':return [lo,hi,step,40];
+   case 'gx':case 'gy':return [lo,hi,step,20];
+   default:return [lo,hi,step];
+  }
+ }
+ function bounds(key,field){
+  if(Object.hasOwn(fixed,key))return fixed[key];
+  switch(key){
+   case 'qty':return [0,10000,1,100];
+   case 'csv':return copies;
+   case 'partyQty':return [0,100,1];
+   case 'dx':case 'dy':case 'x':case 'y':{
+    const half=Math.max(5,Math.ceil((key.endsWith('x')?L.w:L.h)/2));
+    return [-500,500,.1,half];
+   }
+   case 'slotNum':return [1,+field.max,1];
+   case 'fillNumber':return [1,10000-(s.arts[+$('fillPiece').value]?.qty||0),1,100];
+   case 'pngFirst':case 'pngLast':return [1,s.batch?.rows.length||s.arts.length,1];
+   case 'wrapLength':case 'wrapHeight':{
+    const cm=$('wrapUnit').value==='cm',diameter=key==='wrapLength'&&$('wrapMethod').value==='diameter';
+    const step=cm ? .01 : .1;
+    return [step,cm?50:500,step,(diameter?160:500)/(cm?10:1)];
+   }
+   default:return dimensions(key);
+  }
+ }
+ function span([min,max,step,initial=max],value){
+  const high=Math.max(min,Math.min(max,Math.max(initial,min<0?Math.abs(value):value)));
+  const low=min<0?-high:min;
+  return [low,high,step];
+ }
+ function refresh(field,{key,range}){
+  const number=Number(field.value.replace(',','.').replace('−','-'));
+  const value=Number.isFinite(number)?number:0;
+  const [min,max,step]=span(bounds(key,field),value);
+  // Mantém a escala estável enquanto se arrasta um valor digitado acima do alcance inicial.
+  if((range!==dragging&&range!==document.activeElement)||value<+range.min||value>+range.max){
+   if(+range.min!==min||!range.min)range.min=min;
+   if(+range.max!==max||!range.max)range.max=max;
+   if(+range.step!==step)range.step=step;
+  }
+  const disabled=field.disabled||field.readOnly||+range.min>=+range.max;
+  if(range.disabled!==disabled)range.disabled=disabled;
+  if(+range.value!==value)range.value=value;
+  const pct=(+range.value-range.min)/(range.max-range.min||1)*100;
+  range.style.setProperty('--p',pct+'%');
+  const label=field.getAttribute('aria-label')||field.labels?.[0]?.textContent.trim()||'valor';
+  range.setAttribute('aria-label','Ajustar '+label);
+  range.setAttribute('aria-valuetext',range.value.replace('.',','));
+ }
+ function mount(field,key){
+  const range=document.createElement('input');
+  range.type='range';range.className='numRange';
+  // Uma barra é um controle independente. Nunca inserir um segundo input no mesmo label.
+  const row=field.closest('[data-num],.piece,#repeatGroup,#rpList>div,.printAxis,td');
+  const label=field.closest('label');
+  if(row)row.append(range);
+  else if(label?.classList.contains('input'))label.after(range);
+  else if(label){
+   const group=document.createElement('span');
+   group.className='numField';
+   label.before(group);group.append(label,range);
+  }else field.after(range);
+  linked.set(field,{key,range});
+  for(const type of ['input','change'])range.addEventListener(type,event=>{
+   // O formulário recebe um só evento, com o campo que já conhece como alvo.
+   event.stopPropagation();
+   field.value=field.type==='number'?range.value:range.value.replace('.',',');
+   field.dispatchEvent(new Event(type,{bubbles:true}));
+  });
+ }
+ function register(field){
+  if(linked.has(field)||field.type==='range'||field.closest('#growBox,.slider'))return;
+  let key=field.dataset.number||field.dataset.layerNumber;
+  if(!key){
+   if(field.closest('.piece .stepper,#rpList')&&field.inputMode==='numeric')key='qty';
+   else if(/^partyQty\d+$/.test(field.id))key='partyQty';
+   else if(Object.hasOwn(fixed,field.id)||['shiftX','shiftY','fillNumber','slotNum','pngFirst','pngLast','wrapLength','wrapHeight'].includes(field.id))key=field.id;
+  }
+  if(key)mount(field,key);
+ }
+ function scan(node){
+  if(node.matches('input'))register(node);
+  for(const field of node.querySelectorAll('input:not([type=range])'))register(field);
+ }
+ // Apenas a coluna mapeada como quantidade é numérica, mesmo se outros textos parecem números.
+ function review(){
+  const rows=$('reviewRows');
+  if(!rows)return;
+  const column=Number(document.querySelector('#fieldMap select[aria-label="Quantidade"]')?.value)+1;
+  for(const field of rows.querySelectorAll('td input[type=text]')){
+   if(field.parentElement.cellIndex===column){
+    if(!linked.has(field))mount(field,'csv');
+   }else if(linked.has(field)){
+    linked.get(field).range.remove();linked.delete(field);
+   }
+  }
+ }
+ function sync(){
+  for(const [field,entry] of linked){
+   if(!field.isConnected){entry.range.remove();linked.delete(field)}
+   else refresh(field,entry);
+  }
+ }
+ let initialized=false,queued=false,dragging=null;
+ function schedule(event){
+  if(event.target.closest?.('#fieldMap'))review();
+  if(queued)return;
+  queued=true;queueMicrotask(()=>{queued=false;sync()});
+ }
+ function init(){
+  if(initialized)return;
+  initialized=true;
+  scan(document.body);review();sync();
+  document.addEventListener('pointerdown',e=>{if(e.target.matches('.numRange'))dragging=e.target},true);
+  for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>{
+   if(dragging){dragging=null;schedule(e)}
+  },true);
+  // Depois do alvo: a barra deve escrever o novo valor antes de sincronizar o restante.
+  for(const event of ['input','change','click','focusout'])document.addEventListener(event,schedule);
+  // Os diálogos e a lista de artes criam e substituem seus próprios campos.
+  new MutationObserver(changes=>{
+   let changed=false,table=false;
+   for(const change of changes){
+    if(change.type==='attributes'){
+     if(linked.has(change.target))changed=true;
+     continue;
+    }
+    for(const node of change.addedNodes){
+     if(node.nodeType!==1||!node.isConnected||node.matches('.numRange'))continue;
+     if(node.matches('input,select')||node.querySelector('input,select')){
+      scan(node);changed=true;table=true;
+     }
+    }
+   }
+   if(table)review();
+   if(changed||[...linked.keys()].some(field=>!field.isConnected))sync();
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','max']});
+ }
+ return {init,sync};
+})();
+</script>
+<script>'use strict';
+// Na tela pequena, movemos os próprios comandos para preservar foco, atalhos e estado.
+const MobileEditor=(()=>{
+ let media,side,root,main,tray,tabs,grip,toggle,header,shade,history,drag;
+ let level=1,last=1,suppress=false;
+ const compact=()=>!!media?.matches;
+ const filesOpen=()=>toggle.getAttribute('aria-expanded')==='true';
+ function showFiles(show=true){
+  if(!compact()&&show||show===filesOpen())return;
+  if(!show)closeMenu();
+  toggle.setAttribute('aria-expanded',String(show));
+  toggle.setAttribute('aria-label',show?'Fechar menu do projeto':'Abrir projeto e baixar PDF');
+  shade.hidden=!show;
+  root.classList.toggle('filesOpen',show);
+  main.inert=show;
+  if(show)header.scrollTop=0;
+  else if(header.contains(document.activeElement))toggle.focus({preventScroll:true});
+ }
+ // A altura inclui as abas e a área segura. Mesmo na posição alta, a arte
+ // permanece visível para que os controles tenham retorno imediato.
+ function stops(height,nav){
+  const reserved=Math.min(222,Math.round(height*.45));
+  const top=Math.max(nav,Math.min(Math.round(height*.68),height-reserved));
+  const normal=Math.min(top,Math.max(266,Math.round(height*.43)));
+  return [nav,normal,top];
+ }
+ function heights(){return stops(main.clientHeight,tabs.offsetHeight)}
+ function resize(){
+  if(!compact()||drag)return;
+  tray.style.height=side.matches?'':heights()[level]+'px';
+ }
+ function controls(){
+  for(const b of tabs.children){
+   const on=b.dataset.tab===tab;
+   active(b,on&&(!compact()||level>0));
+   if(compact()){
+    b.setAttribute('aria-expanded',String(on&&level>0));
+    b.setAttribute('aria-controls',b.dataset.tab);
+   }else{
+    b.removeAttribute('aria-expanded');
+    b.removeAttribute('aria-controls');
+   }
+  }
+ }
+ function setLevel(next){
+  if(next)last=next;
+  level=next;
+  root.classList.toggle('trayClosed',!next);
+  root.classList.toggle('trayTall',next===2);
+  grip.setAttribute('aria-label',next===2?'Diminuir painel de edição':'Ampliar painel de edição');
+  if(!next&&tray.contains(document.activeElement))tabs.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});
+  resize();controls();
+ }
+ function reveal(){
+  if(!compact())return;
+  showFiles(false);
+  if(!level)setLevel(last);
+ }
+ function toggleTab(t){
+  if(!compact()||t!==tab)return false;
+  // Alternar a gaveta nunca muda o zoom nem volta ao começo dos controles.
+  setLevel(level?0:last);
+  return true;
+ }
+ function sync(){
+  if(!compact()||Inspect.opened())return;
+  const label=L.total+(L.total===1?' etiqueta':' etiquetas');
+  txt('drawerTotal',label);
+  $('distribution').classList.toggle('mixedLayout',!!s.mixed);
+  const measure=mode==='sheet'?(s.size==='custom'?'':s.size+' · ')+$('dimensions').textContent:$('dimensions').textContent;
+  const many=mode==='sheet'&&L.pages>1&&!L.error;
+  txt('percent',zoom===1&&!many?measure:Math.round(zoom*100)+'%');
+  $('percent').title=measure+' · Restaurar visualização';
+  $('percent').setAttribute('aria-label','Restaurar visualização · '+measure+' · '+Math.round(zoom*100)+'%');
+  controls();
+ }
+ function arrange(){
+  drag=null;tray.classList.remove('dragging');
+  showFiles(false);
+  root.classList.toggle('phone',compact());
+  root.classList.toggle('phoneWide',compact()&&side.matches);
+  if(compact()){
+   $('top').prepend(history);
+   header.append($('offlineBadge'),$('info'));
+   setLevel(level);
+  }else{
+   $('library').after(history);
+   $('closeWork').before($('offlineBadge'),$('info'));
+   tray.style.height='';
+   root.classList.remove('trayClosed','trayTall');
+   $('percent').setAttribute('aria-label','Restaurar visualização');
+   $('percent').title='Restaurar visualização';
+   controls();
+  }
+  txt('percent',Math.round(zoom*100)+'%');
+  sync();requestDraw();
+ }
+ function init(){
+  media=matchMedia('(max-width:760px), (max-width:960px) and (max-height:500px) and (orientation:landscape)');
+  side=matchMedia('(min-width:560px) and (max-height:500px) and (orientation:landscape)');
+  root=document.documentElement;main=document.querySelector('main');tray=main.querySelector('aside');
+  tabs=$('tabs');grip=$('drawerGrip');header=$('filePanel');history=header.querySelector('.history');
+  toggle=$('fileToggle');shade=$('fileShade');
+  toggle.onclick=()=>showFiles(!filesOpen());
+  shade.onclick=()=>showFiles(false);
+  header.addEventListener('click',e=>{
+   const button=e.target.closest('button');
+   if(button&&button.id!=='menu')showFiles(false);
+  });
+  document.addEventListener('keydown',e=>{
+   if(e.key!=='Escape'||!compact()||document.querySelector('dialog[open]'))return;
+   if(filesOpen())showFiles(false);
+   else if(level&&!e.target.matches('input,textarea,select'))setLevel(0);
+  });
+  grip.onpointerdown=e=>{
+   if(e.button!==0||drag||side.matches)return;
+   suppress=false;
+   drag={id:e.pointerId,y:e.clientY,height:tray.offsetHeight,stops:heights()};
+   grip.setPointerCapture(e.pointerId);
+   tray.classList.add('dragging');
+  };
+  grip.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return;
+   const diff=drag.y-e.clientY;
+   if(!suppress&&Math.abs(diff)<5)return;
+   suppress=true;
+   tray.style.height=clamp(drag.height+diff,drag.stops[0],drag.stops[2])+'px';
+  };
+  function release(e){
+   if(drag?.id!==e.pointerId)return;
+   const {stops:values}=drag;
+   drag=null;tray.classList.remove('dragging');
+   const h=tray.offsetHeight;
+   if(suppress&&e.type==='pointerup'){
+    const nearest=values.reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a);
+    setLevel(values.indexOf(nearest));
+   }else resize();
+  }
+  grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=release;
+  grip.onclick=e=>{
+   if(!suppress||!e.detail)setLevel(level===2?1:2);
+   suppress=false;
+  };
+  media.addEventListener('change',arrange);
+  side.addEventListener('change',arrange);
+  new ResizeObserver(resize).observe(main);
+  arrange();
+ }
+ return {init,compact,sync,reveal,toggleTab,showFiles,stops};
 })();
 </script>
 
@@ -14707,6 +15370,18 @@ for(const el of all('[data-slider]')){
 for(const el of all('[data-num]')){
  const {num:k,label}=el.dataset,axis=k==='dx'||k==='dy';
  el.innerHTML=(axis?'':'<span class="numberLabel">'+label+'</span>')+field(k,label,['cols','rows','total'].includes(k)?'':'mm',axis);
+ if(k==='cols'||k==='rows'){
+  const box=document.createElement('div');
+  box.className='gridCount';
+  const step=delta=>{
+   const b=document.createElement('button');
+   b.type='button';b.textContent=delta<0?'−':'+';
+   b.setAttribute('aria-label',(delta<0?'Diminuir ':'Aumentar ')+label.toLowerCase());
+   b.onclick=()=>update({[k]:bounded(k,setting(k)+delta)});
+   return b;
+  };
+  box.append(step(-1),el.querySelector('.input'),step(1));el.append(box);
+ }
 }
 for(const el of all('[data-swatch]')){
  const k=el.dataset.swatch;
@@ -14893,6 +15568,11 @@ function sync(){
   const k=b.dataset.number,auto=(k==='cols'||k==='rows')&&s.grid==='auto';
   b.disabled=auto;
   if(document.activeElement!==b)b.value=fmt(auto?L[k]:k==='radius'?L.radius:setting(k));
+  if(k==='cols'||k==='rows'){
+   const box=b.closest('.gridCount');
+   box.firstChild.disabled=auto||s[k]<=1;
+   box.lastChild.disabled=auto||s[k]>=Math.min(limits[k][1],k==='cols'?L.maxC:L.maxR);
+  }
  }
  for(const x of all('[data-swatch]')){
   const k=x.dataset.swatch;
@@ -14944,6 +15624,8 @@ function sync(){
  $('pdf').disabled=!!L.error||!ready()||busy||importing;
  $('rangeOpen').disabled=$('pdf').disabled;
  $('rangeOpen').hidden=L.pages<2||!!L.error;
+ MobileEditor.sync();
+ NumberSliders.sync();
  requestDraw();
 }
 function requestDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}
@@ -14964,9 +15646,10 @@ function render(){
  const W=sheet?L.width:L.w,H=sheet?L.height:L.h;
  const vw=view.clientWidth,vh=view.clientHeight;
  if(!vw||!vh)return;
- const small=matchMedia('(max-width:760px)').matches;
+ const small=MobileEditor.compact();
  const wide=Inspect.opened();
- const ratio=zoom*Math.min(Math.max(1,vw-(wide?28:small?54:86))/W,Math.max(1,vh-(wide?24:small?20:36))/H,(wide?1400:sheet?790:565)/Math.max(W,H));
+ const inset=sheet?0:30;
+ const ratio=zoom*Math.min(Math.max(1,vw-(wide?28:small?inset:86))/W,Math.max(1,vh-(wide?24:small?inset:36))/H,(wide?1400:sheet?790:565)/Math.max(W,H));
  const w=W*ratio,h=H*ratio;
  const maxX=Math.max(0,(w-vw)/2+15),maxY=Math.max(0,(h-vh)/2+15);
  offset.x=clamp(offset.x,-maxX,maxX);offset.y=clamp(offset.y,-maxY,maxY);
@@ -15006,6 +15689,7 @@ function paintSheet(canvas,s,L,page){
 function changeMode(m){mode=m;zoom=1;offset={x:0,y:0};sync()}
 function changeTab(t){
  tab=t;
+ MobileEditor.reveal();
  // As duas abas compartilham os controles e os eventos da arte selecionada.
  if(tab==='shape')$('shapeSize').after($('cropping'));
  if(tab==='image')$('artOrder').after($('cropping'));
@@ -15014,7 +15698,9 @@ function changeTab(t){
  changeMode(tab==='paper'||tab==='image'?'sheet':tab==='cut'?mode:'one');
 }
 for(const b of all('[data-mode]'))b.onclick=()=>changeMode(b.dataset.mode);
-for(const b of all('[data-tab]'))b.onclick=()=>changeTab(b.dataset.tab);
+for(const b of all('[data-tab]'))b.onclick=()=>{
+ if(!MobileEditor.toggleTab(b.dataset.tab))changeTab(b.dataset.tab);
+};
 for(const b of all('[data-val]'))b.onclick=()=>{
  const k=b.parentElement.dataset.options,v=b.dataset.val;
  const patch={[k]:v};
@@ -15205,7 +15891,10 @@ function download(blob,name,ticket){
  return ticket!==undefined&&LastExport.remember(blob,name,ticket);
 }
 const closeMenu=()=>{$('options').hidden=true;$('menu').setAttribute('aria-expanded','false')};
-$('menu').onclick=()=>{$('options').hidden=!$('options').hidden;$('menu').setAttribute('aria-expanded',!$('options').hidden)};
+$('menu').onclick=()=>{
+ MobileEditor.showFiles();
+ $('options').hidden=!$('options').hidden;$('menu').setAttribute('aria-expanded',!$('options').hidden);
+};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))closeMenu()});
 function modal(title,html){txt('dialogTitle',title);$('body').innerHTML=html;$('dialog').showModal()}
 $('close').onclick=()=>$('dialog').close();
@@ -15365,6 +16054,8 @@ Variants.init();
 $('welcomeMenu').onclick=()=>Welcome.open();
 $('openPNG').onclick=$('pngMenu').onclick=()=>PNGExport.open();
 $('openSeries').onclick=$('seriesMenu').onclick=()=>Series.open();
+MobileEditor.init();
+NumberSliders.init();
 changeTab('image');
 Library.init();
 fontsLoaded.then(requestDraw);

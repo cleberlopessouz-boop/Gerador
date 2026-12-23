@@ -62,6 +62,15 @@ test('Calibração pode impedir uma medida intermediária e liberar outra maior'
  const custom=project(1,{size:'custom',pw:150.23,ph:175.35,mx:6.85,shiftX:-8.1});
  assert.equal(check(custom).max,13403);
 });
+test('Grade manual usa a capacidade indicada mesmo quando a etiqueta atual excede a nova grade',()=>{
+ const s=project(5,{w:180,grid:'manual',cols:2,rows:1});
+ assert.match(layout(s).error,/grade/);
+ const p=check(s);
+ assert.equal(p.max,9526);
+ assert.equal(p.pages,3);
+ assert.match(Grow.plan(s,true).error,/linhas ou colunas/);
+ assert.match(Grow.plan(project(501,{grid:'manual',cols:2,rows:1})).error,/250 folhas/);
+});
 test('Caber em uma folha parte da quantidade desejada mesmo quando a medida atual ocupa duas',()=>{
  const s=project(2,{w:185}),regular=Grow.plan(s),single=Grow.plan(s,true);
  assert.equal(regular.pages,2);assert.equal(regular.max,20300);

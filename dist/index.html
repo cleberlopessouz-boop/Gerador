@@ -44,9 +44,13 @@
 <link rel="stylesheet" href="./amostra.css">
 <link rel="stylesheet" href="./listfit.css">
 <link rel="stylesheet" href="./grow.css">
+<link rel="stylesheet" href="./numbers.css">
+<link rel="stylesheet" href="./mobile.css">
 </head>
 <body>
-<header>
+<button type="button" id="fileToggle" aria-controls="filePanel" aria-expanded="false" aria-label="Abrir projeto e baixar PDF" title="Projeto e PDF"><i data-i="prev"></i></button>
+<div id="fileShade" hidden></div>
+<header id="filePanel">
  <div class="logo"><img src="mark.svg" alt=""><b>Matriz</b><span class="version">3.0</span></div><span class="divider"></span>
  <div class="project"><button id="menu" aria-haspopup="true" aria-expanded="false"><span id="name">Projeto</span><i data-i="down"></i></button>
  <div id="options" hidden>
@@ -84,6 +88,7 @@
 </header>
 <main>
  <aside>
+  <button type="button" id="drawerGrip" aria-controls="scroll" aria-label="Ampliar painel de edição"><span></span></button>
   <nav id="tabs" aria-label="Controles">
    <button data-tab="image" class="active"><i data-i="image"></i>Imagens</button>
    <button data-tab="layers"><i data-i="layers"></i>Camadas</button>
@@ -128,6 +133,7 @@
       <label for="repeatCount">Folhas iguais</label>
       <label class="input"><input id="repeatCount" type="text" inputmode="numeric" maxlength="3" value="2" aria-label="Número de folhas iguais"></label>
       <button id="repeatApply" class="outline">Repetir</button>
+      <output id="repeatPreview" for="repeatCount"></output>
      </div>
     </div>
     <div class="group" id="cropping">
@@ -206,15 +212,15 @@
     <div class="pair" id="custom"><div data-num="pw" data-label="Largura"></div><div data-num="ph" data-label="Altura"></div></div>
     <div class="segments" data-options="orientation"><button data-val="portrait"><i data-i="paper"></i>Retrato</button><button data-val="landscape"><i data-i="land"></i>Paisagem</button></div>
    </div>
-   <div class="group">
-    <div class="title"><h2>Distribuição</h2><button id="optimize" class="link"><i data-i="grid"></i>Comparar</button></div>
+   <div class="group" id="distribution">
+    <div class="title"><h2><span>Distribuição</span><span id="drawerTotal"></span></h2><button id="optimize" class="link"><i data-i="grid"></i>Comparar</button></div>
     <button id="compare" class="compareSummary"><span id="compareHint"></span><i data-i="next"></i></button>
     <div class="segments" data-options="grid"><button data-val="auto">Automática</button><button data-val="manual">Manual</button></div>
     <div class="pair"><div data-num="cols" data-label="Colunas"></div><div data-num="rows" data-label="Linhas"></div></div>
     <div class="pair"><div data-num="gx" data-label="Entre colunas"></div><div data-num="gy" data-label="Entre linhas"></div></div>
     <p id="gridHint">A grade parte do centro da folha. Para corrigir a impressão, use Corte.</p>
    </div>
-   <div class="group">
+   <div class="group" id="sheetMargins">
     <h2>Margens mínimas</h2>
     <div class="pair"><div data-num="mx" data-label="Laterais"></div><div data-num="my" data-label="Topo e base"></div></div>
     <p id="margins"></p>
@@ -333,6 +339,8 @@
 <script src="./grow.js"></script>
 <script src="./growart.js"></script>
 <script src="./growpanel.js"></script>
+<script src="./numbers.js"></script>
+<script src="./mobile.js"></script>
 <script src="./uso.js"></script>
 <script src="./app.js"></script>
 </body></html>

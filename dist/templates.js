@@ -796,8 +796,10 @@ const Templates = (() => {
     const list=field('#partyParts'),form=field('#partyForm'),status=field('#partyStatus'),apply=field('#partyCreate');
     themes.forEach((t,i)=>theme.add(new Option(t.name,i)));
     const defaults=partyParts({name:'Helena',age:5,theme:0,qty:[1,6,6]});
+    const cards=[];
     const qty=defaults.map((d,i)=>{
       const card=document.createElement('label');
+      cards.push(card);
       card.innerHTML='<span class="tpl-art"></span><strong></strong><small></small>'+
         '<input type="number" inputmode="numeric" min="0" max="100" required>';
       card.querySelector('strong').textContent=d.name;
@@ -823,7 +825,7 @@ const Templates = (() => {
         if(grid.error)throw Error(grid.error);
         const signature=JSON.stringify([values.name,values.age,values.theme,values.unit,photo.revision]);
         current.forEach((d,i)=>{
-          const card=list.children[i];
+          const card=cards[i];
           if(last!==signature)card.firstChild.replaceChildren(preview(d));
           card.classList.toggle('off',d.qty===0);
         });

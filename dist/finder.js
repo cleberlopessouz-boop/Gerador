@@ -122,6 +122,7 @@ const Finder=(()=>{
     }
     const panel=area!=='menu'&&area!=='top';
     if(panel)changeTab(area);
+    if(area==='top'&&typeof MobileEditor!=='undefined')MobileEditor.showFiles();
     const target=id.startsWith('[')?document.querySelector(id):$(id);
     if(area==='menu'&&!action&&$('options').hidden)$('menu').click();
     if(!target||target.disabled||(area!=='menu'&&target.closest('[hidden]'))){

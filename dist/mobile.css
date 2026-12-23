@@ -1,0 +1,134 @@
+/* Os mesmos controles do editor mudam de lugar no telefone. */
+#fileToggle,#fileShade,#drawerGrip,#drawerTotal,#expandedPreview .history{display:none}
+.gridCount{display:flex;align-items:center;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--panel,#fff)}
+.gridCount .input{height:42px;flex:1;border:none;padding:0;box-shadow:none}
+.gridCount .input input{text-align:center;font-weight:700;min-width:30px}
+.gridCount button{flex:none;min-height:42px;width:34px;padding:0;font-size:1.25rem;color:var(--brand);border-radius:0}
+.gridCount button:first-child{border-right:1px solid var(--edge)}
+.gridCount button:last-child{border-left:1px solid var(--edge)}
+.gridCount:focus-within{outline:2px solid var(--brand);outline-offset:1px}
+.gridCount button:focus-visible{outline-offset:-3px}
+.phone{--rail:46px;--bar:54px;--tap:40px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
+.phone body{background:var(--panel,#fff)}
+.phone main{flex-direction:column-reverse;min-height:0;position:relative;background:#f4f5f8}
+.phone.dark main{background:#111420}
+.dark #startHere{background:var(--soft);color:var(--ink);border-color:var(--edge)}
+.phone main>#work{flex:1 1 0;height:auto;width:100%;min-height:0;background-size:16px 16px}
+.phone main #view{margin:calc(14px + var(--safe-t)) calc(var(--rail) + var(--safe-r)) var(--bar) calc(var(--rail) + var(--safe-l))}
+.phone main #measure,.phone main .hint,.phone main .zoombar .divider,.phone main #fit{display:none}
+.phone main #top{position:absolute;inset:calc(4px + var(--safe-t)) var(--safe-r) var(--bar) var(--safe-l);display:grid;height:auto;grid-template-columns:1fr;grid-template-rows:calc(var(--tap) + 3px) var(--tap) minmax(0,1fr);pointer-events:none;z-index:3}
+.phone main #top .history,.phone main #top .modes{pointer-events:none;display:flex;align-items:center;justify-content:space-between;align-self:stretch;margin:0;padding:0 3px;background:none;border:none;box-shadow:none}
+.phone main #top button{pointer-events:auto;min-width:0;width:var(--tap);padding:0;box-shadow:var(--shadow);border:1px solid var(--edge);color:var(--muted);background:var(--panel,#fff)}
+.phone main #top button:disabled{opacity:.5}
+.phone main #top .history{grid-row:2}
+.phone main #top .history button{min-height:var(--tap)}
+.phone main #top .modes{grid-row:3;padding-bottom:min(5dvh,10%)}
+.phone.trayTall main #top .modes{padding-top:5px;padding-bottom:3px}
+.phone main #top .modes button{writing-mode:vertical-rl;min-height:0;max-height:100%;height:98px;font-size:.85rem;font-weight:700;gap:6px;border-radius:11px}
+.phone main #top .modes button[data-mode=one]{transform:rotate(180deg)}
+.phone main #top .modes svg{width:15px;height:15px;transform:rotate(90deg)}
+.phone main #top .modes b{display:none}
+.phone main #top .modes button.active{color:var(--brand);background:var(--pale);border-color:#9275ef77;box-shadow:inset -3px 0 var(--brand)}
+.phone main #lower,.phone main #lower:has(.pager:not([hidden])){display:flex;position:absolute;bottom:5px;left:calc(var(--safe-l) + 6px);right:calc(var(--safe-r) + 6px);height:44px;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 44px;z-index:3}
+.phone main #lower .zoombar,.phone main #lower .pager{display:flex;position:static;flex-direction:row;align-items:center;justify-content:space-between;border:1px solid var(--edge);background:var(--panel,#fff);padding:1px;gap:0;min-width:0;height:44px;box-shadow:var(--shadow);border-radius:12px}
+.phone main #lower button{width:40px;min-height:40px;padding:0;flex:none}
+.phone main #lower #percent{flex:1 1 auto;width:auto;font-size:.84rem;letter-spacing:-.3px;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 5px;font-weight:700}
+.phone main #lower:has(.pager:not([hidden])){padding-left:0;justify-content:space-evenly}
+.phone main #lower .pager{order:-1;font-size:.8rem;font-variant-numeric:tabular-nums}
+.phone main #lower .pager span{white-space:nowrap}
+.phone main #work footer{position:absolute;bottom:5px;right:calc(var(--safe-r) + 6px);height:44px;width:42px;padding:0;background:none;border:0}
+.phone main #work footer>:not(#expandWork),.phone #expandWork span{display:none}
+.phone main #expandWork{padding:0;min-height:44px;min-width:42px;border:1px solid var(--edge);background:var(--panel,#fff);box-shadow:var(--shadow);border-radius:12px}
+.phone main #expandWork svg{width:20px;height:20px}
+.phone main #warning{bottom:var(--bar);width:calc(100% - 2*var(--rail) - 12px);max-height:55%;overflow:auto;font-size:.82rem;padding:8px}
+.phone #toast{top:calc(5px + var(--safe-t));bottom:auto;max-width:calc(100vw - 99px);font-size:.83rem;padding:9px 11px}
+/* Gaveta e navegação inferior, mantendo a régua fora do conteúdo rolável. */
+.phone main>aside{display:flex;flex-direction:column;flex:none;min-height:0;width:100%;border:1px solid var(--edge);border-width:1px 0 0;background:var(--panel,#fff);border-radius:18px 18px 0 0;box-shadow:0 -4px 16px #19112f0a;overflow:hidden}
+.phone #drawerGrip{display:flex;align-self:stretch;justify-content:center;min-height:25px;flex:none;touch-action:none;cursor:ns-resize;user-select:none;background:transparent}
+.phone #drawerGrip span{display:block;pointer-events:none;width:40px;border-radius:5px;background:var(--sub);opacity:.56;height:4px}
+.phone #drawerGrip:focus-visible{outline-offset:-3px}
+.phone main #scroll{order:1;min-height:0;flex:1;overflow-x:hidden;padding:0 var(--safe-r) 20px var(--safe-l);overscroll-behavior:contain;scroll-padding:10px 0}
+.phone #tabs{order:2;z-index:2;flex:none;width:100%;padding:4px calc(6px + var(--safe-r)) calc(4px + var(--safe-b)) calc(6px + var(--safe-l));gap:2px;border:0;border-top:1px solid var(--edge);background:var(--panel,#fff)}
+.phone #tabs button{border-radius:10px;height:54px;gap:3px;min-width:0;font-weight:500;font-size:clamp(.71rem,3.1vw,.83rem);letter-spacing:-.22px;color:var(--muted)}
+.phone #tabs svg{width:20px;height:20px}
+.phone #tabs button.active{background:var(--pale);color:var(--brand);font-weight:700}
+.phone #tabs button.active:after{display:none}
+.phone.trayClosed main>aside{border-radius:0;border:0}
+.phone.trayClosed main #tabs{margin-top:auto}
+.phone.trayClosed main #scroll,.phone.trayClosed #drawerGrip{display:none}
+.phone main .launch,.phone main .growEntry{padding-top:1px}
+.phone main #layers>.group:first-child,.phone main #cut #preflight>.group:first-child{padding-top:4px}
+.phone main #paper{display:flex;flex-direction:column}
+.phone main #distribution:not(.mixedLayout){order:-2;display:flex;flex-direction:column;padding:0 16px 12px}
+.phone main #distribution:not(.mixedLayout) #drawerTotal{display:inline}
+.phone main #distribution:not(.mixedLayout) .title h2 span:first-child{display:none}
+.phone main #distribution:not(.mixedLayout) #compare{order:3;margin-top:8px}
+.phone main #distribution .pair,.phone main #distribution .segments{margin-top:11px}
+.phone main #distribution .numberLabel{margin-bottom:5px;font-size:.88rem}
+.phone main #distribution .title{min-height:29px}
+.phone main #distribution .link{margin-right:0}
+.phone main #distribution .gridCount .input{padding:0}
+.phone main #distribution .gridCount button{width:clamp(34px,10vw,45px)}
+.phone main #distribution .gridCount .input input{font-size:1rem}
+.phone main #distribution .gridCount+.numRange{margin-top:8px}
+.phone main #paper .growEntry{padding-top:14px}
+.phone main #paper #sheetMargins{padding-top:14px}
+.phone main #paper #distribution.mixedLayout{padding-top:15px}
+.phone main #paper #mixedGroup{padding-top:16px}
+/* Menu de projeto lateral. O botão permanece fora da prévia ampliada. */
+.phone #fileToggle{display:flex;position:fixed;right:var(--safe-r);top:calc(5px + var(--safe-t));z-index:14;color:white;background:#6743ed;box-shadow:0 2px 7px #32188430;width:42px;min-height:40px;padding:0;border-radius:12px 0 0 12px}
+.phone #fileToggle svg{width:25px;height:25px;stroke-width:2.1}
+.phone.filesOpen #fileToggle svg{transform:rotate(180deg)}
+.phone #fileShade{display:block;position:fixed;inset:0;z-index:11;background:#15112d66}
+.phone #filePanel{position:fixed;display:none;inset:0 0 0 auto;z-index:12;flex-direction:column;align-items:stretch;width:min(340px,91vw);height:100%;max-height:100dvh;padding:calc(9px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) 16px;gap:10px;overflow:auto;overscroll-behavior:contain;box-shadow:-8px 0 24px #10093020;border:0;border-left:1px solid var(--edge)}
+.phone.filesOpen #filePanel{display:flex}
+.phone #filePanel>*{flex:none}
+.phone #filePanel .logo{align-self:start;min-height:34px;display:flex;font-size:1.3rem}
+.phone #filePanel .logo b{display:inline}
+.phone #filePanel .logo img{width:28px}
+.phone #filePanel .divider,.phone #filePanel .spacer,.phone #filePanel .version{display:none}
+.phone #filePanel #autoStatus{display:block;position:static;color:var(--muted);font-size:.8rem;text-align:center}
+.phone #filePanel #autoStatus[data-state=error]{background:var(--pale);color:var(--ink);padding:7px}
+.phone:has(#autoStatus[data-state=error]) #fileToggle:after{content:"!";position:absolute;left:-6px;bottom:-2px;border-radius:50%;width:18px;background:#a32822;font-size:.82rem}
+.phone #filePanel #menu{width:100%;justify-content:space-between;margin-top:3px;border:1px solid var(--edge);min-height:45px;border-radius:10px;background:var(--soft);padding:4px 12px;gap:8px;font-size:1rem;font-weight:700}
+.phone #filePanel #name{max-width:100%}
+.phone #filePanel #options{position:static;max-height:unset;width:100%;padding:2px;margin-top:6px;border-radius:10px;box-shadow:none}
+.phone #filePanel #options button{height:auto;min-height:44px;white-space:normal;text-align:left;gap:8px;padding-block:4px}
+.phone #filePanel :is(#pdf,#save,#library,#offlineBadge,#info){position:static;display:flex;justify-content:flex-start;width:100%;min-height:46px;font-size:.94rem;gap:11px;padding:4px 12px;box-shadow:none;border:1px solid var(--edge);border-radius:10px}
+.phone #filePanel #pdf{justify-content:center;border:none;font-size:1rem}
+.phone #filePanel :is(#pdf,#library) :is(svg,span),.phone #filePanel #offlineBadge span{display:block;max-width:100%}
+.phone #filePanel #info:after{content:"Como usar"}
+.phone #filePanel #offlineBadge.available:before{display:block}
+.phone #filePanel #offlineBadge.available svg{display:none}
+.phone #filePanel #offlineBadge.available{color:#12684e}
+.phone.dark #filePanel #offlineBadge.available{color:#83e2bf}
+.phone #expandedPreview .history{display:none}
+.phoneWide main{flex-direction:row;padding-bottom:calc(63px + var(--safe-b))}
+.phoneWide main>aside{width:min(44vw,365px);border-width:0 1px 0 0;border-radius:0}
+.phoneWide main #tabs{position:absolute;inset:auto 0 0;z-index:5}
+.phoneWide #drawerGrip{display:none}
+.phoneWide main #scroll{padding:10px 0 14px var(--safe-l)}
+.phoneWide main #view{margin-left:var(--rail)}
+.phoneWide main #top,.phoneWide main #lower{left:0}
+.phoneWide.trayClosed main>aside{width:0}
+@media(max-width:360px),(max-height:510px){
+ .phone{--tap:36px;--rail:42px;--bar:48px}
+ .phone main #top .modes button{font-size:.78rem;gap:3px;height:86px}
+ .phone main #lower button{width:34px}
+ .phone main #lower #percent{font-size:.76rem}
+ .phone main #lower .pager{font-size:.75rem}
+ .phone main #lower,.phone main #work footer{bottom:2px}
+ .phone #fileToggle{min-height:36px;width:38px}
+}
+@media(max-height:540px){
+ .phone main #top .modes{padding-bottom:0;padding-top:4px}
+}
+@media(max-height:440px) and (max-width:559px),(max-height:300px){
+ .phone main #top .modes button{font-size:0;gap:0;height:36px;min-height:32px}
+ .phone main #top .modes svg{width:18px;height:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .phone main>aside:not(.dragging){transition:height .18s ease-out}
+ .phone.filesOpen #filePanel{animation:filesIn .17s ease-out}
+ @keyframes filesIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+}

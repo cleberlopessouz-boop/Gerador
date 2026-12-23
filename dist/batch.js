@@ -804,7 +804,13 @@ const Batch=(()=>{
    const i=+input.value-1;
    if(Number.isInteger(i)&&i>=0&&i<per){
     showBlock(Math.floor(i/chunk));
-    buttons.get(i)?.scrollIntoView({block:'nearest',inline:'nearest'});
+    // Ao deslizar, role apenas a grade, mantendo a barra sob o dedo.
+    const cell=buttons.get(i);
+    if(cell&&document.activeElement!==input){
+     const rect=cell.getBoundingClientRect(),area=map.getBoundingClientRect();
+     if(rect.top<area.top)map.scrollTop+=rect.top-area.top;
+     else if(rect.bottom>area.bottom)map.scrollTop+=rect.bottom-area.bottom;
+    }else cell?.scrollIntoView({block:'nearest',inline:'nearest'});
    }
    refresh();
   };

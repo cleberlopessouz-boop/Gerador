@@ -1,0 +1,23 @@
+/* Os campos continuam disponíveis para medidas exatas. A barra usa a linha inteira. */
+.numField{display:block;min-width:0}
+.numField:has(>label[hidden]){display:none}
+#items .piece,#repeatGroup,#rpList>div{flex-wrap:wrap;row-gap:0}
+#repeatGroup output{order:2;width:100%;color:var(--muted);font-size:.85rem}
+body input.numRange[type=range],#body input.numRange[type=range],#partyForm input.numRange[type=range],#ly-editor input.numRange[type=range]{
+ display:block;grid-column:1/-1;flex:0 0 100%;width:100%;min-width:0;
+ height:32px;min-height:32px;margin:2px 0 0;padding:0;border:0;border-radius:6px;
+ background:linear-gradient(to right,var(--brand) 0 var(--p),var(--edge) var(--p) 100%) center/100% 5px no-repeat;
+ touch-action:pan-y
+}
+input.numRange[type=range]:disabled{opacity:.45;cursor:default}
+input.numRange[type=range]:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+#items .piece input.numRange[type=range]{flex-basis:calc(100% - 10px);width:calc(100% - 10px);margin-inline:5px}
+#body .printAxis .numRange,#body .numField :is(.gapInput,#slotLabel){margin-block-end:0}
+#body .slotPicker .numField{margin-bottom:10px}
+#body #reviewTable .numRange{width:calc(100% - 14px);margin:0 7px}
+#body .fillInputs #fillSuggest{align-self:center}
+@media(pointer:coarse){
+ body input.numRange[type=range],#body input.numRange[type=range],#ly-editor input.numRange[type=range]{height:38px}
+ input.numRange[type=range]::-webkit-slider-thumb{width:21px;height:21px}
+ input.numRange[type=range]::-moz-range-thumb{width:18px;height:18px}
+}

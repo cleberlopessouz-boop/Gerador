@@ -14,13 +14,21 @@ Crie etiquetas, adesivos, cartões e kits de festa. Combine fotos, textos e cód
 4. Em **Imagens**, defina as quantidades e escolha como distribuir as artes. Em **Folha**, compare o aproveitamento do papel.
 5. Baixe uma prova em **Corte**. Confira o alinhamento antes de imprimir o PDF em tamanho real.
 
+## Editar no celular
+
+Use as abas no rodapé para abrir os controles. Toque de novo na aba selecionada para recolher o painel. Arraste a alça acima dos controles para ver mais da folha ou mais opções. Em celulares na horizontal, o painel abre ao lado da prévia.
+
+Alterne entre **Etiqueta** e **Folha** nas laterais da arte. Acima delas ficam **Desfazer** e **Refazer**. Abaixo, use **−** e **+** para o zoom e o botão de expandir para ver a prévia em tela cheia. A seta no canto superior direito abre o menu do projeto, onde ficam **Baixar PDF**, os projetos salvos e o acesso offline.
+
+Arraste a barra sob uma medida ou quantidade para acompanhar a alteração na prévia. Para definir valores exatos, use o campo numérico. Algumas barras, como a de quantidade, ampliam a escala quando você digita um valor maior.
+
 ## Recursos do Gerador
 
 No menu do nome do projeto, abra **Buscar ferramentas** ou use **Ctrl+K** (⌘+K no Mac). Busque pela tarefa, por exemplo “alinhar folha” ou “preço”.
 
 | Onde encontrar | O que fazer |
 | --- | --- |
-| Imagens, Formato ou Folha → Aumentar tamanho da etiqueta | Informe as cópias da imagem e confira a sugestão para o papel, as margens e a grade atuais. Deslize para ajustar ou toque em **Usar máximo**. Se a tiragem ocupa várias folhas, marque **Caber em uma folha** para tentar reuni-la. **Aplicar tamanho** confirma as medidas e as cópias em um passo. |
+| Imagens, Formato ou Folha → Aumentar tamanho da etiqueta | Informe as cópias, deslize para ajustar ou toque em **Usar máximo**. Em **Distribuição**, ajuste a orientação, a grade, os espaços e as margens. Se a tiragem ocupa várias folhas, marque **Caber em uma folha** para tentar reuni-la na grade automática. **Aplicar tamanho** confirma as mudanças em um passo. |
 | Imagens → Criar por categoria | Escolha entre 20 modelos para etiquetas, adesivos, escola, festas, cartões e organização. Edite os textos em Camadas. Em **Kit de festa**, personalize o tema, o nome e as quantidades das peças. |
 | Imagens → Kit de festa | Escolha um dos oito temas e mostre a idade em anos, em meses ou deixe a peça sem idade. Para incluir uma foto, toque em **Adicionar foto**, ajuste o zoom e arraste o recorte. Confira as três prévias. Só o recorte entra no projeto, em uma camada de cada peça. Use quantidade zero para omitir um tipo de peça. |
 | Imagens → Personalizar kit | Troque o nome e a idade nas peças marcadas. Confira a prévia e confirme. Quantidades, ilustrações e posições são mantidas. O comando aparece em kits com as camadas reconhecíveis de nome e idade. Se você já mudou a estrutura, edite os textos em **Camadas**. |

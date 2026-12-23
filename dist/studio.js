@@ -8,6 +8,12 @@ const Studio=(()=>{
  const portable=location.protocol==='file:'||!!globalThis.matrizAssets;
  const webApp=!!document.querySelector('link[rel="manifest"]');
  let gap=.8,installEvent,offlineReady=portable,upgrade=false;
+ function repeatPreview(){
+  const n=Number($('repeatCount').value);
+  txt('repeatPreview',!Number.isInteger(n)||n<2||n>250?'Escolha de 2 a 250 folhas.':
+   s.arts.some(a=>a.qty*n>10000)?'Limite de 10.000 etiquetas por imagem.':
+   (n*L.total).toLocaleString('pt-BR')+' etiquetas em '+n+' folhas após repetir.');
+ }
  function sync(){
   const packed=s.mixed&&s.packing;
   $('packAutoBox').hidden=!s.mixed;
@@ -17,6 +23,7 @@ const Studio=(()=>{
   $('startHere').hidden=!(Samples.public&&s.name===Samples.title&&s.arts.length===2&&
    s.arts.every((a,i)=>a.src===samples[i]&&!a.layers.length));
   $('repeatGroup').hidden=!!L.error||!!s.batch||!!L.skip||s.order!=='repeat'||L.total!==L.per;
+  if(!$('repeatGroup').hidden)repeatPreview();
   const detail=$('breakdown');
   detail.hidden=!!L.error||L.pages<=1;
   if(!s.batch&&!detail.hidden&&tab==='image'){
@@ -276,6 +283,7 @@ const Studio=(()=>{
    notify('Composição repetida em '+n+' folhas. Os campos mostram os totais.');
   };
   $('repeatCount').onfocus=e=>e.target.select();
+  $('repeatCount').oninput=repeatPreview;
   $('repeatCount').onkeydown=e=>{if(e.key==='Enter')$('repeatApply').click()};
   $('optimize').onclick=$('compare').onclick=compare;
   $('offlineBadge').onclick=$('offlineHelp').onclick=offline;
