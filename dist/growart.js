@@ -2,13 +2,15 @@
 // Sempre parta da composição original ao mover o controle. Isso evita acumular
 // arredondamentos e permite descartar a prévia sem alterar o projeto.
 const GrowArt=(()=>{
- function resize(project,{w,h},warnings=[]){
+ function resize(project,{w,h},warnings=[],fitInside=false){
   const f=formatOf(project),oldH=f.shape==='circle'?f.w:f.h;
   if(f.shape==='circle')h=w;
   if(!Number.isFinite(w)||!Number.isFinite(h)||bounded('w',w)!==w||bounded('h',h)!==h)
    throw Error('Confira as medidas da etiqueta.');
   if(w===f.w&&h===oldH)return {};
-  const ratio=Math.max(w,h)/Math.max(f.w,oldH);
+  // Mudando a proporção do retângulo, mantenha as camadas juntas e
+  // centralizadas no espaço comum. Não estique textos, logos ou códigos.
+  const ratio=fitInside?Math.min(w/f.w,h/oldH):Math.max(w,h)/Math.max(f.w,oldH);
   let limited=false;
   function scale(n,[min,max]){
    const value=+(n*ratio).toFixed(2);

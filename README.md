@@ -131,6 +131,12 @@ A restrição abrange o uso comercial do próprio editor, inclusive para produzi
 
 As fontes Dancing Script, Fredoka, Cormorant Garamond e Limelight também seguem a [SIL Open Font License 1.1](./dist/Fonts.txt). Os QR Codes usam uma cópia local do [uqr 0.1.3](./dist/qr.js), com a licença MIT de Project Nayuki e Anthony Fu incluída no código e na edição portátil.
 
+### Ampliar além da grade
+
+Em **Aumentar tamanho da etiqueta**, marque **Uma por folha** para usar uma posição centralizada por página. Deslize até a medida desejada. A opção mantém o total de cópias, com limite de 250 páginas por PDF. Desmarque antes de aplicar para voltar à grade anterior.
+
+Por exemplo, numa A4 sem margens, espaçamentos ou deslocamento, uma grade de 1 coluna e 2 linhas limita um quadrado a 148,5 mm. Com **Uma por folha**, ele pode chegar a 210 × 210 mm. Em etiquetas retangulares, **Usar formato da folha** permite chegar a 210 × 297 mm. Num projeto com uma foto, **Preencher com a foto** centraliza a imagem e recorta o que ultrapassar a etiqueta. Desmarque para recuperar o enquadramento anterior antes de aplicar. Confira a área imprimível da impressora antes de usar margens zero.
+
 ### Duas etiquetas grandes em A4
 
 Em um projeto com uma única imagem, escolha **Formato → Redonda**. Abra **Aumentar tamanho da etiqueta**, digite **2** em **Cópias da imagem** e confira a prévia. Com a A4 em retrato, a distribuição automática e as margens e os espaços iniciais, o diâmetro sugerido é **144,6 mm**. Para manter uma etiqueta oval, conserve o formato oval. O controle mantém a proporção entre largura e altura.

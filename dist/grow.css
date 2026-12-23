@@ -15,6 +15,14 @@
 #growBox figcaption #growLive{color:var(--brand);font-variant-numeric:tabular-nums}
 .growControls{display:flex;flex-direction:column;min-width:0;min-height:0}
 #growScroll{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:6px;margin:4px -6px 0;scrollbar-width:thin}
+#growSingleBox{border:1px solid var(--edge);border-radius:11px;background:var(--soft);margin-bottom:10px}
+#growSingleBox:has(#growSingle:checked){background:var(--pale);border-color:#9275ef77}
+#growSingleBox label{display:flex;align-items:center;gap:7px;min-height:42px;padding:5px 10px;cursor:pointer;font-size:.88rem;font-weight:700}
+#growSingleBox input{margin:0;width:18px;height:18px;flex:none;accent-color:var(--brand)}
+#growSingleBox small{margin-left:auto;font-size:.79rem;color:var(--brand);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#growSingleBox label+label{border-top:1px solid #9275ef55;font-weight:400}
+#growBox:has(#growSingle:checked) #growSizes{display:flex;flex-direction:column}
+#growBox:has(#growSingle:checked) #growCountBlock{order:1;border-bottom:0;border-top:1px solid var(--edge);margin:12px 0 0;padding-top:8px}
 #growCountRow,.growMeasure,.growShortcuts,.growActions{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #growCountBlock{border-bottom:1px solid var(--edge);margin:4px 0 12px}
 #growCountRow label{min-width:0;font-size:.92rem;font-weight:700}
@@ -61,6 +69,8 @@
  #growDistribution h3{margin-top:7px}
 }
 @media(max-width:680px) and (max-height:680px){
+ #growSingleBox label{min-height:36px}
+ #growSingleBox{margin-bottom:6px}
  #growBox{grid-template-rows:20dvh minmax(0,1fr);gap:7px}
  #growBox figcaption{gap:1px}
  #growBox figcaption strong{font-size:.87rem}
@@ -69,6 +79,8 @@
  #body #growBox #growNote{font-size:.8rem;margin-top:4px}
 }
 @media(max-width:360px){
+ #growSingleBox label{font-size:.81rem;padding-inline:7px;gap:5px}
+ #growSingleBox small{font-size:.74rem}
  #body #growBox .stepper button{width:33px}
  #body #growBox .stepper input{width:49px}
  #growSize{font-size:1rem}

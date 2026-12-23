@@ -141,13 +141,13 @@ test('Não aplica ajustes vazios, incompletos, fora dos limites ou posições us
 });
 
 // Exercita os eventos do diálogo com os controles definidos pelo próprio HTML.
-test('Arrastar recalcula a folha sem gravar e confirmar aplica todos os ajustes de uma vez',()=>{
- const source=blankProject(),before=JSON.stringify(source),calls=[],rendered=[];
+function openPanel(source){
+ const calls=[],rendered=[];
  const nodes=new Map(),$=id=>nodes.get(id);
- let frame;
+ let pending;
  function element(id){
   let value='';
-  nodes.set(id,{isConnected:true,style:{setProperty(){}},setAttribute(){},
+  nodes.set(id,{isConnected:true,checked:false,style:{setProperty(){}},setAttribute(){},
    set value(n){value=String(n)},get value(){return value}});
  }
  element('dialog');
@@ -158,11 +158,18 @@ test('Arrastar recalcula a folha sem gravar e confirmar aplica todos os ajustes 
    $('dialog').open=true;
    for(const match of html.matchAll(/\bid="([^"]+)"/g))element(match[1]);
   },
-  requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame:()=>{frame=null},
+  requestAnimationFrame:fn=>{pending=fn;return 1},cancelAnimationFrame:()=>{pending=null},
   txt:(id,text)=>{$(id).textContent=text},paintSheet:(canvas,p,g)=>rendered.push(g),
   update:patch=>calls.push(patch),notify(){},page:0,mode:'sheet',zoom:1,offset:{}});
  function input(id,value){$(id).value=value;$(id).oninput()}
+ function frame(){const fn=pending;pending=null;fn()}
+ function check(id,checked){$(id).checked=checked;$(id).onchange();frame()}
  GrowPanel.open();frame();
+ return {$,calls,rendered,input,check,frame,latest:()=>rendered.at(-1)};
+}
+test('Arrastar recalcula a folha sem gravar e confirmar aplica todos os ajustes de uma vez',()=>{
+ const source=blankProject(),before=JSON.stringify(source);
+ const {$,calls,rendered,input,frame}=openPanel(source);
  input('growCountRange',54);frame();
  assert.equal($('growCount').value,'54');
  $('growDistTab').onclick();
@@ -188,4 +195,124 @@ test('Arrastar recalcula a folha sem gravar e confirmar aplica todos os ajustes 
  $('growApply').onclick();
  assert.equal(calls.length,1);
  assert.deepEqual([calls[0].arts[0].qty,calls[0].gy,calls[0].w],[2,5,120]);
+});
+
+function squareOnA4(){
+ const s=blankProject();
+ s.arts[0].qty=1;
+ return {...s,shape:'rect',w:100,h:100,radius:0,grid:'manual',cols:1,rows:2,mx:0,my:0,gx:0,gy:0};
+}
+test('Uma por folha libera a linha vazia da A4 e permite deslizar além de 148,5 mm',()=>{
+ const source=squareOnA4(),before=JSON.stringify(source);
+ const {$,calls,latest,input,check,frame}=openPanel(source);
+ assert.deepEqual([latest().w,latest().h,latest().rows],[148.5,148.5,2]);
+ assert.equal($('growSingleBox').hidden,false);
+ assert.equal($('growPaperRow').hidden,true);
+ check('growSingle',true);
+ assert.equal($('growPaperRow').hidden,false);
+ assert.equal($('growGridOptions').hidden,true);
+ assert.equal(+$('growRange').max,21000);
+ assert.deepEqual([latest().w,latest().h,latest().cols,latest().rows],[210,210,1,1]);
+ input('growRange',19025);frame();
+ assert.deepEqual([latest().w,latest().h],[190.25,190.25]);
+ check('growSingle',false);
+ assert.equal($('growGridOptions').hidden,false);
+ assert.deepEqual([latest().cols,latest().rows,+$('growRange').max],[1,2,14850]);
+ check('growSingle',true);
+ check('growPaperShape',true);
+ assert.deepEqual([latest().w,latest().h],[210,297]);
+ $('growOrig').onclick();frame();
+ assert.equal($('growPaperShape').checked,false);
+ assert.deepEqual([latest().w,latest().h],[100,100]);
+ $('growCancel').onclick();
+ assert.equal(calls.length,0);
+ assert.equal(JSON.stringify(source),before);
+});
+test('As cópias de uma por folha saem em páginas distintas e voltam iguais após salvar',()=>{
+ const source=squareOnA4(),before=JSON.stringify(source);
+ const {$,calls,latest,input,check,frame}=openPanel(source);
+ check('growSingle',true);
+ input('growCount',3);frame();
+ assert.deepEqual([latest().w,latest().h,latest().total,latest().pages],[210,210,3,3]);
+ assert.equal(calls.length,0);
+ $('growApply').onclick();
+ assert.equal(calls.length,1);
+ assert.equal(JSON.stringify(source),before);
+ const g=layout(readSaved({matriz:3,project:{...source,...calls[0]}}));
+ assert.deepEqual([g.cols,g.rows,g.pages,g.total],[1,1,3,3]);
+ for(let i=0;i<3;i++){
+  assert.equal(g.cells(i).length,1);
+  assert.deepEqual(g.cells(i),latest().cells(i));
+ }
+});
+test('O formato da folha respeita as margens, a orientação e a proporção original ao desligar',()=>{
+ const source=squareOnA4();
+ const {$,calls,latest,input,check,frame}=openPanel(source);
+ check('growSingle',true);
+ check('growPaperShape',true);
+ $('growDistTab').onclick();
+ input('grow-mx',5);input('grow-my',7);frame();
+ assert.deepEqual([latest().w,latest().h],[200,283]);
+ $('growLandscape').onclick();frame();
+ assert.deepEqual([latest().w,latest().h,latest().x,latest().y],[287,196,5,7]);
+ $('growSizeTab').onclick();
+ check('growPaperShape',false);
+ assert.deepEqual([latest().w,latest().h],[196,196]);
+ check('growPaperShape',true);
+ $('growApply').onclick();
+ assert.equal(calls.length,1);
+ const g=layout({...source,...calls[0]});
+ assert.deepEqual([g.width,g.height,g.w,g.h,g.x,g.y],[297,210,287,196,5,7]);
+});
+test('Tamanho atual só restaura a medida exata se ela couber na nova orientação',()=>{
+ const source={...squareOnA4(),w:180,h:260,rows:1};
+ const {$,check,frame,latest}=openPanel(source);
+ check('growSingle',true);
+ check('growPaperShape',true);
+ $('growLandscape').onclick();frame();
+ assert.deepEqual([latest().w,latest().h],[297,210]);
+ assert.equal($('growOrig').disabled,true);
+ $('growOrig').onclick();
+ assert.equal($('growPaperShape').checked,true);
+ $('growPortrait').onclick();frame();
+ assert.equal($('growOrig').disabled,false);
+ $('growOrig').onclick();frame();
+ assert.deepEqual([latest().w,latest().h],[180,260]);
+ $('growCancel').onclick();
+});
+test('Preencher com a foto é opcional, centraliza a cópia e preserva o arquivo de origem',()=>{
+ const source=squareOnA4();
+ Object.assign(source.arts[0],{...example().arts[0],qty:1,fit:'contain',scale:85,dx:2,dy:-3});
+ const original=JSON.stringify(source);
+ for(const fill of [false,true]){
+  const {$,check,calls}=openPanel(source);
+  assert.equal($('growCoverRow').hidden,true);
+  check('growSingle',true);
+  assert.equal($('growCoverRow').hidden,false);
+  check('growPaperShape',true);
+  check('growCover',true);
+  if(!fill)check('growCover',false);
+  $('growApply').onclick();
+  const saved=readSaved({matriz:3,project:{...source,...calls[0]}});
+  const [a]=saved.arts;
+  assert.deepEqual([saved.w,saved.h],[210,297]);
+  assert.deepEqual([a.fit,a.scale,a.dx,a.dy],fill?['cover',100,0,0]:['contain',85,4.2,-6.3]);
+  assert.equal(a.src,source.arts[0].src);
+  assert.equal(JSON.stringify(source),original);
+ }
+});
+test('Uma por folha respeita o limite do PDF e mantém redondas sem alteração de formato',()=>{
+ const source={...squareOnA4(),shape:'circle'};
+ const {$,calls,latest,input,check,frame}=openPanel(source);
+ check('growSingle',true);
+ assert.equal($('growPaperRow').hidden,true);
+ input('growCount',251);frame();
+ assert.equal($('growApply').disabled,true);
+ assert.match($('growNote').textContent,/250/);
+ $('growApply').onclick();
+ assert.equal(calls.length,0);
+ input('growCount',250);frame();
+ assert.equal($('growApply').disabled,false);
+ assert.deepEqual([latest().w,latest().h,latest().pages],[210,210,250]);
+ $('growCancel').onclick();
 });

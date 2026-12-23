@@ -2,13 +2,20 @@
 // O controle usa centésimos de milímetro do maior lado. Cada prévia parte
 // das medidas originais, sem acumular arredondamentos ao arrastar e voltar.
 const Grow=(()=>{
- function plan(s,oneSheet=false){
+ function plan(s,oneSheet=false,paperShape=false){
   if(s.skip||s.omit?.length)return {error:'Em Folha, reinicie as posições reservadas antes de mudar o tamanho.'};
   const active=s.arts[s.active];
   if(s.mixed&&!active.qty)return {error:'A arte selecionada está sem cópias. Ajuste a quantidade em Imagens.'};
   const before=layout(s);
   if(!before.total)return {error:'Escolha pelo menos uma etiqueta em Imagens.'};
-  const f=formatOf(s),x=Math.round(f.w*100),y=f.shape==='circle'?x:Math.round(f.h*100);
+  const f=formatOf(s);
+  // Com uma única posição centralizada, cada eixo deve acomodar tanto
+  // a margem da grade quanto o deslocamento de calibração da impressora.
+  const fill=paperShape&&!s.mixed&&s.grid==='manual'&&s.cols===1&&s.rows===1&&f.shape==='rect';
+  const span=(length,margin,shift)=>Math.floor((length-2*Math.max(margin,Math.abs(shift||0)))*100+1e-6);
+  const x=fill?span(before.width,s.mx,s.shiftX):Math.round(f.w*100);
+  const y=fill?span(before.height,s.my,s.shiftY):f.shape==='circle'?x:Math.round(f.h*100);
+  if(fill&&Math.min(x,y)<500)return {error:'A área útil ficou muito pequena. Revise as margens ou a calibração.'};
   const now=Math.max(x,y),min=Math.ceil(499.5*now/Math.min(x,y));
   // Se a tiragem ultrapassa o limite do PDF, ainda podemos reduzir as peças.
   // A quantidade de páginas da grade manual independe do tamanho da arte.
@@ -58,7 +65,7 @@ const Grow=(()=>{
   const max=[...upper].sort((a,b)=>b-a).find(n=>n>=min&&n<=high&&fits(n));
   if(!max)return miss;
   const low=[...lower].sort((a,b)=>a-b).find(n=>n>=min&&n<=max&&fits(n));
-  return {min:low??max,now,max,pages,at};
+  return {min:low??max,now,max,pages,at,fill};
  }
  // O encaixe misto pode mudar a ordem das peças. Sonde alguns intervalos
  // antes de refinar a sugestão, limitando o custo dos kits grandes.

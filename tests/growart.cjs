@@ -31,6 +31,15 @@ test('Aumentar preserva o enquadramento, a trava, as quantidades e o original at
  assert.deepEqual({...b.layers[1]},{...two.layers[1],size:24,x:-2,y:2});
 });
 
+test('O retângulo da A4 acomoda o desenho quadrado sem esticar ou deslocar o texto para fora',()=>{
+ const s={...blankProject(),w:100,h:100,shape:'rect',radius:0};
+ Object.assign(s.arts[0],{dx:5,dy:3,layers:[{...text,x:40,y:-20,size:6}]});
+ const patch=GrowArt.resize(s,{w:210,h:297},[],true);
+ const {layers,dx,dy}=patch.arts[0];
+ assert.deepEqual([patch.w,patch.h,dx,dy],[210,297,10.5,6.3]);
+ assert.deepEqual([layers[0].x,layers[0].y,layers[0].size],[84,-42,12.6]);
+ assert.equal(s.arts[0].layers[0].x,40);
+});
 test('Na folha mista só a arte escolhida muda, inclusive quando o diâmetro antigo difere de h',()=>{
  const p={...example(),mixed:true,active:1,packing:'auto'};
  for(const art of p.arts)Object.assign(art,{format:{shape:'circle',w:30,h:140,radius:1,bg:'#ff0088'},qty:1,layers:[text]});

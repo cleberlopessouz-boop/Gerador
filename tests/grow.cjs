@@ -93,6 +93,21 @@ test('Ajusta medida inicial que excede a folha, respeita os extremos e bloqueia 
  assert.match(Grow.plan(project(2,{mx:150})).error,/margens/);
  assert.ok(Grow.plan(project(1,{shape:'rect',w:500,h:5})).error);
 });
+test('A proporção da folha usa a área útil após margens e calibração nos dois eixos',()=>{
+ const s=project(1,{shape:'rect',w:50,h:50,grid:'manual',cols:1,rows:1,mx:0,my:4.15,shiftX:-7.33,shiftY:2.1});
+ const plan=Grow.plan(s,false,true);
+ assert.equal(plan.fill,true);
+ const size=plan.at(plan.max);
+ assert.deepEqual({...size},{w:195.34,h:288.7});
+ const grid=layout({...s,...size});
+ assert.equal(grid.error,'');
+ assert.ok(Math.abs(grid.x)<1e-6&&grid.bottom>0);
+ assert.match(Grow.plan({...s,mx:103},false,true).error,/margens/);
+ for(const override of [{rows:2},{cols:2},{shape:'circle'},{shape:'oval'},{grid:'auto'}]){
+  const other={...s,...override};
+  assert.equal(Grow.plan(other,false,true).max,Grow.plan(other).max);
+ }
+});
 test('Sugere uma medida da arte ativa com o encaixe real de cada folha mista',()=>{
  const s=example();
  s.mixed=true;s.active=1;

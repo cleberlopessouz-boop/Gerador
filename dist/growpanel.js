@@ -30,12 +30,18 @@ const GrowPanel=(()=>{
   if(n===source.arts[source.active].qty)return source;
   return {...source,arts:source.arts.map((a,i)=>i===source.active?{...a,qty:n}:a)};
  }
- function draft(source,project,plan,n){
+ function draft(source,project,plan,n,cover=false){
   if(!Number.isInteger(n)||n<plan.min||n>plan.max)throw Error('Confira o tamanho escolhido.');
-  const size=plan.at(n),warnings=[],patch=GrowArt.resize(project,size,warnings);
+  const size=plan.at(n),warnings=[],patch=GrowArt.resize(project,size,warnings,plan.fill);
   for(const key of ['grid','orientation',...Object.keys(labels)])
    if(source[key]!==project[key])patch[key]=project[key];
   if(project.arts!==source.arts&&!patch.arts)patch.arts=project.arts;
+  if(cover&&!project.batch&&!project.mixed&&project.arts.length===1){
+   const [photo]=patch.arts||project.arts;
+   const framing={fit:'cover',scale:100,dx:0,dy:0,fitRotated:true};
+   if(Object.keys(framing).some(key=>framing[key]!==photo[key]))
+    patch.arts=[{...photo,...framing}];
+  }
   const next={...source,...patch},grid=layout(next);
   if(grid.error)throw Error(grid.error);
   if(grid.pages>plan.pages)throw Error('Este encaixe exige mais folhas. Deslize um pouco ou volte à sugestão.');
@@ -60,9 +66,9 @@ const GrowPanel=(()=>{
  function distributionPanel(mixed){
   return '<div id="growDistribution" hidden>'+
    (mixed?'<p>O encaixe da folha mista distribui as peças de tamanhos diferentes.</p>':
-    '<div class="growSwitch" role="group" aria-label="Distribuição das etiquetas">'+
+    '<div id="growGridOptions"><div class="growSwitch" role="group" aria-label="Distribuição das etiquetas">'+
     '<button id="growAuto">Automática</button><button id="growManual">Manual</button></div>'+
-    '<div class="growPair" id="growGridFields">'+control('cols')+control('rows')+'</div>')+
+    '<div class="growPair" id="growGridFields">'+control('cols')+control('rows')+'</div></div>')+
    '<h3>Espaçamento (mm)</h3><div class="growPair">'+control('gx')+control('gy')+'</div>'+
    '<h3>Margens mínimas (mm)</h3><div class="growPair">'+control('mx')+control('my')+'</div>'+
    '<h3>Orientação da folha</h3><div class="growSwitch" role="group" aria-label="Orientação da folha">'+
@@ -71,7 +77,7 @@ const GrowPanel=(()=>{
  }
  function open(){
   if(busy||importing||!ready())return;
-  const source=s,arts=s.arts,original=L,art=selected(),circle=formatOf(source).shape==='circle';
+  const source=s,arts=s.arts,original=L,art=selected(),format=formatOf(source),circle=format.shape==='circle';
   if(source.skip||source.omit?.length){
    modal('Aumentar tamanho da etiqueta','<p>Há posições reservadas. Para mudar o tamanho em uma folha nova, abra <strong>Folha → Posições da primeira folha → Reiniciar</strong>.</p>');
    return;
@@ -85,7 +91,12 @@ const GrowPanel=(()=>{
      '<div id="growTabs" class="growSwitch" role="group" aria-label="Ajustes da etiqueta">'+
       '<button id="growSizeTab" aria-pressed="true" aria-controls="growSizes">Tamanho</button>'+
       '<button id="growDistTab" aria-pressed="false" aria-controls="growDistribution">Distribuição</button></div>'+
-     '<div id="growScroll"><div id="growSizes">'+
+     '<div id="growScroll">'+
+     '<div id="growSingleBox" hidden>'+
+      '<label><input type="checkbox" id="growSingle"><span>Uma por folha</span><small id="growSingleLimit"></small></label>'+
+      '<label id="growPaperRow" hidden><input type="checkbox" id="growPaperShape"><span>Usar formato da folha</span></label>'+
+      '<label id="growCoverRow" hidden><input type="checkbox" id="growCover"><span>Preencher com a foto</span><small>com recorte</small></label>'+
+     '</div><div id="growSizes">'+
      '<div id="growCountBlock"><div id="growCountRow"><label for="growCount">Cópias da imagem<small id="growName"></small></label>'+
       '<div class="stepper"><button id="growLess" aria-label="Diminuir cópias">−</button>'+
       '<input type="text" inputmode="numeric" id="growCount" aria-label="Cópias da imagem" autocomplete="off" maxlength="5">'+
@@ -104,10 +115,14 @@ const GrowPanel=(()=>{
     '</div></div>');
   const dialog=$('dialog'),apply=$('growApply'),range=$('growRange'),paper=$('growCanvas');
   const amount=$('growCount'),one=$('growOne'),max=$('growMax'),reset=$('growOrig');
+  const single=$('growSingle'),paperShape=$('growPaperShape'),cover=$('growCover');
+  const canCover=arts.length===1&&!source.batch&&!source.mixed&&!art.sticker&&art.src!==blankImage&&Layers.baseVisible(art.layers);
+  $('growSingleBox').hidden=!!source.mixed;
   const previous=$('growLess'),more=$('growMore'),note=$('growNote');
   const current=()=>apply.isConnected&&dialog.open&&s===source&&s.arts===arts&&
    selected()===art&&L===original&&!busy&&!importing&&ready();
   const describe=({w,h})=>(circle?'Ø '+fmt(w):fmt(w)+' × '+fmt(h))+' mm';
+  const originalSize=Math.round(100*Math.max(format.w,circle?format.w:format.h));
   const multi=arts.length>1,others=original.total-art.qty,minCount=!source.mixed&&others?0:1;
   const scope=source.batch?'O tamanho vale para toda a lista.':source.mixed?'Só esta imagem muda de tamanho.':
    multi?'Todas as imagens terão o mesmo tamanho.':'A arte acompanha o tamanho da etiqueta.';
@@ -116,7 +131,7 @@ const GrowPanel=(()=>{
   $('growCountBlock').hidden=!!source.batch;
   amount.value=art.qty;
   one.checked=!original.error&&original.pages===1;
-  let project,plan,preview,frame=0,replan=true,desired=null;
+  let project,plan,preview,frame=0,replan=true,desired=null,canRestore=false;
   let gridMode=source.grid,orientation=source.orientation;
   const fields=source.mixed?spacing:Object.keys(labels);
   function message(text){
@@ -141,9 +156,9 @@ const GrowPanel=(()=>{
     range.style.setProperty('--p',progress*100+'%');
     const measure=describe(plan.at(n));
     txt('growSize',measure);txt('growLive',measure);range.setAttribute('aria-valuetext',measure);
-    reset.disabled=plan.now>plan.max||plan.now<plan.min||n===plan.now||!!original.error;
+    reset.disabled=!canRestore||(!plan.fill&&n===originalSize);
     max.setAttribute('aria-pressed',n===plan.max);
-    const result=draft(source,project,plan,n);
+    const result=draft(source,project,plan,n,canCover&&single.checked&&cover.checked);
     const {grid,next,index,warnings}=result;
     const q=620/Math.max(grid.width,grid.height);
     paper.width=Math.round(grid.width*q);paper.height=Math.round(grid.height*q);
@@ -155,11 +170,14 @@ const GrowPanel=(()=>{
      (grid.pages>1?' · Folha '+(index+1):''));
     txt('growGrid',source.mixed?'Folha mista':grid.cols+(grid.cols===1?' coluna':' colunas')+' × '+grid.rows+(grid.rows===1?' linha':' linhas'));
     apply.disabled=!Object.keys(result.patch).length;
-    const limit=n===plan.max&&n===plan.now;
-    const tip=limit?(next.grid==='manual'&&!source.mixed?'A grade manual limita o tamanho.':
-     !source.batch&&grid.total>1?'Para ampliar mais, reduza as cópias.':'A etiqueta já está no tamanho sugerido.'):'';
+    const limit=n===plan.max;
+    const tip=single.checked?(cover.checked?'A foto fica centralizada. Confira o recorte antes de aplicar.':
+     plan.fill?'O retângulo acompanha a área útil da folha. A arte mantém a proporção.':
+     'Uma cópia por página, com a proporção original. Para ajustar as margens, abra Distribuição.'):
+     limit&&!source.mixed&&next.grid==='manual'?'A grade de '+grid.cols+' × '+grid.rows+' limita o tamanho.':
+     limit&&n===plan.now&&!source.mixed&&grid.total>1?'Para ampliar mais, use Uma por folha ou reduza as cópias.':'';
     txt('growHint',(tip||scope)+rest);
-    if(next.grid==='manual'&&!source.mixed)warnings.push('Em papel pré-cortado, mantenha as medidas do gabarito.');
+    if(!source.mixed&&(source.grid==='manual'||gridMode==='manual'))warnings.push('Em papel pré-cortado, mantenha as medidas do gabarito.');
     message(warnings.join(' '));
     preview=result;
    }catch(e){fail(e)}
@@ -171,14 +189,29 @@ const GrowPanel=(()=>{
   function calculate(){
    const row=$('growOneRow');
    plan=null;
+   txt('growSingleLimit','');
+   $('growPaperRow').hidden=!single.checked||format.shape!=='rect';
+   $('growCoverRow').hidden=!single.checked||!canCover;
+   if(!source.mixed)$('growGridOptions').hidden=single.checked;
+   row.hidden=true;
    try{
     const values={grid:gridMode,orientation};
     for(const key of fields)values[key]=$('grow-'+key).value;
+    // A grade original continua disponível ao desmarcar a opção ou cancelar.
+    if(single.checked)Object.assign(values,{grid:'manual',cols:1,rows:1});
     project=distribute(count(source,amount.value),values);
     const base=layout(project);
-    row.hidden=(!source.mixed&&gridMode==='manual')||(base.pages<=1&&!base.error.includes('250 folhas'));
-    plan=Grow.plan(project,!row.hidden&&one.checked);
+    row.hidden=(!source.mixed&&project.grid==='manual')||(base.pages<=1&&!base.error.includes('250 folhas'));
+    if(single.checked&&base.total>250)throw Error('Uma por folha permite até 250 cópias por PDF. Reduza as cópias ou desmarque a opção.');
+    plan=Grow.plan(project,!row.hidden&&one.checked,single.checked&&paperShape.checked);
+    if(!source.mixed){
+     const solo=single.checked?plan:Grow.plan({...project,grid:'manual',cols:1,rows:1});
+     if(!solo.error)txt('growSingleLimit','até '+describe(solo.at(solo.max)));
+    }
     if(plan.error)throw Error(plan.error);
+    // A grade de base ainda usa as medidas originais com a orientação e
+    // margens do rascunho. Nunca ofereça restaurar uma medida que não cabe.
+    canRestore=!base.error&&base.pages<=plan.pages;
     range.min=plan.min;range.max=plan.max;range.value=clamp(desired??plan.max,plan.min,plan.max);
     range.disabled=plan.min===plan.max;
     max.disabled=false;
@@ -256,8 +289,19 @@ const GrowPanel=(()=>{
    });
   }
   one.onchange=()=>{desired=null;refresh()};
+  single.onchange=()=>{
+   if(!single.checked){paperShape.checked=false;cover.checked=false}
+   desired=null;refresh();
+  };
+  paperShape.onchange=()=>{desired=null;refresh()};
+  cover.onchange=schedule;
   range.oninput=()=>{desired=+range.value===plan.max?null:+range.value;schedule()};
-  reset.onclick=()=>{desired=plan.now;range.value=plan.now;schedule()};
+  reset.onclick=()=>{
+   if(reset.disabled||replan)return;
+   desired=originalSize;
+   if(plan.fill){paperShape.checked=false;refresh()}
+   else{range.value=originalSize;schedule()}
+  };
   max.onclick=()=>{desired=null;range.value=plan.max;schedule()};
   $('growCancel').onclick=()=>dialog.close();
   apply.onclick=()=>{
